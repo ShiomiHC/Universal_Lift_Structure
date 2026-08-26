@@ -1,37 +1,41 @@
-﻿namespace Universal_Lift_Structure;
+namespace Universal_Lift_Structure;
 
 public class UniversalLiftStructureSettings : ModSettings
 {
-    // --- 过滤器设置 ---
     public bool excludeNaturalRock = true;
     public List<string> defNameBlacklist = new();
 
-    // defNameBlacklist 的 HashSet 缓存，不序列化；O(1) 查找
     private HashSet<string> defNameBlacklistSet;
 
-    // --- 核心设置 ---
     public int groupMaxSize = 20;
 
-    // --- 视觉设置 ---
     public bool showStoredGhostOverlay = true;
     public bool enableOverlayDisplay = true;
     public bool ShowControllerCell;
     public bool showAutoGroupDetectionProjection;
-    public bool hideControllerWhenStored; // 降下时隐藏控制器（显露地面）
+    public bool hideControllerWhenStored; // 降下时隐藏控制器
+    public bool muteLiftSound;
 
     public LiftControlMode liftControlMode = LiftControlMode.Console;
 
-    // --- 性能设置 ---
     public float liftDurationHpSet = 1.0f;
     public float liftDurationMassSet = 1.0f;
+    public const int AutoGroupCheckIntervalTicksMin = 30;
+    public const int AutoGroupCheckIntervalTicksMax = 300;
+    public const int AutoGroupCheckIntervalTicksDefault = 45;
+    public int autoGroupCheckIntervalTicks = AutoGroupCheckIntervalTicksDefault;
+
+    public const int AutoGroupPassThroughPercentMin = 0;
+    public const int AutoGroupPassThroughPercentMax = 100;
+    public const int AutoGroupPassThroughPercentDefault = 50;
+    public int autoGroupPassThroughPercent = AutoGroupPassThroughPercentDefault;
 
     public bool enableLiftPower = true;
-    public bool lowerButtonOnController; // 控制器本体也显示降下按钮（兼容其他 Mod 时的备用入口）
+    public bool lowerButtonOnController; // 控制器本体降下按钮（兼容其他 Mod）
 
-    // 令敌人 AI 忽略升降控制器（通过将 useHitPoints 置 false 实现免疫）；启动时由 LongEventHandler 重新应用到 def
+    // 改 bool 后须调 ULS_DefAdjuster.ApplyImmunity，勿只写字段
     public bool enemiesIgnoreLiftController;
 
-    // 子选项，仅 enemiesIgnoreLiftController 开启时生效
     public bool enemiesIgnoreLiftConsole;
 
     public override void ExposeData()
@@ -46,9 +50,14 @@ public class UniversalLiftStructureSettings : ModSettings
         Scribe_Values.Look(ref ShowControllerCell, "ShowControllerCell");
         Scribe_Values.Look(ref showAutoGroupDetectionProjection, "showAutoGroupDetectionProjection");
         Scribe_Values.Look(ref hideControllerWhenStored, "hideControllerWhenStored");
+        Scribe_Values.Look(ref muteLiftSound, "muteLiftSound", false);
         Scribe_Values.Look(ref liftControlMode, "liftControlMode");
         Scribe_Values.Look(ref liftDurationHpSet, "liftDurationHpSet", 1.0f);
         Scribe_Values.Look(ref liftDurationMassSet, "liftDurationMassSet", 1.0f);
+        Scribe_Values.Look(ref autoGroupCheckIntervalTicks, "autoGroupCheckIntervalTicks",
+            AutoGroupCheckIntervalTicksDefault);
+        Scribe_Values.Look(ref autoGroupPassThroughPercent, "autoGroupPassThroughPercent",
+            AutoGroupPassThroughPercentDefault);
         Scribe_Values.Look(ref enableLiftPower, "enableLiftPower", true);
         Scribe_Values.Look(ref lowerButtonOnController, "lowerButtonOnController");
         Scribe_Values.Look(ref enemiesIgnoreLiftController, "enemiesIgnoreLiftController");
@@ -68,6 +77,14 @@ public class UniversalLiftStructureSettings : ModSettings
         if (Scribe.mode is LoadSaveMode.PostLoadInit && groupMaxSize < 1)
         {
             groupMaxSize = 20;
+        }
+
+        if (Scribe.mode is LoadSaveMode.PostLoadInit)
+        {
+            autoGroupCheckIntervalTicks = Mathf.Clamp(autoGroupCheckIntervalTicks,
+                AutoGroupCheckIntervalTicksMin, AutoGroupCheckIntervalTicksMax);
+            autoGroupPassThroughPercent = Mathf.Clamp(autoGroupPassThroughPercent,
+                AutoGroupPassThroughPercentMin, AutoGroupPassThroughPercentMax);
         }
     }
 
@@ -236,8 +253,14 @@ public class UniversalLiftStructureSettings : ModSettings
         enableOverlayDisplay = true;
         ShowControllerCell = false;
         showAutoGroupDetectionProjection = false;
+        hideControllerWhenStored = false;
+        muteLiftSound = false;
 
         liftDurationHpSet = 1.0f;
         liftDurationMassSet = 1.0f;
+        autoGroupCheckIntervalTicks = AutoGroupCheckIntervalTicksDefault;
+        autoGroupPassThroughPercent = AutoGroupPassThroughPercentDefault;
+
+        ULS_DefAdjuster.ApplyImmunity(enemiesIgnoreLiftController, enemiesIgnoreLiftConsole);
     }
 }

@@ -1,4 +1,4 @@
-﻿namespace Universal_Lift_Structure;
+namespace Universal_Lift_Structure;
 
 public class UniversalLiftStructureMod : Mod
 {
@@ -39,7 +39,7 @@ public class UniversalLiftStructureMod : Mod
         Harmony harmony = new(HarmonyId);
         harmony.PatchAll();
 
-        // Def 字段调整须等 DefDatabase 加载完毕后执行；启动时根据已保存开关状态重新应用一次
+        // Def 调整须等 DefDatabase 就绪；启动时按存档开关重套免疫
         LongEventHandler.ExecuteWhenFinished(() =>
             ULS_DefAdjuster.ApplyImmunity(
                 Settings.enemiesIgnoreLiftController,
@@ -77,14 +77,12 @@ public class UniversalLiftStructureMod : Mod
             {
                 Rect contentRect = new Rect(tabBaseRect.x, tabBaseRect.y, tabBaseRect.width, tabBaseRect.height);
 
-                // Left Navigation Column (160px width)
                 float leftNavWidth = 160f;
                 float gap = 10f;
                 Rect leftNavRect = new Rect(contentRect.x, contentRect.y, leftNavWidth, contentRect.height);
                 Rect rightContentRect = new Rect(contentRect.x + leftNavWidth + gap, contentRect.y,
                     contentRect.width - leftNavWidth - gap, contentRect.height);
 
-                // Draw Left Navigation
                 Listing_Standard navListing = new Listing_Standard();
                 navListing.Begin(leftNavRect);
 
@@ -94,7 +92,6 @@ public class UniversalLiftStructureMod : Mod
 
                 navListing.End();
 
-                // Draw Right Content
                 Listing_Standard listingSettings = new Listing_Standard();
                 listingSettings.Begin(rightContentRect);
 
@@ -635,7 +632,6 @@ public class UniversalLiftStructureMod : Mod
         listing.CheckboxLabeled("ULS_Settings_EnemiesIgnoreLiftController".Translate(),
             ref Settings.enemiesIgnoreLiftController);
 
-        // 子选项缩进 24px，主开关关闭时置灰
         bool consoleBefore = Settings.enemiesIgnoreLiftConsole;
         Rect consoleSubRect = listing.GetRect(Text.LineHeight);
         consoleSubRect.x += 24f;
@@ -652,7 +648,6 @@ public class UniversalLiftStructureMod : Mod
             disabled: consoleDisabled);
         GUI.color = Color.white;
 
-        // 任一开关变化时立即重新应用 def 字段
         if (ctlBefore != Settings.enemiesIgnoreLiftController ||
             consoleBefore != Settings.enemiesIgnoreLiftConsole)
         {
@@ -680,6 +675,9 @@ public class UniversalLiftStructureMod : Mod
         {
             RefreshAllControllerGraphics();
         }
+
+        listing.CheckboxLabeled("ULS_Settings_MuteLiftSound".Translate(),
+            ref Settings.muteLiftSound);
     }
 
     private static void RefreshAllControllerGraphics()
@@ -697,7 +695,6 @@ public class UniversalLiftStructureMod : Mod
         }
 
         int refreshedCount = 0;
-        // 只刷新有存储内容的控制器（受 hideControllerWhenStored 开关影响）
         foreach (var controller in groupComp.GetAllControllers())
         {
             if (controller is not { Spawned: true })
@@ -710,7 +707,6 @@ public class UniversalLiftStructureMod : Mod
                 continue;
             }
 
-            // 扩展一格确保相邻网格也一并刷新
             CellRect expandedRect = controller.OccupiedRect().ExpandedBy(1);
 
             foreach (IntVec3 cell in expandedRect)
@@ -752,6 +748,40 @@ public class UniversalLiftStructureMod : Mod
         {
             Settings.liftDurationMassSet = massSetAfter;
         }
+
+        listing.GapLine();
+        listing.Gap(6f);
+
+        int intervalMin = UniversalLiftStructureSettings.AutoGroupCheckIntervalTicksMin;
+        int intervalMax = UniversalLiftStructureSettings.AutoGroupCheckIntervalTicksMax;
+        int intervalBefore = Settings.autoGroupCheckIntervalTicks;
+        string intervalLabel = "ULS_Settings_AutoGroupCheckInterval".Translate(intervalBefore);
+        Rect intervalRow = listing.GetRect(Text.LineHeight);
+        int intervalAfter = Mathf.RoundToInt(Widgets.HorizontalSlider(intervalRow, intervalBefore,
+            intervalMin, intervalMax, false, intervalLabel, intervalMin.ToString(), intervalMax.ToString(), 1f));
+        if (intervalAfter != intervalBefore)
+        {
+            Settings.autoGroupCheckIntervalTicks = intervalAfter;
+        }
+
+        listing.Gap(4f);
+        listing.Label("ULS_Settings_AutoGroupCheckInterval_Desc".Translate());
+
+        listing.Gap(6f);
+        int passMin = UniversalLiftStructureSettings.AutoGroupPassThroughPercentMin;
+        int passMax = UniversalLiftStructureSettings.AutoGroupPassThroughPercentMax;
+        int passBefore = Settings.autoGroupPassThroughPercent;
+        string passLabel = "ULS_Settings_AutoGroupPassThroughPercent".Translate(passBefore);
+        Rect passRow = listing.GetRect(Text.LineHeight);
+        int passAfter = Mathf.RoundToInt(Widgets.HorizontalSlider(passRow, passBefore,
+            passMin, passMax, false, passLabel, passMin.ToString(), passMax.ToString(), 1f));
+        if (passAfter != passBefore)
+        {
+            Settings.autoGroupPassThroughPercent = passAfter;
+        }
+
+        listing.Gap(4f);
+        listing.Label("ULS_Settings_AutoGroupPassThroughPercent_Desc".Translate());
     }
 
     private void ClearAllPendingLiftStates()

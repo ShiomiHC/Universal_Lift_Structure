@@ -4,7 +4,6 @@ public partial class Building_WallController
 {
     public override IEnumerable<Gizmo> GetGizmos()
     {
-        // 确保电力状态正确（边缘情况：Mod设置运行时变更）
         EnsureIdlePowerIfFeatureDisabled();
 
         foreach (Gizmo gizmo in base.GetGizmos())
@@ -22,7 +21,6 @@ public partial class Building_WallController
 
         if (selectedControllers.Count <= 0 || selectedControllers[0] == this)
         {
-            // 检查是否有归属非玩家的控制器
             bool anyNotPlayerOwned = false;
             foreach (var t in selectedControllers)
             {
@@ -149,37 +147,37 @@ public partial class Building_WallController
                             action = delegate { OnGizmoAction_SetAutoGroupFilter(groupIds); }
                         };
 
-                        bool hasInvertedState = false;
-                        bool mixedInverted = false;
-                        bool currentInverted = false;
+                        bool hasDefenseState = false;
+                        bool mixedMode = false;
+                        bool currentDefense = false;
 
                         foreach (int gid in groupIds)
                         {
-                            bool inverted = autoGroupComp.GetGroupInvertedMode(gid);
-                            if (!hasInvertedState)
+                            bool defense = autoGroupComp.IsDefenseMode(gid);
+                            if (!hasDefenseState)
                             {
-                                hasInvertedState = true;
-                                currentInverted = inverted;
+                                hasDefenseState = true;
+                                currentDefense = defense;
                             }
-                            else if (currentInverted != inverted)
+                            else if (currentDefense != defense)
                             {
-                                mixedInverted = true;
+                                mixedMode = true;
                                 break;
                             }
                         }
 
-                        string invertedLabelText = mixedInverted
-                            ? "ULS_AutoGroup_Inverted_Mixed".Translate()
-                            : (currentInverted
-                                ? "ULS_AutoGroup_Inverted_On".Translate()
-                                : "ULS_AutoGroup_Inverted_Off".Translate());
+                        string modeLabel = mixedMode
+                            ? "ULS_AutoGroup_Mode_Mixed".Translate()
+                            : (currentDefense
+                                ? "ULS_AutoGroup_Mode_Defense".Translate()
+                                : "ULS_AutoGroup_Mode_Door".Translate());
 
                         yield return new Command_Action
                         {
-                            defaultLabel = "ULS_AutoGroup_InvertedWithValue".Translate(invertedLabelText),
-                            defaultDesc = "ULS_AutoGroup_InvertedDesc".Translate(),
+                            defaultLabel = modeLabel,
+                            defaultDesc = "ULS_AutoGroup_ModeDesc".Translate(),
                             icon = ULS_GizmoTextures.ToggleInvertedMode,
-                            action = delegate { OnGizmoAction_ToggleInvertedMode(groupIds); }
+                            action = delegate { OnGizmoAction_ToggleDefenseMode(groupIds); }
                         };
                     }
                 }
@@ -200,7 +198,6 @@ public partial class Building_WallController
             action = GizmoRaiseGroupCommandAction
         };
 
-        // 使用缓存进行状态检查（优化：避免每帧重复计算）
         if (!IsGizmoCacheValid)
         {
             RefreshGizmoCache();
@@ -213,7 +210,7 @@ public partial class Building_WallController
 
         yield return raiseCommand;
 
-        // 备用降下入口：开启后在控制器本体显示降下按钮，供其他 Mod 拦截 GetGizmos Postfix 时使用
+        // lowerButtonOnController：控制器本体降下入口，供其他 Mod Postfix GetGizmos
         UniversalLiftStructureSettings settings = UniversalLiftStructureMod.Settings;
         if (settings is { lowerButtonOnController: true } && Faction == Faction.OfPlayer)
         {
@@ -244,7 +241,7 @@ public partial class Building_WallController
             yield return lowerCommand;
         }
 
-        if (wantedLiftAction != ULS_LiftActionRequest.None &&
+        if (WantedLiftAction != ULS_LiftActionRequest.None &&
             settings is { liftControlMode: not LiftControlMode.Remote })
         {
             Command_Action cancelCommand = new Command_Action
@@ -254,8 +251,7 @@ public partial class Building_WallController
                 icon = TexCommand.ClearPrioritizedWork,
                 action = delegate
                 {
-                    wantedLiftAction = ULS_LiftActionRequest.None;
-                    UpdateLiftDesignation();
+                    CancelLiftAction();
                 }
             };
             yield return cancelCommand;
@@ -265,7 +261,9 @@ public partial class Building_WallController
 
     public void GizmoRaiseGroup()
     {
+        SetGroupExpectedLiftAction(ULS_LiftActionRequest.Raise, IntVec3.Invalid);
         TryRaiseGroup(showMessage: true);
+        NotifyGroupIntentIssued();
     }
 
 
@@ -281,29 +279,50 @@ public partial class Building_WallController
 
         if (controlMode == LiftControlMode.Remote)
         {
-            TryRaiseGroup(showMessage: true);
-            RefreshGizmoCache(); // 立即刷新缓存，让 UI 响应更快
+            GizmoRaiseGroup();
         }
         else
         {
-            wantedLiftAction = ULS_LiftActionRequest.Raise;
-            UpdateLiftDesignation();
-            RefreshGizmoCache(); // 立即刷新缓存，让 UI 响应更快
+            SetWantedLiftAction(ULS_LiftActionRequest.Raise, IntVec3.Invalid);
         }
+
+        RefreshGizmoCache();
     }
 
 
     public void GizmoLowerGroup(IntVec3 startCell)
     {
+        SetGroupExpectedLiftAction(ULS_LiftActionRequest.Lower, startCell);
         TryLowerGroup(startCell, showMessage: true);
-        RefreshGizmoCache(); // 立即刷新缓存，让 UI 响应更快
+        NotifyGroupIntentIssued();
+        RefreshGizmoCache();
+    }
+
+
+    // 写预期而不发令：发令由紧随其后的直接调用完成，执行器只负责补发
+    private void SetGroupExpectedLiftAction(ULS_LiftActionRequest action, IntVec3 lowerStartCell)
+    {
+        if (controllerGroupId >= 1)
+        {
+            Map?.GetComponent<ULS_ControllerGroupMapComponent>()
+                ?.SetExpectedLiftAction(controllerGroupId, action, lowerStartCell);
+        }
+    }
+
+
+    private void NotifyGroupIntentIssued()
+    {
+        if (controllerGroupId >= 1)
+        {
+            Map?.GetComponent<ULS_ControllerGroupMapComponent>()
+                ?.NotifyGroupIntentIssuedExternally(controllerGroupId);
+        }
     }
 
 
     public void GizmoLowerFromBuilding(Building building, IntVec3 controllerCell)
     {
-        TryLowerGroup(controllerCell, showMessage: true);
-        RefreshGizmoCache(); // 立即刷新缓存，让 UI 响应更快
+        GizmoLowerGroup(controllerCell);
     }
 
     private void OnGizmoAction_SetGroupId(List<Building_WallController> selectedControllers)
@@ -337,12 +356,18 @@ public partial class Building_WallController
                             }
                         }
 
-                        groupComp.AssignControllerCellsToGroup(cellsToAssign, newGroupId);
-                        mapLocal.GetComponent<ULS_AutoGroupMapComponent>()?.NotifyAutoGroupsDirty();
-
-                        foreach (var ctrl in expandedList)
+                        if (groupComp.AssignControllerCellsToGroup(cellsToAssign, newGroupId, out string assignRejectKey))
                         {
-                            ctrl?.RefreshGizmoCache();
+                            mapLocal.GetComponent<ULS_AutoGroupMapComponent>()?.NotifyAutoGroupsDirty();
+
+                            foreach (var ctrl in expandedList)
+                            {
+                                ctrl?.RefreshGizmoCache();
+                            }
+                        }
+                        else
+                        {
+                            MessageReject(assignRejectKey, this);
                         }
                     }
                 }));
@@ -416,7 +441,12 @@ public partial class Building_WallController
                     }
                 }
 
-                groupComp.AssignControllerCellsToGroup(cellsToAssign, newGroupId);
+                if (!groupComp.AssignControllerCellsToGroup(cellsToAssign, newGroupId, out string rejectKey))
+                {
+                    MessageReject(rejectKey, this);
+                    return;
+                }
+
                 map.GetComponent<ULS_AutoGroupMapComponent>()?.NotifyAutoGroupsDirty();
 
                 foreach (var ctrl in selectedControllers)
@@ -463,7 +493,6 @@ public partial class Building_WallController
         if (!groupComp.TryGetGroupControllerCells(controllerGroupId, out var cells) ||
             cells == null || cells.Count == 0) return;
 
-        // 如果按住Shift键，则追加选择；否则替换选择
         if (!Event.current.shift)
         {
             Find.Selector.ClearSelection();
@@ -478,28 +507,26 @@ public partial class Building_WallController
         }
     }
 
-    private void OnGizmoAction_ToggleInvertedMode(HashSet<int> groupIds)
+    private void OnGizmoAction_ToggleDefenseMode(HashSet<int> groupIds)
     {
         ULS_AutoGroupMapComponent autoGroupComp = Map?.GetComponent<ULS_AutoGroupMapComponent>();
         if (autoGroupComp == null) return;
 
-        // 确定目标状态：如果任意分组处于非反转状态，则全部切换到反转状态
-        bool targetInverted = false;
+        bool targetDefense = false;
         foreach (int gid in groupIds)
         {
-            if (!autoGroupComp.GetGroupInvertedMode(gid))
+            if (!autoGroupComp.IsDefenseMode(gid))
             {
-                targetInverted = true;
+                targetDefense = true;
                 break;
             }
         }
 
         foreach (int gid in groupIds)
         {
-            autoGroupComp.SetGroupInvertedMode(gid, targetInverted);
+            autoGroupComp.SetDefenseMode(gid, targetDefense);
         }
 
-        // 立即触发所有受影响分组的升降判定，确保模式切换立即生效
         foreach (int gid in groupIds)
         {
             autoGroupComp.ForceProcessAutoGroup(gid);

@@ -22,6 +22,8 @@
             </li>
             <li Class="CompProperties_Flickable" />
             <li Class="Universal_Lift_Structure.CompProperties_ULS_Bridge" />
+            <!-- 收纳态是否画父贴图 -->
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDraw" />
         </comps>
         <!-- 工作量 = 基础 400 + HeavyBridge 2500 -->
         <statBases>
@@ -59,11 +61,15 @@
             <li Class="Universal_Lift_Structure.CompProperties_ULS_AutoGroupMarker">
                 <autoGroupType>Friendly</autoGroupType>
                 <maxRadius>2</maxRadius>
+                <!-- 扫描间隔（Def 侧留档；运行时由设置项全局覆盖） -->
                 <checkIntervalTicks>60</checkIntervalTicks>
-                <closeDelayTicks>10</closeDelayTicks>
+                <!-- 离开后延迟关闭；对齐原版门 DoorOpen 默认 110 -->
+                <closeDelayTicks>110</closeDelayTicks>
                 <toggleCooldownTicks>180</toggleCooldownTicks>
             </li>
             <li Class="Universal_Lift_Structure.CompProperties_ULS_Bridge" />
+            <!-- 收纳态是否画父贴图 -->
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDraw" />
         </comps>
         <statBases>
             <WorkToBuild>2900</WorkToBuild>

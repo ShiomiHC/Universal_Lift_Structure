@@ -14,10 +14,11 @@ public class CompProperties_ULS_AutoGroupMarker : CompProperties
     // 检测半径越大，性能开销越大
     public int maxRadius = 2;
 
+    // 运行时由设置项全局覆盖，改这里不会改变检测间隔
     public int checkIntervalTicks = 60;
 
-    // Pawn 离开检测范围后延迟关闭，防止在边缘反复进出导致频繁开关
-    public int closeDelayTicks = 120;
+    // 离开后延迟关闭。默认对齐 Building_Door.DoorOpen 的 ticksToClose
+    public int closeDelayTicks = 110;
 
     public int toggleCooldownTicks = 60;
 

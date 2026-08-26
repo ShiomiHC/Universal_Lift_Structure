@@ -5,22 +5,27 @@ namespace Universal_Lift_Structure;
 // 约束：所有方法仅在 DefDatabase 加载完毕后调用（LongEventHandler.ExecuteWhenFinished 或之后）
 public static class ULS_DefAdjuster
 {
-    private static readonly string[] ControllerDefNames =
-    {
-        "ULS_WallController",
-        "ULS_WallController_Auto"
-    };
-
     private const string ConsoleDefName = "ULS_LiftConsole";
 
+    private static IEnumerable<ThingDef> ControllerDefs()
+    {
+        foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading)
+        {
+            if (def != null && def.thingClass == typeof(Building_WallController))
+            {
+                yield return def;
+            }
+        }
+    }
+
     // 根据设置项决定是否剥夺目标建筑的血量逻辑
-    // - protectController：控制器（WallController / Auto）是否免疫
+    // - protectController：全部墙控制器 thingClass 是否免疫
     // - protectConsole：升降控制台是否免疫（仅在 protectController 开启时生效）
     public static void ApplyImmunity(bool protectController, bool protectConsole)
     {
-        foreach (string defName in ControllerDefNames)
+        foreach (ThingDef def in ControllerDefs())
         {
-            ApplyToDef(defName, !protectController);
+            ApplyToDef(def, !protectController);
         }
 
         ApplyToDef(ConsoleDefName, !(protectController && protectConsole));
@@ -33,6 +38,11 @@ public static class ULS_DefAdjuster
     private static void ApplyToDef(string defName, bool useHitPoints)
     {
         ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+        ApplyToDef(def, useHitPoints);
+    }
+
+    private static void ApplyToDef(ThingDef def, bool useHitPoints)
+    {
         if (def == null)
         {
             return;
@@ -50,13 +60,9 @@ public static class ULS_DefAdjuster
     // 无条件运行，检查廉价；保护开启期间 useHitPoints = false，修复后的值不会被显示，无副作用
     public static void TryRestoreHpOnMap(Map map)
     {
-        foreach (string defName in ControllerDefNames)
+        foreach (ThingDef def in ControllerDefs())
         {
-            ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
-            if (def != null)
-            {
-                RestoreHpOnMap(def, map);
-            }
+            RestoreHpOnMap(def, map);
         }
 
         ThingDef consoleDef = DefDatabase<ThingDef>.GetNamedSilentFail(ConsoleDefName);

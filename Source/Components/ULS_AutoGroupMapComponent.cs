@@ -4,31 +4,27 @@ public class ULS_AutoGroupMapComponent : MapComponent
 {
     private class AutoGroupRuntime
     {
-        // 分组成员哈希值，变化时触发扫描区域重建
-        public int membershipHash;
+        // 组成员版本号，变化时重建扫描格
+        public int membershipRevision;
 
         public List<IntVec3> scanCells;
 
-        // 启发式策略时使用：判断 Pawn 位置是否在扫描区域内
         public HashSet<IntVec3> scanCellsSet;
 
-        // 上次检测到符合条件的 Pawn 的 Tick，用于延迟关闭逻辑
+        // 最后一次应保持开的 tick（closeDelay 起点）
         public int lastSeenTick = int.MinValue;
 
-        // 冷却机制：防止频繁切换
         public int nextToggleAllowedTick;
 
         public int nextCheckTick;
     }
 
 
-    // 存储每个分组的 Pawn 过滤器类型（会被序列化）
+    private const int DefenseIdleIntervalMultiplier = 4;
+
     private Dictionary<int, ULS_AutoGroupType> filterTypeByGroupId = new();
 
-    // 存储每个分组是否启用反转模式（会被序列化）
-    // 正常模式：检测到目标 Pawn 时降下（让路），无目标时升起（阻挡）
-    // 反转模式：检测到目标 Pawn 时升起（阻挡），无目标时降下（让路）
-    private Dictionary<int, bool> invertedModeByGroupId = new();
+    private Dictionary<int, bool> defenseModeByGroupId = new();
 
     private readonly List<int> autoGroupIds = new();
     private int autoGroupIndex;
@@ -65,16 +61,29 @@ public class ULS_AutoGroupMapComponent : MapComponent
         Scribe_Collections.Look(ref filterTypeByGroupId, "filterTypeByGroupId", LookMode.Value, LookMode.Value,
             ref keys, ref values);
 
-        // 序列化反转模式配置
-        List<int> invertedKeys = null;
-        List<bool> invertedValues = null;
-        Scribe_Collections.Look(ref invertedModeByGroupId, "invertedModeByGroupId", LookMode.Value, LookMode.Value,
-            ref invertedKeys, ref invertedValues);
+        List<int> defenseKeys = null;
+        List<bool> defenseValues = null;
+        Scribe_Collections.Look(ref defenseModeByGroupId, "defenseModeByGroupId", LookMode.Value, LookMode.Value,
+            ref defenseKeys, ref defenseValues);
+
+        if (Scribe.mode is LoadSaveMode.LoadingVars &&
+            (defenseModeByGroupId == null || defenseModeByGroupId.Count == 0))
+        {
+            List<int> invertedKeys = null;
+            List<bool> invertedValues = null;
+            Dictionary<int, bool> legacy = null;
+            Scribe_Collections.Look(ref legacy, "invertedModeByGroupId", LookMode.Value, LookMode.Value,
+                ref invertedKeys, ref invertedValues);
+            if (legacy != null && legacy.Count > 0)
+            {
+                defenseModeByGroupId = legacy;
+            }
+        }
 
         if (Scribe.mode is LoadSaveMode.PostLoadInit)
         {
             filterTypeByGroupId ??= new();
-            invertedModeByGroupId ??= new();
+            defenseModeByGroupId ??= new();
         }
     }
 
@@ -119,32 +128,109 @@ public class ULS_AutoGroupMapComponent : MapComponent
         filterTypeByGroupId[groupId] = type;
     }
 
-    public bool GetGroupInvertedMode(int groupId)
+    public bool IsDefenseMode(int groupId)
     {
-        if (groupId < 1 || invertedModeByGroupId is null)
+        if (groupId < 1 || defenseModeByGroupId is null)
         {
             return false;
         }
 
-        return invertedModeByGroupId.TryGetValue(groupId, out bool inverted) && inverted;
+        return defenseModeByGroupId.TryGetValue(groupId, out bool defense) && defense;
     }
 
-    public void SetGroupInvertedMode(int groupId, bool inverted)
+    public void SetDefenseMode(int groupId, bool defense)
     {
         if (groupId < 1)
         {
             return;
         }
 
-        invertedModeByGroupId ??= new();
-        invertedModeByGroupId[groupId] = inverted;
+        defenseModeByGroupId ??= new();
+        defenseModeByGroupId[groupId] = defense;
+        ULS_AutoGroupPathing.DirtyPathingForGroup(map, groupId);
     }
 
-    public bool ToggleGroupInvertedMode(int groupId)
+    public bool ToggleDefenseMode(int groupId)
     {
-        bool current = GetGroupInvertedMode(groupId);
-        SetGroupInvertedMode(groupId, !current);
+        bool current = IsDefenseMode(groupId);
+        SetDefenseMode(groupId, !current);
         return !current;
+    }
+
+    public void NotifyDoorModePawnApproaching(int groupId, Building_WallController controller, IntVec3 cell)
+    {
+        if (!runtimeByGroupId.TryGetValue(groupId, out AutoGroupRuntime runtime))
+        {
+            return;
+        }
+
+        runtime.lastSeenTick = Find.TickManager.TicksGame;
+
+        if (controller == null || controller.HasStored || controller.InLiftProcess)
+        {
+            return;
+        }
+
+        ULS_ControllerGroupMapComponent groupComp = GroupComp;
+        if (groupComp == null)
+        {
+            return;
+        }
+
+        groupComp.SetExpectedLiftAction(groupId, ULS_LiftActionRequest.Lower, cell);
+        groupComp.TryExecuteGroupIntent(groupId);
+    }
+
+    // 防卫模式：匹配者的路径算得上「来得及关闸」时立刻升起，不等半径扫描那一拍
+    public void NotifyDefensePathHit(int groupId)
+    {
+        ULS_ControllerGroupMapComponent groupComp = GroupComp;
+        if (groupComp == null)
+        {
+            return;
+        }
+
+        if (runtimeByGroupId.TryGetValue(groupId, out AutoGroupRuntime runtime))
+        {
+            runtime.lastSeenTick = Find.TickManager.TicksGame;
+        }
+
+        groupComp.SetExpectedLiftAction(groupId, ULS_LiftActionRequest.Raise, IntVec3.Invalid);
+        groupComp.TryExecuteGroupIntent(groupId);
+    }
+
+    // 升降振荡的闸：写预期不受它限制，只有执行器真发令时才问它
+    public bool IsGroupToggleAllowed(int groupId, int tick)
+    {
+        return !runtimeByGroupId.TryGetValue(groupId, out AutoGroupRuntime runtime) ||
+               tick >= runtime.nextToggleAllowedTick;
+    }
+
+    public void NotifyGroupCommandIssued(int groupId, int tick, Building_WallController commander)
+    {
+        if (groupId < 1)
+        {
+            return;
+        }
+
+        if (!runtimeByGroupId.TryGetValue(groupId, out AutoGroupRuntime runtime))
+        {
+            runtime = new AutoGroupRuntime { nextCheckTick = tick + 1 };
+            runtimeByGroupId.Add(groupId, runtime);
+        }
+
+        int cooldown = commander?.GetComp<ULS_AutoGroupMarker>()?.Props.toggleCooldownTicks ?? 60;
+        runtime.nextToggleAllowedTick = tick + Mathf.Max(1, cooldown);
+    }
+
+    public void NotifyRaiseAbortedByOccupancy(int groupId)
+    {
+        if (!runtimeByGroupId.TryGetValue(groupId, out AutoGroupRuntime runtime))
+        {
+            return;
+        }
+
+        runtime.lastSeenTick = Find.TickManager.TicksGame;
     }
 
     // 在控制器添加/移除 AutoGroupMarker 或 ControllerGroupId 变化时调用
@@ -153,7 +239,25 @@ public class ULS_AutoGroupMapComponent : MapComponent
         autoGroupsDirty = true;
     }
 
-    // 将所有分组分散到 30 个 Tick 内检测，避免单 Tick 耗时过长
+    // 组号回收后、新组占用该号之前须清过滤器 / 防卫 / runtime
+    public void DiscardOrphanGroupConfig(int groupId)
+    {
+        if (groupId < 1)
+        {
+            return;
+        }
+
+        ULS_ControllerGroupMapComponent groupComp = GroupComp;
+        if (groupComp != null && groupComp.TryGetGroupControllerCells(groupId, out _))
+        {
+            return;
+        }
+
+        filterTypeByGroupId?.Remove(groupId);
+        defenseModeByGroupId?.Remove(groupId);
+        runtimeByGroupId.Remove(groupId);
+    }
+
     public override void MapComponentTick()
     {
         base.MapComponentTick();
@@ -212,13 +316,15 @@ public class ULS_AutoGroupMapComponent : MapComponent
             return;
         }
 
-        // Optimization: Use SimplePool to avoid allocations
         List<int> allGroupIds = SimplePool<List<int>>.Get();
         allGroupIds.Clear();
         HashSet<int> aliveAutoGroups = SimplePool<HashSet<int>>.Get();
         aliveAutoGroups.Clear();
         List<int> toRemove = null;
         List<int> filterToRemove = null;
+        List<int> invertedToRemove = null;
+        HashSet<int> aliveIndexedGroups = SimplePool<HashSet<int>>.Get();
+        aliveIndexedGroups.Clear();
 
         try
         {
@@ -231,8 +337,10 @@ public class ULS_AutoGroupMapComponent : MapComponent
                     continue;
                 }
 
-                if (!TryGetGroupMarker(groupId, out ULS_AutoGroupMarker marker, out _,
-                        out string error))
+                aliveIndexedGroups.Add(groupId);
+
+                if (!TryInspectAutoGroup(groupId, requireAllMembersAuto: true, out ULS_AutoGroupMarker marker, out _,
+                        out _, out _, out _, out _, out string error))
                 {
                     if (error != null)
                     {
@@ -280,7 +388,7 @@ public class ULS_AutoGroupMapComponent : MapComponent
             {
                 foreach (var kv in filterTypeByGroupId)
                 {
-                    if (!aliveAutoGroups.Contains(kv.Key))
+                    if (!aliveIndexedGroups.Contains(kv.Key))
                     {
                         filterToRemove ??= SimplePool<List<int>>.Get();
                         filterToRemove.Add(kv.Key);
@@ -295,6 +403,26 @@ public class ULS_AutoGroupMapComponent : MapComponent
                     }
                 }
             }
+
+            if (defenseModeByGroupId != null)
+            {
+                foreach (var kv in defenseModeByGroupId)
+                {
+                    if (!aliveIndexedGroups.Contains(kv.Key))
+                    {
+                        invertedToRemove ??= SimplePool<List<int>>.Get();
+                        invertedToRemove.Add(kv.Key);
+                    }
+                }
+
+                if (invertedToRemove != null)
+                {
+                    foreach (var t in invertedToRemove)
+                    {
+                        defenseModeByGroupId.Remove(t);
+                    }
+                }
+            }
         }
         finally
         {
@@ -302,6 +430,9 @@ public class ULS_AutoGroupMapComponent : MapComponent
             SimplePool<List<int>>.Return(allGroupIds);
             aliveAutoGroups.Clear();
             SimplePool<HashSet<int>>.Return(aliveAutoGroups);
+
+            aliveIndexedGroups.Clear();
+            SimplePool<HashSet<int>>.Return(aliveIndexedGroups);
 
             if (toRemove != null)
             {
@@ -314,6 +445,12 @@ public class ULS_AutoGroupMapComponent : MapComponent
                 filterToRemove.Clear();
                 SimplePool<List<int>>.Return(filterToRemove);
             }
+
+            if (invertedToRemove != null)
+            {
+                invertedToRemove.Clear();
+                SimplePool<List<int>>.Return(invertedToRemove);
+            }
         }
 
 
@@ -323,11 +460,17 @@ public class ULS_AutoGroupMapComponent : MapComponent
         }
     }
 
-    private bool TryGetGroupMarker(int groupId, out ULS_AutoGroupMarker marker, out List<IntVec3> groupCells,
-        out string error)
+    // 一趟取出代表控制器并累计收纳态。代表为手动控制器时立即返回。requireAllMembersAuto 时才校验全员标记。
+    private bool TryInspectAutoGroup(int groupId, bool requireAllMembersAuto, out ULS_AutoGroupMarker marker,
+        out List<IntVec3> groupCells, out Building_WallController representative, out IntVec3 representativeCell,
+        out bool groupHasAnyStored, out bool groupHasAnyNotStored, out string error)
     {
         marker = null;
         groupCells = null;
+        representative = null;
+        representativeCell = IntVec3.Invalid;
+        groupHasAnyStored = false;
+        groupHasAnyNotStored = false;
         error = null;
 
         ULS_ControllerGroupMapComponent groupComp = GroupComp;
@@ -342,47 +485,42 @@ public class ULS_AutoGroupMapComponent : MapComponent
             return false;
         }
 
-
-        Building_WallController representative = null;
-        foreach (var t in groupCells)
+        foreach (IntVec3 cell in groupCells)
         {
-            if (ULS_Utility.TryGetControllerAt(map, t, out Building_WallController c))
-            {
-                representative = c;
-                break;
-            }
-        }
-
-        if (representative == null)
-        {
-            return false;
-        }
-
-        marker = representative.GetComp<ULS_AutoGroupMarker>();
-        if (marker == null)
-        {
-            return true;
-        }
-
-
-        foreach (var t in groupCells)
-        {
-            if (!ULS_Utility.TryGetControllerAt(map, t, out Building_WallController c))
+            if (!ULS_Utility.TryGetControllerAt(map, cell, out Building_WallController member))
             {
                 continue;
             }
 
-            if (c.GetComp<ULS_AutoGroupMarker>() == null)
+            if (representative == null)
+            {
+                representative = member;
+                representativeCell = cell;
+                marker = member.GetComp<ULS_AutoGroupMarker>();
+                if (marker == null)
+                {
+                    return true;
+                }
+            }
+            else if (requireAllMembersAuto && member.GetComp<ULS_AutoGroupMarker>() == null)
             {
                 error = "group contains manual controller";
                 return false;
             }
+
+            if (member.HasStored)
+            {
+                groupHasAnyStored = true;
+            }
+            else
+            {
+                groupHasAnyNotStored = true;
+            }
         }
 
-        return true;
+        return representative != null;
     }
 
-    // 切换反转模式后立即触发，使新设置立即生效
     public void ForceProcessAutoGroup(int groupId)
     {
         if (groupId < 1 || map == null)
@@ -391,6 +529,11 @@ public class ULS_AutoGroupMapComponent : MapComponent
         }
 
         int tick = Find.TickManager.TicksGame;
+        if (runtimeByGroupId.TryGetValue(groupId, out AutoGroupRuntime runtime))
+        {
+            runtime.nextToggleAllowedTick = tick;
+        }
+
         TryProcessAutoGroup(groupId, tick, forceProcess: true);
     }
 
@@ -406,7 +549,9 @@ public class ULS_AutoGroupMapComponent : MapComponent
             return;
         }
 
-        if (!TryGetGroupMarker(groupId, out ULS_AutoGroupMarker marker, out List<IntVec3> groupCells, out string error))
+        if (!TryInspectAutoGroup(groupId, requireAllMembersAuto: false, out ULS_AutoGroupMarker marker,
+                out List<IntVec3> groupCells, out Building_WallController controller, out IntVec3 controllerCell,
+                out bool groupHasAnyStored, out bool groupHasAnyNotStored, out string error))
         {
             if (error != null)
             {
@@ -416,36 +561,50 @@ public class ULS_AutoGroupMapComponent : MapComponent
             return;
         }
 
-        if (marker == null)
+        if (marker == null || controller == null)
         {
             return;
         }
 
         CompProperties_ULS_AutoGroupMarker props = marker.Props;
-        int interval = props.checkIntervalTicks;
-        if (interval < 30) interval = 30;
-        runtime.nextCheckTick = tick + interval;
+        UniversalLiftStructureSettings settings = UniversalLiftStructureMod.Settings;
+        int interval = settings != null
+            ? settings.autoGroupCheckIntervalTicks
+            : UniversalLiftStructureSettings.AutoGroupCheckIntervalTicksDefault;
+        interval = Mathf.Clamp(interval,
+            UniversalLiftStructureSettings.AutoGroupCheckIntervalTicksMin,
+            UniversalLiftStructureSettings.AutoGroupCheckIntervalTicksMax);
 
+        runtime.nextCheckTick = tick + interval;
 
         ULS_AutoGroupType filterType = GetOrInitGroupFilterType(groupId, props.autoGroupType);
 
-
-        int membershipHash = ULS_Utility.ComputeMembershipHash(groupCells);
-        if (runtime.scanCells == null || runtime.scanCells.Count == 0 || runtime.membershipHash != membershipHash)
+        if (IsDefenseMode(groupId))
         {
-            runtime.membershipHash = membershipHash;
-            // Replaces BuildScanCells
-            UpdateScanCells(runtime, groupCells, props.maxRadius);
+            TryProcessDefenseGroup(runtime, groupId, tick, interval, props, filterType, groupCells,
+                controllerCell, groupHasAnyNotStored);
+            return;
         }
 
+        TryProcessDoorGroup(runtime, groupId, tick, props, filterType, groupCells, controllerCell);
+    }
+
+    private void TryProcessDefenseGroup(AutoGroupRuntime runtime, int groupId, int tick, int interval,
+        CompProperties_ULS_AutoGroupMarker props, ULS_AutoGroupType filterType, List<IntVec3> groupCells,
+        IntVec3 controllerCell, bool groupHasAnyNotStored)
+    {
+        int membershipRevision = GroupComp.GetMembershipRevision(groupId);
+        if (runtime.scanCells == null || runtime.scanCells.Count == 0 ||
+            runtime.membershipRevision != membershipRevision)
+        {
+            runtime.membershipRevision = membershipRevision;
+            UpdateScanCells(runtime, groupCells, props.maxRadius);
+        }
 
         bool hasTarget = false;
         int cellCount = runtime.scanCells.Count;
         int pawnCount = map.mapPawns.AllPawnsSpawnedCount;
 
-        // Optimization: Heuristic strategy
-        // If pawn count is small relative to scan area, iterate pawns.
-        // Otherwise, iterate scan cells.
         if (pawnCount <= cellCount && runtime.scanCellsSet != null)
         {
             IReadOnlyList<Pawn> pawns = map.mapPawns.AllPawnsSpawned;
@@ -492,91 +651,73 @@ public class ULS_AutoGroupMapComponent : MapComponent
             runtime.lastSeenTick = tick;
         }
 
-
-        Building_WallController controller = null;
-        IntVec3 controllerCell = IntVec3.Invalid;
-        bool groupHasAnyStored = false;
-        bool groupHasAnyNotStored = false;
-        foreach (var t in groupCells)
-        {
-            if (!ULS_Utility.TryGetControllerAt(map, t, out Building_WallController c))
-            {
-                continue;
-            }
-
-            if (controller == null)
-            {
-                controller = c;
-                controllerCell = t;
-            }
-
-            if (c.HasStored)
-            {
-                groupHasAnyStored = true;
-            }
-            else
-            {
-                groupHasAnyNotStored = true;
-            }
-
-            if (groupHasAnyStored && groupHasAnyNotStored)
-            {
-                break;
-            }
-        }
-
-        if (controller == null)
-        {
-            return;
-        }
-
-
-        // 正常模式：检测到目标 Pawn 时降下（让路）
-        // 反转模式：检测到目标 Pawn 时升起（阻挡）
-        bool inverted = GetGroupInvertedMode(groupId);
-        bool closeWanted = inverted ? !hasTarget : hasTarget;
-
+        bool raiseWanted = hasTarget;
         if (runtime.lastSeenTick != int.MinValue)
         {
             bool withinDelay = tick - runtime.lastSeenTick < props.closeDelayTicks;
-            if (inverted)
+            if (withinDelay)
             {
-                // 反转模式：最近检测到目标时保持升起（不降下）
-                if (withinDelay) closeWanted = false;
-            }
-            else
-            {
-                // 正常模式：最近检测到目标时保持降下（让路）
-                if (withinDelay) closeWanted = true;
+                raiseWanted = true;
             }
         }
 
-        if (tick < runtime.nextToggleAllowedTick)
+        if (ULS_AutoGroupPathing.GroupOccupiedLikeDoor(map, groupCells))
+        {
+            raiseWanted = false;
+        }
+
+        ApplyAutoGroupIntent(groupId, controllerCell, closeWanted: !raiseWanted);
+
+        // 降下对齐时 nextCheckTick 用 interval * DefenseIdleIntervalMultiplier
+        bool raisedOrBusy = groupHasAnyNotStored ||
+                            GroupComp?.GetExpectedLiftAction(groupId) == ULS_LiftActionRequest.Raise;
+        runtime.nextCheckTick = tick + (raisedOrBusy ? interval : interval * DefenseIdleIntervalMultiplier);
+    }
+
+    private void TryProcessDoorGroup(AutoGroupRuntime runtime, int groupId, int tick,
+        CompProperties_ULS_AutoGroupMarker props, ULS_AutoGroupType filterType, List<IntVec3> groupCells,
+        IntVec3 controllerCell)
+    {
+        bool occupied = ULS_AutoGroupPathing.GroupOccupiedLikeDoor(map, groupCells);
+        bool traversing = ULS_AutoGroupPathing.DoorModeMatchingPawnKeepsOpen(map, groupCells, filterType);
+        if (occupied || traversing)
+        {
+            runtime.lastSeenTick = tick;
+        }
+
+        bool closeWanted = occupied || traversing;
+        if (runtime.lastSeenTick != int.MinValue)
+        {
+            bool withinDelay = tick - runtime.lastSeenTick < props.closeDelayTicks;
+            if (withinDelay)
+            {
+                closeWanted = true;
+            }
+        }
+
+        ApplyAutoGroupIntent(groupId, controllerCell, closeWanted);
+    }
+
+    // 自动组每拍只写预期，不再自己发升降令。真正发令与升降振荡冷却都在组执行器里
+    private void ApplyAutoGroupIntent(int groupId, IntVec3 controllerCell, bool closeWanted)
+    {
+        ULS_ControllerGroupMapComponent groupComp = GroupComp;
+        if (groupComp == null)
         {
             return;
         }
 
-
         if (closeWanted)
         {
-            if (groupHasAnyNotStored)
-            {
-                controller.AutoLowerGroup(controllerCell);
-                runtime.nextToggleAllowedTick = tick + props.toggleCooldownTicks;
-            }
+            groupComp.SetExpectedLiftAction(groupId, ULS_LiftActionRequest.Lower, controllerCell);
         }
         else
         {
-            if (groupHasAnyStored)
-            {
-                if (controller.AutoRaiseGroup())
-                {
-                    runtime.nextToggleAllowedTick = tick + props.toggleCooldownTicks;
-                }
-            }
+            groupComp.SetExpectedLiftAction(groupId, ULS_LiftActionRequest.Raise, IntVec3.Invalid);
         }
-    }
 
+        groupComp.TryExecuteGroupIntent(groupId);
+    }
 
     private void UpdateScanCells(AutoGroupRuntime runtime, List<IntVec3> groupCells, int maxRadius)
     {

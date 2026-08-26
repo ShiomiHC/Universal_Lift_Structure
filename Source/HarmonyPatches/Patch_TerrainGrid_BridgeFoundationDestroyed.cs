@@ -83,7 +83,7 @@ public static class Patch_TerrainGrid_BridgeFoundationDestroyed
 
     private static Building_WallController FindBridgeController(IntVec3 c, Map map)
     {
-        List<Thing> things = map.thingGrid.ThingsListAt(c);
+        List<Thing> things = map.thingGrid.ThingsListAtFast(c);
         for (int i = 0; i < things.Count; i++)
         {
             if (things[i] is Building_WallController wc && wc.GetComp<Comp_ULS_Bridge>() != null)

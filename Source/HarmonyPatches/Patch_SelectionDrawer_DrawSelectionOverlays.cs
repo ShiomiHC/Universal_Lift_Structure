@@ -1,23 +1,38 @@
-﻿namespace Universal_Lift_Structure;
+namespace Universal_Lift_Structure;
 
 [HarmonyPatch(typeof(SelectionDrawer), nameof(SelectionDrawer.DrawSelectionOverlays))]
 public static class Patch_SelectionDrawer_DrawSelectionOverlays
 {
-    // 复用列表，避免每帧分配内存
     private static readonly List<IntVec3> TmpFillCells = new();
     private static readonly List<Matrix4x4> TmpFillMatrices = new();
 
     private static readonly List<int> TmpGroupIds = new();
-    private static readonly List<IntVec3> TmpFriendlyCells = new();
-    private static readonly List<IntVec3> TmpHostileCells = new();
-    private static readonly List<IntVec3> TmpNeutralCells = new();
 
-    // 缓存扫描范围，减少每帧重复计算
+    private readonly struct OverlaySlice
+    {
+        public readonly ULS_AutoGroupType FilterType;
+        public readonly List<IntVec3> OverlayCells;
+
+        public OverlaySlice(ULS_AutoGroupType filterType, List<IntVec3> overlayCells)
+        {
+            FilterType = filterType;
+            OverlayCells = overlayCells;
+        }
+    }
+
+    private static readonly List<OverlaySlice> TmpSlices = new();
+    private static readonly List<IntVec3> CachedFriendlyCells = new();
+    private static readonly List<IntVec3> CachedHostileCells = new();
+    private static readonly List<IntVec3> CachedNeutralCells = new();
+    private static int cachedStripeFingerprint;
+    private static bool hasStripeCache;
+    private static int scanCacheMapId;
+
     private sealed class ScanCache
     {
-        public int membershipHash; // 组成员哈希，用于检测成员是否变动
-        public int maxRadius; // 扫描半径
-        public List<IntVec3> scanCells; // 计算出的范围单元格
+        public int membershipRevision;
+        public int maxRadius;
+        public List<IntVec3> scanCells;
     }
 
     private static readonly Dictionary<int, ScanCache> ScanCacheByGroupId = new();
@@ -61,7 +76,6 @@ public static class Patch_SelectionDrawer_DrawSelectionOverlays
             return;
         }
 
-        // 绘制控制器填充高亮（用 GetAllControllers() 而非 allBuildingsColonist，复杂度从 O(总建筑数) 降至 O(控制器数)）
         if (showFill)
         {
             HashSet<Building_WallController> allControllers = groupComp.GetAllControllers();
@@ -128,9 +142,15 @@ public static class Patch_SelectionDrawer_DrawSelectionOverlays
             return;
         }
 
-        TmpFriendlyCells.Clear();
-        TmpHostileCells.Clear();
-        TmpNeutralCells.Clear();
+        if (scanCacheMapId != map.uniqueID)
+        {
+            ScanCacheByGroupId.Clear();
+            hasStripeCache = false;
+            scanCacheMapId = map.uniqueID;
+        }
+
+        TmpSlices.Clear();
+        int fingerprint = Mix(17, map.uniqueID);
 
         foreach (var groupId in TmpGroupIds)
         {
@@ -170,55 +190,96 @@ public static class Patch_SelectionDrawer_DrawSelectionOverlays
             CompProperties_ULS_AutoGroupMarker props = marker.Props;
             int maxRadius = props.maxRadius;
             ULS_AutoGroupType filterType = autoGroupComp.GetOrInitGroupFilterType(groupId, props.autoGroupType);
+            bool defense = autoGroupComp.IsDefenseMode(groupId);
 
 
-            int membershipHash = ULS_Utility.ComputeMembershipHash(groupCells);
+            int membershipRevision = groupComp.GetMembershipRevision(groupId);
             if (!ScanCacheByGroupId.TryGetValue(groupId, out ScanCache cache) || cache == null)
             {
                 cache = new ScanCache();
                 ScanCacheByGroupId[groupId] = cache;
             }
 
-            if (cache.scanCells == null || cache.scanCells.Count == 0 || cache.membershipHash != membershipHash ||
-                cache.maxRadius != maxRadius)
+            if (defense && (cache.scanCells == null || cache.scanCells.Count == 0 ||
+                cache.membershipRevision != membershipRevision ||
+                cache.maxRadius != maxRadius))
             {
-                cache.membershipHash = membershipHash;
+                cache.membershipRevision = membershipRevision;
                 cache.maxRadius = maxRadius;
                 cache.scanCells = BuildScanCells(map, groupCells, maxRadius);
             }
 
-            if (cache.scanCells is not { Count: > 0 })
+            List<IntVec3> overlayCells = defense ? cache.scanCells : groupCells;
+            if (overlayCells is not { Count: > 0 })
             {
                 continue;
             }
 
-            var targetList = filterType switch
+            TmpSlices.Add(new OverlaySlice(filterType, overlayCells));
+            fingerprint = Mix(fingerprint, groupId);
+            fingerprint = Mix(fingerprint, membershipRevision);
+            fingerprint = Mix(fingerprint, maxRadius);
+            fingerprint = Mix(fingerprint, (int)filterType);
+            fingerprint = Mix(fingerprint, defense ? 1 : 0);
+        }
+
+        if (!hasStripeCache || fingerprint != cachedStripeFingerprint)
+        {
+            CachedFriendlyCells.Clear();
+            CachedHostileCells.Clear();
+            CachedNeutralCells.Clear();
+            for (int i = 0; i < TmpSlices.Count; i++)
             {
-                ULS_AutoGroupType.Friendly => TmpFriendlyCells,
-                ULS_AutoGroupType.Hostile => TmpHostileCells,
-                ULS_AutoGroupType.Neutral => TmpNeutralCells,
-                _ => null
-            };
-            targetList?.AddRange(cache.scanCells);
+                OverlaySlice slice = TmpSlices[i];
+                List<IntVec3> targetList = slice.FilterType switch
+                {
+                    ULS_AutoGroupType.Friendly => CachedFriendlyCells,
+                    ULS_AutoGroupType.Hostile => CachedHostileCells,
+                    ULS_AutoGroupType.Neutral => CachedNeutralCells,
+                    _ => null
+                };
+                targetList?.AddRange(slice.OverlayCells);
+            }
+
+            cachedStripeFingerprint = fingerprint;
+            hasStripeCache = true;
         }
 
-
-        if (TmpFriendlyCells.Count > 0)
+        if (CachedFriendlyCells.Count > 0)
         {
-            GenDraw.DrawDiagonalStripes(TmpFriendlyCells, new Color(0.25f, 1.00f, 0.25f, 0.22f), altOffset: 0.0020f);
+            GenDraw.DrawDiagonalStripes(CachedFriendlyCells, new Color(0.25f, 1.00f, 0.25f, 0.22f), altOffset: 0.0020f);
         }
 
-        if (TmpNeutralCells.Count > 0)
+        if (CachedNeutralCells.Count > 0)
         {
-            GenDraw.DrawDiagonalStripes(TmpNeutralCells, new Color(1.00f, 0.95f, 0.25f, 0.22f), altOffset: 0.0023f);
+            GenDraw.DrawDiagonalStripes(CachedNeutralCells, new Color(1.00f, 0.95f, 0.25f, 0.22f), altOffset: 0.0023f);
         }
 
-        if (TmpHostileCells.Count > 0)
+        if (CachedHostileCells.Count > 0)
         {
-            GenDraw.DrawDiagonalStripes(TmpHostileCells, new Color(1.00f, 0.25f, 0.25f, 0.22f), altOffset: 0.0026f);
+            GenDraw.DrawDiagonalStripes(CachedHostileCells, new Color(1.00f, 0.25f, 0.25f, 0.22f), altOffset: 0.0026f);
         }
     }
 
+
+    public static void ClearStaticCaches()
+    {
+        ScanCacheByGroupId.Clear();
+        TmpSlices.Clear();
+        CachedFriendlyCells.Clear();
+        CachedHostileCells.Clear();
+        CachedNeutralCells.Clear();
+        hasStripeCache = false;
+        scanCacheMapId = 0;
+    }
+
+    private static int Mix(int hash, int value)
+    {
+        unchecked
+        {
+            return hash * 31 + value;
+        }
+    }
 
     private static List<IntVec3> BuildScanCells(Map map, List<IntVec3> groupCells, int maxRadius)
     {

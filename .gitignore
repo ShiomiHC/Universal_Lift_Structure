@@ -10,6 +10,7 @@
 
 # 放行目录内部的再排除
 Source/TR/
+Source/ULSTestRunner/
 **/obj/
 **/bin/
 Universal Lift Structure/1.6/Assemblies/*.dll

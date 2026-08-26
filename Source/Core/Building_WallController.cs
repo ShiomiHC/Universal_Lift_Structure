@@ -1,6 +1,7 @@
+using System.Text;
+
 namespace Universal_Lift_Structure;
 
-// Manual/Console 模式下跟踪用户期望的升降动作，与 Designation 系统配合
 public enum ULS_LiftActionRequest
 {
     None,
@@ -8,7 +9,7 @@ public enum ULS_LiftActionRequest
     Lower
 }
 
-public partial class Building_WallController : Building, IThingHolder
+public partial class Building_WallController : Building, IThingHolder, IPathFindCostProvider
 {
     private ThingOwner<Thing> innerContainer;
 
@@ -25,51 +26,105 @@ public partial class Building_WallController : Building, IThingHolder
     // PreSwapMap 时记录绝对位置，PostSwapMap 用于计算刚体变换（旋转 + 平移）
     private IntVec3 preSwapPosition = IntVec3.Invalid;
 
-    // Manual/Console 模式下的 Designation 系统状态
-    private bool liftActionPending;
-    private bool liftActionIsRaise; // true = 升起，false = 降下
-    private IntVec3 liftActionStartCell = IntVec3.Invalid; // 仅降下操作使用
+    // 读档迁移用；运行期真相源见 ULS_ControllerGroupMapComponent 组预期字典。未编组窗口才走成员字段
+    private IntVec3 liftActionStartCell = IntVec3.Invalid;
     private ULS_LiftActionRequest wantedLiftAction = ULS_LiftActionRequest.None;
 
-    // 在 SpawnSetup 时初始化，避免频繁 GetComponent
     private ULS_LiftRequestMapComponent cachedLiftRequestComp;
     private ULS_ControllerGroupMapComponent cachedGroupComp;
 
-    public bool LiftActionPending => liftActionPending;
-    public ULS_LiftActionRequest WantedLiftAction => wantedLiftAction;
+    private ULS_ControllerGroupMapComponent GroupComp
+    {
+        get
+        {
+            cachedGroupComp ??= Map?.GetComponent<ULS_ControllerGroupMapComponent>();
+            return cachedGroupComp;
+        }
+    }
 
-    // Manual 模式下小人执行 JobDriver_FlickWallController 完成后回调
+    private bool HasGroupIntentSource => controllerGroupId >= 1 && GroupComp != null;
+
+    // 本组预期非 None 且尚未对齐。对齐后指定与队列自行消失
+    public bool LiftActionPending
+    {
+        get
+        {
+            if (!HasGroupIntentSource)
+            {
+                return wantedLiftAction != ULS_LiftActionRequest.None;
+            }
+
+            ULS_ControllerGroupMapComponent groupComp = GroupComp;
+            return groupComp.GetExpectedLiftAction(controllerGroupId) != ULS_LiftActionRequest.None &&
+                   !groupComp.IsGroupAligned(controllerGroupId);
+        }
+    }
+
+    public ULS_LiftActionRequest WantedLiftAction =>
+        HasGroupIntentSource ? GroupComp.GetExpectedLiftAction(controllerGroupId) : wantedLiftAction;
+
+    private IntVec3 EffectiveLowerStartCell
+    {
+        get
+        {
+            if (HasGroupIntentSource)
+            {
+                IntVec3 groupStartCell = GroupComp.GetLowerStartCell(controllerGroupId);
+                if (groupStartCell.IsValid)
+                {
+                    return groupStartCell;
+                }
+            }
+
+            return liftActionStartCell.IsValid ? liftActionStartCell : Position;
+        }
+    }
+
+    // Notify_FlickedBy：不清组预期，占用消失后由执行器补升
     public void Notify_FlickedBy(Pawn pawn)
     {
-        if (!liftActionPending)
+        ULS_LiftActionRequest action = WantedLiftAction;
+        if (action == ULS_LiftActionRequest.None)
         {
             return;
         }
 
-        if (liftActionIsRaise)
+        if (action == ULS_LiftActionRequest.Raise)
         {
             TryRaiseGroup(showMessage: true);
         }
         else
         {
-            TryLowerGroup(liftActionStartCell, showMessage: true);
+            TryLowerGroup(EffectiveLowerStartCell, showMessage: true);
         }
 
-        liftActionPending = false;
-        liftActionStartCell = IntVec3.Invalid;
+        if (HasGroupIntentSource)
+        {
+            GroupComp.NotifyGroupIntentIssuedExternally(controllerGroupId);
+        }
+        else
+        {
+            liftActionStartCell = IntVec3.Invalid;
+            wantedLiftAction = ULS_LiftActionRequest.None;
+        }
 
-        wantedLiftAction = ULS_LiftActionRequest.None;
         UpdateLiftDesignation();
     }
 
-    // 绕过 wantedLiftAction 状态机直接设置待处理动作，由外部系统（如 Patch）调用
+    // 旁路：不走 UpdateLiftDesignation，直接写预期与 Designation
+    // 反直觉：Console 模式下会留下「有 Designation、无队列项」的状态
     public void QueueLiftAction(bool isRaise, IntVec3 lowerStartCell)
     {
-        liftActionPending = true;
-        liftActionIsRaise = isRaise;
-        liftActionStartCell = lowerStartCell;
-
-        wantedLiftAction = isRaise ? ULS_LiftActionRequest.Raise : ULS_LiftActionRequest.Lower;
+        ULS_LiftActionRequest action = isRaise ? ULS_LiftActionRequest.Raise : ULS_LiftActionRequest.Lower;
+        if (HasGroupIntentSource)
+        {
+            GroupComp.SetExpectedLiftAction(controllerGroupId, action, lowerStartCell);
+        }
+        else
+        {
+            liftActionStartCell = lowerStartCell;
+            wantedLiftAction = action;
+        }
 
         if (Map.designationManager.DesignationOn(this, ULS_DesignationDefOf.ULS_FlickLiftStructure) == null)
         {
@@ -77,113 +132,122 @@ public partial class Building_WallController : Building, IThingHolder
         }
     }
 
-    // 根据当前控制模式和期望状态同步 Designation 与队列（参考 FlickUtility.UpdateFlickDesignation）
-    // Remote：不使用 Designation；Manual：本地设置 liftActionPending；Console：同步到全局队列
+    // 按当前控制模式把组预期派生成 Designation 与队列。指定只落在组代表身上
     public void UpdateLiftDesignation()
     {
         if (Map == null) return;
 
         UniversalLiftStructureSettings settings = UniversalLiftStructureMod.Settings;
         LiftControlMode controlMode = settings?.liftControlMode ?? LiftControlMode.Remote;
-        Designation des = Map.designationManager.DesignationOn(this, ULS_DesignationDefOf.ULS_FlickLiftStructure);
 
-        if (controlMode == LiftControlMode.Remote)
+        if (!HasGroupIntentSource)
         {
-            wantedLiftAction = ULS_LiftActionRequest.None;
-
-            // 清除从其他模式切换时可能残留的 Designation
-            if (des != null)
-            {
-                des.Delete();
-            }
-
+            SyncSelfDesignation(controlMode != LiftControlMode.Remote &&
+                                wantedLiftAction != ULS_LiftActionRequest.None);
             return;
         }
 
-        bool needsDesignation = false;
-        switch (wantedLiftAction)
+        ULS_ControllerGroupMapComponent groupComp = GroupComp;
+
+        // 远程点下去就是立刻执行，没有人工环节。组预期留着供补升，只把指定收掉
+        if (controlMode == LiftControlMode.Remote)
         {
-            case ULS_LiftActionRequest.Raise:
-            case ULS_LiftActionRequest.Lower:
-                needsDesignation = true;
-                break;
-            case ULS_LiftActionRequest.None:
-                break;
+            groupComp.SyncGroupIntentDesignation(controllerGroupId, needsDesignation: false);
+            return;
         }
 
-        if (controlMode == LiftControlMode.Manual)
+        bool needsDesignation = LiftActionPending;
+
+        if (controlMode == LiftControlMode.Console)
         {
-            liftActionPending = needsDesignation;
-            if (needsDesignation)
+            ULS_LiftRequestMapComponent mapComp = cachedLiftRequestComp;
+            if (mapComp == null)
             {
-                liftActionIsRaise = (wantedLiftAction == ULS_LiftActionRequest.Raise);
-                liftActionStartCell = (wantedLiftAction == ULS_LiftActionRequest.Lower)
-                    ? Position
-                    : IntVec3.Invalid;
+                needsDesignation = false;
             }
             else
             {
-                liftActionStartCell = IntVec3.Invalid;
-            }
-        }
-        else if (controlMode == LiftControlMode.Console)
-        {
-            var mapComp = cachedLiftRequestComp;
-            if (mapComp != null)
-            {
                 if (needsDesignation)
                 {
-                    ULS_LiftRequestType requestType = (wantedLiftAction == ULS_LiftActionRequest.Raise)
+                    ULS_LiftActionRequest expected = groupComp.GetExpectedLiftAction(controllerGroupId);
+                    ULS_LiftRequestType requestType = expected == ULS_LiftActionRequest.Raise
                         ? ULS_LiftRequestType.RaiseGroup
                         : ULS_LiftRequestType.LowerGroup;
-                    IntVec3 startCell = (wantedLiftAction == ULS_LiftActionRequest.Lower)
-                        ? Position
+                    IntVec3 startCell = expected == ULS_LiftActionRequest.Lower
+                        ? groupComp.GetLowerStartCell(controllerGroupId)
                         : IntVec3.Invalid;
-                    mapComp.EnqueueRequest(new ULS_LiftRequest(requestType, this, startCell));
+                    mapComp.EnqueueRequest(new ULS_LiftRequest(requestType, this, startCell, controllerGroupId));
                 }
                 else
                 {
-                    mapComp.RemoveRequestsForController(this);
+                    mapComp.RemoveRequestsForGroup(controllerGroupId);
                 }
+
+                // Console 模式下 Designation 的存在完全由全局队列决定
+                needsDesignation = mapComp.HasRequestForGroup(controllerGroupId);
             }
         }
 
-        // Console 模式下 Designation 的存在完全由全局队列决定
-        if (controlMode == LiftControlMode.Console)
-        {
-            var mapComp = cachedLiftRequestComp;
-            needsDesignation = (mapComp != null && mapComp.HasRequestForController(this));
-        }
+        groupComp.SyncGroupIntentDesignation(controllerGroupId, needsDesignation);
+    }
 
-        if (needsDesignation && des == null)
+    private void SyncSelfDesignation(bool needsDesignation)
+    {
+        Designation designation = Map.designationManager.DesignationOn(this,
+            ULS_DesignationDefOf.ULS_FlickLiftStructure);
+        if (needsDesignation && designation == null)
         {
             Map.designationManager.AddDesignation(new Designation(this, ULS_DesignationDefOf.ULS_FlickLiftStructure));
         }
-        else if (!needsDesignation && des != null)
+        else if (!needsDesignation && designation != null)
         {
-            des.Delete();
+            designation.Delete();
         }
     }
 
     public void SetWantedLiftAction(ULS_LiftActionRequest action, IntVec3 lowerStartCell)
     {
-        wantedLiftAction = action;
-
-        if (action == ULS_LiftActionRequest.Lower)
+        if (HasGroupIntentSource)
         {
-            liftActionStartCell = lowerStartCell;
+            wantedLiftAction = ULS_LiftActionRequest.None;
+            GroupComp.SetExpectedLiftAction(controllerGroupId, action, lowerStartCell);
+        }
+        else
+        {
+            wantedLiftAction = action;
+            if (action == ULS_LiftActionRequest.Lower)
+            {
+                liftActionStartCell = lowerStartCell;
+            }
         }
 
         UpdateLiftDesignation();
     }
 
 
-    // Console 模式下也用此方法标记请求已处理完成
     public void CancelLiftAction()
     {
+        if (HasGroupIntentSource)
+        {
+            GroupComp.SetExpectedLiftAction(controllerGroupId, ULS_LiftActionRequest.None, IntVec3.Invalid);
+        }
+
         wantedLiftAction = ULS_LiftActionRequest.None;
+        liftActionStartCell = IntVec3.Invalid;
         UpdateLiftDesignation();
         RefreshGizmoCache();
+    }
+
+
+    // 只给加载期迁移：把旧档写在成员上的意图折进组字典后清空
+    internal ULS_LiftActionRequest LegacyWantedLiftAction => wantedLiftAction;
+
+    internal IntVec3 LegacyLiftActionStartCell => liftActionStartCell;
+
+    internal void ClearLegacyLiftIntentFields()
+    {
+        wantedLiftAction = ULS_LiftActionRequest.None;
+        liftActionStartCell = IntVec3.Invalid;
     }
 
 
@@ -232,6 +296,58 @@ public partial class Building_WallController : Building, IThingHolder
     internal float StoredThingMarketValueIgnoreHp => storedThingMarketValueIgnoreHp;
 
 
+    public override string GetInspectString()
+    {
+        StringBuilder sb = new StringBuilder();
+        string baseText = base.GetInspectString();
+        if (!baseText.NullOrEmpty())
+        {
+            sb.Append(baseText);
+        }
+
+        if (controllerGroupId >= 1)
+        {
+            AppendInspectLine(sb, "ULS_Inspect_GroupId".Translate(controllerGroupId));
+        }
+
+        Thing stored = StoredThing;
+        if (stored != null)
+        {
+            AppendInspectLine(sb, "ULS_Inspect_Stored".Translate(stored.LabelCap));
+        }
+
+        if (TryGetLiftProgress01(out float progress01, out bool isRaising))
+        {
+            string key = isRaising ? "ULS_Inspect_Raising" : "ULS_Inspect_Lowering";
+            AppendInspectLine(sb, key.Translate(progress01.ToStringPercent()));
+        }
+
+        return sb.ToString();
+    }
+
+
+    protected override void ReceiveCompSignal(string signal)
+    {
+        base.ReceiveCompSignal(signal);
+        if (signal == CompPowerTrader.PowerTurnedOnSignal ||
+            signal == CompPowerTrader.PowerTurnedOffSignal)
+        {
+            InvalidateGroupGizmoCaches();
+        }
+    }
+
+
+    private static void AppendInspectLine(StringBuilder sb, TaggedString line)
+    {
+        if (sb.Length > 0)
+        {
+            sb.AppendLine();
+        }
+
+        sb.Append(line);
+    }
+
+
     public override void PostMake()
     {
         base.PostMake();
@@ -243,7 +359,6 @@ public partial class Building_WallController : Building, IThingHolder
     {
         base.SpawnSetup(map, respawningAfterLoad);
 
-        // 避免频繁 GetComponent
         if (map != null)
         {
             cachedLiftRequestComp = map.GetComponent<ULS_LiftRequestMapComponent>();
@@ -303,10 +418,14 @@ public partial class Building_WallController : Building, IThingHolder
 
                 groupComp.RegisterOrUpdateController(this);
 
-                // 如果是自动组控制器，标记自动组需要重新扫描
                 if (ULS_AutoGroupUtility.IsAutoController(this))
                 {
                     map.GetComponent<ULS_AutoGroupMapComponent>()?.NotifyAutoGroupsDirty();
+                }
+
+                if (!respawningAfterLoad)
+                {
+                    map.GetComponent<ULS_MultiCellGroupMapComponent>()?.TryRejoinController(this);
                 }
             }
         }
@@ -316,17 +435,17 @@ public partial class Building_WallController : Building, IThingHolder
             EnsureLiftBlocker();
             ApplyActivePowerInternal(active: true);
             cachedGroupComp?.RegisterAnimatingController(this);
+            StartLiftSound(playStart: false);
         }
 
-        // 初始化 Gizmo 缓存
-        // 修复：存档加载时延迟刷新，避免在地图未完全初始化时（例如控制台尚未加载）产生错误缓存
+        // 反直觉：加载期只 InvalidateGizmoCache；意图对账推迟到 FinalizeInit
         if (respawningAfterLoad)
         {
-            InvalidateGizmoCache(); // 仅标记失效，等玩家选中时再刷新
+            InvalidateGizmoCache();
         }
         else
         {
-            RefreshGizmoCache(); // 新建时立即刷新
+            RefreshGizmoCache();
         }
     }
 
@@ -336,10 +455,10 @@ public partial class Building_WallController : Building, IThingHolder
 
         if (InLiftProcess && cachedGroupComp != null)
         {
+            StopLiftSound(playStop: false);
             cachedGroupComp.DeregisterAnimatingController(this);
         }
 
-        // 在建筑被移出旧地图之前记录绝对位置，PostSwapMap 用于计算刚体旋转变换
         preSwapPosition = Position;
     }
 
@@ -352,8 +471,7 @@ public partial class Building_WallController : Building, IThingHolder
 
         if (HasStored && preSwapPosition.IsValid)
         {
-            // 对于非可旋转建筑（如控制器本身），自身Rotation无法反映飞船的旋转情况。
-            // 真实旋转增量即为飞船着陆时的 Rotation（相对于其内部北向原图偏移）。
+            // 反直觉：控制器自身 Rotation 反映不出飞船旋转，增量只能取飞船着陆时的 Rotation
             int deltaRotInt = Find.CurrentGravship?.Rotation.AsInt ?? 0;
             Rot4 deltaRot = new Rot4(deltaRotInt);
             bool hasRotation = deltaRotInt != 0;
@@ -378,7 +496,6 @@ public partial class Building_WallController : Building, IThingHolder
 
                     if (hasRotation && storedLinkMaskValues != null && i < storedLinkMaskValues.Count)
                     {
-                        // 循环左移 deltaRotInt 位（在 4 位掩码内）
                         int mask = storedLinkMaskValues[i];
                         mask = ((mask << deltaRotInt) | (mask >> (4 - deltaRotInt))) & 0xF;
                         storedLinkMaskValues[i] = (byte)mask;
@@ -402,11 +519,12 @@ public partial class Building_WallController : Building, IThingHolder
             EnsureLiftBlocker();
             ApplyActivePowerInternal(active: true);
             cachedGroupComp.RegisterAnimatingController(this);
+            StartLiftSound(playStart: false);
         }
 
         if (HasStored)
         {
-            // 推迟到新地图首次 Tick 执行，确保所有组员格同时已在这个瞬间完成落位 (飞船引擎生成时序避让)
+            // 必须推迟到新地图首次 Tick：此刻组员格尚未全部落位
             var multiCellComp = Map?.GetComponent<ULS_MultiCellGroupMapComponent>();
             if (multiCellComp != null)
             {
@@ -420,7 +538,7 @@ public partial class Building_WallController : Building, IThingHolder
         Map map = Map;
         Thing stored = StoredThing;
         if (map == null || stored == null || stored.def == null || stored.def.size == IntVec2.One)
-            return; // 单格建筑无需重建
+            return;
 
         ULS_MultiCellGroupMapComponent multiCellComp =
             map.GetComponent<ULS_MultiCellGroupMapComponent>();
@@ -428,7 +546,6 @@ public partial class Building_WallController : Building, IThingHolder
 
         if (multiCellComp.HasGroup(Position)) return;
 
-        // storedRotation 已在 PostSwapMap 中正确叠加了 delta 旋转
         CellRect footprint = GenAdj.OccupiedRect(Position, storedRotation, stored.def.size);
 
         List<IntVec3> memberCells = new List<IntVec3>();
@@ -438,20 +555,20 @@ public partial class Building_WallController : Building, IThingHolder
         {
             if (!ULS_Utility.TryGetControllerAt(map, cell, out var controller))
             {
-                return; // 某格缺少控制器，放弃重建
+                return;
             }
 
-            // ULS_MultiCellGroupRecord 设计上，memberControllers 不包含主控(自己)
+            // ULS_MultiCellGroupRecord 设计上 memberCells 不含主控格
             if (cell != Position)
             {
                 memberCells.Add(cell);
             }
-            memberControllers.Add(controller); // 给所有人派发时需要包含主控
+            memberControllers.Add(controller);
         }
 
         multiCellComp.TryAddGroup(new ULS_MultiCellGroupRecord(Position, Position, memberCells));
 
-        // Bug 修复：Print() 属于静态网格批渲染，不主动触发脏标则飞船传输后成员格会保持旧贴图
+        // 必须主动标脏，否则成员格保持旧贴图
         foreach (var c in memberControllers)
         {
             c.MultiCellGroupRootCell = Position;
@@ -478,10 +595,22 @@ public partial class Building_WallController : Building, IThingHolder
         Scribe_Values.Look(ref liftBlockerCell, "liftBlockerCell", IntVec3.Invalid);
         Scribe_Values.Look(ref liftFinalizeOnComplete, "liftFinalizeOnComplete", defaultValue: false);
 
-        Scribe_Values.Look(ref liftActionPending, "liftActionPending");
-        Scribe_Values.Look(ref liftActionIsRaise, "liftActionIsRaise");
         Scribe_Values.Look(ref liftActionStartCell, "liftActionStartCell", IntVec3.Invalid);
         Scribe_Values.Look(ref wantedLiftAction, "wantedLiftAction");
+
+        if (Scribe.mode == LoadSaveMode.LoadingVars)
+        {
+            bool pending = false;
+            bool isRaise = false;
+            Scribe_Values.Look(ref pending, "liftActionPending", false);
+            Scribe_Values.Look(ref isRaise, "liftActionIsRaise", false);
+            if (wantedLiftAction == ULS_LiftActionRequest.None && pending)
+            {
+                wantedLiftAction = isRaise
+                    ? ULS_LiftActionRequest.Raise
+                    : ULS_LiftActionRequest.Lower;
+            }
+        }
 
         if (Scribe.mode == LoadSaveMode.PostLoadInit)
         {
@@ -501,7 +630,6 @@ public partial class Building_WallController : Building, IThingHolder
             storedLinkMaskCells ??= new List<IntVec3>();
             storedLinkMaskValues ??= new List<byte>();
 
-            // 验证 LinkMask 数据一致性：单元格和值必须一一对应
             if (storedLinkMaskCells.Count != storedLinkMaskValues.Count)
             {
                 storedLinkMaskCells.Clear();
@@ -536,8 +664,7 @@ public partial class Building_WallController : Building, IThingHolder
         storedLinkMaskValues?.Clear();
     }
 
-    // 必须在建筑从地图移除前调用，缓存 Linked 图形连接状态以便升起时恢复
-    // 比特掩码：bit0=北, bit1=东, bit2=南, bit3=西
+    // 降下前缓存 Linked 连接；比特掩码 bit0=北 bit1=东 bit2=南 bit3=西
     private void CacheStoredLinkMaskForBuilding(Building building, Map map)
     {
         if (building == null || map == null)
@@ -571,8 +698,8 @@ public partial class Building_WallController : Building, IThingHolder
 
         foreach (IntVec3 cell in building.OccupiedRect())
         {
-            int mask = 0; // 连接掩码
-            int bit = 1; // 当前方向的比特位
+            int mask = 0;
+            int bit = 1;
 
             for (int i = 0; i < 4; i++)
             {
@@ -587,7 +714,7 @@ public partial class Building_WallController : Building, IThingHolder
                 }
                 else
                 {
-                    // Odyssey DLC：检查子结构兼容性
+                    // 镜像 vanilla：子结构不一致则不连接，空分支有意为之，勿删
                     if (ModsConfig.OdysseyActive &&
                         ((map.terrainGrid.FoundationAt(neighbor)?.IsSubstructure ?? false) !=
                          (map.terrainGrid.FoundationAt(parentPos)?.IsSubstructure ?? false)))
@@ -608,6 +735,46 @@ public partial class Building_WallController : Building, IThingHolder
     }
 
 
+    public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
+    {
+        Map map = Map;
+        int groupId = controllerGroupId;
+        ULS_ControllerGroupMapComponent groupComp = cachedGroupComp;
+
+        // 飞船带走（WillReplace）不得改组预期、不得迁指定：实例会在新图 SpawnSetup 重新登记
+        bool leavingForGood = mode != DestroyMode.WillReplace;
+        if (leavingForGood && map != null)
+        {
+            map.designationManager.DesignationOn(this, ULS_DesignationDefOf.ULS_FlickLiftStructure)?.Delete();
+            groupComp?.SyncGroupIntentDesignation(groupId, LiftActionPending, excluded: this);
+        }
+
+        groupComp?.DeregisterController(this);
+
+        // 同组尚有成员：队列改指向新代表
+        bool groupStillOnMap = groupComp != null && groupComp.TryGetGroupControllerCells(groupId, out _);
+        if (groupStillOnMap)
+        {
+            cachedLiftRequestComp?.RepointGroupRequests(groupId, groupComp.GetIntentRepresentative(groupId));
+        }
+        else
+        {
+            cachedLiftRequestComp?.RemoveRequestsForGroup(groupId);
+            if (leavingForGood)
+            {
+                groupComp?.DiscardGroupIntent(groupId);
+            }
+        }
+
+        if (map != null && ULS_AutoGroupUtility.IsAutoController(this))
+        {
+            map.GetComponent<ULS_AutoGroupMapComponent>()?.NotifyAutoGroupsDirty();
+        }
+
+        base.DeSpawn(mode);
+    }
+
+
     public override void Destroy(DestroyMode mode = DestroyMode.Vanish)
     {
         ClearLiftProcessAndRemoveBlocker();
@@ -615,29 +782,23 @@ public partial class Building_WallController : Building, IThingHolder
         // 必须在 base.Destroy 前记录，调用后无法访问 Map
         Map map = Map;
 
-        if (map != null)
-        {
-            var liftReqComp = cachedLiftRequestComp;
-            liftReqComp?.RemoveRequestsForController(this);
-        }
-
-        if (map != null)
-        {
-            cachedGroupComp?.DeregisterController(this);
-
-            // 如果是自动组控制器，通知自动组系统重新扫描
-            if (ULS_AutoGroupUtility.IsAutoController(this))
-            {
-                map.GetComponent<ULS_AutoGroupMapComponent>()?.NotifyAutoGroupsDirty();
-            }
-        }
-
         if (map != null && MultiCellGroupRootCell.IsValid)
         {
             ULS_MultiCellGroupMapComponent multiCellComp = map.GetComponent<ULS_MultiCellGroupMapComponent>();
             if (multiCellComp != null)
             {
-                multiCellComp.DestroyAndRemoveGroup(MultiCellGroupRootCell);
+                bool isRealDestroy = mode is DestroyMode.KillFinalize
+                    or DestroyMode.Deconstruct
+                    or DestroyMode.FailConstruction;
+                if (isRealDestroy)
+                {
+                    ApplyStoredSupportLoss(map);
+                }
+                else
+                {
+                    multiCellComp.RemoveDestroyedMemberCell(this);
+                }
+
                 base.Destroy(mode);
                 return;
             }
@@ -660,5 +821,15 @@ public partial class Building_WallController : Building, IThingHolder
         {
             ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, innerContainer);
         }
+    }
+
+    public ushort PathFindCostFor(Pawn pawn)
+    {
+        return ULS_AutoGroupPathing.PathFindCostFor(this, pawn);
+    }
+
+    public CellRect GetOccupiedRect()
+    {
+        return this.OccupiedRect();
     }
 }

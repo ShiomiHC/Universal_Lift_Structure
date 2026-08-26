@@ -116,6 +116,10 @@
 
     <ULS_Settings_LiftDurationHpSet>Lift Duration Multiplier (HP-based): {0}</ULS_Settings_LiftDurationHpSet>
     <ULS_Settings_LiftDurationMassSet>Lift Duration Multiplier (Mass-based): {0}</ULS_Settings_LiftDurationMassSet>
+    <ULS_Settings_AutoGroupCheckInterval>Auto-group check interval (ticks): {0}</ULS_Settings_AutoGroupCheckInterval>
+    <ULS_Settings_AutoGroupCheckInterval_Desc>Shorter interval responds faster and scans more often</ULS_Settings_AutoGroupCheckInterval_Desc>
+    <ULS_Settings_AutoGroupPassThroughPercent>Door-mode pass-through openness: {0}%</ULS_Settings_AutoGroupPassThroughPercent>
+    <ULS_Settings_AutoGroupPassThroughPercent_Desc>During a lift, the passage is walkable once openness reaches this percent. 100% means fully stored</ULS_Settings_AutoGroupPassThroughPercent_Desc>
 
     <!-- [Settings: Filter and Blacklist] -->
     <ULS_Settings_DefNameBlacklist>Whitelist</ULS_Settings_DefNameBlacklist>
@@ -133,6 +137,7 @@
     <ULS_Settings_OverlayDisplay_ShowAutoGroupDetectionProjection>Show auto controller detection
         area projection</ULS_Settings_OverlayDisplay_ShowAutoGroupDetectionProjection>
     <ULS_Settings_OverlayDisplay_HideControllerWhenStored>Hide controller when lowered</ULS_Settings_OverlayDisplay_HideControllerWhenStored>
+    <ULS_Settings_MuteLiftSound>Mute lift sounds</ULS_Settings_MuteLiftSound>
 
     <!-- [Dialog: Group Settings] -->
     <ULS_GroupSetIdWithValue>Group Settings: {0}</ULS_GroupSetIdWithValue>
@@ -141,18 +146,21 @@
     <ULS_GroupSetId_Accept>Confirm</ULS_GroupSetId_Accept>
 
     <!-- [Panel/Inspector Display] -->
+    <ULS_Inspect_GroupId>Group {0}</ULS_Inspect_GroupId>
+    <ULS_Inspect_Stored>Stored: {0}</ULS_Inspect_Stored>
+    <ULS_Inspect_Raising>Raising: {0}</ULS_Inspect_Raising>
+    <ULS_Inspect_Lowering>Lowering: {0}</ULS_Inspect_Lowering>
+
     <ULS_AutoGroup_FilterWithValue>Allowed Targets: {0}</ULS_AutoGroup_FilterWithValue>
     <ULS_AutoGroup_Filter_Mixed>Mixed</ULS_AutoGroup_Filter_Mixed>
     <ULS_AutoGroup_Filter_Friendly>Friendly</ULS_AutoGroup_Filter_Friendly>
     <ULS_AutoGroup_Filter_Hostile>Hostile</ULS_AutoGroup_Filter_Hostile>
     <ULS_AutoGroup_Filter_Neutral>Neutral</ULS_AutoGroup_Filter_Neutral>
 
-    <!-- [Auto Controller: Inverted Mode] -->
-    <ULS_AutoGroup_InvertedWithValue>Inverted lift Mode: {0}</ULS_AutoGroup_InvertedWithValue>
-    <ULS_AutoGroup_InvertedDesc>Toggle lift mode for auto controller\nNormal mode: Lower when target
-        detected\nInverted mode: Raise when target detected</ULS_AutoGroup_InvertedDesc>
-    <ULS_AutoGroup_Inverted_On>Enabled</ULS_AutoGroup_Inverted_On>
-    <ULS_AutoGroup_Inverted_Off>Disabled</ULS_AutoGroup_Inverted_Off>
-    <ULS_AutoGroup_Inverted_Mixed>Mixed</ULS_AutoGroup_Inverted_Mixed>
+    <!-- [Auto Controller: group mode] -->
+    <ULS_AutoGroup_Mode_Door>Door mode</ULS_AutoGroup_Mode_Door>
+    <ULS_AutoGroup_Mode_Defense>Defense mode</ULS_AutoGroup_Mode_Defense>
+    <ULS_AutoGroup_Mode_Mixed>Mixed</ULS_AutoGroup_Mode_Mixed>
+    <ULS_AutoGroup_ModeDesc>Toggle auto-group working mode\nDoor mode: lowers only when a matching pawn's path goes through the passage; raised walls path like autodoors for matches\nDefense mode: raises when a target is inside the radius; raised walls are real walls for everyone</ULS_AutoGroup_ModeDesc>
 
 </LanguageData>

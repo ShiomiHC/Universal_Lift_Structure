@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 
 <Defs>
     <!-- 控制器 -->
@@ -92,6 +92,8 @@
             </li>
             <!-- 电源开关：允许玩家指派开关电源 -->
             <li Class="CompProperties_Flickable" />
+            <!-- 收纳态是否画父贴图 -->
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDraw" />
         </comps>
         <!-- 造价 -->
         <costList>
@@ -123,13 +125,15 @@
                 <autoGroupType>Friendly</autoGroupType>
                 <!-- 扫描半径 -->
                 <maxRadius>2</maxRadius>
-                <!-- 扫描间隔 -->
+                <!-- 扫描间隔（Def 侧留档；运行时由设置项全局覆盖） -->
                 <checkIntervalTicks>60</checkIntervalTicks>
-                <!-- 升起延迟 -->
-                <closeDelayTicks>10</closeDelayTicks>
+                <!-- 离开后延迟关闭；对齐原版门 DoorOpen 默认 110 -->
+                <closeDelayTicks>110</closeDelayTicks>
                 <!-- 开闭冷却 -->
                 <toggleCooldownTicks>180</toggleCooldownTicks>
             </li>
+            <!-- 收纳态是否画父贴图 -->
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDraw" />
         </comps>
         <costList>
             <Steel>30</Steel>

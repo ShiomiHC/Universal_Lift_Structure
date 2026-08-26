@@ -7,5 +7,5 @@
 
     <!-- 自动桥控制器 -->
     <ULS_WallController_BridgeAuto.label>升降控制器（桥/自动）</ULS_WallController_BridgeAuto.label>
-    <ULS_WallController_BridgeAuto.description>允许建造于水面的自动升降控制装置。</ULS_WallController_BridgeAuto.description>
+    <ULS_WallController_BridgeAuto.description>可建于水面的自动升降控制装置，支持门模式与防卫模式。</ULS_WallController_BridgeAuto.description>
 </LanguageData>

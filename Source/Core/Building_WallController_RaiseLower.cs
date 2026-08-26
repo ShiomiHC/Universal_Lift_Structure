@@ -4,7 +4,28 @@ public partial class Building_WallController
 {
     public bool AutoRaiseGroup()
     {
-        return TryRaiseGroupAllOrNothing();
+        Map map = Map;
+        if (map != null && ULS_AutoGroupUtility.IsAutoController(this) && controllerGroupId >= 1)
+        {
+            ULS_ControllerGroupMapComponent groupComp = map.GetComponent<ULS_ControllerGroupMapComponent>();
+            if (groupComp != null &&
+                groupComp.TryGetGroupControllerCells(controllerGroupId, out List<IntVec3> cells) &&
+                ULS_AutoGroupPathing.GroupOccupiedLikeDoor(map, cells))
+            {
+                RecordAutoGroupDirectCommand(ULS_LiftActionRequest.Raise, IntVec3.Invalid,
+                    issuedCommand: false);
+                return false;
+            }
+        }
+
+        bool started = TryRaiseGroupAllOrNothing();
+        if (started)
+        {
+            RecordAutoGroupDirectCommand(ULS_LiftActionRequest.Raise, IntVec3.Invalid,
+                issuedCommand: true);
+        }
+
+        return started;
     }
 
 
@@ -17,12 +38,11 @@ public partial class Building_WallController
             return false;
         }
 
-        if (PowerFeatureEnabled && !IsReadyForLiftPower())
+        if (!TryGetGroupRaiseBlockReason(out _, out _))
         {
             return false;
         }
 
-        int groupMaxSize = GetGroupMaxSize();
         ULS_ControllerGroupMapComponent groupComp = map.GetComponent<ULS_ControllerGroupMapComponent>();
         int groupId = controllerGroupId;
 
@@ -31,11 +51,6 @@ public partial class Building_WallController
             !groupComp.TryGetGroupControllerCells(groupId, out var cells) ||
             cells == null ||
             cells.Count == 0)
-        {
-            return false;
-        }
-
-        if (cells.Count > groupMaxSize)
         {
             return false;
         }
@@ -71,8 +86,7 @@ public partial class Building_WallController
 
             foreach (var t in uniqueRootCells)
             {
-                if (ULS_Utility.TryGetControllerAt(map, t, out var controller) &&
-                    controller is { HasStored: true })
+                if (ULS_Utility.TryGetStoredControllerForRoot(map, t, out var controller))
                 {
                     storedCount++;
 
@@ -80,13 +94,14 @@ public partial class Building_WallController
                     if (storedThing == null)
                     {
                         controller.storedCell = IntVec3.Invalid;
-                        return false; // 状态异常，无法升起
+                        return false;
                     }
 
                     IntVec3 spawnCell = controller.storedCell.IsValid ? controller.storedCell : controller.Position;
-                    if (controller.IsBlockedForRaise(map, spawnCell, storedThing))
+                    if (!controller.IsStoredFootprintFullySupported(map) ||
+                        controller.IsBlockedForRaise(map, spawnCell, storedThing))
                     {
-                        return false; // 存在阻挡，整体取消
+                        return false;
                     }
 
                     raisableControllers.Add(controller);
@@ -111,10 +126,9 @@ public partial class Building_WallController
 
                 if (!controller.TryStartRaisingProcess(map))
                 {
-                    // 有一个启动失败，回滚所有已处理的控制器
                     foreach (Building_WallController processed in processedControllers)
                     {
-                        processed?.ClearLiftProcessAndRemoveBlocker();
+                        processed?.AbortLiftProcess();
                     }
 
                     return false;
@@ -131,6 +145,18 @@ public partial class Building_WallController
 
             return true;
         }
+    }
+
+
+    // 组执行器的发令入口：手动组保持「部分升起」语义，补发时静默
+    internal void ExecuteGroupRaise(bool showMessage)
+    {
+        TryRaiseGroup(showMessage);
+    }
+
+    internal void ExecuteGroupLower(IntVec3 startCell, bool showMessage)
+    {
+        TryLowerGroup(startCell, showMessage);
     }
 
 
@@ -153,6 +179,7 @@ public partial class Building_WallController
         using var _1 = new PooledList<IntVec3>(out var uniqueRootCells);
         using var _2 = new PooledHashSet<IntVec3>(out var seenRoots);
         using var _3 = new PooledList<Building_WallController>(out var raisableControllers);
+        using var _4 = new PooledHashSet<Building_WallController>(out var processedControllers);
 
         {
             BuildUniqueRootCells(map, cells, uniqueRootCells, seenRoots);
@@ -160,15 +187,14 @@ public partial class Building_WallController
             int storedCount = 0;
             int failedCount = 0;
 
-            if (!CheckGroupPowerReady(map, uniqueRootCells, showMessage))
+            if (!CheckGroupPowerReady(map, showMessage))
             {
                 return;
             }
 
             foreach (var t in uniqueRootCells)
             {
-                if (!ULS_Utility.TryGetControllerAt(map, t, out var controller) ||
-                    !controller.HasStored)
+                if (!ULS_Utility.TryGetStoredControllerForRoot(map, t, out var controller))
                 {
                     continue;
                 }
@@ -184,7 +210,8 @@ public partial class Building_WallController
                 }
 
                 IntVec3 spawnCell = controller.storedCell.IsValid ? controller.storedCell : controller.Position;
-                if (controller.IsBlockedForRaise(map, spawnCell, storedThing))
+                if (!controller.IsStoredFootprintFullySupported(map) ||
+                    controller.IsBlockedForRaise(map, spawnCell, storedThing))
                 {
                     failedCount++;
                 }
@@ -211,17 +238,44 @@ public partial class Building_WallController
                 return;
             }
 
-            foreach (var t in raisableControllers)
+            int raisedCount = 0;
+            foreach (var controller in raisableControllers)
             {
-                if (!t.TryStartRaisingProcess(map))
+                if (controller == null)
                 {
-                    failedCount++;
+                    continue;
                 }
+
+                using var _5 = new PooledHashSet<Building_WallController>(out var memberControllers);
+                controller.GetMultiCellMemberControllersOrSelf(map, memberControllers);
+
+                if (!controller.TryStartRaisingProcess(map))
+                {
+                    foreach (Building_WallController processed in processedControllers)
+                    {
+                        processed?.AbortLiftProcess();
+                    }
+
+                    processedControllers.Clear();
+                    raisedCount = 0;
+                    failedCount++;
+                    break;
+                }
+
+                foreach (Building_WallController member in memberControllers)
+                {
+                    if (member != null)
+                    {
+                        processedControllers.Add(member);
+                    }
+                }
+
+                raisedCount++;
             }
 
-            if (failedCount > 1 && showMessage)
+            if (failedCount > 0 && showMessage)
             {
-                MessageNeutral("ULS_GroupRaisedPartial", this, raisableControllers.Count, failedCount);
+                MessageNeutral("ULS_GroupRaisedPartial", this, raisedCount, failedCount);
             }
         }
     }
@@ -288,6 +342,37 @@ public partial class Building_WallController
         if (settings == null || !settings.enableLiftPower || IsReadyForLiftPower())
         {
             TryLowerGroup(startCell, showMessage: false);
+            RecordAutoGroupDirectCommand(ULS_LiftActionRequest.Lower, startCell, issuedCommand: true);
+        }
+    }
+
+    // 直接发令须写组预期并 NotifyGroupIntentIssuedExternally，否则门模式收尾同一拍会升回
+    private void RecordAutoGroupDirectCommand(ULS_LiftActionRequest action, IntVec3 lowerStartCell,
+        bool issuedCommand)
+    {
+        if (!ULS_AutoGroupUtility.IsAutoController(this) || controllerGroupId < 1)
+        {
+            return;
+        }
+
+        Map map = Map;
+        if (map == null)
+        {
+            return;
+        }
+
+        ULS_ControllerGroupMapComponent groupComp = map.GetComponent<ULS_ControllerGroupMapComponent>();
+        if (groupComp == null)
+        {
+            return;
+        }
+
+        groupComp.SetExpectedLiftAction(controllerGroupId, action, lowerStartCell);
+        groupComp.NotifyGroupIntentIssuedExternally(controllerGroupId);
+        if (issuedCommand)
+        {
+            map.GetComponent<ULS_AutoGroupMapComponent>()
+                ?.NotifyGroupCommandIssued(controllerGroupId, Find.TickManager.TicksGame, this);
         }
     }
 
@@ -329,7 +414,7 @@ public partial class Building_WallController
         {
             BuildUniqueRootCells(map, cells, uniqueRootCells, seenRoots);
 
-            if (!CheckGroupPowerReady(map, uniqueRootCells, showMessage))
+            if (!CheckGroupPowerReady(map, showMessage))
             {
                 return;
             }
@@ -388,7 +473,7 @@ public partial class Building_WallController
                 }
             }
 
-            // 预缓存链接掩码，防止降下顺序导致链接断裂
+            // 整批 link 掩码须先缓存完再降，降一格会改邻格连接
             foreach (var t in oneCellLowerTargets)
             {
                 if (t is { controller: not null, edifice: not null })
@@ -422,7 +507,7 @@ public partial class Building_WallController
                     MessageReject("ULS_GroupNoLowerable", this);
                 }
             }
-            else if (failedCount > 1 && showMessage)
+            else if (failedCount > 0 && showMessage)
             {
                 MessageNeutral("ULS_GroupLoweredPartial", this, loweredCount, failedCount);
             }
@@ -448,7 +533,6 @@ public partial class Building_WallController
 
         if (!innerContainer.TryAdd(edifice))
         {
-            // 失败时回滚
             GenSpawn.Spawn(edifice, cell, map, storedRotation);
             storedCell = IntVec3.Invalid;
             storedThingMarketValueIgnoreHp = 0f;
@@ -547,6 +631,16 @@ public partial class Building_WallController
                 if (showMessage)
                 {
                     MessageReject("ULS_MultiCellNeedControllerEveryCell", building);
+                }
+
+                return false;
+            }
+
+            if (PowerFeatureEnabled && !controller.IsReadyForLiftPower())
+            {
+                if (showMessage)
+                {
+                    MessageReject("ULS_PowerOff", building);
                 }
 
                 return false;

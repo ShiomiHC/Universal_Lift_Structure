@@ -17,9 +17,11 @@
         </li>
     </modDependencies>
 
-    <!-- Harmony 须先于本 mod 加载，补丁才有可用的 Harmony 实例 -->
+    <!-- Harmony 须先于本 mod 加载。
+         VF 可选：PatchAll 时类型须在 AppDomain，否则 Prepare 打不上载具补丁 -->
     <loadAfter>
         <li>Ludeon.RimWorld</li>
         <li>brrainz.harmony</li>
+        <li>SmashPhil.VehicleFramework</li>
     </loadAfter>
 </ModMetaData>

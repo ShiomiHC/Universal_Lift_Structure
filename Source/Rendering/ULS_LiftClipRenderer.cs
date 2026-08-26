@@ -32,6 +32,20 @@ public static class ULS_LiftClipRenderer
     // Key = MeshID + 进度步数 + 尺寸 + 模式的组合哈希
     private static readonly Dictionary<long, Mesh> meshCache = new Dictionary<long, Mesh>();
 
+    // 回主菜单或卸掉最后一张地图时释放；多地图时卸一张不调
+    public static void ClearMeshCache()
+    {
+        foreach (Mesh mesh in meshCache.Values)
+        {
+            if (mesh != null)
+            {
+                UnityEngine.Object.Destroy(mesh);
+            }
+        }
+
+        meshCache.Clear();
+    }
+
     public static void DrawLiftingStoredBuilding(
         Building storedBuilding,
         Rot4 rot,

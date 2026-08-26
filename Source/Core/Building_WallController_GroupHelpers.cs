@@ -69,7 +69,6 @@ public partial class Building_WallController
 
     private bool CheckGroupPowerReady(
         Map map,
-        List<IntVec3> uniqueRootCells,
         bool showMessage)
     {
         if (!PowerFeatureEnabled)
@@ -77,14 +76,24 @@ public partial class Building_WallController
             return true;
         }
 
-        foreach (var t in uniqueRootCells)
+        ULS_ControllerGroupMapComponent groupComp = cachedGroupComp ?? map.GetComponent<ULS_ControllerGroupMapComponent>();
+        if (groupComp == null ||
+            controllerGroupId < 1 ||
+            !groupComp.TryGetGroupControllerCells(controllerGroupId, out List<IntVec3> cells) ||
+            cells == null)
         {
-            if (ULS_Utility.TryGetControllerAt(map, t, out var controller) &&
+            return true;
+        }
+
+        foreach (IntVec3 cell in cells)
+        {
+            if (ULS_Utility.TryGetControllerAt(map, cell, out Building_WallController controller) &&
                 !controller.IsReadyForLiftPower())
             {
                 if (showMessage)
                 {
-                    MessageReject("ULS_GroupPowerInsufficient", controller);
+                    MessageReject(controller == this ? "ULS_PowerOff" : "ULS_GroupPowerInsufficient",
+                        controller);
                 }
 
                 return false;

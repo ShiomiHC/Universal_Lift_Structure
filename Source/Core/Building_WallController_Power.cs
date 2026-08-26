@@ -2,7 +2,7 @@ namespace Universal_Lift_Structure;
 
 public partial class Building_WallController
 {
-    // 升降过程中额外消耗 1000W
+    // 升降过程中在待机功率之上额外叠加
     private const float ActiveLiftPower = 1000f;
 
     private CompPowerTrader compPower;
@@ -11,7 +11,6 @@ public partial class Building_WallController
     private bool PowerFeatureEnabled => UniversalLiftStructureMod.Settings?.enableLiftPower ?? false;
     private bool compPowerChecked;
 
-    // 首次访问时获取并缓存 CompPowerTrader 及待机功率
     public CompPowerTrader PowerTraderComp
     {
         get
@@ -67,7 +66,6 @@ public partial class Building_WallController
                 float idlePower = idlePowerConsumption;
                 float targetOutput = active ? (0f - (idlePower + ActiveLiftPower)) : (0f - idlePower);
 
-                // 仅在实际值变化时更新，避免频繁触发电力系统刷新
                 if (Mathf.Abs(comp.PowerOutput - targetOutput) > 0.01f)
                 {
                     comp.PowerOutput = targetOutput;
@@ -93,7 +91,7 @@ public partial class Building_WallController
         return PowerOn;
     }
 
-    // 降下中断电时尝试回升已降下的建筑，防止建筑丢失；仅触发一个成员，回升逻辑自动同步全组
+    // 降下中断电时回升已降下的建筑；仅触发一个成员，回升逻辑自动同步全组
     private void HandlePowerLossDuringLift()
     {
         LiftProcessState previousState = liftProcessState;
@@ -108,7 +106,7 @@ public partial class Building_WallController
             {
                 if (member.InLiftProcess)
                 {
-                    member.ClearLiftProcessAndRemoveBlocker();
+                    member.AbortLiftProcess();
                 }
             }
 
@@ -126,10 +124,9 @@ public partial class Building_WallController
         }
         else
         {
-            ClearLiftProcessAndRemoveBlocker();
+            AbortLiftProcess();
         }
 
-        // 显示断电消息
         MessageReject("ULS_PowerLost", this);
     }
 }

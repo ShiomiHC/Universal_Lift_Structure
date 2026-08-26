@@ -144,6 +144,177 @@ public partial class Building_WallController
     }
 
 
+    internal bool IsStoredFootprintFullySupported(Map map)
+    {
+        if (map == null || !HasStored)
+        {
+            return true;
+        }
+
+        Thing stored = StoredThing;
+        if (stored?.def == null)
+        {
+            return true;
+        }
+
+        foreach (IntVec3 cell in GetStoredFootprintRect())
+        {
+            if (!cell.InBounds(map) || !ULS_Utility.TryGetControllerAt(map, cell, out _))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+
+    internal CellRect GetStoredFootprintRect()
+    {
+        Thing stored = StoredThing;
+        if (stored?.def == null)
+        {
+            return CellRect.Empty;
+        }
+
+        IntVec3 origin = storedCell.IsValid ? storedCell : Position;
+        return GenAdj.OccupiedRect(origin, storedRotation, stored.def.size);
+    }
+
+
+    internal void TransferStoredOwnershipTo(Building_WallController dest)
+    {
+        if (dest == null || dest == this || !HasStored)
+        {
+            return;
+        }
+
+        dest.innerContainer ??= new ThingOwner<Thing>(dest, oneStackOnly: true);
+        Thing stored = StoredThing;
+        innerContainer.Remove(stored);
+        dest.innerContainer.TryAdd(stored);
+
+        dest.storedRotation = storedRotation;
+        dest.storedCell = storedCell;
+        dest.storedThingMarketValueIgnoreHp = storedThingMarketValueIgnoreHp;
+        dest.storedLinkMaskCells = storedLinkMaskCells;
+        dest.storedLinkMaskValues = storedLinkMaskValues;
+
+        storedThingMarketValueIgnoreHp = 0f;
+        storedCell = IntVec3.Invalid;
+        storedLinkMaskCells = new List<IntVec3>();
+        storedLinkMaskValues = new List<byte>();
+        dest.InvalidateGizmoCache();
+        InvalidateGizmoCache();
+    }
+
+
+    internal void ApplyStoredSupportLoss(Map map)
+    {
+        if (map == null || !MultiCellGroupRootCell.IsValid)
+        {
+            DestroyStored(map);
+            return;
+        }
+
+        ULS_MultiCellGroupMapComponent multiCellComp = map.GetComponent<ULS_MultiCellGroupMapComponent>();
+        if (multiCellComp == null ||
+            !multiCellComp.TryGetGroup(MultiCellGroupRootCell, out ULS_MultiCellGroupRecord record) ||
+            record == null)
+        {
+            DestroyStored(map);
+            return;
+        }
+
+        Building_WallController storedHolder = null;
+        if (ULS_Utility.TryGetControllerAt(map, record.masterControllerCell, out Building_WallController master) &&
+            master.HasStored)
+        {
+            storedHolder = master;
+        }
+        else if (record.memberControllerCells != null)
+        {
+            foreach (IntVec3 cell in record.memberControllerCells)
+            {
+                if (ULS_Utility.TryGetControllerAt(map, cell, out Building_WallController member) &&
+                    member.HasStored)
+                {
+                    storedHolder = member;
+                    break;
+                }
+            }
+        }
+
+        if (storedHolder == null || storedHolder.StoredThing == null)
+        {
+            multiCellComp.RemoveDestroyedMemberCell(this);
+            return;
+        }
+
+        CellRect footprint = storedHolder.GetStoredFootprintRect();
+        int footprintCells = footprint.Area;
+        int remaining = 0;
+        Building_WallController newMaster = null;
+        foreach (IntVec3 cell in footprint)
+        {
+            if (!cell.InBounds(map) ||
+                !ULS_Utility.TryGetControllerAt(map, cell, out Building_WallController live) ||
+                live == this ||
+                live.Destroyed)
+            {
+                continue;
+            }
+
+            remaining++;
+            if (newMaster == null || CompareControllerCell(live.Position, newMaster.Position) < 0)
+            {
+                newMaster = live;
+            }
+        }
+
+        if (remaining <= 0 || footprintCells <= 1)
+        {
+            storedHolder.DestroyStored(map);
+            multiCellComp.RemoveGroup(record.rootCell);
+            return;
+        }
+
+        if (this == storedHolder)
+        {
+            storedHolder.TransferStoredOwnershipTo(newMaster);
+            storedHolder = newMaster;
+            multiCellComp.MigrateMaster(record, newMaster);
+        }
+
+        Thing stored = storedHolder.StoredThing;
+        int damage = Mathf.Max(1, Mathf.RoundToInt(stored.MaxHitPoints * 1 / (float)footprintCells));
+        int newHp = stored.HitPoints - damage;
+        if (newHp <= 0)
+        {
+            storedHolder.DestroyStored(map);
+            multiCellComp.RemoveGroup(record.rootCell);
+            return;
+        }
+
+        stored.HitPoints = newHp;
+        multiCellComp.RemoveDestroyedMemberCell(this);
+        foreach (IntVec3 cell in footprint)
+        {
+            if (ULS_Utility.TryGetControllerAt(map, cell, out Building_WallController live) && live != this)
+            {
+                live.InvalidateGizmoCache();
+            }
+        }
+    }
+
+
+    private static int CompareControllerCell(IntVec3 a, IntVec3 b)
+    {
+        int cmpZ = a.z.CompareTo(b.z);
+        return cmpZ != 0 ? cmpZ : a.x.CompareTo(b.x);
+    }
+
+
     private static int GetGroupMaxSize()
     {
         int maxSize = UniversalLiftStructureMod.Settings?.groupMaxSize ?? 20;

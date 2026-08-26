@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 
     <!-- ==================== 按钮 (Gizmos) ==================== -->
@@ -108,6 +108,10 @@
 
     <ULS_Settings_LiftDurationHpSet>升降耗时倍率(基于耐久): {0}</ULS_Settings_LiftDurationHpSet>
     <ULS_Settings_LiftDurationMassSet>升降耗时倍率(基于重量): {0}</ULS_Settings_LiftDurationMassSet>
+    <ULS_Settings_AutoGroupCheckInterval>自动组检测间隔（tick）: {0}</ULS_Settings_AutoGroupCheckInterval>
+    <ULS_Settings_AutoGroupCheckInterval_Desc>间隔越短响应越快，扫描越频繁</ULS_Settings_AutoGroupCheckInterval_Desc>
+    <ULS_Settings_AutoGroupPassThroughPercent>门模式可走敞开度: {0}%</ULS_Settings_AutoGroupPassThroughPercent>
+    <ULS_Settings_AutoGroupPassThroughPercent_Desc>升降过程中敞开度达到该百分比即可通过。100% 表示完全收纳后才能走</ULS_Settings_AutoGroupPassThroughPercent_Desc>
 
     <!-- [设置：筛选与黑名单] -->
     <ULS_Settings_DefNameBlacklist>白名单</ULS_Settings_DefNameBlacklist>
@@ -124,6 +128,7 @@
     <ULS_Settings_OverlayDisplay_ShowControllerCell>显示存在控制器地块提示</ULS_Settings_OverlayDisplay_ShowControllerCell>
     <ULS_Settings_OverlayDisplay_ShowAutoGroupDetectionProjection>显示自动控制器的检测区域投影</ULS_Settings_OverlayDisplay_ShowAutoGroupDetectionProjection>
     <ULS_Settings_OverlayDisplay_HideControllerWhenStored>降下时隐藏控制器</ULS_Settings_OverlayDisplay_HideControllerWhenStored>
+    <ULS_Settings_MuteLiftSound>静音升降音效</ULS_Settings_MuteLiftSound>
 
     <!-- [对话框：组设置] -->
     <ULS_GroupSetIdWithValue>组设置:{0}</ULS_GroupSetIdWithValue>
@@ -132,17 +137,21 @@
     <ULS_GroupSetId_Accept>确认</ULS_GroupSetId_Accept>
 
     <!-- [面板/检查器显示] -->
+    <ULS_Inspect_GroupId>组 {0}</ULS_Inspect_GroupId>
+    <ULS_Inspect_Stored>收纳：{0}</ULS_Inspect_Stored>
+    <ULS_Inspect_Raising>升起中：{0}</ULS_Inspect_Raising>
+    <ULS_Inspect_Lowering>降下中：{0}</ULS_Inspect_Lowering>
+
     <ULS_AutoGroup_FilterWithValue>检测目标:{0}</ULS_AutoGroup_FilterWithValue>
     <ULS_AutoGroup_Filter_Mixed>混合的</ULS_AutoGroup_Filter_Mixed>
     <ULS_AutoGroup_Filter_Friendly>友方</ULS_AutoGroup_Filter_Friendly>
     <ULS_AutoGroup_Filter_Hostile>敌方</ULS_AutoGroup_Filter_Hostile>
     <ULS_AutoGroup_Filter_Neutral>中立</ULS_AutoGroup_Filter_Neutral>
 
-    <!-- [自动控制器：反转模式] -->
-    <ULS_AutoGroup_InvertedWithValue>反转升降模式:{0}</ULS_AutoGroup_InvertedWithValue>
-    <ULS_AutoGroup_InvertedDesc>切换自动控制器的升降模式\n正常模式：检测到目标时降下\n反转模式：检测到目标时升起</ULS_AutoGroup_InvertedDesc>
-    <ULS_AutoGroup_Inverted_On>已启用</ULS_AutoGroup_Inverted_On>
-    <ULS_AutoGroup_Inverted_Off>未启用</ULS_AutoGroup_Inverted_Off>
-    <ULS_AutoGroup_Inverted_Mixed>混合的</ULS_AutoGroup_Inverted_Mixed>
+    <!-- [自动控制器：组工作方式] -->
+    <ULS_AutoGroup_Mode_Door>门模式</ULS_AutoGroup_Mode_Door>
+    <ULS_AutoGroup_Mode_Defense>防卫模式</ULS_AutoGroup_Mode_Defense>
+    <ULS_AutoGroup_Mode_Mixed>混合的</ULS_AutoGroup_Mode_Mixed>
+    <ULS_AutoGroup_ModeDesc>切换自动组工作方式\n门模式：路径要穿过通道时才降下，升起后对匹配者按自动门寻路\n防卫模式：圈内有目标就升起，升起后对所有人是墙</ULS_AutoGroup_ModeDesc>
 
 </LanguageData>

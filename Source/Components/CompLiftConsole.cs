@@ -10,7 +10,6 @@ public class CompProperties_LiftConsole : CompProperties
 
 public class CompLiftConsole : ThingComp
 {
-    // 避免频繁 GetComponent
     private CompPowerTrader cachedPowerComp;
 
     public CompProperties_LiftConsole Props => (CompProperties_LiftConsole)props;
@@ -36,44 +35,35 @@ public class CompLiftConsole : ThingComp
         }
     }
 
-    // 由 JobDriver_FlickLiftStructure 的 Toil 完成时调用，一次性执行全局队列中所有待处理请求
+    // JobDriver_FlickLiftStructure 完成时排空队列；升降由组预期决定，执行后不清预期
     public void NotifyFlicked()
     {
-        if (parent?.Map == null)
+        Map map = parent?.Map;
+        if (map == null)
         {
             return;
         }
 
-        var mapComp = parent.Map.GetComponent<ULS_LiftRequestMapComponent>();
-        if (mapComp == null)
+        var mapComp = map.GetComponent<ULS_LiftRequestMapComponent>();
+        ULS_ControllerGroupMapComponent groupComp = map.GetComponent<ULS_ControllerGroupMapComponent>();
+        if (mapComp == null || groupComp == null)
         {
             return;
         }
 
-        // PooledList 减少内存分配
         using var _ = new PooledList<ULS_LiftRequest>(out var requestsToExecute);
 
-        // 一次性取出所有积压请求
         mapComp.DequeueAllRequests(requestsToExecute);
 
         foreach (var request in requestsToExecute)
         {
-            if (request.controller == null || request.controller.Destroyed || !request.controller.Spawned)
+            int groupId = ULS_LiftRequestMapComponent.ResolveGroupId(request);
+            if (groupId < 1)
             {
                 continue;
             }
 
-            if (request.type == ULS_LiftRequestType.RaiseGroup)
-            {
-                request.controller.GizmoRaiseGroup();
-            }
-            else
-            {
-                request.controller.GizmoLowerGroup(request.startCell);
-            }
-
-            // CancelLiftAction 触发控制器内部状态重置，并移除 UpdateLiftDesignation 中的视觉标记
-            request.controller.CancelLiftAction();
+            groupComp.TryExecuteGroupIntent(groupId);
         }
     }
 }

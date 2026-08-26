@@ -1,53 +1,40 @@
 namespace Universal_Lift_Structure;
 
-// 缓存升起/降下按钮的禁用原因，避免每帧重复计算
+// 升起/降下按钮的禁用原因
 public enum GizmoDisableReason
 {
-    // 未禁用，按钮可用
     None,
-
-    // 无存储的建筑
     NoStored,
-
-    // 组大小超过限制
     GroupTooLarge,
-
-    // 升降进行中
     LiftInProcess,
 
-    // 当前控制器断电（自身断电）
+    // 自身断电
     PowerOff,
 
-    // 组内存在未供电的控制器（部分断电）
+    // 组内其他控制器断电
     GroupPowerInsufficient,
 
-    // 缺少控制台（Console 模式）
     ConsoleMissing,
-
-    // 控制台断电（Console 模式）
     ConsolePowerOff,
-
-    // 非玩家所有
     NotPlayerOwned,
+
+    // 多格收纳 footprint 缺控制器
+    MultiCellNeedEveryCell,
 }
 
 public partial class Building_WallController
 {
 
-    // 升起按钮的禁用原因
     private GizmoDisableReason cachedRaiseDisableReason = GizmoDisableReason.None;
 
-    // GroupTooLarge 时的组大小限制参数（用于翻译字符串）
+    // 仅 GroupTooLarge 时有意义：填进翻译串的组上限
     private int cachedGroupMaxSizeArg;
 
-    // 缓存更新时的游戏 tick
     private int gizmoCacheTick = -1;
 
 
-    // 升起按钮禁用原因（只读）
     public GizmoDisableReason CachedRaiseDisableReason => cachedRaiseDisableReason;
 
-    // 组大小限制参数（只读）
     public int CachedGroupMaxSizeArg => cachedGroupMaxSizeArg;
 
     // 缓存是否有效（事件驱动模式：由 InvalidateGizmoCache 标记失效）
@@ -60,95 +47,20 @@ public partial class Building_WallController
         cachedRaiseDisableReason = GizmoDisableReason.None;
         cachedGroupMaxSizeArg = 0;
 
-        Map currentMap = Map;
-        if (currentMap == null)
+        if (!TryGetGroupRaiseBlockReason(out GizmoDisableReason reason, out int groupMaxSizeArg))
         {
-            cachedRaiseDisableReason = GizmoDisableReason.NoStored;
+            cachedRaiseDisableReason = reason;
+            cachedGroupMaxSizeArg = groupMaxSizeArg;
             return;
         }
 
         UniversalLiftStructureSettings settings = UniversalLiftStructureMod.Settings;
-        int groupMaxSize = settings?.groupMaxSize ?? 20;
-        if (groupMaxSize < 1) groupMaxSize = 20;
-
-        ULS_ControllerGroupMapComponent groupComp = cachedGroupComp;
-        int groupId = controllerGroupId;
-
-        if (groupComp == null || groupId < 1 ||
-            !groupComp.TryGetGroupControllerCells(groupId, out List<IntVec3> groupCells) ||
-            groupCells == null || groupCells.Count == 0)
-        {
-            cachedRaiseDisableReason = GizmoDisableReason.NoStored;
-            return;
-        }
-
-        if (groupCells.Count > groupMaxSize)
-        {
-            cachedRaiseDisableReason = GizmoDisableReason.GroupTooLarge;
-            cachedGroupMaxSizeArg = groupMaxSize;
-            return;
-        }
-
-        bool hasStored = false;
-        bool isBusy = false;
-        bool selfPowerOff = false; // 当前控制器自身断电
-        bool otherPowerIssue = false; // 组内其他控制器断电
-
-        foreach (var cell in groupCells)
-        {
-            if (ULS_Utility.TryGetControllerAt(currentMap, cell, out Building_WallController controller))
-            {
-                if (controller.HasStored) hasStored = true;
-                if (controller.InLiftProcess) isBusy = true;
-                if (settings is { enableLiftPower: true } && !controller.IsReadyForLiftPower())
-                {
-                    // 区分自身断电和组内其他控制器断电
-                    if (controller == this)
-                    {
-                        selfPowerOff = true;
-                    }
-                    else
-                    {
-                        otherPowerIssue = true;
-                    }
-                }
-
-                // 如果已确认有存储，且发现了任意阻碍条件，则可提前终止
-                if (hasStored && (isBusy || selfPowerOff || otherPowerIssue)) break;
-            }
-        }
-
-        if (!hasStored)
-        {
-            cachedRaiseDisableReason = GizmoDisableReason.NoStored;
-            return;
-        }
-
-        if (isBusy)
-        {
-            cachedRaiseDisableReason = GizmoDisableReason.LiftInProcess;
-            return;
-        }
-
-        // 优先显示自身断电，其次显示组内部分断电
-        if (selfPowerOff)
-        {
-            cachedRaiseDisableReason = GizmoDisableReason.PowerOff;
-            return;
-        }
-
-        if (otherPowerIssue)
-        {
-            cachedRaiseDisableReason = GizmoDisableReason.GroupPowerInsufficient;
-            return;
-        }
-
         if ((settings?.liftControlMode ?? LiftControlMode.Remote) == LiftControlMode.Console)
         {
-            if (!ULS_Utility.TryGetNearestLiftConsoleByDistance(currentMap, Position, out _))
+            if (!ULS_Utility.TryGetNearestLiftConsoleByDistance(Map, Position, out _))
             {
                 ThingDef consoleDef = DefDatabase<ThingDef>.GetNamedSilentFail("ULS_LiftConsole");
-                bool anyConsoleExists = consoleDef != null && currentMap.listerThings.ThingsOfDef(consoleDef)
+                bool anyConsoleExists = consoleDef != null && Map.listerThings.ThingsOfDef(consoleDef)
                     .Any(t => t.Faction == Faction.OfPlayer);
 
                 cachedRaiseDisableReason = anyConsoleExists
@@ -158,9 +70,142 @@ public partial class Building_WallController
         }
     }
 
+    // 组级可升判据，不含控制台有无（那是 Gizmo 层、仅 Console 模式）
+    public bool TryGetGroupRaiseBlockReason(out GizmoDisableReason reason, out int groupMaxSizeArg)
+    {
+        reason = GizmoDisableReason.None;
+        groupMaxSizeArg = 0;
+
+        Map currentMap = Map;
+        if (currentMap == null)
+        {
+            reason = GizmoDisableReason.NoStored;
+            return false;
+        }
+
+        UniversalLiftStructureSettings settings = UniversalLiftStructureMod.Settings;
+        int groupMaxSize = settings?.groupMaxSize ?? 20;
+        if (groupMaxSize < 1)
+        {
+            groupMaxSize = 20;
+        }
+
+        ULS_ControllerGroupMapComponent groupComp = cachedGroupComp;
+        int groupId = controllerGroupId;
+
+        if (groupComp == null || groupId < 1 ||
+            !groupComp.TryGetGroupControllerCells(groupId, out List<IntVec3> groupCells) ||
+            groupCells == null || groupCells.Count == 0)
+        {
+            reason = GizmoDisableReason.NoStored;
+            return false;
+        }
+
+        if (groupCells.Count > groupMaxSize)
+        {
+            reason = GizmoDisableReason.GroupTooLarge;
+            groupMaxSizeArg = groupMaxSize;
+            return false;
+        }
+
+        bool hasStored = false;
+        bool isBusy = false;
+        bool selfPowerOff = false;
+        bool otherPowerIssue = false;
+
+        foreach (IntVec3 cell in groupCells)
+        {
+            if (!ULS_Utility.TryGetControllerAt(currentMap, cell, out Building_WallController controller))
+            {
+                continue;
+            }
+
+            if (controller.HasStored)
+            {
+                hasStored = true;
+            }
+
+            if (controller.InLiftProcess)
+            {
+                isBusy = true;
+            }
+
+            if (settings is { enableLiftPower: true } && !controller.IsReadyForLiftPower())
+            {
+                if (controller == this)
+                {
+                    selfPowerOff = true;
+                }
+                else
+                {
+                    otherPowerIssue = true;
+                }
+            }
+
+            if (hasStored && (isBusy || selfPowerOff || otherPowerIssue))
+            {
+                break;
+            }
+        }
+
+        if (!hasStored)
+        {
+            reason = GizmoDisableReason.NoStored;
+            return false;
+        }
+
+        if (isBusy)
+        {
+            reason = GizmoDisableReason.LiftInProcess;
+            return false;
+        }
+
+        if (selfPowerOff)
+        {
+            reason = GizmoDisableReason.PowerOff;
+            return false;
+        }
+
+        if (otherPowerIssue)
+        {
+            reason = GizmoDisableReason.GroupPowerInsufficient;
+            return false;
+        }
+
+        if (HasStored && !IsStoredFootprintFullySupported(currentMap))
+        {
+            reason = GizmoDisableReason.MultiCellNeedEveryCell;
+            return false;
+        }
+
+        return true;
+    }
+
     public void InvalidateGizmoCache()
     {
         gizmoCacheTick = -1;
+    }
+
+    internal void InvalidateGroupGizmoCaches()
+    {
+        Map currentMap = Map;
+        ULS_ControllerGroupMapComponent groupComp = cachedGroupComp;
+        int groupId = controllerGroupId;
+        if (currentMap == null || groupComp == null || groupId < 1 ||
+            !groupComp.TryGetGroupControllerCells(groupId, out List<IntVec3> cells) ||
+            cells == null)
+        {
+            InvalidateGizmoCache();
+            return;
+        }
+
+        foreach (IntVec3 cell in cells)
+        {
+            if (ULS_Utility.TryGetControllerAt(currentMap, cell, out Building_WallController member))
+            {
+                member.InvalidateGizmoCache();
+            }
+        }
     }
 
     public static string GetDisableReasonString(GizmoDisableReason reason, int groupMaxSizeArg = 0)
@@ -175,6 +220,7 @@ public partial class Building_WallController
             GizmoDisableReason.ConsoleMissing => "ULS_LiftConsoleMissing".Translate(),
             GizmoDisableReason.ConsolePowerOff => "ULS_LiftConsolePowerOff".Translate(),
             GizmoDisableReason.NotPlayerOwned => "ULS_LowerNotPlayerOwned".Translate(),
+            GizmoDisableReason.MultiCellNeedEveryCell => "ULS_MultiCellNeedControllerEveryCell".Translate(),
             _ => string.Empty,
         };
     }
@@ -186,7 +232,7 @@ public partial class Building_WallController
         Map currentMap = Map;
         if (currentMap == null)
         {
-            return true; // 无法验证，默认允许
+            return true;
         }
 
         UniversalLiftStructureSettings settings = UniversalLiftStructureMod.Settings;
@@ -200,7 +246,7 @@ public partial class Building_WallController
             !groupComp.TryGetGroupControllerCells(groupId, out List<IntVec3> groupCells) ||
             groupCells == null || groupCells.Count == 0)
         {
-            return true; // 无分组，默认允许
+            return true;
         }
 
         if (groupCells.Count > groupMaxSize)
@@ -216,14 +262,12 @@ public partial class Building_WallController
         {
             if (ULS_Utility.TryGetControllerAt(currentMap, cell, out Building_WallController controller))
             {
-                // 运行状态检测
                 if (controller.InLiftProcess)
                 {
                     disableReason = "ULS_LiftInProcess".Translate();
                     return false;
                 }
 
-                // 电力检测（区分自身和组内其他控制器）
                 if (settings is { enableLiftPower: true } && !controller.IsReadyForLiftPower())
                 {
                     if (controller == this)
@@ -270,14 +314,12 @@ public partial class Building_WallController
         int groupMaxSize = settings?.groupMaxSize ?? 20;
         if (groupMaxSize < 1) groupMaxSize = 20;
 
-        // 根位置必须有控制器
         if (!ULS_Utility.TryGetControllerAt(map, rootCell, out _))
         {
             disableReason = "ULS_MultiCellNeedControllerEveryCell".Translate();
             return false;
         }
 
-        // 检查是否与多格组冲突
         ULS_MultiCellGroupMapComponent multiCellComp = map.GetComponent<ULS_MultiCellGroupMapComponent>();
         if (multiCellComp != null && multiCellComp.HasGroup(rootCell))
         {
@@ -287,7 +329,6 @@ public partial class Building_WallController
 
         ULS_ControllerGroupMapComponent ctrlGroupComp = map.GetComponent<ULS_ControllerGroupMapComponent>();
 
-        // 遍历多格建筑占用的每一个格子
         foreach (IntVec3 cell in rect)
         {
             if (!ULS_Utility.TryGetControllerAt(map, cell, out Building_WallController c))
@@ -296,7 +337,6 @@ public partial class Building_WallController
                 return false;
             }
 
-            // 组超限检测
             int cellGroupId = c.ControllerGroupId;
             if (ctrlGroupComp != null && cellGroupId > 0 &&
                 ctrlGroupComp.TryGetGroupControllerCells(cellGroupId, out List<IntVec3> cellGroupCells) &&
@@ -306,28 +346,24 @@ public partial class Building_WallController
                 return false;
             }
 
-            // 运行状态检测
             if (c.InLiftProcessForUI)
             {
                 disableReason = "ULS_LiftInProcess".Translate();
                 return false;
             }
 
-            // 电力检测
             if (settings is { enableLiftPower: true } && !c.IsReadyForLiftPower())
             {
                 disableReason = "ULS_PowerOff".Translate();
                 return false;
             }
 
-            // 存储状态检测
             if (c.HasStored)
             {
                 disableReason = "ULS_MultiCellControllerHasStored".Translate();
                 return false;
             }
 
-            // 多格组归属检测
             if (c.MultiCellGroupRootCell.IsValid)
             {
                 disableReason = "ULS_MultiCellControllerInGroup".Translate();

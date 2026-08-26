@@ -1,12 +1,14 @@
+using Verse.Sound;
+
 namespace Universal_Lift_Structure;
 
 public partial class Building_WallController
 {
-    private enum LiftProcessState
+    internal enum LiftProcessState
     {
-        None, // 无状态
-        Raising, // 正在升起
-        Lowering // 正在降下
+        None,
+        Raising,
+        Lowering
     }
 
 
@@ -15,6 +17,8 @@ public partial class Building_WallController
     private int liftTicksTotal;
     private IntVec3 liftBlockerCell = IntVec3.Invalid;
     private bool liftFinalizeOnComplete; // 仅主控者在完成后执行实际生成逻辑
+    private Sustainer liftSustainer;
+    private bool pathGridHalfOpenPassable;
 
     private const int LiftFleckIntervalTicks = 20;
     private const float LiftFleckRadius = 0.7f;
@@ -39,6 +43,58 @@ public partial class Building_WallController
 
 
     internal bool InLiftProcessForUI => InLiftProcess;
+
+    internal bool IsRaisingProcess => liftProcessState == LiftProcessState.Raising;
+
+    internal bool DoorModeBlockedByPower => PowerFeatureEnabled && HasPowerComp && !PowerOn;
+
+    internal float GetOpenness01()
+    {
+        if (!InLiftProcess)
+        {
+            return HasStored ? 1f : 0f;
+        }
+
+        if (!TryGetLiftProgress01(out float progress01, out bool isRaising))
+        {
+            return HasStored ? 1f : 0f;
+        }
+
+        return isRaising ? 1f - progress01 : progress01;
+    }
+
+    internal bool IsHalfOpenPassable()
+    {
+        return InLiftProcess && GetOpenness01() >= ULS_AutoGroupPathing.PassThroughThreshold01;
+    }
+
+    internal int TicksUntilHalfOpenPassable()
+    {
+        if (!InLiftProcess || liftTicksTotal <= 0)
+        {
+            return 0;
+        }
+
+        int thresholdRemaining = Mathf.CeilToInt(ULS_AutoGroupPathing.PassThroughThreshold01 * liftTicksTotal);
+        return Mathf.Max(0, liftTicksRemaining - thresholdRemaining);
+    }
+
+    internal int EstimateLiftTicksForCurrentEdifice()
+    {
+        Map map = Map;
+        if (map == null)
+        {
+            return 60;
+        }
+
+        Building edifice = map.edificeGrid[Position];
+        if (edifice == null || edifice.def == ULS_ThingDefOf.ULS_LiftBlocker)
+        {
+            return HasStored ? CalculateLiftTicks(StoredThing) : 60;
+        }
+
+        return CalculateLiftTicks(edifice);
+    }
 
 
     internal bool TryGetLiftProgress01(out float progress01, out bool isRaising)
@@ -86,7 +142,7 @@ public partial class Building_WallController
     }
 
 
-    private static int CalculateLiftTicks(Thing thing)
+    internal static int CalculateLiftTicks(Thing thing)
     {
         if (thing == null)
         {
@@ -138,6 +194,7 @@ public partial class Building_WallController
         liftProcessState = state;
         liftTicksTotal = ticksTotal;
         liftTicksRemaining = ticksTotal;
+        pathGridHalfOpenPassable = false;
         liftBlockerCell = blockerCell;
         liftFinalizeOnComplete = finalizeOnComplete;
 
@@ -145,8 +202,11 @@ public partial class Building_WallController
         cachedGroupComp?.RegisterAnimatingController(this);
         EnsureLiftBlocker();
         ThrowLiftDustFleck(burst: true);
+        StartLiftSound(playStart: true);
+        InvalidateGroupGizmoCaches();
+        ULS_AutoGroupPathing.DirtyPathingAt(Map, Position);
 
-        // 桥版控制器：raise 开始时必须先铺桥，否则随后 spawn 出来的重型建筑会因 affordance 不足而失败。
+        // 桥版控制器：raise 开始时必须先铺桥，不能等升起完成
         if (state == LiftProcessState.Raising)
         {
             this.TryGetComp<Comp_ULS_Bridge>()?.OnRaiseStarted(this);
@@ -156,6 +216,8 @@ public partial class Building_WallController
 
     internal void ClearLiftProcessAndRemoveBlocker()
     {
+        bool playStop = InLiftProcess;
+        StopLiftSound(playStop);
         DestroyLiftBlockerIfAny();
 
         liftProcessState = LiftProcessState.None;
@@ -163,19 +225,29 @@ public partial class Building_WallController
         liftTicksTotal = 0;
         liftBlockerCell = IntVec3.Invalid;
         liftFinalizeOnComplete = false;
+        pathGridHalfOpenPassable = false;
 
         cachedGroupComp?.DeregisterAnimatingController(this);
         ApplyActivePowerInternal(active: false);
-        InvalidateGizmoCache();
+        InvalidateGroupGizmoCaches();
+        cachedGroupComp?.NotifyLiftPhysicalChanged(controllerGroupId);
 
-        // 【Bug修复】飞船落地+降下结束时，可能因旧阻挡器生成的清理时序干扰而缺失对该格子的脏标动作。
-        // 主动标记脏网格，确保降下完成后 Thing.Print 前缀（Patch_Thing_Print_HideStoredController）能被立刻执行以正确展现/隐藏贴图。
         Map map = Map;
         if (map != null)
         {
             map.mapDrawer.MapMeshDirty(Position, MapMeshFlagDefOf.Things);
             map.mapDrawer.MapMeshDirty(Position, MapMeshFlagDefOf.Buildings);
+            ULS_AutoGroupPathing.DirtyPathingAt(map, Position);
         }
+    }
+
+
+    // 非正常结束才走这里。升起完成时 HasStored 仍真，若在 Clear 里 Sync 会提前撤桥
+    internal void AbortLiftProcess()
+    {
+        ClearLiftProcessAndRemoveBlocker();
+        this.TryGetComp<Comp_ULS_Bridge>()?.SyncToStoredState();
+        cachedGroupComp?.NotifyLiftPhysicalChanged(controllerGroupId);
     }
 
 
@@ -206,7 +278,7 @@ public partial class Building_WallController
         }
 
         IntVec3 spawnCell = storedCell.IsValid ? storedCell : Position;
-        if (IsBlockedForRaise(map, spawnCell, storedThing))
+        if (!IsStoredFootprintFullySupported(map) || IsBlockedForRaise(map, spawnCell, storedThing))
         {
             return false;
         }
@@ -226,7 +298,7 @@ public partial class Building_WallController
 
         foreach (Building_WallController member in memberControllers)
         {
-            bool finalizeOnComplete = (member == this); // 仅主控者在完成后执行实际生成逻辑
+            bool finalizeOnComplete = (member == this);
             member.BeginLiftProcess(LiftProcessState.Raising, member.Position, ticksTotal, finalizeOnComplete);
         }
 
@@ -265,13 +337,15 @@ public partial class Building_WallController
     }
 
 
-    // 由 ULS_ControllerGroupMapComponent.MapComponentTick() 调用，仅遍历正在动画的控制器（空闲控制器无开销）
+    // 由 ULS_ControllerGroupMapComponent.MapComponentTick 调用
     internal void TickLiftProcess()
     {
         if (!InLiftProcess)
         {
             return;
         }
+
+        MaintainLiftSound();
 
         if (PowerFeatureEnabled)
         {
@@ -296,6 +370,22 @@ public partial class Building_WallController
         }
 
         liftTicksRemaining--;
+
+        bool halfOpenNow = IsHalfOpenPassable();
+        if (halfOpenNow != pathGridHalfOpenPassable)
+        {
+            pathGridHalfOpenPassable = halfOpenNow;
+            ULS_AutoGroupPathing.DirtyPathingAt(Map, Position);
+        }
+
+        if (liftProcessState == LiftProcessState.Raising &&
+            ULS_AutoGroupPathing.CellOccupiedLikeDoor(Map, liftBlockerCell.IsValid ? liftBlockerCell : Position))
+        {
+            AbortLiftProcess();
+            Map.GetComponent<ULS_AutoGroupMapComponent>()?.NotifyRaiseAbortedByOccupancy(controllerGroupId);
+            return;
+        }
+
         if (liftTicksRemaining > 0)
         {
             return;
@@ -308,8 +398,7 @@ public partial class Building_WallController
 
         ClearLiftProcessAndRemoveBlocker();
 
-        // 桥版控制器：lower 完成的瞬间撤桥，恢复水面（与船只 mod 通行判定兼容）。
-        // 注意：每个 member 控制器独立完成 lower 时都需要撤自己 cell 上的桥，因此不受 shouldFinalize 限制。
+        // 桥版：lower 完成时每个 member 都须撤桥，不受 shouldFinalize 限制
         if (completedState == LiftProcessState.Lowering)
         {
             this.TryGetComp<Comp_ULS_Bridge>()?.OnLowerCompleted(this);
@@ -342,5 +431,58 @@ public partial class Building_WallController
                 Log.Warning("[ULS] 预期外行为: 升降控制器升起结构时在其上建造了结构");
             }
         }
+    }
+
+
+    // 反直觉：重叠播放不会让旧声部 Ended，必须显式 Stop
+    internal void StartLiftSound(bool playStart)
+    {
+        StopLiftSound(playStop: false);
+        if (UniversalLiftStructureMod.Settings is { muteLiftSound: true })
+        {
+            return;
+        }
+
+        if (playStart)
+        {
+            ULS_SoundDefOf.ULS_Lift_StartStop.PlayOneShot(SoundInfo.InMap(this));
+        }
+
+        liftSustainer = ULS_SoundDefOf.ULS_Lift_Ambience.TrySpawnSustainer(
+            SoundInfo.InMap(this, MaintenanceType.PerTick));
+    }
+
+
+    internal void StopLiftSound(bool playStop)
+    {
+        if (liftSustainer is { Ended: false })
+        {
+            liftSustainer.End();
+        }
+
+        liftSustainer = null;
+        if (playStop && Spawned && UniversalLiftStructureMod.Settings is not { muteLiftSound: true })
+        {
+            ULS_SoundDefOf.ULS_Lift_StartStop.PlayOneShot(SoundInfo.InMap(this));
+        }
+    }
+
+
+    private void MaintainLiftSound()
+    {
+        if (UniversalLiftStructureMod.Settings is { muteLiftSound: true })
+        {
+            StopLiftSound(playStop: false);
+            return;
+        }
+
+        if (liftSustainer == null || liftSustainer.Ended)
+        {
+            liftSustainer = ULS_SoundDefOf.ULS_Lift_Ambience.TrySpawnSustainer(
+                SoundInfo.InMap(this, MaintenanceType.PerTick));
+            return;
+        }
+
+        liftSustainer.Maintain();
     }
 }

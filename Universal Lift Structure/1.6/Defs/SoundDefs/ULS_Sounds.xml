@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <!-- 升降起停一次性：升起开始、降下开始、过程结束共用同一 clip -->
+    <SoundDef>
+        <defName>ULS_Lift_StartStop</defName>
+        <context>MapOnly</context>
+        <!-- 齐升齐降时只留一声，避免一排控制器同时咬合 -->
+        <maxSimultaneous>1</maxSimultaneous>
+        <subSounds>
+            <li>
+                <grains>
+                    <li Class="AudioGrain_Clip">
+                        <clipPath>ULS/Lift_StartStop</clipPath>
+                    </li>
+                </grains>
+                <volumeRange>14</volumeRange>
+                <!-- 镜头三维距离（含高度）。过短时正常缩放或稍偏中心即无声 -->
+                <distRange>20~40</distRange>
+            </li>
+        </subSounds>
+    </SoundDef>
+
+    <!-- 升降过程循环：多控制器齐动时只留最近一个声部 -->
+    <SoundDef>
+        <defName>ULS_Lift_Ambience</defName>
+        <sustain>True</sustain>
+        <context>MapOnly</context>
+        <maxVoices>1</maxVoices>
+        <maxSimultaneous>1</maxSimultaneous>
+        <priorityMode>PrioritizeNearest</priorityMode>
+        <subSounds>
+            <li>
+                <muteWhenPaused>True</muteWhenPaused>
+                <grains>
+                    <li Class="AudioGrain_Clip">
+                        <clipPath>ULS/Lift_Loop</clipPath>
+                    </li>
+                </grains>
+                <volumeRange>27</volumeRange>
+                <distRange>20~40</distRange>
+            </li>
+        </subSounds>
+    </SoundDef>
+</Defs>

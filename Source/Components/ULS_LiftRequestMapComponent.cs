@@ -2,7 +2,6 @@ namespace Universal_Lift_Structure;
 
 public class ULS_LiftRequestMapComponent : MapComponent
 {
-    // 全局待处理请求队列（会被序列化）
     private List<ULS_LiftRequest> globalPendingRequests = new List<ULS_LiftRequest>();
 
     public ULS_LiftRequestMapComponent(Map map) : base(map)
@@ -11,7 +10,7 @@ public class ULS_LiftRequestMapComponent : MapComponent
 
     public bool HasPendingRequests => globalPendingRequests.Count > 0;
 
-    // 添加请求并自动去重：保证每个控制器最多只有一个待处理请求
+    // 添加请求并自动去重：同一组最多只有一个待处理请求；未编组的单格退回按控制器去重
     public void EnqueueRequest(ULS_LiftRequest request)
     {
         if (request == null || request.controller == null)
@@ -21,16 +20,93 @@ public class ULS_LiftRequestMapComponent : MapComponent
 
         globalPendingRequests ??= new List<ULS_LiftRequest>();
 
+        int groupId = ResolveGroupId(request);
         for (int i = globalPendingRequests.Count - 1; i >= 0; i--)
         {
-            if (globalPendingRequests[i].controller == request.controller)
+            ULS_LiftRequest existing = globalPendingRequests[i];
+            bool duplicate = groupId >= 1
+                ? ResolveGroupId(existing) == groupId
+                : existing.controller == request.controller;
+            if (duplicate)
             {
                 globalPendingRequests.RemoveAt(i);
             }
         }
 
         globalPendingRequests.Add(request);
-        // 不在这里调用 UpdateLiftDesignation()，调用者本身可能在其中，会导致循环调用
+        // 勿在此调 UpdateLiftDesignation，调用方可能正在其中
+    }
+
+    // 旧档的请求没有 groupId 键，第一次消费时从控制器补上
+    public static int ResolveGroupId(ULS_LiftRequest request)
+    {
+        if (request == null)
+        {
+            return 0;
+        }
+
+        if (request.groupId < 1 && request.controller != null)
+        {
+            request.groupId = request.controller.ControllerGroupId;
+        }
+
+        return request.groupId;
+    }
+
+    public bool HasRequestForGroup(int groupId)
+    {
+        return GetRequestForGroup(groupId) != null;
+    }
+
+    public ULS_LiftRequest GetRequestForGroup(int groupId)
+    {
+        if (globalPendingRequests == null || groupId < 1)
+        {
+            return null;
+        }
+
+        foreach (var request in globalPendingRequests)
+        {
+            if (ResolveGroupId(request) == groupId)
+            {
+                return request;
+            }
+        }
+
+        return null;
+    }
+
+    public void RemoveRequestsForGroup(int groupId)
+    {
+        if (globalPendingRequests == null || groupId < 1)
+        {
+            return;
+        }
+
+        for (int i = globalPendingRequests.Count - 1; i >= 0; i--)
+        {
+            if (ResolveGroupId(globalPendingRequests[i]) == groupId)
+            {
+                globalPendingRequests.RemoveAt(i);
+            }
+        }
+    }
+
+    // 同组尚有成员时改指向新代表，勿吊住已离图 controller
+    public void RepointGroupRequests(int groupId, Building_WallController newController)
+    {
+        if (globalPendingRequests == null || groupId < 1 || newController == null)
+        {
+            return;
+        }
+
+        foreach (var request in globalPendingRequests)
+        {
+            if (ResolveGroupId(request) == groupId)
+            {
+                request.controller = newController;
+            }
+        }
     }
 
     public void DequeueAllRequests(List<ULS_LiftRequest> outList)
@@ -66,7 +142,7 @@ public class ULS_LiftRequestMapComponent : MapComponent
             }
         }
 
-        // 不在这里调用 UpdateLiftDesignation()，调用者本身可能在其中
+        // 勿在此调 UpdateLiftDesignation，调用方可能正在其中
     }
 
     public bool HasRequestForController(Building_WallController controller)

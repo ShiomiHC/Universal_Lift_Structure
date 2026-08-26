@@ -110,6 +110,10 @@
 
     <ULS_Settings_LiftDurationHpSet>昇降所要時間倍率(耐久度基準): {0}</ULS_Settings_LiftDurationHpSet>
     <ULS_Settings_LiftDurationMassSet>昇降所要時間倍率(重量基準): {0}</ULS_Settings_LiftDurationMassSet>
+    <ULS_Settings_AutoGroupCheckInterval>自動グループ検出間隔（tick）: {0}</ULS_Settings_AutoGroupCheckInterval>
+    <ULS_Settings_AutoGroupCheckInterval_Desc>間隔が短いほど反応は速いが、走査も頻繁になる</ULS_Settings_AutoGroupCheckInterval_Desc>
+    <ULS_Settings_AutoGroupPassThroughPercent>ドアモード通行開放度: {0}%</ULS_Settings_AutoGroupPassThroughPercent>
+    <ULS_Settings_AutoGroupPassThroughPercent_Desc>昇降中、開放度がこの割合に達すると通行できる。100% は完全収納後のみ</ULS_Settings_AutoGroupPassThroughPercent_Desc>
 
     <!-- [設定：フィルタとブラックリスト] -->
     <ULS_Settings_DefNameBlacklist>ホワイトリスト</ULS_Settings_DefNameBlacklist>
@@ -126,6 +130,7 @@
     <ULS_Settings_OverlayDisplay_ShowControllerCell>コントローラー存在セルのヒントを表示</ULS_Settings_OverlayDisplay_ShowControllerCell>
     <ULS_Settings_OverlayDisplay_ShowAutoGroupDetectionProjection>自動コントローラーの探知範囲を表示</ULS_Settings_OverlayDisplay_ShowAutoGroupDetectionProjection>
     <ULS_Settings_OverlayDisplay_HideControllerWhenStored>下降時にコントローラーを非表示</ULS_Settings_OverlayDisplay_HideControllerWhenStored>
+    <ULS_Settings_MuteLiftSound>昇降音をミュート</ULS_Settings_MuteLiftSound>
 
     <!-- [ダイアログ：グループ設定] -->
     <ULS_GroupSetIdWithValue>グループ設定:{0}</ULS_GroupSetIdWithValue>
@@ -134,17 +139,21 @@
     <ULS_GroupSetId_Accept>確認</ULS_GroupSetId_Accept>
 
     <!-- [パネル/インスペクタ表示] -->
+    <ULS_Inspect_GroupId>グループ {0}</ULS_Inspect_GroupId>
+    <ULS_Inspect_Stored>収納：{0}</ULS_Inspect_Stored>
+    <ULS_Inspect_Raising>上昇中：{0}</ULS_Inspect_Raising>
+    <ULS_Inspect_Lowering>下降中：{0}</ULS_Inspect_Lowering>
+
     <ULS_AutoGroup_FilterWithValue>許可ターゲット:{0}</ULS_AutoGroup_FilterWithValue>
     <ULS_AutoGroup_Filter_Mixed>混在</ULS_AutoGroup_Filter_Mixed>
     <ULS_AutoGroup_Filter_Friendly>友好</ULS_AutoGroup_Filter_Friendly>
     <ULS_AutoGroup_Filter_Hostile>敵対</ULS_AutoGroup_Filter_Hostile>
     <ULS_AutoGroup_Filter_Neutral>中立</ULS_AutoGroup_Filter_Neutral>
 
-    <!-- [自動コントローラー：反転モード] -->
-    <ULS_AutoGroup_InvertedWithValue>反転昇降モード:{0}</ULS_AutoGroup_InvertedWithValue>
-    <ULS_AutoGroup_InvertedDesc>自動コントローラーの昇降モードを切り替え\n通常モード：ターゲット検知時に下降\n反転モード：ターゲット検知時に上昇</ULS_AutoGroup_InvertedDesc>
-    <ULS_AutoGroup_Inverted_On>有効</ULS_AutoGroup_Inverted_On>
-    <ULS_AutoGroup_Inverted_Off>無効</ULS_AutoGroup_Inverted_Off>
-    <ULS_AutoGroup_Inverted_Mixed>混在</ULS_AutoGroup_Inverted_Mixed>
+    <!-- [自動コントローラー：グループ動作] -->
+    <ULS_AutoGroup_Mode_Door>ドアモード</ULS_AutoGroup_Mode_Door>
+    <ULS_AutoGroup_Mode_Defense>防衛モード</ULS_AutoGroup_Mode_Defense>
+    <ULS_AutoGroup_Mode_Mixed>混在</ULS_AutoGroup_Mode_Mixed>
+    <ULS_AutoGroup_ModeDesc>自動グループの動作を切り替え\nドアモード：経路が通路を通るときだけ下降。上昇後は一致する対象に自動ドアとして経路探索\n防衛モード：範囲内に対象がいれば上昇。上昇後は誰にとっても壁</ULS_AutoGroup_ModeDesc>
 
 </LanguageData>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" DefaultTargets="Build"
     xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
     <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props"
@@ -96,10 +96,16 @@
     </ItemGroup>
     <ItemGroup>
         <!-- 递归通配：新增 / 移动 / 分子夹文件无需再维护本表。
-             Exclude 的 Source\TR 是 TestRunner 工程的源码根，须留在主 DLL 之外——
-             它由 Source\TR\ULSTestRunner.csproj 单独编成第二个 DLL，且不得进入发布内容。 -->
+             Exclude 的 Source\ULSTestRunner 是 TestRunner 工程的源码根，须留在主 DLL 之外——
+             它由 Source\ULSTestRunner\ULSTestRunner.csproj 单独编成第二个 DLL，
+             且不得进入发布内容。
+             **这条排除比看上去要紧**：该目录下的 Engine 是指向 RimRunner 仓引擎源码的
+             junction，漏排等于把整个引擎编进产品 DLL，游戏随后会加载两份同名类型，
+             Harmony 补丁打在其中一份上而对另一份毫无效果——离根因极远的一类故障。
+             今天它以编译错误现形（引擎用到主工程没引的几个 Unity 模块），
+             但那是运气不是机制：主工程哪天补齐那几条引用，漏排就变成静默通过 -->
         <Compile Include="Properties\**\*.cs" Exclude="Properties\obj\**\*.cs" />
-        <Compile Include="Source\**\*.cs" Exclude="Source\TR\**\*.cs;Source\**\obj\**\*.cs" />
+        <Compile Include="Source\**\*.cs" Exclude="Source\ULSTestRunner\**\*.cs;Source\**\obj\**\*.cs" />
     </ItemGroup>
     <ItemGroup>
         <Folder Include="Universal Lift Structure\UI\" />

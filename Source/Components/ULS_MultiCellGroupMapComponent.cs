@@ -2,10 +2,9 @@ namespace Universal_Lift_Structure;
 
 public class ULS_MultiCellGroupMapComponent : MapComponent
 {
-    // 存储所有多格建筑的分组记录（会被序列化）
     internal List<ULS_MultiCellGroupRecord> groupRecords = new();
 
-    // 当主控被飞船传送时，其他组员可能还未生成，延迟到下一 Tick 统一重建
+    // 飞船转移后组员可能尚未生成，重建必须延到下一 Tick
     private HashSet<Building_WallController> pendingRebuildControllers = new HashSet<Building_WallController>();
 
     public void RegisterPendingRebuild(Building_WallController controller)
@@ -34,7 +33,6 @@ public class ULS_MultiCellGroupMapComponent : MapComponent
         }
     }
 
-    // 重建 groupByRootCell 索引，并向成员控制器单向派发多格组坐标（SSOT）
     private void RebuildIndex()
     {
         groupByRootCell.Clear();
@@ -51,12 +49,12 @@ public class ULS_MultiCellGroupMapComponent : MapComponent
         }
     }
 
-    // 此时所有 Thing 均已完成 SpawnSetup
+    // 跨对象的名单修复只能放这里：全图 Thing 均已完成 SpawnSetup
     public override void FinalizeInit()
     {
         base.FinalizeInit();
 
-        // 检查旧存档补足成员名单，并完成 SSOT 的组坐标运行时派发
+        // 每次加载都要跑：除补旧档名单外，还负责把组坐标派发到各控制器
         ULS_BackwardCompatibility.CheckAndFixLegacyGroups(this, map);
     }
 
@@ -164,7 +162,7 @@ public class ULS_MultiCellGroupMapComponent : MapComponent
         RemoveGroup(rootCell);
     }
 
-    // SSOT 重构后主控不在 memberControllerCells 名单中，需单列清理
+    // 主控不在 memberControllerCells 名单内，须单列清理
     private void ClearMemberControllerFlags(ULS_MultiCellGroupRecord record)
     {
         Map mapInstance = map;
@@ -173,14 +171,12 @@ public class ULS_MultiCellGroupMapComponent : MapComponent
             return;
         }
 
-        // 清理主控
         if (record.masterControllerCell.IsValid && ULS_Utility.TryGetControllerAt(mapInstance, record.masterControllerCell, out Building_WallController masterController))
         {
             masterController.MultiCellGroupRootCell = IntVec3.Invalid;
-            masterController.ClearLiftProcessAndRemoveBlocker();
+            masterController.AbortLiftProcess();
         }
 
-        // 清理所有成员
         if (record.memberControllerCells != null)
         {
             foreach (var cell in record.memberControllerCells)
@@ -191,8 +187,80 @@ public class ULS_MultiCellGroupMapComponent : MapComponent
                 }
 
                 controller.MultiCellGroupRootCell = IntVec3.Invalid;
-                controller.ClearLiftProcessAndRemoveBlocker();
+                controller.AbortLiftProcess();
             }
         }
+    }
+
+    internal void RemoveDestroyedMemberCell(Building_WallController dying)
+    {
+        if (dying == null || !dying.MultiCellGroupRootCell.IsValid)
+        {
+            return;
+        }
+
+        if (!TryGetGroup(dying.MultiCellGroupRootCell, out ULS_MultiCellGroupRecord record) ||
+            record == null)
+        {
+            return;
+        }
+
+        record.memberControllerCells?.Remove(dying.Position);
+    }
+
+    internal void MigrateMaster(ULS_MultiCellGroupRecord record, Building_WallController newMaster)
+    {
+        if (record == null || newMaster == null)
+        {
+            return;
+        }
+
+        record.masterControllerCell = newMaster.Position;
+        record.memberControllerCells?.Remove(newMaster.Position);
+    }
+
+    public bool TryRejoinController(Building_WallController controller)
+    {
+        if (controller == null || !controller.Spawned)
+        {
+            return false;
+        }
+
+        foreach (ULS_MultiCellGroupRecord record in groupRecords)
+        {
+            if (record == null || !record.masterControllerCell.IsValid)
+            {
+                continue;
+            }
+
+            if (!ULS_Utility.TryGetControllerAt(map, record.masterControllerCell,
+                    out Building_WallController master) ||
+                !master.HasStored)
+            {
+                continue;
+            }
+
+            CellRect footprint = master.GetStoredFootprintRect();
+            if (!footprint.Contains(controller.Position))
+            {
+                continue;
+            }
+
+            record.memberControllerCells ??= new List<IntVec3>();
+            if (controller.Position != record.masterControllerCell &&
+                !record.memberControllerCells.Contains(controller.Position))
+            {
+                record.memberControllerCells.Add(controller.Position);
+            }
+
+            controller.MultiCellGroupRootCell = record.rootCell;
+            controller.ControllerGroupId = master.ControllerGroupId;
+            map.GetComponent<ULS_ControllerGroupMapComponent>()?.RegisterOrUpdateController(controller);
+            controller.InvalidateGizmoCache();
+            master.InvalidateGizmoCache();
+            return true;
+        }
+
+        return false;
     }
 }

@@ -36,9 +36,15 @@ public static class ULS_Utility
             return false;
         }
 
+        ULS_ControllerGroupMapComponent groupComp = map.GetComponent<ULS_ControllerGroupMapComponent>();
         CellRect rect = building.OccupiedRect();
         foreach (IntVec3 cell in rect)
         {
+            if (groupComp != null && !groupComp.HasControllerAt(cell))
+            {
+                continue;
+            }
+
             if (TryGetControllerAt(map, cell, out controller))
             {
                 controllerCell = cell;
@@ -53,9 +59,15 @@ public static class ULS_Utility
     public static bool AnyControllerUnderBuildingExcept(Building building, Building_WallController except)
     {
         if (building?.Map == null) return false;
+        ULS_ControllerGroupMapComponent groupComp = building.Map.GetComponent<ULS_ControllerGroupMapComponent>();
         CellRect rect = building.OccupiedRect();
         foreach (IntVec3 cell in rect)
         {
+            if (groupComp != null && !groupComp.HasControllerAt(cell))
+            {
+                continue;
+            }
+
             if (TryGetControllerAt(building.Map, cell, out Building_WallController controller) && controller != except)
             {
                 return true;
@@ -180,22 +192,55 @@ public static class ULS_Utility
         return console != null;
     }
 
-    // 简单多项式滚动哈希（hash = hash * 31 + value），顺序敏感，仅用于快速比较
-    public static int ComputeMembershipHash(List<IntVec3> cells)
+    public static bool IsHeldByWallController(Thing thing)
     {
-        unchecked
+        if (thing == null)
         {
-            int h = 17;
-            if (cells != null)
+            return false;
+        }
+
+        IThingHolder holder = thing.ParentHolder;
+        while (holder != null)
+        {
+            if (holder is Building_WallController)
             {
-                foreach (var c in cells)
-                {
-                    h = h * 31 + c.x;
-                    h = h * 31 + c.z;
-                }
+                return true;
             }
 
-            return h;
+            holder = holder.ParentHolder;
         }
+
+        return false;
+    }
+
+    // 升起按 uniqueRootCells 找持有者。主控被毁后容器迁走，根格上的控制器未必还 HasStored
+    public static bool TryGetStoredControllerForRoot(Map map, IntVec3 rootCell,
+        out Building_WallController controller)
+    {
+        controller = null;
+        if (map == null || !rootCell.IsValid)
+        {
+            return false;
+        }
+
+        if (TryGetControllerAt(map, rootCell, out Building_WallController atRoot) && atRoot.HasStored)
+        {
+            controller = atRoot;
+            return true;
+        }
+
+        ULS_MultiCellGroupMapComponent multi = map.GetComponent<ULS_MultiCellGroupMapComponent>();
+        if (multi != null &&
+            multi.TryGetGroup(rootCell, out ULS_MultiCellGroupRecord record) &&
+            record != null &&
+            record.masterControllerCell.IsValid &&
+            TryGetControllerAt(map, record.masterControllerCell, out Building_WallController master) &&
+            master.HasStored)
+        {
+            controller = master;
+            return true;
+        }
+
+        return false;
     }
 }

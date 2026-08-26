@@ -29,21 +29,29 @@ public static class ULS_BackwardCompatibility
             // 旧存档兼容修复：极早期存档的 memberControllerCells 可能为空（以前小弟各记各的），基于 footprint 重建
             bool needsFix = (record.memberControllerCells == null || record.memberControllerCells.Count == 0);
 
-            if (needsFix && master.HasStored && master.StoredThing.def.size != IntVec2.One)
+            if (needsFix && master.HasStored)
             {
-                Log.Message($"[ULS 向后兼容] 检测到早期多格组记录缺失小弟名册 ({record.rootCell})。正在基于真实 footprint 重建...");
-
-                record.memberControllerCells = new List<IntVec3>();
-                CellRect footprint = GenAdj.OccupiedRect(master.Position, master.storedRotation, master.StoredThing.def.size);
-
-                foreach (IntVec3 cell in footprint)
+                Thing stored = master.StoredThing;
+                if (stored?.def == null)
                 {
-                    if (cell != master.Position)
-                    {
-                        record.memberControllerCells.Add(cell);
-                    }
+                    Log.Warning($"[ULS 向后兼容] 多格组主控 ({record.rootCell}) 持有的收纳建筑 Def 为空或已被移除，跳过成员名册重建。");
                 }
-                Log.Message($"[ULS 向后兼容] 补全完毕。该多格组补回了 {record.memberControllerCells.Count} 名成员。");
+                else if (stored.def.size != IntVec2.One)
+                {
+                    Log.Message($"[ULS 向后兼容] 检测到早期多格组记录缺失小弟名册 ({record.rootCell})。正在基于真实 footprint 重建...");
+
+                    record.memberControllerCells = new List<IntVec3>();
+                    CellRect footprint = GenAdj.OccupiedRect(master.Position, master.storedRotation, stored.def.size);
+
+                    foreach (IntVec3 cell in footprint)
+                    {
+                        if (cell != master.Position)
+                        {
+                            record.memberControllerCells.Add(cell);
+                        }
+                    }
+                    Log.Message($"[ULS 向后兼容] 补全完毕。该多格组补回了 {record.memberControllerCells.Count} 名成员。");
+                }
             }
 
             // SSOT 派发：将 GroupMapComponent 的身份单向注入到各控制器运行内存，并标脏格子（静态网格缓存问题）

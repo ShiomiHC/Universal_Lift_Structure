@@ -4,21 +4,18 @@ public class ULS_Dialog_SetControllerGroupId : Window
 {
     private int groupId;
     private string groupIdBuffer;
-    private bool accepted;
     private bool focused;
     private readonly Action<int> onAccept;
 
-    public override Vector2 InitialSize => new(420f, 220f);
-
-    // 底部按钮复用为"确认"
-    public override string CloseButtonText => "ULS_GroupSetId_Accept".Translate();
+    public override Vector2 InitialSize => new(420f, 200f);
 
     public ULS_Dialog_SetControllerGroupId(int initialGroupId, Action<int> onAccept)
     {
         forcePause = true;
         absorbInputAroundWindow = true;
         closeOnClickedOutside = true;
-        doCloseButton = true;
+        closeOnAccept = false;
+        doCloseButton = false;
         doCloseX = true;
 
         groupId = initialGroupId < 1 ? 1 : initialGroupId;
@@ -26,21 +23,17 @@ public class ULS_Dialog_SetControllerGroupId : Window
         this.onAccept = onAccept;
     }
 
-
-    public override void Close(bool doCloseSound = true)
-    {
-        if (!accepted)
-        {
-            accepted = true;
-            onAccept?.Invoke(groupId);
-        }
-
-        base.Close(doCloseSound);
-    }
-
     public override void DoWindowContents(Rect inRect)
     {
         Text.Font = GameFont.Small;
+
+        bool acceptKey = false;
+        if (Event.current.type == EventType.KeyDown &&
+            (Event.current.keyCode == KeyCode.Return || Event.current.keyCode == KeyCode.KeypadEnter))
+        {
+            acceptKey = true;
+            Event.current.Use();
+        }
 
         float y = 0f;
         Rect descRect = new(0f, y, inRect.width, Text.LineHeight * 2f);
@@ -60,6 +53,14 @@ public class ULS_Dialog_SetControllerGroupId : Window
         {
             focused = true;
             GUI.FocusControl("ULS_GroupIdField");
+        }
+
+        // 只确认按钮与回车走 onAccept。布局照 Dialog_Rename，勿改回 Close 即提交
+        Rect buttonRect = new(15f, inRect.height - 35f - 10f, inRect.width - 30f, 35f);
+        if (Widgets.ButtonText(buttonRect, "ULS_GroupSetId_Accept".Translate()) || acceptKey)
+        {
+            onAccept?.Invoke(groupId);
+            Find.WindowStack.TryRemove(this);
         }
     }
 }
