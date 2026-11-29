@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\..\ULS.Build.props" />
+    <Import Project="..\..\..\ULS.BannedApis.props" />
+    <PropertyGroup>
+        <RootNamespace>Universal_Lift_Structure.Compat.WithIsoRimProjectZ</RootNamespace>
+        <AssemblyName>Universal_Lift_Structure.IsoRimProjectZ</AssemblyName>
+        <OutputPath>..\..\..\Universal Lift Structure\1.7\Mods\Peren.IsoRimProjectZ\Assemblies\</OutputPath>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\..\..\Universal Lift Structure.csproj">
+            <Private>False</Private>
+        </ProjectReference>
+        <Reference Include="IsoRimProjectZ">
+            <HintPath>$(WorkshopDir)\3824503834\1.7\Assemblies\IsoRimProjectZ.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="IsoRim">
+            <HintPath>$(WorkshopDir)\3819577715\1.7\Assemblies\IsoRim.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+    </ItemGroup>
+    <ItemGroup>
+        <Compile Include="**\*.cs" Exclude="obj\**\*.cs;bin\**\*.cs" />
+    </ItemGroup>
+</Project>

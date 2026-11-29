@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <IsoRim.ModelDef>
+    <defName>ULS_IsoRim_ElectricLiftDrive</defName>
+    <thingDef>ULS_ElectricLiftDrive</thingDef>
+    <model>1.7/Mods/Peren.IsoRim17/Models/lift_drive/lift_drive.obj</model>
+    <surfaceHeight>0</surfaceHeight>
+    <outlineMinSize>0.20</outlineMinSize>
+    <builtFor>(2, 2)</builtFor>
+    <byState>
+      <li>
+        <state>ULS_PowerOff</state>
+        <model>1.7/Mods/Peren.IsoRim17/Models/lift_drive/lift_drive_off.obj</model>
+      </li>
+    </byState>
+  </IsoRim.ModelDef>
+
+  <IsoRim.ModelDef>
+    <defName>ULS_IsoRim_ElectricLiftDriveSmall</defName>
+    <thingDef>ULS_ElectricLiftDriveSmall</thingDef>
+    <model>1.7/Mods/Peren.IsoRim17/Models/lift_drive/lift_drive_small.obj</model>
+    <surfaceHeight>0</surfaceHeight>
+    <outlineMinSize>0.20</outlineMinSize>
+    <builtFor>(1, 1)</builtFor>
+    <byState>
+      <li>
+        <state>ULS_PowerOff</state>
+        <model>1.7/Mods/Peren.IsoRim17/Models/lift_drive/lift_drive_small_off.obj</model>
+      </li>
+    </byState>
+  </IsoRim.ModelDef>
+
+</Defs>

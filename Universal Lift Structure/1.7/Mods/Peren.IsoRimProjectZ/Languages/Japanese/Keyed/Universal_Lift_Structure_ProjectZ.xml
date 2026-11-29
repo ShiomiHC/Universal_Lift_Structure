@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+
+    <ULS_Place_Rejected_NoSupportBelow>昇降コントローラーの直下には支えとなる構造物が必要です.</ULS_Place_Rejected_NoSupportBelow>
+
+
+    <ULS_Reason_Group_NoSupportBelow>下層に支持構造が不足</ULS_Reason_Group_NoSupportBelow>
+
+
+    <ULS_Message_Remove_SupportsLiftController>昇降コントローラーを支えている構造物は除去できません.</ULS_Message_Remove_SupportsLiftController>
+
+</LanguageData>

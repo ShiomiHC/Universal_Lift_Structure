@@ -1,248 +1,1095 @@
 ﻿namespace Universal_Lift_Structure;
 
-// 通过动态修改网格顶点（而非移动 Transform）实现"从地下升起/缩入地下"效果。
-// 进度量化为 64 步以控制网格缓存规模，每步缓存独立 Mesh 避免逐帧重建。
-public static class ULS_LiftClipRenderer
+public static partial class ULS_LiftClipRenderer
 {
-    // 步数越高动画越平滑，但缓存内存与首次生成开销也越大
-    private const int VisibleSteps = 64;
+    public const int VisibleSteps = ULS_LiftDuration.MaxTicks;
 
-    // 升降井背景放在建筑层之下，偏移量用于防止 Z-fighting
-    private const float LiftShaftBackgroundAltitudeOffset = 0.01f;
+    internal const float LoweredLevel = 0.4f;
 
-    // 判断某些连接方向（LinkMask）是否应该使用裁剪模式
-    private static bool ShouldUseClippedMeshFor(int linkMask)
+    private const float DefaultSinkPerHiddenUnit = LoweredLevel / (1f - LoweredLevel);
+
+    internal const float DepthPerSinkCell = 1f / (DefaultSinkPerHiddenUnit * (1f - LoweredLevel));
+
+    public static int StepFor(float visible01)
     {
-        switch (linkMask & 0xF)
-        {
-            case 0:
-            case 1:
-            case 2:
-            case 3:
-            case 8:
-            case 9:
-            case 10:
-            case 11:
-                return true;
-            default:
-                return false;
-        }
+        return Math.Clamp((int)MathF.Round(Math.Clamp(visible01, 0f, 1f) * VisibleSteps), 0, VisibleSteps);
     }
 
-    // Key = MeshID + 进度步数 + 尺寸 + 模式的组合哈希
-    private static readonly Dictionary<long, Mesh> meshCache = new Dictionary<long, Mesh>();
-
-    // 回主菜单或卸掉最后一张地图时释放；多地图时卸一张不调
-    public static void ClearMeshCache()
+    public static float Visible01ForStep(int visibleStep)
     {
-        foreach (Mesh mesh in meshCache.Values)
-        {
-            if (mesh != null)
-            {
-                UnityEngine.Object.Destroy(mesh);
-            }
-        }
-
-        meshCache.Clear();
+        return Math.Clamp(visibleStep / (float)VisibleSteps, 0f, 1f);
     }
 
-    public static void DrawLiftingStoredBuilding(
-        Building storedBuilding,
-        Rot4 rot,
-        IntVec3 rootCell,
-        float progress01,
-        Map map,
-        Func<IntVec3, LinkDirections?> tryGetCachedLinkDirections = null)
+    public static float VisibleNorthEdgeZ(CellRect footprint, float steppedDrop)
     {
-        if (storedBuilding == null || storedBuilding.def == null)
+        return Math.Max(footprint.minZ, footprint.maxZ + 1f - steppedDrop);
+    }
+
+    private const float SinkQuantization = 16f;
+
+    internal static void GetSinkGeometry(Building loweredBuilding, Rot4 rot, out float anchorZ,
+        out float sinkPerHiddenUnit)
+    {
+        GetSinkGeometry(loweredBuilding, rot, StandingDoorOpen01(loweredBuilding), out anchorZ, out sinkPerHiddenUnit);
+    }
+
+    internal static void GetSinkGeometry(Building loweredBuilding, Rot4 rot, float doorOpen01, out float anchorZ,
+        out float sinkPerHiddenUnit)
+    {
+        anchorZ = -0.5f;
+        sinkPerHiddenUnit = DefaultSinkPerHiddenUnit;
+        if (loweredBuilding?.def == null)
         {
             return;
         }
 
-        Graphic graphic = storedBuilding.Graphic;
+        int sizeAlongZ = rot.IsHorizontal ? loweredBuilding.def.Size.x : loweredBuilding.def.Size.z;
+        if (sizeAlongZ < 1)
+        {
+            sizeAlongZ = 1;
+        }
+
+        anchorZ = -sizeAlongZ * 0.5f;
+
+        Graphic graphic = loweredBuilding.Graphic;
+        if (graphic == null || graphic is Graphic_Linked)
+        {
+            return;
+        }
+
+        CollectParts(loweredBuilding, rot, IntVec3.Zero, ULS_ShaftBounds.Standalone(null), sinkPartsScratch,
+            doorOpen01);
+        float opaqueTop = float.MinValue;
+        foreach (ULS_LiftPart part in sinkPartsScratch)
+        {
+            ULS_LiftMeshKernel.MeasureOpaqueRect(part, out Rect rect);
+            opaqueTop = Math.Max(opaqueTop, rect.yMax);
+        }
+
+        if (TryGetTurretTopEnvelopeNorth(loweredBuilding, out float turretTopNorth))
+        {
+            opaqueTop = Math.Max(opaqueTop, turretTopNorth);
+        }
+
+        if (opaqueTop > float.MinValue)
+        {
+            sinkPerHiddenUnit = SinkPerHiddenUnitFor(opaqueTop - anchorZ, sizeAlongZ);
+        }
+    }
+
+    internal static float SinkPerHiddenUnitFor(float opaqueHeight, int sizeAlongZ)
+    {
+        if (!(opaqueHeight > 0f))
+        {
+            return DefaultSinkPerHiddenUnit;
+        }
+
+        float sinkTotal = opaqueHeight >= sizeAlongZ
+            ? opaqueHeight - sizeAlongZ + LoweredLevel
+            : LoweredLevel * opaqueHeight / sizeAlongZ;
+        return sinkTotal / (1f - LoweredLevel);
+    }
+
+    internal static int NorthExtensionCells(Building lowered, Rot4 rot, float sinkPerHiddenUnit)
+    {
+        if (lowered?.def == null)
+        {
+            return 0;
+        }
+
+        int sizeAlongZ = rot.IsHorizontal ? lowered.def.Size.x : lowered.def.Size.z;
+        sizeAlongZ = Math.Max(1, sizeAlongZ);
+        float height = sinkPerHiddenUnit >= DefaultSinkPerHiddenUnit
+            ? (1f - LoweredLevel) * sinkPerHiddenUnit + sizeAlongZ - LoweredLevel
+            : (1f - LoweredLevel) / LoweredLevel * sizeAlongZ * sinkPerHiddenUnit;
+        return Math.Max(0, (int)MathF.Ceiling(height - sizeAlongZ));
+    }
+
+    internal static int ShadowSpreadCells(Map map, Building lowered, Rot4 rot)
+    {
+        ShadowData shadowInfo = lowered?.def?.graphicData?.shadowData;
+        if (shadowInfo == null || !DebugViewSettings.drawShadows)
+        {
+            return 0;
+        }
+
+        if (map.Biome.disableShadows)
+        {
+            return 0;
+        }
+
+        Vector3 offset = shadowInfo.offset.RotatedBy(rot);
+        Vector3 cast = CurrentShadowCastVector();
+        float stretch = Math.Min(1f, shadowInfo.volume.y);
+        float reach = Math.Max(Math.Abs(offset.x), Math.Abs(offset.z))
+                      + Math.Max(shadowInfo.volume.x, shadowInfo.volume.z) * 0.5f
+                      + new Vector2(cast.x, cast.z).magnitude * stretch;
+        return Math.Max(0, (int)MathF.Ceiling(reach));
+    }
+
+    internal static ULS_GroupSinkCurve GroupSinkCurve(ULS_GroupLiftRun run)
+    {
+        EnsureGroupSink(run);
+        return run.sinkCurve;
+    }
+
+    internal static float SnapVisible01ToPixel(ULS_GroupLiftRun run, float visible01)
+    {
+        float depthRate = EnsureGroupSink(run);
+        ULS_GroupSinkCurve curve = run.sinkCurve;
+        float step = SnapPixels / Find.CameraDriver.CellSizePixels / Math.Max(curve.MaxSlope, depthRate);
+        float hiddenMax = 1f - LoweredLevel;
+        float hidden = Math.Clamp(1f - visible01, 0f, hiddenMax);
+        if (hidden >= hiddenMax - step * 0.5f)
+        {
+            return LoweredLevel;
+        }
+
+        return 1f - MathF.Round(hidden / step) * step;
+    }
+
+    private static float EnsureGroupSink(ULS_GroupLiftRun run)
+    {
+        if (!run.SinkEvaluated)
+        {
+            float sink = Math.Max(
+                ULS_GroupSinkSources.MaxStructureSinkPerHiddenUnit(run, DefaultSinkPerHiddenUnit, out int depthCells),
+                ULS_GroupSinkSources.MaxContentSinkPerHiddenUnit(run));
+            float visible01 = run.TryGetStructureVisible01(out float raw) ? raw : LoweredLevel;
+            ULS_ControllerGroupMapComponent.RaiseGroupSink(run, sink, visible01);
+            ULS_ControllerGroupMapComponent.MarkGroupSinkEvaluated(run, depthCells / (1f - LoweredLevel));
+        }
+
+        return run.sinkDepthRate;
+    }
+
+    internal static void RaiseGroupSinkFor(ULS_GroupLiftRun run, Pawn pawn)
+    {
+        float sink = ULS_GroupSinkSources.PawnSinkEnvelope(pawn);
+        float visible01 = run.TryGetStructureVisible01(out float raw) ? raw : LoweredLevel;
+        ULS_ControllerGroupMapComponent.RaiseGroupSink(run, sink, visible01);
+    }
+
+    internal const float LiftPlatformLift = 0.005f;
+
+    private const float SnapPixels = 0.25f;
+
+    public static bool HasSettledScopeCaches => !ULS_StaticCaches.AllEmpty(ULS_StaticCacheScope.LiftsSettled);
+
+    internal static bool IsEmpty => contactShadowCache.IsEmpty &&
+                                    ULS_LiftMeshKernel.IsEmpty;
+
+    internal static bool IsContactShadowCacheEmpty => contactShadowCache.IsEmpty;
+
+    public static void ClearContactShadowCache()
+    {
+        contactShadowCache.Clear();
+    }
+
+    internal static float SideClipTopZ(float south, float visible01, int bandDepth)
+    {
+        return south + HiddenFraction(visible01) * Math.Max(1, bandDepth);
+    }
+
+    internal static float HiddenFraction(float visible01)
+    {
+        return Math.Clamp((1f - visible01) / (1f - LoweredLevel), 0f, 1f);
+    }
+
+    internal static ULS_LiftClipLines GetSideClip(Building loweredBuilding, Rot4 rot, IntVec3 rootCell,
+        ULS_ShaftBounds bounds, float visible01, float south)
+    {
+        return FootprintSideClip(rootCell, rot, loweredBuilding.def.Size, bounds).Lines(south, visible01);
+    }
+
+    private static ULS_SideClipFrame FootprintSideClip(IntVec3 rootCell, Rot4 rot, IntVec2 size,
+        ULS_ShaftBounds bounds)
+    {
+        CellRect rect = GenAdj.OccupiedRect(rootCell, rot, size);
+        return ULS_SideClipFrame.For(rect, bounds, ULS_LiftOverhang.RectCenter(rect).x);
+    }
+
+    internal static void DrawStructureBody(Building lowered, Rot4 rot, IntVec3 rootCell, float visible01,
+        float sinkPerHiddenUnit, float doorOpen01, ULS_ShaftBounds bounds,
+        Building_LiftController cachedLinkMaskOwner, in ULS_PlatformMotion motion, ULS_ShaftEdgeStarts edgeStarts)
+    {
+        if (lowered?.def == null)
+        {
+            return;
+        }
+
+        float visible = Visible01ForStep(StepFor(visible01));
+        float sink = (1f - visible) * sinkPerHiddenUnit;
+        CollectParts(lowered, rot, rootCell, bounds, bodyPartsScratch, doorOpen01, cachedLinkMaskOwner);
+        if (bodyPartsScratch.Count == 0)
+        {
+            return;
+        }
+
+        CellRect rect = GenAdj.OccupiedRect(rootCell, rot, lowered.def.Size);
+        Vector3 center = GenThing.TrueCenter(rootCell, rot, lowered.def.Size, 0f);
+        float altitudeStep = lowered is Building_Door ? DoorPartAltitudeStep(bounds.Map) : 0f;
+        ULS_LiftOverhang.OverhangSides overhang = ULS_LiftOverhang.MeasureParts(bodyPartsScratch, rot, rootCell,
+            lowered.def.Size, bounds, out Rect opaqueUnion);
+        float southLineRel = ULS_LiftOverhang.SouthBoundary(rect, bounds) - center.z;
+        float ownOffset = SouthStartOffset(southLineRel, opaqueUnion.yMin, overhang.south);
+        float startOffset = edgeStarts?.StartOffset(rect, bounds, ownOffset, SouthPinned(overhang.south)) ?? ownOffset;
+        DrawKernelParts(bodyPartsScratch, center, LiftingBodyAltitude(bounds.Map, rect.minZ), altitudeStep,
+            visible, sink, rootCell, rot, lowered.def.Size, bounds, startOffset, motion);
+    }
+
+    internal static void DrawLiftingLoweredBuildingShadow(Map map, Thing loweredBuilding, Rot4 rot, IntVec3 rootCell,
+        float openness01, float visible01, float sinkPerHiddenUnit, ULS_ShaftBounds bounds, in ULS_PlatformMotion motion,
+        Vector3 centerOffset = default)
+    {
+        if (loweredBuilding?.def == null ||
+            !DebugViewSettings.drawShadows ||
+            map.Biome.disableShadows)
+        {
+            return;
+        }
+
+        LiftingShadowPieces pieces = GetLiftingShadowPieces(loweredBuilding, rot, rootCell, openness01, visible01,
+            motion.SinkOf(sinkPerHiddenUnit), bounds, centerOffset);
+        DrawLiftingShadowPieces(pieces, GenThing.TrueCenter(rootCell, rot, loweredBuilding.def.Size, 0f),
+            motion.offset, motion.shaftClip);
+    }
+
+    internal static LiftingShadowPieces DrawPlatformPawnShadow(Map map, ShadowData shadowInfo, Vector3 loc,
+        float openness01, float sink, Vector3 displacement, ULS_ShaftBounds bounds, bool shaftClip)
+    {
+        if (!DebugViewSettings.drawShadows || map.Biome.disableShadows)
+        {
+            return default;
+        }
+
+        IntVec3 cell = loc.ToIntVec3();
+        Vector3 footprint = new Vector3(loc.x, 0f, loc.z);
+        LiftingShadowPieces pieces = GetLiftingShadowPieces(shadowInfo, Rot4.North,
+            new CellRect(cell.x, cell.z, 1, 1), footprint, cell, shadowInfo.offset, openness01, sink, bounds);
+        DrawLiftingShadowPieces(pieces, footprint, displacement, shaftClip);
+        return pieces;
+    }
+
+    private static void DrawLiftingShadowPieces(in LiftingShadowPieces pieces, Vector3 footprintCenter,
+        Vector3 displacement, bool shaftClip)
+    {
+        Vector3 center = footprintCenter + displacement;
+        if (pieces.Outside != null)
+        {
+            center.y = (shaftClip ? ULS_ControllerFrame.SoftShadowAltitude
+                : ULS_ControllerFrame.WellBandAltitude + LiftingShadowLift) + displacement.y;
+            ULS_MeshDraw.Draw(pieces.Outside, center, Quaternion.identity, MatBases.SunShadowFade);
+        }
+
+        if (pieces.Inside != null)
+        {
+            center.y = ULS_ControllerFrame.WellBandAltitude + LiftingShadowLift + displacement.y;
+            ULS_MeshDraw.Draw(pieces.Inside, center, Quaternion.identity, MatBases.SunShadowFade);
+        }
+    }
+
+    internal const float LiftingShadowLift = LiftPlatformLift + ULS_ControllerFrame.CoverPlateLift + 0.004f;
+
+    private const float ShadowCastQuantization = 64f;
+
+    private const float ShadowSinkQuantization = 4096f;
+
+    private static readonly int ShadowCastVectorId = Shader.PropertyToID("_CastVect");
+
+    internal readonly struct LiftingShadowPieces
+    {
+        internal readonly Mesh Inside;
+        internal readonly Mesh Outside;
+        internal readonly float Sink;
+
+        internal LiftingShadowPieces(Mesh inside, Mesh outside, float sink)
+        {
+            Inside = inside;
+            Outside = outside;
+            Sink = sink;
+        }
+
+        internal bool IsEmpty => Inside == null && Outside == null;
+    }
+
+    private readonly record struct LiftingShadowKey(
+        short castXQ,
+        short castZQ,
+        byte fullAlpha,
+        byte shadowAlpha,
+        ulong layout,
+        int sinkQ,
+        int width,
+        int depth,
+        int rot,
+        float volumeX,
+        float volumeZ,
+        float offsetX,
+        float offsetZ,
+        float centerX,
+        float centerZ);
+
+    private readonly record struct LiftingShadowPieceKey(LiftingShadowKey Pieces, bool Inside);
+
+    private static readonly ULS_FrameMeshCache<LiftingShadowPieceKey> liftingShadowCache =
+        new ULS_FrameMeshCache<LiftingShadowPieceKey>();
+
+    internal static void ClearLiftingShadowCache()
+    {
+        liftingShadowCache.Clear();
+    }
+
+    internal static bool IsLiftingShadowCacheEmpty => liftingShadowCache.IsEmpty;
+
+    internal static Vector3 CurrentShadowCastVector()
+    {
+        Vector4 cast = Shader.GetGlobalVector(ShadowCastVectorId);
+        return new Vector3(cast.x, cast.y, cast.z);
+    }
+
+    internal static int ShadowCastBand()
+    {
+        Vector3 cast = CurrentShadowCastVector();
+        int x = (int)MathF.Round(cast.x * 16f);
+        int z = (int)MathF.Round(cast.z * 16f);
+        return (x & 0xFFFF) | (z << 16);
+    }
+
+    private static short QuantizeShadowCast(float value)
+    {
+        return (short)Math.Clamp((int)MathF.Round(value * ShadowCastQuantization), short.MinValue,
+            short.MaxValue);
+    }
+
+    internal static Vector3 QuantizedShadowCast()
+    {
+        Vector3 cast = CurrentShadowCastVector();
+        return new Vector3(QuantizeShadowCast(cast.x) / ShadowCastQuantization, 0f,
+            QuantizeShadowCast(cast.z) / ShadowCastQuantization);
+    }
+
+    internal static LiftingShadowPieces GetLiftingShadowPieces(Building loweredBuilding, Rot4 rot,
+        IntVec3 rootCell, float openness01, float visible01)
+    {
+        GetSinkGeometry(loweredBuilding, rot, out _, out float sinkPerHiddenUnit);
+        return GetLiftingShadowPieces(loweredBuilding, rot, rootCell, openness01, visible01, sinkPerHiddenUnit,
+            ULS_ShaftBounds.Standalone(loweredBuilding.MapHeld));
+    }
+
+    internal static LiftingShadowPieces GetLiftingShadowPieces(Thing loweredBuilding, Rot4 rot,
+        IntVec3 rootCell, float openness01, float visible01, float sinkPerHiddenUnit, ULS_ShaftBounds bounds,
+        Vector3 centerOffset = default)
+    {
+        ShadowData shadowInfo = loweredBuilding?.def?.graphicData?.shadowData;
+        if (shadowInfo == null)
+        {
+            return default;
+        }
+
+        float sink = (1f - Visible01ForStep(StepFor(visible01))) * sinkPerHiddenUnit;
+        return GetLiftingShadowPieces(shadowInfo, rot, GenAdj.OccupiedRect(rootCell, rot, loweredBuilding.def.Size),
+            GenThing.TrueCenter(rootCell, rot, loweredBuilding.def.Size, 0f), rootCell,
+            shadowInfo.offset.RotatedBy(rot) + new Vector3(centerOffset.x, 0f, centerOffset.z), openness01, sink,
+            bounds);
+    }
+
+    private static LiftingShadowPieces GetLiftingShadowPieces(ShadowData shadowInfo, Rot4 rot, CellRect rect,
+        Vector3 footprintCenter, IntVec3 anchor, Vector3 offset, float openness01, float sink, ULS_ShaftBounds bounds)
+    {
+        Mesh fullMesh = LiftingShadowMesh(shadowInfo, 0f, out int fullAlpha);
+        if (fullMesh == null)
+        {
+            return default;
+        }
+
+        Mesh exposedMesh = LiftingShadowMesh(shadowInfo, openness01, out int shadowAlpha);
+        Vector3 cast = CurrentShadowCastVector();
+        short castXQ = QuantizeShadowCast(cast.x);
+        short castZQ = QuantizeShadowCast(cast.z);
+        Vector3 castQ = new Vector3(castXQ / ShadowCastQuantization, 0f, castZQ / ShadowCastQuantization);
+        footprintCenter.y = 0f;
+        Vector3 shadowCenter = footprintCenter + new Vector3(offset.x, 0f, offset.z);
+
+        Vector3 reach = castQ * (fullAlpha / 255f);
+        float halfX = (rot.IsHorizontal ? shadowInfo.volume.z : shadowInfo.volume.x) * 0.5f;
+        float halfZ = (rot.IsHorizontal ? shadowInfo.volume.x : shadowInfo.volume.z) * 0.5f;
+        int x0 = (int)MathF.Floor(shadowCenter.x - halfX + Math.Min(0f, reach.x));
+        int x1 = (int)MathF.Ceiling(shadowCenter.x + halfX + Math.Max(0f, reach.x)) - 1;
+        int z0 = (int)MathF.Floor(shadowCenter.z - halfZ + Math.Min(0f, reach.z));
+        int z1 = (int)MathF.Ceiling(shadowCenter.z + halfZ + Math.Max(0f, reach.z)) - 1;
+        ulong layout = CollectShadowSegments(rect, bounds.MemberCells, anchor, x0, x1, z0, z1,
+            shadowSegmentsScratch);
+
+        int sinkQ = (int)MathF.Round(sink * ShadowSinkQuantization);
+        LiftingShadowKey key = new LiftingShadowKey(castXQ, castZQ, (byte)fullAlpha, (byte)shadowAlpha, layout,
+            sinkQ, rect.Width, rect.Height, rot.AsInt, shadowInfo.volume.x, shadowInfo.volume.z, offset.x,
+            offset.z, footprintCenter.x - anchor.x, footprintCenter.z - anchor.z);
+        var insideKey = new LiftingShadowPieceKey(key, true);
+        var outsideKey = new LiftingShadowPieceKey(key, false);
+        if (liftingShadowCache.TryGet(insideKey, out Mesh cachedInside) &&
+            liftingShadowCache.TryGet(outsideKey, out Mesh cachedOutside))
+        {
+            return new LiftingShadowPieces(cachedInside, cachedOutside, sink);
+        }
+
+        LiftingShadowPieces pieces = BuildLiftingShadowPieces(fullMesh, exposedMesh, rot.AsQuat, castQ,
+            sinkQ / ShadowSinkQuantization, shadowCenter, footprintCenter, shadowSegmentsScratch, x0, x1);
+        liftingShadowCache.Add(insideKey, pieces.Inside);
+        liftingShadowCache.Add(outsideKey, pieces.Outside);
+        return new LiftingShadowPieces(pieces.Inside, pieces.Outside, sink);
+    }
+
+    private readonly record struct ShadowSegment(int X, int South, int North);
+
+    [ULS_ScratchBuffer]
+    private static readonly List<ShadowSegment> shadowSegmentsScratch = new List<ShadowSegment>();
+
+    private static ulong CollectShadowSegments(CellRect rect, HashSet<IntVec3> memberCells, IntVec3 anchor,
+        int x0, int x1, int z0, int z1, List<ShadowSegment> segments)
+    {
+        segments.Clear();
+        ulong hash = 14695981039346656037UL;
+        for (int x = x0; x <= x1; x++)
+        {
+            int z = z0;
+            while (z <= z1)
+            {
+                if (!IsShadowInsideCell(rect, memberCells, x, z))
+                {
+                    z++;
+                    continue;
+                }
+
+                int south = z;
+                while (IsShadowInsideCell(rect, memberCells, x, south - 1))
+                {
+                    south--;
+                }
+
+                int north = z;
+                while (IsShadowInsideCell(rect, memberCells, x, north + 1))
+                {
+                    north++;
+                }
+
+                segments.Add(new ShadowSegment(x, south, north + 1));
+                hash = MixShadowLayout(hash, x - anchor.x);
+                hash = MixShadowLayout(hash, south - anchor.z);
+                hash = MixShadowLayout(hash, north + 1 - anchor.z);
+                z = north + 1;
+            }
+        }
+
+        return MixShadowLayout(hash, segments.Count);
+    }
+
+    private static bool IsShadowInsideCell(CellRect rect, HashSet<IntVec3> memberCells, int x, int z)
+    {
+        IntVec3 cell = new IntVec3(x, 0, z);
+        return rect.Contains(cell) || memberCells != null && memberCells.Contains(cell);
+    }
+
+    private static ulong MixShadowLayout(ulong hash, int value)
+    {
+        unchecked
+        {
+            uint bits = (uint)value;
+            for (int i = 0; i < 4; i++)
+            {
+                hash ^= (byte)(bits >> (i * 8));
+                hash *= 1099511628211UL;
+            }
+        }
+
+        return hash;
+    }
+
+    internal static Mesh LiftingShadowExtrudedMesh(Thing loweredBuilding, Rot4 rot, IntVec3 rootCell,
+        float openness01)
+    {
+        if (loweredBuilding?.def == null)
+        {
+            return null;
+        }
+
+        ShadowData shadowInfo = loweredBuilding.def.graphicData?.shadowData;
+        Mesh shadowMesh = LiftingShadowMesh(loweredBuilding, openness01, out _);
+        if (shadowInfo == null || shadowMesh == null)
+        {
+            return null;
+        }
+
+        Vector3 footprintCenter = GenThing.TrueCenter(rootCell, rot, loweredBuilding.def.Size, 0f);
+        Vector3 shadowCenter = footprintCenter + shadowInfo.offset.RotatedBy(rot);
+        BuildShadowTriangleSoup(shadowMesh, shadowCenter, rot.AsQuat, QuantizedShadowCast());
+
+        List<Vector3> localPositions = new List<Vector3>(soupWorldPositions.Count);
+        List<Color32> colors = new List<Color32>(soupWorldPositions.Count);
+        List<int> localTriangles = new List<int>(soupWorldPositions.Count);
+        for (int i = 0; i < soupWorldPositions.Count; i++)
+        {
+            Vector3 local = soupWorldPositions[i] - footprintCenter;
+            local.y = 0f;
+            localPositions.Add(local);
+            colors.Add(new Color32(soupReds[i], 0, 0, 0));
+            localTriangles.Add(i);
+        }
+
+        return FillLiftingShadowMesh(ULS_EngineMeshWriter.NewMesh("uls_lift_shadow_extruded"), "uls_lift_shadow_extruded",
+            localPositions, colors, localTriangles);
+    }
+
+    private static LiftingShadowPieces BuildLiftingShadowPieces(Mesh fullMesh, Mesh exposedMesh,
+        Quaternion rotation, Vector3 cast, float sink, Vector3 shadowCenter, Vector3 footprintCenter,
+        List<ShadowSegment> segments, int x0, int x1)
+    {
+        List<Vector3> insidePositions = insidePositionsScratch;
+        List<Color32> insideColors = insideColorsScratch;
+        List<int> insideTriangles = insideTrianglesScratch;
+        List<Vector3> outsidePositions = outsidePositionsScratch;
+        List<Color32> outsideColors = outsideColorsScratch;
+        List<int> outsideTriangles = outsideTrianglesScratch;
+
+        List<ShadowVertex> source = sourceScratch;
+        List<ShadowVertex> first = firstScratch;
+        List<ShadowVertex> second = secondScratch;
+        List<ShadowVertex> result = resultScratch;
+
+        insidePositions.Clear();
+        insideColors.Clear();
+        insideTriangles.Clear();
+        outsidePositions.Clear();
+        outsideColors.Clear();
+        outsideTriangles.Clear();
+        source.Clear();
+        first.Clear();
+        second.Clear();
+        result.Clear();
+
+        BuildShadowTriangleSoup(fullMesh, shadowCenter, rotation, cast);
+        for (int i = 0; i < soupWorldPositions.Count; i += 3)
+        {
+            LoadSoupTriangle(i, source);
+            foreach (ShadowSegment segment in segments)
+            {
+                if (sink >= segment.North - segment.South)
+                {
+                    continue;
+                }
+
+                ClipShadowToRect(source, first, second, result, segment.X, segment.X + 1f,
+                    segment.South + sink, segment.North);
+                AppendShadowFan(result, footprintCenter, -sink, insidePositions, insideColors, insideTriangles);
+            }
+        }
+
+        if (exposedMesh != null)
+        {
+            List<ShadowVertex> column = columnScratch;
+            BuildShadowTriangleSoup(exposedMesh, shadowCenter, rotation, cast);
+            for (int i = 0; i < soupWorldPositions.Count; i += 3)
+            {
+                LoadSoupTriangle(i, source);
+                int next = 0;
+                for (int x = x0; x <= x1; x++)
+                {
+                    ULS_HalfPlaneClip.Clip(source, first, x == x0 ? float.NegativeInfinity : x, alongX: true,
+                        keepGreater: true);
+                    ULS_HalfPlaneClip.Clip(first, column, x == x1 ? float.PositiveInfinity : x + 1f, alongX: true,
+                        keepGreater: false);
+                    float lower = float.NegativeInfinity;
+                    for (; next < segments.Count && segments[next].X == x; next++)
+                    {
+                        ClipShadowBand(column, first, result, lower, segments[next].South);
+                        AppendShadowFan(result, footprintCenter, 0f, outsidePositions, outsideColors,
+                            outsideTriangles);
+                        lower = segments[next].North;
+                    }
+
+                    ClipShadowBand(column, first, result, lower, float.PositiveInfinity);
+                    AppendShadowFan(result, footprintCenter, 0f, outsidePositions, outsideColors, outsideTriangles);
+                }
+            }
+        }
+
+        Mesh inside = insidePositions.Count > 0
+            ? FillLiftingShadowMesh(liftingShadowCache.Rent("uls_lift_shadow_inside"), "uls_lift_shadow_inside", insidePositions,
+                insideColors, insideTriangles)
+            : null;
+        Mesh outside = outsidePositions.Count > 0
+            ? FillLiftingShadowMesh(liftingShadowCache.Rent("uls_lift_shadow_outside"), "uls_lift_shadow_outside", outsidePositions,
+                outsideColors, outsideTriangles)
+            : null;
+        return new LiftingShadowPieces(inside, outside, sink);
+    }
+
+    private static void BuildShadowTriangleSoup(Mesh shadowMesh, Vector3 center, Quaternion rotation,
+        Vector3 cast)
+    {
+        List<Vector3> meshVertices = soupVertices;
+        List<Color32> meshColors = soupColors;
+        List<int> meshTriangles = soupTriangles;
+        ULS_EngineMeshReader.Positions(shadowMesh, meshVertices);
+        ULS_EngineMeshReader.Colors(shadowMesh, meshColors);
+        ULS_EngineMeshReader.Triangles(shadowMesh, meshTriangles);
+        soupWorldPositions.Clear();
+        soupReds.Clear();
+        for (int i = 0; i < meshTriangles.Count; i++)
+        {
+            int index = meshTriangles[i];
+            Vector3 world = center + rotation * meshVertices[index];
+            world.y = 0f;
+            world += cast * (meshColors[index].a / 255f);
+            soupWorldPositions.Add(world);
+            soupReds.Add(meshColors[index].r);
+        }
+    }
+
+    [ULS_ScratchBuffer]
+    private static readonly List<Vector3> soupVertices = new List<Vector3>();
+
+    [ULS_ScratchBuffer]
+    private static readonly List<Color32> soupColors = new List<Color32>();
+
+    [ULS_ScratchBuffer]
+    private static readonly List<int> soupTriangles = new List<int>();
+
+    [ULS_ScratchBuffer]
+    private static readonly List<Vector3> soupWorldPositions = new List<Vector3>();
+
+    [ULS_ScratchBuffer]
+    private static readonly List<byte> soupReds = new List<byte>();
+
+    [ULS_ScratchBuffer]
+    private static readonly List<Vector3> insidePositionsScratch = new List<Vector3>();
+
+    [ULS_ScratchBuffer]
+    private static readonly List<Color32> insideColorsScratch = new List<Color32>();
+
+    [ULS_ScratchBuffer]
+    private static readonly List<int> insideTrianglesScratch = new List<int>();
+
+    [ULS_ScratchBuffer]
+    private static readonly List<Vector3> outsidePositionsScratch = new List<Vector3>();
+
+    [ULS_ScratchBuffer]
+    private static readonly List<Color32> outsideColorsScratch = new List<Color32>();
+
+    [ULS_ScratchBuffer]
+    private static readonly List<int> outsideTrianglesScratch = new List<int>();
+
+    [ULS_ScratchBuffer]
+    private static readonly List<ShadowVertex> sourceScratch = new List<ShadowVertex>(8);
+
+    [ULS_ScratchBuffer]
+    private static readonly List<ShadowVertex> firstScratch = new List<ShadowVertex>(8);
+
+    [ULS_ScratchBuffer]
+    private static readonly List<ShadowVertex> secondScratch = new List<ShadowVertex>(8);
+
+    [ULS_ScratchBuffer]
+    private static readonly List<ShadowVertex> resultScratch = new List<ShadowVertex>(8);
+
+    [ULS_ScratchBuffer]
+    private static readonly List<ShadowVertex> columnScratch = new List<ShadowVertex>(8);
+
+    private static void LoadSoupTriangle(int start, List<ShadowVertex> into)
+    {
+        into.Clear();
+        for (int k = 0; k < 3; k++)
+        {
+            into.Add(new ShadowVertex(soupWorldPositions[start + k], soupReds[start + k]));
+        }
+    }
+
+    private static void ClipShadowBand(List<ShadowVertex> source, List<ShadowVertex> scratch,
+        List<ShadowVertex> result, float minZ, float maxZ)
+    {
+        ULS_HalfPlaneClip.Clip(source, scratch, minZ, alongX: false, keepGreater: true);
+        ULS_HalfPlaneClip.Clip(scratch, result, maxZ, alongX: false, keepGreater: false);
+    }
+
+    private static void ClipShadowToRect(List<ShadowVertex> source, List<ShadowVertex> first,
+        List<ShadowVertex> second, List<ShadowVertex> result, float minX, float maxX, float minZ, float maxZ)
+    {
+        ULS_HalfPlaneClip.Clip(source, first, minX, alongX: true, keepGreater: true);
+        ULS_HalfPlaneClip.Clip(first, second, maxX, alongX: true, keepGreater: false);
+        ULS_HalfPlaneClip.Clip(second, first, minZ, alongX: false, keepGreater: true);
+        ULS_HalfPlaneClip.Clip(first, result, maxZ, alongX: false, keepGreater: false);
+    }
+
+    private static ShadowVertex LerpShadowVertex(in ShadowVertex from, in ShadowVertex to, float t)
+    {
+        return new ShadowVertex(Vector3.Lerp(from.Position, to.Position, t),
+            (byte)Math.Clamp(MathF.Round(float.Lerp(from.Red, to.Red, Math.Clamp(t, 0f, 1f))), 0f, 255f));
+    }
+
+    private static void AppendShadowFan(List<ShadowVertex> polygon, Vector3 footprintCenter, float zOffset,
+        List<Vector3> positions, List<Color32> colors, List<int> triangles)
+    {
+        if (polygon.Count < 3)
+        {
+            return;
+        }
+
+        int start = positions.Count;
+        for (int i = 0; i < polygon.Count; i++)
+        {
+            Vector3 local = polygon[i].Position - footprintCenter;
+            local.y = 0f;
+            local.z += zOffset;
+            positions.Add(local);
+            colors.Add(new Color32(polygon[i].Red, 0, 0, 0));
+        }
+
+        ULS_HalfPlaneClip.AppendFanTriangles(triangles, start, polygon.Count);
+    }
+
+    private static Mesh FillLiftingShadowMesh(Mesh mesh, string name, List<Vector3> positions,
+        List<Color32> colors, List<int> triangles)
+    {
+        ULS_EngineMeshWriter.Rename(mesh, name);
+        ULS_EngineMeshWriter.Write(mesh, positions, triangles, colors: colors);
+        return mesh;
+    }
+
+    private readonly struct ShadowVertex : IULS_ClipVertex<ShadowVertex>
+    {
+        internal readonly Vector3 Position;
+        internal readonly byte Red;
+
+        internal ShadowVertex(Vector3 position, byte red)
+        {
+            Position = position;
+            Red = red;
+        }
+
+        public float Along(bool alongX) => alongX ? Position.x : Position.z;
+
+        public static ShadowVertex Lerp(in ShadowVertex from, in ShadowVertex to, float t) =>
+            LerpShadowVertex(from, to, t);
+    }
+
+    internal static Vector3 LiftingShadowCenter(Thing loweredBuilding, Rot4 rot, IntVec3 rootCell)
+    {
+        ShadowData shadowInfo = loweredBuilding.def.graphicData.shadowData;
+        Vector3 center = GenThing.TrueCenter(rootCell, rot, loweredBuilding.def.Size, 0f)
+            + shadowInfo.offset.RotatedBy(rot);
+        center.y = ULS_ControllerFrame.SoftShadowAltitude;
+        return center;
+    }
+
+    internal static Mesh LiftingShadowMesh(Thing loweredBuilding, float openness01)
+    {
+        return LiftingShadowMesh(loweredBuilding, openness01, out _);
+    }
+
+    internal static Mesh LiftingShadowMesh(Thing loweredBuilding, float openness01, out int alpha)
+    {
+        return LiftingShadowMesh(loweredBuilding?.def?.graphicData?.shadowData, openness01, out alpha);
+    }
+
+    private static Mesh LiftingShadowMesh(ShadowData shadowInfo, float openness01, out int alpha)
+    {
+        alpha = 0;
+        if (shadowInfo == null)
+        {
+            return null;
+        }
+
+        float height01 = Math.Min(1f, shadowInfo.volume.y) * Math.Clamp(1f - openness01, 0f, 1f);
+        alpha = Math.Clamp((int)(255f * height01), 0, 255);
+        if (alpha <= 0)
+        {
+            return null;
+        }
+
+        float tallness = alpha >= 255 ? 1f : (alpha + 0.5f) / 255f;
+        return ShadowMeshPool.GetShadowMesh(shadowInfo.volume.x, shadowInfo.volume.z, tallness);
+    }
+
+    internal static void CollectPlatformParts(IntVec3 rootCell, Rot4 rot, IntVec2 footprintSize,
+        ULS_ShaftBounds bounds, List<ULS_LiftPart> parts, CellRect? viewRect = null, ThingDef cullDef = null)
+    {
+        parts.Clear();
+        CellRect rect = GenAdj.OccupiedRect(rootCell, rot, footprintSize);
+        Vector3 rectCenter = ULS_LiftOverhang.RectCenter(rect);
+        float centerX = rectCenter.x;
+        float centerZ = rectCenter.z;
+        foreach (IntVec3 cell in rect)
+        {
+            if (viewRect is CellRect view &&
+                !ULS_GroupLiftDraw.CellDrawable(bounds.Map, cullDef, cell, view))
+            {
+                continue;
+            }
+
+            int linkMask = bounds.SeamEdgeMask(cell);
+            for (int i = 0; i < 4; i++)
+            {
+                IntVec3 neighbor = cell + GenAdj.CardinalDirections[i];
+                if (rect.Contains(neighbor) || bounds.IsSupport(neighbor))
+                {
+                    linkMask |= 1 << i;
+                }
+            }
+
+            Vector3 offset = new Vector3(cell.x + 0.5f - centerX, 0f, cell.z + 0.5f - centerZ);
+            Material material = MaterialAtlasPool.SubMaterialFromAtlas(ULS_Materials.ControllerPlatformAtlas,
+                (LinkDirections)linkMask);
+            parts.Add(new ULS_LiftPart(MeshPool.plane10,
+                Matrix4x4.TRS(offset, Quaternion.identity, Vector3.one), material, 0,
+                bounds.SouthZ(cell.x, rect.minZ) - centerZ, "uls_lift_clip_platform"));
+        }
+    }
+
+    private static float LiftingBodyAltitude(Map map, int z)
+    {
+        return AltitudeLayer.Building.AltitudeFor() - (z + 1) * LiftingRowAltitudeStep(map);
+    }
+
+    private static float LiftingRowAltitudeStep(Map map)
+    {
+        return Altitudes.AltInc * 0.5f / Math.Max(1, map.Size.z);
+    }
+
+    internal static void CollectParts(Building loweredBuilding, Rot4 rot, IntVec3 rootCell,
+        ULS_ShaftBounds bounds, List<ULS_LiftPart> parts, float doorOpen01,
+        Building_LiftController cachedLinkMaskOwner = null)
+    {
+        parts.Clear();
+        if (loweredBuilding?.def == null)
+        {
+            return;
+        }
+
+        CellRect rect = GenAdj.OccupiedRect(rootCell, rot, loweredBuilding.def.Size);
+        float centerZ = ULS_LiftOverhang.RectCenter(rect).z;
+        if (loweredBuilding is Frame frame)
+        {
+            CollectFrameParts(frame, rot, rootCell, bounds, LiftingFrameMaterials,
+                FramePieceAltitudeStep(bounds.Map), parts);
+            return;
+        }
+
+        Graphic graphic = loweredBuilding.Graphic;
         if (graphic == null)
         {
             return;
         }
 
-        float clampedProgress = Mathf.Clamp01(progress01);
-        float altitude = AltitudeLayer.Building.AltitudeFor();
-        int visibleStep = Mathf.Clamp(Mathf.RoundToInt(clampedProgress * VisibleSteps), 0, VisibleSteps);
+        if (loweredBuilding is Building_Door door)
+        {
+            CollectDoorParts(door, rot, doorOpen01, parts);
+            float south = ULS_LiftOverhang.SouthBoundary(rect, bounds) - centerZ;
+            for (int i = 0; i < parts.Count; i++)
+            {
+                parts[i] = parts[i] with { southLineRel = south };
+            }
 
-        DrawLiftShaftBackground(rootCell, rot, storedBuilding.def.Size, altitude, map, tryGetCachedLinkDirections);
+            return;
+        }
 
-        // Graphic_Linked（墙、沙袋等）需要逐格处理连接状态，普通图形整体绘制
         if (graphic is Graphic_Linked linkedGraphic)
         {
-            Mesh baseMesh = linkedGraphic.SubGraphic.MeshAt(rot);
-
-            DrawLinkedGraphic(linkedGraphic, storedBuilding, rot, rootCell, altitude, baseMesh, visibleStep, map,
-                tryGetCachedLinkDirections);
+            CollectLinkedParts(linkedGraphic, loweredBuilding, rot, rootCell, bounds, parts,
+                cachedLinkMaskOwner);
             return;
         }
 
-        Mesh nonLinkedBaseMesh = graphic.MeshAt(rot);
+        float southLine = ULS_LiftOverhang.SouthBoundary(rect, bounds) - centerZ;
+        parts.Add(new ULS_LiftPart(graphic.MeshAt(rot),
+            Matrix4x4.TRS(graphic.DrawOffset(rot), graphic.QuatFromRot(rot), Vector3.one),
+            graphic.MatAt(rot, loweredBuilding), 0, southLine, "uls_lift_clip_body"));
 
-        // 考虑旋转后在 Z 方向的实际格数，用于裁剪平面计算
-        int sizeAlongZ = rot.IsHorizontal ? storedBuilding.def.Size.x : storedBuilding.def.Size.z;
-
-        Mesh nonLinkedMesh = GetClippedMesh(nonLinkedBaseMesh, visibleStep, sizeAlongZ);
-
-        DrawNonLinkedGraphic(graphic, storedBuilding, rot, rootCell, altitude, nonLinkedMesh);
+        CollectTurretTopParts(loweredBuilding, parts, southLine);
     }
 
-    private static void DrawLiftShaftBackground(
-        IntVec3 rootCell,
-        Rot4 rot,
-        IntVec2 footprintSize,
-        float buildingAltitude,
-        Map map,
-        Func<IntVec3, LinkDirections?> tryGetCachedLinkDirections)
+    internal static float StandingDoorOpen01(Building loweredBuilding)
     {
-        if (ULS_Materials.LiftShaftBase == null)
-        {
-            return;
-        }
+        return loweredBuilding is Building_Door door && door.Open ? 1f : 0f;
+    }
 
-        float altitude = buildingAltitude - LiftShaftBackgroundAltitudeOffset;
-        CellRect rect = GenAdj.OccupiedRect(rootCell, rot, footprintSize);
-
+    private static void CollectLinkedParts(Graphic_Linked linkedGraphic, Building loweredBuilding, Rot4 rot,
+        IntVec3 rootCell, ULS_ShaftBounds bounds, List<ULS_LiftPart> parts,
+        Building_LiftController cachedLinkMaskOwner)
+    {
+        bool cornerFiller = linkedGraphic.LinkerType == LinkDrawerType.CornerFiller;
+        CellRect rect = GenAdj.OccupiedRect(rootCell, rot, loweredBuilding.def.Size);
+        Vector3 rectCenter = ULS_LiftOverhang.RectCenter(rect);
+        float centerX = rectCenter.x;
+        float centerZ = rectCenter.z;
+        Mesh baseMesh = linkedGraphic.SubGraphic.MeshAt(rot);
+        float rowStep = LiftingRowAltitudeStep(bounds.Map);
         foreach (IntVec3 cell in rect)
         {
-            LinkDirections linkSet = GetLiftShaftLinkDirections(cell, map, rootCell, tryGetCachedLinkDirections);
-            Material material = MaterialAtlasPool.SubMaterialFromAtlas(ULS_Materials.LiftShaftBase, linkSet);
+            int fullMask = ResolveLinkMask(cachedLinkMaskOwner, loweredBuilding, cell, bounds.Map, rootCell);
+            LinkDirections linkSet = (LinkDirections)(fullMask & 0xF);
+            Material material = MaterialAtlasPool.SubMaterialFromAtlas(
+                linkedGraphic.SubGraphic.MatSingleFor(loweredBuilding), linkSet);
 
-            Vector3 center = cell.ToVector3Shifted();
-            center.y = altitude;
-            Graphics.DrawMesh(MeshPool.plane10, Matrix4x4.TRS(center, Quaternion.identity, Vector3.one), material, 0);
-        }
-    }
+            Vector3 offset = new Vector3(cell.x + 0.5f - centerX, -(cell.z - rect.minZ) * rowStep,
+                cell.z + 0.5f - centerZ);
+            float south = bounds.SouthZ(cell.x, cell.z) - centerZ;
+            parts.Add(new ULS_LiftPart(baseMesh, Matrix4x4.TRS(offset, Quaternion.identity, Vector3.one),
+                material, 0, south, "uls_lift_clip_body"));
 
-    private static LinkDirections GetLiftShaftLinkDirections(
-        IntVec3 cell,
-        Map map,
-        IntVec3 parentPos,
-        Func<IntVec3, LinkDirections?> tryGetCachedLinkDirections)
-    {
-        LinkDirections? cached = tryGetCachedLinkDirections?.Invoke(cell);
-        if (cached.HasValue)
-        {
-            return cached.Value;
-        }
-
-        if (map == null)
-        {
-            return LinkDirections.None;
-        }
-
-        const LinkFlags linkFlags = LinkFlags.Custom4;
-
-        int linkMask = 0;
-        int bit = 1;
-        for (int i = 0; i < 4; i++)
-        {
-            IntVec3 neighbor = cell + GenAdj.CardinalDirections[i];
-            if (ShouldLinkWith(map, neighbor, linkFlags, parentPos))
+            if (!cornerFiller)
             {
-                linkMask += bit;
+                continue;
             }
 
-            bit <<= 1;
-        }
-
-        return (LinkDirections)linkMask;
-    }
-
-    private static void DrawLinkedGraphic(
-        Graphic_Linked linkedGraphic,
-        Building storedBuilding,
-        Rot4 rot,
-        IntVec3 rootCell,
-        float baseAltitude,
-        Mesh baseMesh,
-        int visibleStep,
-        Map map,
-        Func<IntVec3, LinkDirections?> tryGetCachedLinkDirections)
-    {
-        CellRect rect = GenAdj.OccupiedRect(rootCell, rot, storedBuilding.def.Size);
-        foreach (IntVec3 cell in rect)
-        {
-            LinkDirections? cached = tryGetCachedLinkDirections?.Invoke(cell);
-            Material material = GetLinkedMaterial(linkedGraphic, storedBuilding, cell, map, rootCell, cached,
-                out LinkDirections linkSet);
-
-            int linkMask = (int)linkSet;
-
-            // 某些连接形状（如T形、L形端点）不适合裁剪，改用平移模式
-            bool clip = ShouldUseClippedMeshFor(linkMask);
-
-            Mesh mesh = GetLiftMesh(baseMesh, visibleStep, sizeAlongZ: 1, clip);
-
-            Vector3 center = cell.ToVector3Shifted();
-            center.y = baseAltitude;
-            Graphics.DrawMesh(mesh, Matrix4x4.TRS(center, Quaternion.identity, Vector3.one), material, 0);
-        }
-    }
-
-    private static void DrawNonLinkedGraphic(Graphic graphic, Building storedBuilding, Rot4 rot, IntVec3 rootCell,
-        float baseAltitude, Mesh mesh)
-    {
-        Material material = graphic.MatAt(rot, storedBuilding);
-        Vector3 center = GenThing.TrueCenter(rootCell, rot, storedBuilding.def.Size, baseAltitude);
-
-        Quaternion rotation = graphic.ShouldDrawRotated ? rot.AsQuat : Quaternion.identity;
-        Graphics.DrawMesh(mesh, Matrix4x4.TRS(center, rotation, Vector3.one), material, 0);
-    }
-
-    private static Material GetLinkedMaterial(
-        Graphic_Linked linkedGraphic,
-        Building storedBuilding,
-        IntVec3 cell,
-        Map map,
-        IntVec3 parentPos,
-        LinkDirections? cachedLinkDirections,
-        out LinkDirections linkSet)
-    {
-        if (cachedLinkDirections.HasValue)
-        {
-            linkSet = cachedLinkDirections.Value;
-        }
-        else if (map != null)
-        {
-            GraphicData graphicData = storedBuilding.def.graphicData;
-            LinkFlags linkFlags = graphicData?.linkFlags ?? LinkFlags.None;
-            int linkMask = 0;
-            int bit = 1;
             for (int i = 0; i < 4; i++)
             {
-                IntVec3 neighbor = cell + GenAdj.CardinalDirections[i];
-                if (ShouldLinkWith(map, neighbor, linkFlags, parentPos))
+                if ((fullMask & (1 << (4 + i))) == 0 || (fullMask & DiagonalSidePairs[i]) != DiagonalSidePairs[i])
                 {
-                    linkMask += bit;
+                    continue;
                 }
 
-                bit <<= 1;
+                IntVec3 diagonal = GenAdj.DiagonalDirectionsAround[i];
+                Vector3 cornerOffset = new Vector3(diagonal.x * CornerFillerOffset,
+                    offset.y + rowStep * 0.5f, diagonal.z * CornerFillerOffset + 0.09f);
+                parts.Add(new ULS_LiftPart(CornerFillerMesh,
+                    Matrix4x4.TRS(offset + cornerOffset, Quaternion.identity, Vector3.one), material, 0, south,
+                    "uls_lift_clip_corner"));
             }
-
-            linkSet = (LinkDirections)linkMask;
         }
-        else
-        {
-            linkSet = LinkDirections.None;
-        }
-
-        Material baseMat = linkedGraphic.SubGraphic.MatSingleFor(storedBuilding);
-        return MaterialAtlasPool.SubMaterialFromAtlas(baseMat, linkSet);
     }
 
-    private static bool ShouldLinkWith(Map map, IntVec3 cell, LinkFlags linkFlags, IntVec3 parentPos)
+    internal static void DrawKernelParts(List<ULS_LiftPart> parts, Vector3 center, float baseAltitude,
+        float altitudeStep, float visible01, float sink, IntVec3 rootCell, Rot4 rot, IntVec2 size,
+        ULS_ShaftBounds bounds, float southStartOffset, in ULS_PlatformMotion motion)
+    {
+        DrawClippedParts(parts, FootprintSideClip(rootCell, rot, size, bounds), center, baseAltitude, altitudeStep,
+            visible01, sink, southStartOffset, motion, null);
+    }
+
+    private static void DrawClippedParts(List<ULS_LiftPart> parts, in ULS_SideClipFrame side, Vector3 center,
+        float baseAltitude, float altitudeStep, float visible01, float sink, float southStartOffset,
+        in ULS_PlatformMotion motion, List<Mesh> outMeshes)
+    {
+        float partSink = motion.SinkOf(sink);
+        for (int i = 0; i < parts.Count; i++)
+        {
+            ULS_LiftPart part = parts[i];
+            float south = SouthClipLineRel(part.southLineRel, southStartOffset, partSink);
+            Mesh mesh = ULS_LiftMeshKernel.Build(part, partSink,
+                motion.shaftClip ? side.Lines(south, visible01) : ULS_LiftClipLines.Unbounded);
+            if (mesh == null || ULS_EngineMeshReader.VertexCount(mesh) == 0)
+            {
+                continue;
+            }
+
+            Vector3 position = center + motion.offset;
+            position.y = baseAltitude + altitudeStep * part.altitudeLevel + motion.offset.y;
+            Matrix4x4 matrix = Matrix4x4.TRS(position, Quaternion.identity, Vector3.one);
+            DrawLiftPart(mesh, matrix, part.material);
+            if (part.companion != null)
+            {
+                DrawLiftPartCompanion(mesh, matrix, part.companion);
+            }
+
+            outMeshes?.Add(mesh);
+        }
+    }
+
+    internal static bool SouthPinned(float southOverhang)
+    {
+        return !(southOverhang <= ULS_LiftOverhang.Threshold) &&
+               UniversalLiftStructureMod.Settings.requireOverhangSupport;
+    }
+
+    internal static float SouthStartOffset(float southLineRel, float opaqueSouthRel, float southOverhang)
+    {
+        return SouthPinned(southOverhang) ? 0f : Math.Min(opaqueSouthRel - southLineRel, 0f);
+    }
+
+    internal static float SouthClipLineRel(float southLineRel, float startOffset, float sink)
+    {
+        return southLineRel + Math.Min(0f, startOffset + sink);
+    }
+
+    [ULS_ScratchBuffer]
+    private static readonly List<ULS_LiftPart> bodyPartsScratch = new List<ULS_LiftPart>();
+
+    [ULS_ScratchBuffer]
+    private static readonly List<ULS_LiftPart> platformPartsScratch = new List<ULS_LiftPart>();
+
+    [ULS_ScratchBuffer]
+    private static readonly List<ULS_LiftPart> sinkPartsScratch = new List<ULS_LiftPart>();
+
+    private const float CornerFillerOffset = 0.25f;
+
+    private static readonly int[] DiagonalSidePairs = { 8 | 4, 8 | 1, 2 | 1, 2 | 4 };
+
+    private static Mesh cornerFillerMesh;
+
+    private static Mesh CornerFillerMesh => cornerFillerMesh ??= BuildCornerFillerMesh();
+
+    private static Mesh BuildCornerFillerMesh()
+    {
+        ReadOnlySpan<Vector3> positions =
+        [
+            new Vector3(-0.25f, 0f, -0.25f), new Vector3(-0.25f, 0f, 0.25f),
+            new Vector3(0.25f, 0f, 0.25f), new Vector3(0.25f, 0f, -0.25f)
+        ];
+        ReadOnlySpan<Vector2> uv =
+            [new Vector2(0.5f, 0.6f), new Vector2(0.5f, 0.6f), new Vector2(0.5f, 0.6f), new Vector2(0.5f, 0.6f)];
+        Mesh mesh = ULS_EngineMeshWriter.NewMesh("uls_lift_corner_filler");
+        ULS_EngineMeshWriter.Write(mesh, positions, [0, 1, 2, 0, 2, 3], uv: uv);
+        return mesh;
+    }
+
+    internal static int ComputeLinkMask(Building loweredBuilding, IntVec3 cell, Map map, IntVec3 parentPos,
+        IReadOnlyDictionary<IntVec3, LinkFlags> placedLinks = null)
+    {
+        if (map == null)
+        {
+            return 0;
+        }
+
+        LinkFlags linkFlags = loweredBuilding.def.graphicData?.linkFlags ?? LinkFlags.None;
+        bool transmitter = loweredBuilding.Graphic is Graphic_LinkedTransmitter;
+        int mask = 0;
+        for (int i = 0; i < 4; i++)
+        {
+            IntVec3 side = cell + GenAdj.CardinalDirections[i];
+            if (ShouldLinkWith(map, side, linkFlags, parentPos, placedLinks) || transmitter && TransmitsAt(map, side))
+            {
+                mask |= 1 << i;
+            }
+
+            if (ShouldLinkWith(map, cell + GenAdj.DiagonalDirectionsAround[i], linkFlags, parentPos, placedLinks))
+            {
+                mask |= 1 << (4 + i);
+            }
+        }
+
+        return mask;
+    }
+
+    private static bool TransmitsAt(Map map, IntVec3 cell)
+    {
+        return cell.InBounds(map) && map.powerNetGrid.TransmittedPowerNetAt(cell) != null;
+    }
+
+    internal static int ResolveLinkMask(Building_LiftController cachedLinkMaskOwner, Building loweredBuilding,
+        IntVec3 cell, Map map, IntVec3 rootCell)
+    {
+        return cachedLinkMaskOwner != null && cachedLinkMaskOwner.TryGetLoweredLinkMask(cell, out int cachedMask)
+            ? cachedMask
+            : ComputeLinkMask(loweredBuilding, cell, map, rootCell);
+    }
+
+    private static bool ShouldLinkWith(Map map, IntVec3 cell, LinkFlags linkFlags, IntVec3 parentPos,
+        IReadOnlyDictionary<IntVec3, LinkFlags> placedLinks)
     {
         if (!cell.InBounds(map))
         {
             return (linkFlags & LinkFlags.MapEdge) != 0;
         }
 
-        // Odyssey 兼容：跨 Foundation 类型的格子不连接
         if (ModsConfig.OdysseyActive &&
             ((map.terrainGrid.FoundationAt(cell)?.IsSubstructure ?? false) !=
              (map.terrainGrid.FoundationAt(parentPos)?.IsSubstructure ?? false)))
@@ -250,153 +1097,18 @@ public static class ULS_LiftClipRenderer
             return false;
         }
 
-        return (map.linkGrid.LinkFlagsAt(cell) & linkFlags) != 0;
+        LinkFlags present = map.linkGrid.LinkFlagsAt(cell);
+        if (placedLinks != null && placedLinks.TryGetValue(cell, out LinkFlags placed))
+        {
+            present |= placed;
+        }
+
+        return (present & linkFlags) != 0;
     }
 
-    private static Mesh GetLiftMesh(Mesh baseMesh, int visibleStep, int sizeAlongZ, bool clip)
+    private static short QuantizeToShort(float value)
     {
-        if (baseMesh == null)
-        {
-            return null;
-        }
-
-        if (sizeAlongZ < 1)
-        {
-            sizeAlongZ = 1;
-        }
-
-        long key = MakeMeshCacheKey(baseMesh, visibleStep, sizeAlongZ, clip);
-        if (!meshCache.TryGetValue(key, out var cachedMesh))
-        {
-            cachedMesh = clip
-                ? CreateClippedMesh(baseMesh, visibleStep, sizeAlongZ)
-                : CreateMovedMesh(baseMesh, visibleStep);
-            meshCache.Add(key, cachedMesh);
-        }
-
-        return cachedMesh;
-    }
-
-    private static Mesh GetClippedMesh(Mesh baseMesh, int visibleStep, int sizeAlongZ)
-    {
-        return GetLiftMesh(baseMesh, visibleStep, sizeAlongZ, clip: true);
-    }
-
-    private static long MakeMeshCacheKey(Mesh baseMesh, int visibleStep, int sizeAlongZ, bool clip)
-    {
-        unchecked
-        {
-            uint meshId = (uint)baseMesh.GetInstanceID();
-            ushort packedSize = (ushort)(sizeAlongZ & 0x7FFF);
-            if (clip)
-            {
-                packedSize |= 0x8000;
-            }
-
-            uint packed = ((uint)(ushort)visibleStep << 16) | packedSize;
-            return ((long)meshId << 32) | packed;
-        }
-    }
-
-    // 平移模式：不裁剪，仅整体下移，用于不适合 squash 裁剪的连接形状
-    private static Mesh CreateMovedMesh(Mesh baseMesh, int visibleStep)
-    {
-        Vector3[] baseVertices = baseMesh.vertices;
-        Vector3[] vertices = new Vector3[baseVertices.Length];
-
-        float visible01 = Mathf.Clamp01(visibleStep / (float)VisibleSteps);
-
-        // visible01=1 时 offsetZ=0（完全升起），visible01=0 时 offsetZ=-1（移出视野 1 格）
-        float offsetZ = -(1f - visible01);
-
-        for (int i = 0; i < baseVertices.Length; i++)
-        {
-            Vector3 vertex = baseVertices[i];
-            vertex.z += offsetZ;
-            vertices[i] = vertex;
-        }
-
-        Mesh mesh = new Mesh
-        {
-            name = $"uls_lift_move_{visibleStep}",
-            vertices = vertices,
-            uv = baseMesh.uv,
-            triangles = baseMesh.triangles,
-            normals = baseMesh.normals,
-            tangents = baseMesh.tangents,
-            colors = baseMesh.colors
-        };
-
-        mesh.RecalculateBounds();
-        return mesh;
-    }
-
-    // 裁剪模式：下移顶点后把越过南端锚点的部分压平，配合 UV 裁剪防止贴图堆叠，产生"缩入地下"效果
-    private static Mesh CreateClippedMesh(Mesh baseMesh, int visibleStep, int sizeAlongZ)
-    {
-        Vector3[] baseVertices = baseMesh.vertices;
-        Vector3[] vertices = new Vector3[baseVertices.Length];
-
-        float visible01 = Mathf.Clamp01(visibleStep / (float)VisibleSteps);
-
-        // 南端锚点 = 物体最南端（顶视图最下方），低于此处的顶点被压平
-        float southAnchorZ = -sizeAlongZ * 0.5f;
-
-        Bounds baseBounds = baseMesh.bounds;
-        float offsetZ = -(1f - visible01);
-
-        float shiftedMinZ = baseBounds.min.z + offsetZ;
-        float shiftedMaxZ = baseBounds.max.z + offsetZ;
-        float shiftedRangeZ = shiftedMaxZ - shiftedMinZ;
-        if (shiftedRangeZ <= 1e-6f)
-        {
-            shiftedRangeZ = 1e-6f;
-        }
-
-        // clipV 决定 UV 的 V 轴裁剪点，使被压平的顶点不会显示出堆叠的纹理
-        float clipV = Mathf.Clamp01((southAnchorZ - shiftedMinZ) / shiftedRangeZ);
-
-        for (int i = 0; i < baseVertices.Length; i++)
-        {
-            Vector3 vertex = baseVertices[i];
-            float zShifted = vertex.z + offsetZ;
-
-            // 低于锚点的顶点压到锚点，模拟被地面遮挡
-            if (zShifted < southAnchorZ)
-            {
-                zShifted = southAnchorZ;
-            }
-
-            vertex.z = zShifted;
-            vertices[i] = vertex;
-        }
-
-        Vector2[] baseUv = baseMesh.uv;
-        Vector2[] uv = new Vector2[baseUv.Length];
-        for (int j = 0; j < baseUv.Length; j++)
-        {
-            Vector2 uvCoord = baseUv[j];
-
-            if (uvCoord.y < clipV)
-            {
-                uvCoord.y = clipV;
-            }
-
-            uv[j] = uvCoord;
-        }
-
-        Mesh mesh = new Mesh
-        {
-            name = $"uls_lift_clip_{visibleStep}",
-            vertices = vertices,
-            uv = uv,
-            triangles = baseMesh.triangles,
-            normals = baseMesh.normals,
-            tangents = baseMesh.tangents,
-            colors = baseMesh.colors
-        };
-
-        mesh.RecalculateBounds();
-        return mesh;
+        int quantized = (int)MathF.Round(value * SinkQuantization);
+        return (short)Math.Clamp(quantized, short.MinValue, short.MaxValue);
     }
 }

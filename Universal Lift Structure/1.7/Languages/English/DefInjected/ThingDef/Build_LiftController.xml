@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_LiftController.label>lift controller</ULS_LiftController.label>
+    <ULS_LiftController.description>A controller that allows buildings, items, creatures, and other objects on its cell to be lowered underground on a platform. Powered by lift drives.</ULS_LiftController.description>
+    <ULS_LiftController_Auto.label>auto lift controller</ULS_LiftController_Auto.label>
+    <ULS_LiftController_Auto.description>A controller that identifies pawns by filter policy and lifts automatically, supporting Door, Raise-on-approach, and Lower-on-approach modes. In Door mode, permitted colonists or animals treat it as a passable door. Powered by lift drives.</ULS_LiftController_Auto.description>
+    <ULS_ShaftRuin.label>shaft ruin</ULS_ShaftRuin.label>
+    <ULS_ShaftRuin.description>Ruins left behind after a lift controller is destroyed, containing damaged buildings and items. Once cleared, buildings inside are reconstructed if unobstructed, or deconstructed otherwise.</ULS_ShaftRuin.description>
+    <ULS_ControllerContainer.label>controller container</ULS_ControllerContainer.label>
+</LanguageData>

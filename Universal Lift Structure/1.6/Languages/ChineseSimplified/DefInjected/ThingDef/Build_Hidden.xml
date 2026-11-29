@@ -1,8 +1,0 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<!-- 隐藏建筑类-->
-<LanguageData>
-
-    <!-- ULS_LiftBlocker -->
-    <ULS_LiftBlocker.label>升降中的结构</ULS_LiftBlocker.label>
-    <ULS_LiftBlocker.description>升降中的结构</ULS_LiftBlocker.description>
-</LanguageData>

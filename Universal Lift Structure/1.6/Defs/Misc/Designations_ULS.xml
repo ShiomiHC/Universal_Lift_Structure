@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-    <!-- 标记 -->
     <DesignationDef>
         <defName>ULS_FlickLiftStructure</defName>
         <texturePath>UI/ULS_Flick</texturePath>
 
-        <!-- 标记的目标类型 -->
         <targetType>Thing</targetType>
 
-        <!--不允许默认右键取消-->
         <designateCancelable>false</designateCancelable>
     </DesignationDef>
 

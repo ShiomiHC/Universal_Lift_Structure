@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+    <ULS_Log_Frag_Impact_Loss>消失</ULS_Log_Frag_Impact_Loss>
+    <ULS_Log_Frag_Impact_Save>セーブ</ULS_Log_Frag_Impact_Save>
+    <ULS_Log_Frag_Impact_Gameplay>ゲームプレイ</ULS_Log_Frag_Impact_Gameplay>
+    <ULS_Log_Frag_Impact_Visual>描画</ULS_Log_Frag_Impact_Visual>
+    <ULS_Log_Frag_Impact_Internal>内部</ULS_Log_Frag_Impact_Internal>
+
+    <ULS_Log_Frag_Common_None>なし</ULS_Log_Frag_Common_None>
+    <ULS_Log_Frag_Common_Empty>空</ULS_Log_Frag_Common_Empty>
+
+    <ULS_Log_Frag_Locate_Vanilla>バニラ</ULS_Log_Frag_Locate_Vanilla>
+    <ULS_Log_Frag_Locate_Mod>{0} の</ULS_Log_Frag_Locate_Mod>
+    <ULS_Log_Frag_Locate_Member>{0} {1} を特定できないため</ULS_Log_Frag_Locate_Member>
+    <ULS_Log_Frag_Locate_Site>{0} {1} 内にある{2}を特定できないため</ULS_Log_Frag_Locate_Site>
+
+    <ULS_Log_Error_Save_Settings_FilterMissingUid>Mod 設定内の {0} 件のフィルター方針に uid がないため破棄しました.</ULS_Log_Error_Save_Settings_FilterMissingUid>
+    <ULS_Log_Warning_Save_Settings_DefaultFilterMissing>Mod 設定の {0} モード用デフォルトフィルター方針 {1} が方針ライブラリにないため,{2} にリセットしました.</ULS_Log_Warning_Save_Settings_DefaultFilterMissing>
+
+    <ULS_Log_Throw_Visual_PawnFilter_PresetReadOnly>プリセット方針 {0} は読み取り専用のため,編集処理を中止しました.</ULS_Log_Throw_Visual_PawnFilter_PresetReadOnly>
+    <ULS_Log_Throw_Visual_PawnFilter_KindHasNoDefault>このモードにはデフォルトのフィルター方針がないため,デフォルトマークとメニュー項目の生成を中止しました.</ULS_Log_Throw_Visual_PawnFilter_KindHasNoDefault>
+    <ULS_Log_Throw_Visual_PawnFilter_UnselectedHasNoMark>未選択の項目には現在の選択マークがないため,マークアイコンの生成を中止しました.</ULS_Log_Throw_Visual_PawnFilter_UnselectedHasNoMark>
+    <ULS_Log_Throw_Gameplay_PawnFilter_UnknownThreat>不明な脅威条件 {0} のため,今回のポーン一致判定を中止しました.</ULS_Log_Throw_Gameplay_PawnFilter_UnknownThreat>
+    <ULS_Log_Throw_Save_PawnFilter_PresetNotSaved>プリセット方針 {0} はセーブデータに書き込めないため,この方針の書き出しを中止しました.</ULS_Log_Throw_Save_PawnFilter_PresetNotSaved>
+    <ULS_Log_Error_Save_PawnFilter_CopyMissingUid>セーブデータ内の {0} 件のフィルター方針セーブコピーに uid がないため破棄しました.</ULS_Log_Error_Save_PawnFilter_CopyMissingUid>
+    <ULS_Log_Error_Save_PawnFilter_MissingWhenSaving>セーブ時にフィルター方針 {0} が方針ライブラリとセーブデータの両方に見つからないため,今回のセーブではスキップしました.</ULS_Log_Error_Save_PawnFilter_MissingWhenSaving>
+    <ULS_Log_Throw_Gameplay_PawnFilter_ManualNoDefault>手動グループにはデフォルトのフィルター方針がないため({0}),デフォルト方針の取得と設定を中止しました.</ULS_Log_Throw_Gameplay_PawnFilter_ManualNoDefault>
+    <ULS_Log_Throw_Gameplay_PawnFilter_DefaultNotInLibrary>デフォルトのフィルター方針 {0} が方針ライブラリにないため,デフォルト方針の設定と解決を中止しました.</ULS_Log_Throw_Gameplay_PawnFilter_DefaultNotInLibrary>
+
+    <ULS_Log_Error_Gameplay_AutoGroup_GroupIdAboveMax>グループID {0} が上限 {1} を超えているため,このグループの通行情報登録をスキップしました.({2})</ULS_Log_Error_Gameplay_AutoGroup_GroupIdAboveMax>
+    <ULS_Log_Throw_Gameplay_AutoGroup_FilterNotFound>フィルター方針 {0} が方針ライブラリと本セーブデータのコピーの両方に見つからないため,このグループのフィルター方針設定の書き込みを中止しました.</ULS_Log_Throw_Gameplay_AutoGroup_FilterNotFound>
+    <ULS_Log_Warning_Gameplay_AutoGroup_ChosenFilterNotFound>グループ {0} が選択したフィルター方針 {1} が方針ライブラリと本セーブデータのコピーの両方に見つからないため,このグループのモード用デフォルト方針に切り替えました.({2})</ULS_Log_Warning_Gameplay_AutoGroup_ChosenFilterNotFound>
+    <ULS_Log_Throw_Gameplay_AutoGroup_ModeNotConfigurable>想定外の自動グループモードのため,今回のグループモード書き込みを中止しました.</ULS_Log_Throw_Gameplay_AutoGroup_ModeNotConfigurable>
+    <ULS_Log_Error_Save_AutoGroup_CorruptModeEntry>グループ {0} のモード項目 {1} は有効な自動グループモードではないため,セーブ設定から削除しドアモードとして扱います.({2})</ULS_Log_Error_Save_AutoGroup_CorruptModeEntry>
+    <ULS_Log_Error_Gameplay_AutoGroup_MixedGroup>グループ {0} は自動グループコントローラー {1} 台と手動グループコントローラー {2} 台が混在しているため使用できません.</ULS_Log_Error_Gameplay_AutoGroup_MixedGroup>
+    <ULS_Log_Throw_Visual_AutoGroup_NoRecordForColor>選択中の自動グループにグループ記録が存在しないため,フィルター方針ボタンの生成を中止しました.</ULS_Log_Throw_Visual_AutoGroup_NoRecordForColor>
+    <ULS_Log_Throw_Visual_AutoGroup_FilterNotInMenu>グループが使用中のフィルター方針 {0} がフィルター方針メニューにないため,フィルター方針ボタンの生成を中止しました.</ULS_Log_Throw_Visual_AutoGroup_FilterNotInMenu>
+    <ULS_Log_Throw_Visual_AutoGroup_ManualNoMode>グループモードが 3 種類の自動グループモードのいずれでもないため,モード名,ツールチップ,またはアイコンの取得を中止しました.</ULS_Log_Throw_Visual_AutoGroup_ManualNoMode>
+    <ULS_Log_Error_Internal_AutoGroup_LaneMissedWake>自動グループのウェイクゲート閉鎖中に {0} 個のグループが処理タイミングへ到達しました(先頭はグループ {1}).現在 tick {2},ゲートの最短ウェイク tick {3}.</ULS_Log_Error_Internal_AutoGroup_LaneMissedWake>
+
+    <ULS_Log_Warning_Save_Crate_TransferModeNotConfigurable>グラヴシップ移送クレート内のグループが使用不可の {0} モードだったため,デフォルトモードにリセットしました.</ULS_Log_Warning_Save_Crate_TransferModeNotConfigurable>
+
+    <ULS_Log_Warning_Internal_GroupMap_PassageFactsStale>マス {1} のコントローラー {0} の通行スナップショットが現場と一致しないため({2}),リージョン照合によりスナップショットを再取得して経路探索を更新しました.</ULS_Log_Warning_Internal_GroupMap_PassageFactsStale>
+    <ULS_Log_Warning_Internal_GroupMap_LoweredSettlementUnmarked>マス {0} のコントローラー {1} にこのマスを配置先とするコントローラーコンテナの記録が存在しますが,下降物精算候補に含まれていなかったため,リージョン照合により候補へ追加しました.</ULS_Log_Warning_Internal_GroupMap_LoweredSettlementUnmarked>
+    <ULS_Log_Warning_Internal_GroupMap_RegionTypeMismatch>マス {1} のコントローラー {0} におけるリージョン種別は {2} ですが,現在の通行状況では {3} であるべきため,リージョン照合により該当マスのリージョン再構築を予定しました(通行フェーズ {4},構造物クラス {5},グループモード {6},半開 {7},マス上建築 {8},通行スナップショット内構造物 {9},{10}).</ULS_Log_Warning_Internal_GroupMap_RegionTypeMismatch>
+    <ULS_Log_Warning_Internal_GroupMap_VehicleRegionMismatch>コントローラー {0} のマス {1} において,Vehicle Framework のポータルビットマップまたは車両リージョン種別が現場と一致しないため({2}),リージョン照合によりビットマップを更新し該当マスの車両リージョン再構築を予定しました.</ULS_Log_Warning_Internal_GroupMap_VehicleRegionMismatch>
+    <ULS_Log_Throw_Gameplay_GroupMap_GroupIdRangeExhausted>グループID 1 から {0} までがすべて使用済みのため,新しいコントローラーへのグループID 割り当てを中止しました.</ULS_Log_Throw_Gameplay_GroupMap_GroupIdRangeExhausted>
+    <ULS_Log_Info_Save_GroupMap_DeferredGroupIdAssigned>セーブデータ内でグループID が未設定だったコントローラー {0}(マス {1})にグループID {2} を割り当て,単独のグループとしてグループ索引に登録しました.({3})</ULS_Log_Info_Save_GroupMap_DeferredGroupIdAssigned>
+    <ULS_Log_Error_Gameplay_GroupMap_RecycledGroupHasRun>グループID {0} にはメンバーが残っていませんが実行中の昇降プロセスが紐付いたままのため,このID は回収しません.({1})</ULS_Log_Error_Gameplay_GroupMap_RecycledGroupHasRun>
+    <ULS_Log_Error_Save_GroupMap_LandingConfigNoMember>他マップから引き継いだグループ {0} にはこのマップ上のメンバーが存在しないため,そのモードとフィルター方針の設定および無効状態を消去しました.({1})</ULS_Log_Error_Save_GroupMap_LandingConfigNoMember>
+    <ULS_Log_Error_Save_GroupMap_LandingRunRowDropped>他マップのコントローラー {0} がこのマップに出現しなかったため,随伴していた昇降プロセス行を破棄しました.({1})</ULS_Log_Error_Save_GroupMap_LandingRunRowDropped>
+    <ULS_Log_Error_Internal_GroupMap_UnnumberedNotRegistered>コントローラー {0}(マス {1})にまだグループID がないため(現在 {2}),グループ索引への登録をスキップしました.({3})</ULS_Log_Error_Internal_GroupMap_UnnumberedNotRegistered>
+    <ULS_Log_Error_Gameplay_GroupMap_RestMismatch>グループ {0} のメンバー間で静止位置が一致しません: マス {1} のコントローラー静止位置は {2} ですが,先頭メンバーの静止位置 {3} と異なっているため,グループ静止位置は先頭メンバーの値に従います.</ULS_Log_Error_Gameplay_GroupMap_RestMismatch>
+    <ULS_Log_Error_Gameplay_GroupMap_DeckMismatch>グループ {0} 内に異なる種類のコントローラーが混在しています: マス {1} は {2} であり先頭メンバーと異なるため,グループの種類は先頭メンバーの値に従います.</ULS_Log_Error_Gameplay_GroupMap_DeckMismatch>
+    <ULS_Log_Error_Internal_GroupMap_IntentLaneMissedWake>意図ウェイクゲート閉鎖中に {0} 個のグループが実行タイミングへ到達しました(先頭はグループ {1}).現在 tick {2},ダーティフラグ {3},最短ウェイク tick {4}.</ULS_Log_Error_Internal_GroupMap_IntentLaneMissedWake>
+    <ULS_Log_Error_Internal_GroupMap_IntentLaneMismatch>意図ウェイクレーンが通過させたグループ数が全量再計算の結果と一致しません: 遅延ウェイクゲート {0} 件,全量 {1} 件.今回は遅延ウェイクゲートのリストに従って実行します.現在 tick {2}.</ULS_Log_Error_Internal_GroupMap_IntentLaneMismatch>
+
+    <ULS_Log_Throw_Gameplay_LiftCommand_DirectionNotRaiseOrLower>昇降判定では上昇または下降の 2 方向のみ受け付けます.範囲外の方向を受け取ったため,今回の判定を中止しました.</ULS_Log_Throw_Gameplay_LiftCommand_DirectionNotRaiseOrLower>
+    <ULS_Log_Frag_LiftCommand_NoMembers>グループ内に昇降可能なメンバーがありません</ULS_Log_Frag_LiftCommand_NoMembers>
+    <ULS_Log_Frag_LiftCommand_BeginRunRejected>昇降プロセスの生成が拒否されました</ULS_Log_Frag_LiftCommand_BeginRunRejected>
+    <ULS_Log_Error_Gameplay_LiftCommand_CommitFailed>グループ {0} の{1}コマンドは判定を通過しましたが昇降プロセスを開始できませんでした(コントローラーマス {2},構造物 {3},失敗点: {4}).今回のコマンドは破棄され,グループは元のまま維持されます.</ULS_Log_Error_Gameplay_LiftCommand_CommitFailed>
+    <ULS_Log_Throw_Visual_LiftCommand_OkHasNoReason>許可判定またはグループが存在しない場合には拒否理由テキストがないため,理由テキストの取得を中止しました.</ULS_Log_Throw_Visual_LiftCommand_OkHasNoReason>
+    <ULS_Log_Error_Gameplay_LiftCommand_NoGroupShown>「グループが存在しないかコントローラーがない」昇降判定に理由テキストが存在しないため,今回の表示は空になります.</ULS_Log_Error_Gameplay_LiftCommand_NoGroupShown>
+    <ULS_Log_Throw_Gameplay_LiftCommand_ExternalCellCheckTwice>互換アセンブリによって外部マス別昇降チェックがすでに登録されているため,2 件目の登録および当該互換アセンブリのパッチ適用を中止しました.</ULS_Log_Throw_Gameplay_LiftCommand_ExternalCellCheckTwice>
+    <ULS_Log_Throw_Visual_LiftCommand_ExternalCellCheckMissing>判定結果に外部マス別チェックによる拒否が含まれていますが,互換アセンブリによる該当チェックの登録がないため,理由テキストの取得を中止しました.</ULS_Log_Throw_Visual_LiftCommand_ExternalCellCheckMissing>
+    <ULS_Log_Error_Gameplay_LiftCommand_LowerTargetOccupied>グループ {0} の下降は実行されませんでした: 構造物 {1} の占有範囲内のマス {2} にあるコントローラーは現在フェーズ {3}(下降建築 {4})であり 2 つ目を収容できないため,下降許可を取り消しグループを元のまま維持します.</ULS_Log_Error_Gameplay_LiftCommand_LowerTargetOccupied>
+    <ULS_Log_Error_Gameplay_LiftCommand_StackConflict>同じマスに建築 {1} と {2} が重なっていますが,グループ {0} の下降はそのまま続行しました.</ULS_Log_Error_Gameplay_LiftCommand_StackConflict>
+
+    <ULS_Log_Warning_Save_LiftRun_CoverFractionClamped>グループ {0} の昇降プロセス記録でカバーフェーズ割合 {1} が範囲外だったため(支柱フェーズ割合 {2}),{3} に補正して所要時間を再計算しました.</ULS_Log_Warning_Save_LiftRun_CoverFractionClamped>
+    <ULS_Log_Error_Gameplay_LiftRun_LowerInContentFailed>グループ {0} はしきい値通過時のコンテナへの下降に失敗しました: {1}.このグループの昇降はキャンセルされました.</ULS_Log_Error_Gameplay_LiftRun_LowerInContentFailed>
+    <ULS_Log_Frag_LiftRun_MultiCellNoAnchorHolder>複数マス構造物 {0} のアンカーマスコントローラーがこのプロセスのホルダーに含まれていません(構造物アンカー {1})</ULS_Log_Frag_LiftRun_MultiCellNoAnchorHolder>
+    <ULS_Log_Frag_LiftRun_ContentLowerInRejected>下降物 {0} をコントローラーコンテナに下降させられません(マス {1})</ULS_Log_Frag_LiftRun_ContentLowerInRejected>
+    <ULS_Log_Frag_LiftRun_LowerInRollbackLeftover>; ロールバック時に他 {0} 件を元のマスへ戻せませんでした</ULS_Log_Frag_LiftRun_LowerInRollbackLeftover>
+    <ULS_Log_Warning_Gameplay_LiftRun_LoadedMemberCellNoController>ロード時にセーブデータ内の昇降プロセス記録を確認したところ,グループ {1} のメンバーマス {0} にコントローラーが存在しないため,このメンバーマスをスキップしました.</ULS_Log_Warning_Gameplay_LiftRun_LoadedMemberCellNoController>
+    <ULS_Log_Warning_Internal_LiftRun_LoadedHolderResolveFailed>ロード時にセーブデータ内の昇降プロセス記録を確認したところ,グループ {0} のホルダー項目を解決できなかったため(ホルダー={1}),この項目を破棄しました.</ULS_Log_Warning_Internal_LiftRun_LoadedHolderResolveFailed>
+    <ULS_Log_Warning_Gameplay_LiftRun_LandingRowNoHolder>グラヴシップの着陸後,グループ {0} の昇降プロセス行にホルダーもメンバーも見つからないため,今回の着陸ではこのグループの昇降プロセスをスキップしました.</ULS_Log_Warning_Gameplay_LiftRun_LandingRowNoHolder>
+    <ULS_Log_Warning_Gameplay_LiftRun_RestoreHolderResolveFailed>ロード時にセーブデータ内の昇降プロセス記録を確認したところ,グループ {0} のホルダーまたは構造物を解決できなかったため(ホルダー={1},構造物={2}),この項目を破棄しました.</ULS_Log_Warning_Gameplay_LiftRun_RestoreHolderResolveFailed>
+    <ULS_Log_Throw_Visual_LiftRun_RaiseLinkNoHolder>グループ {0} の上昇指示時に,コンテナ側の構造物 {1} の保持者が見つからないため,接続形状の事前計算を中止しました.</ULS_Log_Throw_Visual_LiftRun_RaiseLinkNoHolder>
+
+    <ULS_Log_Warning_Save_LiftController_GroupIdDeferredOnLoad>ロード時にコントローラー {0}(マス {1})のグループID が {2} だったため,全マップコントローラーの配置完了後までID 補完を延期しました.({3})</ULS_Log_Warning_Save_LiftController_GroupIdDeferredOnLoad>
+    <ULS_Log_Error_Loss_LiftController_DisposeOffMapContainer>コントローラー {0} の精算時にコントローラーコンテナ {1} がどのマップにも存在しなかったため,回収に失敗しました.</ULS_Log_Error_Loss_LiftController_DisposeOffMapContainer>
+    <ULS_Log_Error_Loss_LiftController_DisposeOffMapThing>コントローラー {0} がマップ外にある状態で精算されたため,下降対象 {1} の回収に失敗しました.</ULS_Log_Error_Loss_LiftController_DisposeOffMapThing>
+    <ULS_Log_Error_Internal_LiftController_RecordWithoutContainer>({0}) のコントローラー {1} に,どのコントローラーコンテナにも入っていない下降記録({2})が渡されたため,スキップしました.</ULS_Log_Error_Internal_LiftController_RecordWithoutContainer>
+    <ULS_Log_Error_Loss_LiftController_DisposedThingNoSpace>マス {0} の周辺にコントローラー {2} から取り出した {1} を置く空きがないため,{1} は下降物から外れて孤立状態になりました.({3})</ULS_Log_Error_Loss_LiftController_DisposedThingNoSpace>
+    <ULS_Log_Error_Loss_LiftController_ReplaceFallback>コントローラー {0} をマス {1} に配置する際,同マスの旧コントローラー {2} をその場で置き換えられなかったため({3}),旧コントローラーを破棄して下降対象の放出を試みました.({4})</ULS_Log_Error_Loss_LiftController_ReplaceFallback>
+    <ULS_Log_Frag_LiftController_GateStateForGuard>方向 {0},合計時間 {1},残り {2},開放度 {3},昇降中 {4},凍結 {5},本体建築下降 {6},動力利用可能 {7}</ULS_Log_Frag_LiftController_GateStateForGuard>
+    <ULS_Log_Frag_LiftController_NoSchedule>スケジュールなし</ULS_Log_Frag_LiftController_NoSchedule>
+    <ULS_Log_Frag_LiftController_PassageFactsStale>スナップショット={0}{1},現在値={2}{3}</ULS_Log_Frag_LiftController_PassageFactsStale>
+    <ULS_Log_Frag_LiftController_DoorOpen>(ドア開)</ULS_Log_Frag_LiftController_DoorOpen>
+    <ULS_Log_Error_Gameplay_LiftController_LandingConflictKeptLowered>グループ {0} の上昇完了時,コントローラーマス {1} の配置範囲内に障害物が残っていたため(マス {2} の {3}),下降対象を上昇させられません.</ULS_Log_Error_Gameplay_LiftController_LandingConflictKeptLowered>
+    <ULS_Log_Warning_Gameplay_LiftController_CarriedItemKeptInHand>{0} が運搬中のアイテム {1} は,独立した下降物としてコントローラーコンテナに入れられず地面にも配置できませんでした.({2})</ULS_Log_Warning_Gameplay_LiftController_CarriedItemKeptInHand>
+    <ULS_Log_Error_Gameplay_LiftController_LowerInRejected>下降物 {0} を {1} に下降させられなかったため(コントローラーマス {2}),今回の昇降をキャンセルしました.({3})</ULS_Log_Error_Gameplay_LiftController_LowerInRejected>
+    <ULS_Log_Frag_LiftController_ControllerContainer>コントローラーコンテナ</ULS_Log_Frag_LiftController_ControllerContainer>
+    <ULS_Log_Error_Gameplay_LiftController_LowerInSourceInvalid>未スポーンの下降物 {0} に元のマスがないため,下降しませんでした.({1})</ULS_Log_Error_Gameplay_LiftController_LowerInSourceInvalid>
+    <ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToOwner>コンテナへの下降を拒否された {0} を元の所持者 {1} にも戻せなかったため,{0} は孤立状態になりました.({2})</ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToOwner>
+    <ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToCell>コンテナへの下降を拒否された {0} をマス {1} の周辺にも戻せなかったため,{0} は孤立状態になりました.({2})</ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToCell>
+    <ULS_Log_Error_Loss_LiftController_LoweredBuildingUnsupported>下降建築 {0} の配置範囲(コントローラーマス {1})にコントローラーが不足しているか複数グループにまたがっていたため,解体しました.</ULS_Log_Error_Loss_LiftController_LoweredBuildingUnsupported>
+
+    <ULS_Log_Error_Loss_ControllerRuin_MultiCellNotEmpty>複数マス廃墟 {0} にすでに内容物があるため,{1} を入れられません.</ULS_Log_Error_Loss_ControllerRuin_MultiCellNotEmpty>
+    <ULS_Log_Error_Gameplay_ControllerRuin_PlacementMismatch>下降物 {0} の位置 {1} が廃墟マス {2} と一致しないため,廃墟へ移しませんでした.</ULS_Log_Error_Gameplay_ControllerRuin_PlacementMismatch>
+    <ULS_Log_Error_Loss_ControllerRuin_ContainerRejected>廃墟 {0} のコンテナに {1} を入れられません.</ULS_Log_Error_Loss_ControllerRuin_ContainerRejected>
+    <ULS_Log_Error_Loss_ControllerRuin_NoSpace>廃墟 {0} の周辺範囲に {1} を配置できないため,{1} は孤立状態になりました.</ULS_Log_Error_Loss_ControllerRuin_NoSpace>
+    <ULS_Log_Error_Loss_ControllerRuin_DestroyedOffMap>廃墟 {0} がマップ外にある状態で破壊されたため,内部の建築とアイテムも廃墟とともに破壊されました.</ULS_Log_Error_Loss_ControllerRuin_DestroyedOffMap>
+
+    <ULS_Log_Warning_Visual_SetGroupId_DigitsOverflow>グループID {0} がグループID設定ボタンに表示可能な {1} 桁を超えたため非表示にしました.</ULS_Log_Warning_Visual_SetGroupId_DigitsOverflow>
+
+    <ULS_Log_Error_Gameplay_ControllerContainer_TransferRejected>下降物 {0} をコントローラーコンテナ {1} へ移せませんでした.{0} は元のホルダーに残り,旧形式の移行を中止しました.</ULS_Log_Error_Gameplay_ControllerContainer_TransferRejected>
+    <ULS_Log_Error_Gameplay_ControllerContainer_AddRejected>コントローラーコンテナ {0} に {1} を入れられないため,{1} の昇降はキャンセルされました.</ULS_Log_Error_Gameplay_ControllerContainer_AddRejected>
+    <ULS_Log_Error_Loss_ControllerContainer_RaiseOutAndReaddRejected>マス {0} の周辺にコントローラーコンテナ内の {1} を置く空きがなく,コントローラーコンテナにも戻せません.コントローラーコンテナは破棄され,{1} は孤立状態になりました.({2})</ULS_Log_Error_Loss_ControllerContainer_RaiseOutAndReaddRejected>
+    <ULS_Log_Warning_Gameplay_ControllerContainer_RaiseOutKeptInContainer>マス {0} の周辺にコントローラーコンテナ内の {1} を置く空きがないため,{1} の上昇はキャンセルされ再試行待機中です.</ULS_Log_Warning_Gameplay_ControllerContainer_RaiseOutKeptInContainer>
+    <ULS_Log_Error_Loss_ControllerContainer_DisposedNoSpace>マス {0} の周辺にコントローラーコンテナ内の {1} を置く空きがないため,{1} は孤立状態になりました.</ULS_Log_Error_Loss_ControllerContainer_DisposedNoSpace>
+    <ULS_Log_Error_Loss_ControllerContainer_DestroyedOffMap>コントローラーコンテナ {0} がマップ外にある状態で破壊されたため,中の下降物 {1} 件も破壊されました.</ULS_Log_Error_Loss_ControllerContainer_DestroyedOffMap>
+    <ULS_Log_Error_Gameplay_ControllerContainer_ReleaseUnknownRecord>コントローラーコンテナ {0} に {1} の下降記録がないため,取り出しを中止しました.</ULS_Log_Error_Gameplay_ControllerContainer_ReleaseUnknownRecord>
+    <ULS_Log_Error_Gameplay_ControllerContainer_RecordThingElsewhere>コントローラーコンテナ {0} の下降記録が指す {1} は {2} にあるため,その記録をコンテナから外しました.</ULS_Log_Error_Gameplay_ControllerContainer_RecordThingElsewhere>
+    <ULS_Log_Error_Gameplay_ControllerContainer_ComponentRejected>マップ {1} のコントローラーコンテナコンポーネントがコントローラーコンテナ {0} を受け入れられないため,今回の下降を中止しました.</ULS_Log_Error_Gameplay_ControllerContainer_ComponentRejected>
+    <ULS_Log_Error_Gameplay_ShipContainerCargo_StaleContents>コントローラー {0} の船載貨物に,返却されていないコントローラーコンテナが {1} 個あります.</ULS_Log_Error_Gameplay_ShipContainerCargo_StaleContents>
+    <ULS_Log_Error_Gameplay_ShipContainerCargo_Rejected>コントローラー {1} の船載貨物にコントローラーコンテナ {0} を入れられないため,中の下降物は元のマップに残りました.</ULS_Log_Error_Gameplay_ShipContainerCargo_Rejected>
+    <ULS_Log_Error_Gameplay_ShipContainerCargo_NoCarrier>{0} にある下降物 {1} のコントローラーが船上にないため,元のマップに残りました.</ULS_Log_Error_Gameplay_ShipContainerCargo_NoCarrier>
+    <ULS_Log_Error_Gameplay_ControllerContainer_ContainerPositioned>コントローラーコンテナ {0} がマス座標 {1} を持っているため,これを下降物の位置として使います.</ULS_Log_Error_Gameplay_ControllerContainer_ContainerPositioned>
+    <ULS_Log_Error_Gameplay_ControllerContainer_PlacementInvalid>下降物 {0} に有効な配置先がないため,{1} の配置索引に登録しませんでした.</ULS_Log_Error_Gameplay_ControllerContainer_PlacementInvalid>
+    <ULS_Log_Error_Gameplay_ControllerContainer_PlacementDrift>下降物 {0} の位置 {2} が登録済みの配置先 {1} と一致しないため,取り出しは位置 {2} で行います.</ULS_Log_Error_Gameplay_ControllerContainer_PlacementDrift>
+    <ULS_Log_Error_Gameplay_ControllerContainer_FootprintWithoutController>マップ {0} の下降物 {1} の占有マス {2} にコントローラーがないため,そのマスの破壊処理を行いませんでした.</ULS_Log_Error_Gameplay_ControllerContainer_FootprintWithoutController>
+    <ULS_Log_Error_Gameplay_ControllerContainer_FootprintCrossGroup>下降物 {0} の占有範囲がマス {1} で昇降グループをまたいでいます.({2})</ULS_Log_Error_Gameplay_ControllerContainer_FootprintCrossGroup>
+    <ULS_Log_Error_Save_ControllerContainer_UnresolvedRecordsDropped>セーブ内のコントローラーコンテナ {0} に,下降物がコンテナ内にない下降記録が {1} 件あったため,それらの記録を破棄しました.</ULS_Log_Error_Save_ControllerContainer_UnresolvedRecordsDropped>
+    <ULS_Log_Error_Save_ControllerContainer_EmptyRemoved>セーブ内のマップ {1} のコントローラーコンテナ {0} が空だったため,削除しました.</ULS_Log_Error_Save_ControllerContainer_EmptyRemoved>
+
+    <ULS_Log_Error_Loss_LoweredCollapse_PawnNoSpace>マス {0} の周辺に {1} を置く空きがないため,{1} は破棄されました.</ULS_Log_Error_Loss_LoweredCollapse_PawnNoSpace>
+    <ULS_Log_Warning_Gameplay_LoweredCollapse_OnMapContentNotLowered>マップ上の {0}(マス {1})をコントローラーコンテナに入れられません.</ULS_Log_Warning_Gameplay_LoweredCollapse_OnMapContentNotLowered>
+    <ULS_Log_Error_Loss_LoweredCollapse_RuinTransferFailed>{0} を廃墟に入れられませんでした.</ULS_Log_Error_Loss_LoweredCollapse_RuinTransferFailed>
+
+    <ULS_Log_Error_Loss_LoweredBirth_NoController>{1} のいるマスにコントローラーがないため,生まれた {0} をコントローラーコンテナに入れませんでした.</ULS_Log_Error_Loss_LoweredBirth_NoController>
+
+    <ULS_Log_Error_Loss_LoweredNewThing_NoController>{0} にコントローラーがないため,下降中に生じた {1} をコントローラーコンテナに入れませんでした.</ULS_Log_Error_Loss_LoweredNewThing_NoController>
+    <ULS_Log_Throw_Gameplay_LoweredPatch_Missing>{0},下降物パッチの適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_LoweredPatch_Missing>
+    <ULS_Log_Frag_LoweredPatch_CallSite>{0} の呼び出し箇所</ULS_Log_Frag_LoweredPatch_CallSite>
+    <ULS_Log_Frag_LoweredPatch_ReadSite>{0} の読み取り箇所</ULS_Log_Frag_LoweredPatch_ReadSite>
+
+    <ULS_Log_Error_Loss_StructureTransit_MinifyFailed>下降した建物 {0} の梱包に失敗したため,失われました.(マス {1},{2})</ULS_Log_Error_Loss_StructureTransit_MinifyFailed>
+    <ULS_Log_Error_Loss_StructureTransit_MinifiedNoSpace>マス {1} の周辺に梱包物 {0} を置けないため,梱包物は失われました.({2})</ULS_Log_Error_Loss_StructureTransit_MinifiedNoSpace>
+
+    <ULS_Log_Frag_LoweredContents_OrphanState>生成済み={0},破棄済み={1},ホルダー={2}</ULS_Log_Frag_LoweredContents_OrphanState>
+
+    <ULS_Log_Error_Loss_LoweredDisposal_MissingContentSpace>マス {1} の周辺範囲に下降建築 {0} の内容物を置く空きがないため,{2} は破棄されます.</ULS_Log_Error_Loss_LoweredDisposal_MissingContentSpace>
+    <ULS_Log_Frag_LoweredDisposal_LabelSeparator>, </ULS_Log_Frag_LoweredDisposal_LabelSeparator>
+
+    <ULS_Log_Throw_Gameplay_RuinDefs_RuinSizeInvalid>複数マス廃墟 def のサイズ {0} が無効のため(幅と高さは 1 マス以上が必要),廃墟の生成を中止しました.</ULS_Log_Throw_Gameplay_RuinDefs_RuinSizeInvalid>
+    <ULS_Log_Throw_Gameplay_RuinDefs_RuinNameTaken>廃墟 def 名 {0} はすでに別の def に使用されているため,廃墟の生成を中止しました.</ULS_Log_Throw_Gameplay_RuinDefs_RuinNameTaken>
+    <ULS_Log_Error_Save_RuinDefs_RecordSkipped>セーブデータ内の生成 def 記録(サイズ {0})を再構築できなかったためスキップしました: {1}.</ULS_Log_Error_Save_RuinDefs_RecordSkipped>
+    <ULS_Log_Frag_RuinDefs_SizeInvalid>幅と高さはそれぞれ 1 マス以上である必要があります</ULS_Log_Frag_RuinDefs_SizeInvalid>
+    <ULS_Log_Frag_RuinDefs_NameTaken>def 名 {0} はすでに別の def に使用されています</ULS_Log_Frag_RuinDefs_NameTaken>
+
+    <ULS_Log_Warning_Internal_LoweredThingWorker_DuplicateRegistration>下降物 worker の重複登録です: {0}.後の登録を無視し,登録表には先の実装を保持します.</ULS_Log_Warning_Internal_LoweredThingWorker_DuplicateRegistration>
+    <ULS_Log_Throw_Visual_LoweredThingWorker_NotSelfDrawn>自己描画 worker ではない下降物 worker {0} が {1} の代理描画を要求されたため,このフレームのグループ描画を中止しました.</ULS_Log_Throw_Visual_LoweredThingWorker_NotSelfDrawn>
+
+    <ULS_Log_Error_Gameplay_AutoGroup_RemainingPathNodeMismatch>残経路の現在ノード {0} がこのステップの次マス {1} と一致しないため({2}),このステップにおける後続マスのドアおよび検知トリガーをスキップしました.</ULS_Log_Error_Gameplay_AutoGroup_RemainingPathNodeMismatch>
+    <ULS_Log_Error_Internal_AutoGroup_DirtyDuringRegionRebuild>リージョン再構築中にマス {0} にダーティフラグが立ちましたが,今回のダーティ処理は実行されませんでした.</ULS_Log_Error_Internal_AutoGroup_DirtyDuringRegionRebuild>
+    <ULS_Log_Warning_Internal_AutoGroup_NestedDeferredDirty>経路探索ダーティ統合スコープが入れ子になっています(外側マップ {0},内側マップ {1}).同マップのダーティは外側の終端に統合し,別マップのダーティは都度実行します.</ULS_Log_Warning_Internal_AutoGroup_NestedDeferredDirty>
+
+    <ULS_Log_Warning_Gameplay_LiftDuration_TextureUnreadable>{0} のテクスチャを読み取れないため,デフォルト値として扱います.</ULS_Log_Warning_Gameplay_LiftDuration_TextureUnreadable>
+
+    <ULS_Log_Warning_Visual_DeckTerrainRender_NoCellTerrainAt>{0},コントローラーマスから下の元地形を透かして描画する処理は無効になります.</ULS_Log_Warning_Visual_DeckTerrainRender_NoCellTerrainAt>
+    <ULS_Log_Frag_DeckTerrainRender_NoCellTerrainAtSite>該当マス地形取得箇所</ULS_Log_Frag_DeckTerrainRender_NoCellTerrainAtSite>
+    <ULS_Log_Warning_Visual_DeckTerrainRender_NoNeighborReads>{0},コントローラーマスから透ける地形と隣接マスの境界遷移処理は無効になります.</ULS_Log_Warning_Visual_DeckTerrainRender_NoNeighborReads>
+    <ULS_Log_Frag_DeckTerrainRender_NoNeighborReadsSite>隣接マス地形または基盤取得箇所</ULS_Log_Frag_DeckTerrainRender_NoNeighborReadsSite>
+
+    <ULS_Log_Warning_Visual_GroupDraw_EntryMissing>{0},昇降アニメーションは無効になります.</ULS_Log_Warning_Visual_GroupDraw_EntryMissing>
+
+    <ULS_Log_Warning_Visual_GravshipLanding_EngineNotOnMap>グラヴシップの着陸後,エンジンがどのマップにも存在しなかったため,随伴する進行中昇降プロセスとグループ設定は着陸マップの初回 tick で補完します.着陸カットシーン中の動的描画は失われます.</ULS_Log_Warning_Visual_GravshipLanding_EngineNotOnMap>
+
+    <ULS_Log_Frag_PortalDoor_AddCallCount>ドアをコレクションへ追加する呼び出し箇所</ULS_Log_Frag_PortalDoor_AddCallCount>
+    <ULS_Log_Error_Gameplay_PortalDoor_ContainmentPatchMissing>{0},収容強度計算のドア数カウントで自動ドアマスをスキップする処理は無効になります.</ULS_Log_Error_Gameplay_PortalDoor_ContainmentPatchMissing>
+    <ULS_Log_Error_Gameplay_PortalDoor_PrisonBreakPatchMissing>{0},脱獄確率計算のドア数カウントで自動ドアマスをスキップする処理は無効になります.</ULS_Log_Error_Gameplay_PortalDoor_PrisonBreakPatchMissing>
+    <ULS_Log_Frag_PortalDoor_PredicateCount>リージョンドア判定</ULS_Log_Frag_PortalDoor_PredicateCount>
+    <ULS_Log_Error_Gameplay_PortalDoor_ClamorPatchMissing>{0},自動ドアの開閉状態に応じた騒音遮断処理は無効になります.</ULS_Log_Error_Gameplay_PortalDoor_ClamorPatchMissing>
+    <ULS_Log_Error_Gameplay_PortalDoor_BeaconPatchMissing>{0},自動ドアマスで貿易ビーコンの範囲を止める処理は無効になります.</ULS_Log_Error_Gameplay_PortalDoor_BeaconPatchMissing>
+    <ULS_Log_Error_Gameplay_PortalDoor_VacuumPatchMissing>{0},開いた自動ドア両側での真空交換処理は無効になります.</ULS_Log_Error_Gameplay_PortalDoor_VacuumPatchMissing>
+    <ULS_Log_Frag_PortalDoor_ReaderHits>{0} 呼び出し箇所</ULS_Log_Frag_PortalDoor_ReaderHits>
+    <ULS_Log_Error_Gameplay_PortalDoor_ReaderPatchMissing>{0},当該メソッドで自動ドアマスをドアとして扱う処理は無効になります.</ULS_Log_Error_Gameplay_PortalDoor_ReaderPatchMissing>
+    <ULS_Log_Warning_Visual_PortalDoor_ReaderPatchMissingPresentation>{0},当該メソッドの描画上で自動ドアマスをドアとして扱う処理は無効になります.</ULS_Log_Warning_Visual_PortalDoor_ReaderPatchMissingPresentation>
+    <ULS_Log_Throw_Gameplay_PortalDoor_ReaderUnregistered>ドア開口読み取り口の書き換えに未登録メソッド {0} が渡されたため,このパッチの適用を中止しました.</ULS_Log_Throw_Gameplay_PortalDoor_ReaderUnregistered>
+    <ULS_Log_Error_Gameplay_PortalDoor_FleeScanPatchMissing>{0},逃走スキャンで自動ドアの開閉状態に応じてリージョン枠数を計算する処理は無効になります.</ULS_Log_Error_Gameplay_PortalDoor_FleeScanPatchMissing>
+
+    <ULS_Log_Warning_Visual_RoofCollapse_ReplaceSites>{0},屋根崩落メッセージと崩落レターの原因テキスト差し替えは無効になります.</ULS_Log_Warning_Visual_RoofCollapse_ReplaceSites>
+    <ULS_Log_Frag_RoofCollapse_ReplaceSite>「RoofCollapsed」テキスト取得箇所</ULS_Log_Frag_RoofCollapse_ReplaceSite>
+
+    <ULS_Log_Warning_Visual_EdgeShadows_ReadSites>{0},昇降中構造物が落とす縁影の除外処理は無効になります.</ULS_Log_Warning_Visual_EdgeShadows_ReadSites>
+    <ULS_Log_Frag_EdgeShadows_ReadSite>マス別本体建築取得箇所</ULS_Log_Frag_EdgeShadows_ReadSite>
+
+    <ULS_Log_Warning_Internal_SunShadows_NoInjectionPoint>{0},生成前に昇降中構造物の太陽影を除外する処理は無効になります.</ULS_Log_Warning_Internal_SunShadows_NoInjectionPoint>
+    <ULS_Log_Frag_SunShadows_InjectionSite>マス別建築取得の注入箇所</ULS_Log_Frag_SunShadows_InjectionSite>
+
+    <ULS_Log_Error_Gameplay_ShuttleLanding_NoSafeDropSpot>{0},降下ポッド自動地点選択時にコントローラーマスを許可する処理は無効になります.</ULS_Log_Error_Gameplay_ShuttleLanding_NoSafeDropSpot>
+
+    <ULS_Log_Throw_Gameplay_LoweredMeleeStrike_ReplaceSitesIncomplete>{0},下降している間の近接攻撃パッチの適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_LoweredMeleeStrike_ReplaceSitesIncomplete>
+    <ULS_Log_Frag_LoweredMeleeStrike_ReplaceSite>Spawned,CanHitTarget,または Face の置換箇所</ULS_Log_Frag_LoweredMeleeStrike_ReplaceSite>
+
+    <ULS_Log_Throw_Gameplay_LoweredPresence_NoReadSite>{0},下降物の存在判定パッチの適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_LoweredPresence_NoReadSite>
+    <ULS_Log_Frag_LoweredPresence_ReadSite>SpawnedOrAnyParentSpawned の読み取り箇所</ULS_Log_Frag_LoweredPresence_ReadSite>
+    <ULS_Log_Throw_Gameplay_LoweredPresence_TargetMissing>存在判定の個別リスト {0} 番目のバニラ対象を特定できないため,下降物の存在判定パッチの適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_LoweredPresence_TargetMissing>
+
+    <ULS_Log_Throw_Gameplay_FirstBlockingBuilding_ReplaceSites>{0},経路障害物パッチの適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_FirstBlockingBuilding_ReplaceSites>
+    <ULS_Log_Frag_FirstBlockingBuilding_ReplaceSite>マス上建築読み取り呼び出し箇所</ULS_Log_Frag_FirstBlockingBuilding_ReplaceSite>
+    <ULS_Log_Throw_Gameplay_PathGridThingLoop_Missing>{0},経路グリッドの昇降構造コスト計算パッチの適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_PathGridThingLoop_Missing>
+    <ULS_Log_Frag_PathGridThingLoop_Site>物ごとのループの取得とインクリメント位置</ULS_Log_Frag_PathGridThingLoop_Site>
+
+    <ULS_Log_Warning_Visual_GravshipConfirm_ListSites>{0},発射確認ダイアログの残留リストへ複数マス下降物を追記する処理は無効になります.</ULS_Log_Warning_Visual_GravshipConfirm_ListSites>
+    <ULS_Log_Frag_GravshipConfirm_ListSite>残留建築リスト</ULS_Log_Frag_GravshipConfirm_ListSite>
+
+    <ULS_Log_Warning_Visual_PlatformContentDraw_PatchMissing>{0},プラットフォーム上の動的オブジェクトの沈下と昇降口クリッピングは無効になります.</ULS_Log_Warning_Visual_PlatformContentDraw_PatchMissing>
+
+    <ULS_Log_Warning_Visual_PlatformIndicators_LabelDrawPosMissing>{0},プラットフォーム上アイテムの数量,品質,名前,体力バーラベルの沈下処理は無効になります.</ULS_Log_Warning_Visual_PlatformIndicators_LabelDrawPosMissing>
+    <ULS_Log_Warning_Visual_PlatformIndicators_BracketValueSites>{0},プラットフォーム上オブジェクトの選択ブラケット沈下処理は無効になります.</ULS_Log_Warning_Visual_PlatformIndicators_BracketValueSites>
+    <ULS_Log_Frag_PlatformIndicators_BracketValueSite>ブラケット配置位置取得箇所</ULS_Log_Frag_PlatformIndicators_BracketValueSite>
+    <ULS_Log_Warning_Visual_PlatformIndicators_MoteAttachLinkMissing>{0},プラットフォーム上ポーンに付随するモートの位置沈下処理は無効になります.</ULS_Log_Warning_Visual_PlatformIndicators_MoteAttachLinkMissing>
+    <ULS_Log_Warning_Visual_PlatformIndicators_LoweredPawnMoteMissing>{0},昇降中にコントローラーへ下降済みポーンの付随モートを隠す処理は無効になります.</ULS_Log_Warning_Visual_PlatformIndicators_LoweredPawnMoteMissing>
+    <ULS_Log_Warning_Visual_PlatformIndicators_MetaFleckMissing>{0},プラットフォーム上ポーンから発生するフレックの開始位置沈下処理は無効になります.</ULS_Log_Warning_Visual_PlatformIndicators_MetaFleckMissing>
+    <ULS_Log_Warning_Visual_PlatformIndicators_OverlayMissing>{0},昇降中にプラットフォーム上オブジェクトのオーバーレイアイコンを隠す処理は無効になります.</ULS_Log_Warning_Visual_PlatformIndicators_OverlayMissing>
+    <ULS_Log_Warning_Visual_PlatformIndicators_SilhouetteMissing>{0},昇降中にプラットフォーム上ポーンのシルエットマーカーを隠す処理は無効になります.</ULS_Log_Warning_Visual_PlatformIndicators_SilhouetteMissing>
+    <ULS_Log_Warning_Visual_PlatformIndicators_RopeMissing>{0},昇降中にプラットフォーム上ポーンのロープ線を隠す処理は無効になります.</ULS_Log_Warning_Visual_PlatformIndicators_RopeMissing>
+    <ULS_Log_Warning_Visual_PlatformIndicators_PathMissing>{0},昇降中にプラットフォーム上ポーンの移動経路線を隠す処理は無効になります.</ULS_Log_Warning_Visual_PlatformIndicators_PathMissing>
+    <ULS_Log_Warning_Visual_PlatformIndicators_JobLinesMissing>{0},昇降中にプラットフォーム上ポーンの作業目標線を隠す処理は無効になります.</ULS_Log_Warning_Visual_PlatformIndicators_JobLinesMissing>
+
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_FillMissing>{0},プラットフォーム上ポーンの沈下と昇降口クリッピングはすべて無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_FillMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_GetBodyPosMissing>{0},プラットフォーム上ポーンの本体位置の沈下処理は無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_GetBodyPosMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_DisableCacheMissing>{0},ズームアウト時のプラットフォーム上ポーンに対する昇降口クリッピングは無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_DisableCacheMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_RenderTreeScopeMissing>{0},プラットフォーム上ポーンの本体と衣服の沈下および昇降口クリッピングは無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_RenderTreeScopeMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_ShadowScopeMissing>{0},プラットフォーム上ポーンの接地影の沈下および昇降口クリッピングは無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_ShadowScopeMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_NodeMeshMissing>{0},プラットフォーム上ポーンの本体と衣服メッシュに対する昇降口クリッピングは無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_NodeMeshMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_EquipmentMissing>{0},プラットフォーム上ポーンの武器に対する昇降口クリッピング処理は無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_EquipmentMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_OverlayMissing>{0},プラットフォーム上ポーンの傷や消火泡オーバーレイに対する昇降口クリッピング処理は無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_OverlayMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_ShieldMissing>{0},プラットフォーム上ポーンのシールドバブルに対する沈下と昇降口クリッピング処理は無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_ShieldMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_BuiltInShieldScopeMissing>{0},内蔵シールド付きプラットフォーム上ポーンのシールドバブルに対する沈下と昇降口クリッピングは無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_BuiltInShieldScopeMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_ContactShadowClipMissing>{0},プラットフォーム上ポーンの接地影に対する沈下と昇降口クリッピング処理は無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_ContactShadowClipMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_ContactShadowSplitMissing>{0},プラットフォーム上ポーン自身の接地影に対する昇降口分割クリッピングは無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_ContactShadowSplitMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_StanceScopeMissing>{0},プラットフォーム上ポーンの照準扇形とクールダウン円に対する沈下と昇降口クリッピングは無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_StanceScopeMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_AimPieMissing>{0},プラットフォーム上ポーンの照準扇形に対する沈下と昇降口クリッピング処理は無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_AimPieMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_CooldownCircleMissing>{0},プラットフォーム上ポーンのクールダウン円に対する沈下と昇降口クリッピング処理は無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_CooldownCircleMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_HeadHaloMissing>{0},昇降中にプラットフォーム上ポーン頭上のパニックハローを隠す処理は無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_HeadHaloMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_HeadHaloDrawWorkerSites>{0},プラットフォーム上ポーンのパニックハロー単独非表示は無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_HeadHaloDrawWorkerSites>
+    <ULS_Log_Frag_PlatformPawnDraw_HeadHaloDrawWorkerSite>パニックハロー用 Graphic.DrawWorker 呼び出し</ULS_Log_Frag_PlatformPawnDraw_HeadHaloDrawWorkerSite>
+
+    <ULS_Log_Throw_Gameplay_PlatformPawnDrawTranspiler_UnredirectedNeedsPlacement>描画提出書き換えのパラメーター組み合わせが無効です: unredirected は placement が有効かつ bakeSunCast が無効な場合のみ使用できます.パッチ適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_PlatformPawnDrawTranspiler_UnredirectedNeedsPlacement>
+    <ULS_Log_Warning_Visual_PlatformPawnDrawTranspiler_MissingInjectionPoint>{0},該当描画のプラットフォーム沈下と昇降口クリッピングは無効になります.</ULS_Log_Warning_Visual_PlatformPawnDrawTranspiler_MissingInjectionPoint>
+    <ULS_Log_Frag_PlatformPawnDrawTranspiler_DrawMeshSite>Graphics.DrawMesh({0}) の注入箇所</ULS_Log_Frag_PlatformPawnDrawTranspiler_DrawMeshSite>
+
+    <ULS_Log_Throw_Visual_ControllerCoverGlow_BuryPackingOverflow>オーバーレイ種別またはサンプリング場点数が埋没度量子化テーブルの容量を超えたため,コントローラーマスのプリントを中止しました.</ULS_Log_Throw_Visual_ControllerCoverGlow_BuryPackingOverflow>
+
+    <ULS_Log_Throw_Visual_CoverDepth_WindowReentry>カバー深度の描画ウィンドウが閉じる前に再び開かれたため,今回のグループ描画を中止しました.</ULS_Log_Throw_Visual_CoverDepth_WindowReentry>
+
+    <ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>メッシュ頂点チャンネル {0} のフォーマット {1} が読み取り可能範囲外のため,このメッシュの頂点読み取りを中断しました.</ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>
+
+    <ULS_Log_Error_Visual_EngineMeshWriter_WriteAfterSubmit>メッシュ {0} がこのフレームで描画提出された後に再び書き換えられました.このフレームでキュー済みの描画には書き換え後の内容が使用されます.</ULS_Log_Error_Visual_EngineMeshWriter_WriteAfterSubmit>
+    <ULS_Log_Throw_Visual_EngineMeshWriter_ChannelLengthMismatch>メッシュチャンネル {0} の長さ {1} が頂点数 {2} と一致しないため,今回の書き込みを中止しました.</ULS_Log_Throw_Visual_EngineMeshWriter_ChannelLengthMismatch>
+
+    <ULS_Log_Warning_Visual_PowerOverCapacity_OverlaySites>{0},動力容量不足マークのオーバーレイレイヤー描画は無効になります.</ULS_Log_Warning_Visual_PowerOverCapacity_OverlaySites>
+    <ULS_Log_Frag_PowerOverCapacity_OverlaySite>オブジェクト別ループの注入箇所</ULS_Log_Frag_PowerOverCapacity_OverlaySite>
+
+    <ULS_Log_Warning_Internal_LiftPresenter_DuplicateRegistration>昇降中プレゼンターの描画クラスが重複登録されました({0}).重複登録は無視されます.</ULS_Log_Warning_Internal_LiftPresenter_DuplicateRegistration>
+
+    <ULS_Log_Throw_Visual_Materials_MissingMaterialPoolRequest>コントローラーマスの内板用マテリアル {0} がマテリアルプールに存在しないため,該当コントローラーマスのプリントを中断しました.</ULS_Log_Throw_Visual_Materials_MissingMaterialPoolRequest>
+
+    <ULS_Log_Throw_Visual_ShaftEdgeStarts_BuildReentry>昇降口南縁開始テーブルの構築中に再び構築が要求されたため,今回のグループ描画を中止しました.</ULS_Log_Throw_Visual_ShaftEdgeStarts_BuildReentry>
+    <ULS_Log_Throw_Visual_ShaftEdgeStarts_QueryBeforeBuild>昇降口南縁開始テーブルの構築前に照会が行われたため,今回のグループ描画を中止しました.</ULS_Log_Throw_Visual_ShaftEdgeStarts_QueryBeforeBuild>
+
+    <ULS_Log_Warning_Internal_TextureOpaqueBounds_InvalidRowsDropped>テクスチャ不透明境界の記録ファイル texture-bounds.tsv で {1} 行中 {0} 行を読み取れなかったため破棄しました.</ULS_Log_Warning_Internal_TextureOpaqueBounds_InvalidRowsDropped>
+
+    <ULS_Log_Throw_Gameplay_GroupAssign_IdAboveMax>設定先のグループID が上限 {0} を超えているため,今回の設定は実行されませんでした.</ULS_Log_Throw_Gameplay_GroupAssign_IdAboveMax>
+
+    <ULS_Log_Info_Gameplay_GroupMap_OutOfRangeRenumbered>セーブデータ内で上限 {1} を超えていたグループ {0} をグループ {2} へ一括移行しました.({3})</ULS_Log_Info_Gameplay_GroupMap_OutOfRangeRenumbered>
+    <ULS_Log_Error_Gameplay_GroupMap_OutOfRangeNoFree>セーブデータ内のグループ {0} はグループID 上限 {1} を超えていますが,1..{2} に空きグループID がないため元のグループID を維持しました.({3})</ULS_Log_Error_Gameplay_GroupMap_OutOfRangeNoFree>
+    <ULS_Log_Error_Gameplay_GroupMap_MixedNoFree>セーブデータ内のグループ {0} は手動と自動のコントローラーが混在していますが,1..{1} に空きグループID がないため混成のまま維持しました.({2})</ULS_Log_Error_Gameplay_GroupMap_MixedNoFree>
+    <ULS_Log_Info_Gameplay_GroupMap_MixedSplit>セーブデータ内で手動と自動のコントローラーが混在していたグループ {0} を分割し,手動コントローラー {1} 台をグループ {2} へ移しました.({3})</ULS_Log_Info_Gameplay_GroupMap_MixedSplit>
+    <ULS_Log_Error_Gameplay_GroupMap_DeckMixedNoFree>セーブデータ内のグループ {0} は水上版と通常版のコントローラーが混在していますが,1..{1} に空きグループID がないため混成のまま維持し,グループの種類は先頭メンバーの値に従います.({2})</ULS_Log_Error_Gameplay_GroupMap_DeckMixedNoFree>
+    <ULS_Log_Info_Gameplay_GroupMap_DeckMixedSplit>セーブデータ内で水上版と通常版のコントローラーが混在していたグループ {0} を分割し,水上版コントローラー {1} 台をグループ {2} へ移しました.({3})</ULS_Log_Info_Gameplay_GroupMap_DeckMixedSplit>
+    <ULS_Log_Info_Gameplay_GroupMap_RestPositionLowered>セーブデータ内で静止位置が一致しないグループ {0} の空コントローラー {1} 台を下降済み状態として補完しました.({2})</ULS_Log_Info_Gameplay_GroupMap_RestPositionLowered>
+    <ULS_Log_Error_Gameplay_GroupMap_RestPositionNoFree>セーブデータ内のグループ {0} はメンバーの静止位置が一致せず,うち {1} 台の上昇済みコントローラーが構造物を保持していますが,1..{2} に空きグループID がないため元のまま維持し,グループの静止位置は先頭メンバーの値に従います.({3})</ULS_Log_Error_Gameplay_GroupMap_RestPositionNoFree>
+    <ULS_Log_Info_Gameplay_GroupMap_RestPositionSplit>セーブデータ内で静止位置が一致しないグループ {0} から構造物を保持した上昇済みコントローラー {1} 台をグループ {2} へ分割し,両グループそれぞれの静止位置を保持しました.({3})</ULS_Log_Info_Gameplay_GroupMap_RestPositionSplit>
+    <ULS_Log_Warning_Gameplay_GroupMap_IntentConflict>セーブデータ内のグループ {0} でメンバーの昇降意図が競合していたため,最初の意図 {1} を残し,{2} 上の {3} を破棄しました.</ULS_Log_Warning_Gameplay_GroupMap_IntentConflict>
+    <ULS_Log_Warning_Gameplay_GroupMap_LegacyMirrorNoHolder>セーブデータ内のグループ {0} における旧形式の昇降進行状況で構造物を保持するコントローラーが見つからないため,該当の昇降進行状況を破棄しました.</ULS_Log_Warning_Gameplay_GroupMap_LegacyMirrorNoHolder>
+    <ULS_Log_Error_Loss_GroupMap_LegacyMissingController>旧形式の構造物 {0} の配置範囲にあるマス {1} にコントローラーが見つからないため,構造物を解体しました.({2})</ULS_Log_Error_Loss_GroupMap_LegacyMissingController>
+    <ULS_Log_Error_Gameplay_GroupMap_LegacyFootprintOccupied>旧形式の構造物 {0} の占有範囲内でマス {1} のコントローラーが別の構造物をすでに保持しているため,変換を中止しました.({2})</ULS_Log_Error_Gameplay_GroupMap_LegacyFootprintOccupied>
+    <ULS_Log_Frag_GroupMap_LegacyReasonMixed>水上版と通常版のコントローラーが混在している</ULS_Log_Frag_GroupMap_LegacyReasonMixed>
+    <ULS_Log_Frag_GroupMap_LegacyReasonCrossGroup>コントローラーが異なるグループに分かれている</ULS_Log_Frag_GroupMap_LegacyReasonCrossGroup>
+    <ULS_Log_Warning_Gameplay_GroupMap_LegacyRaisedNow>旧形式の構造物 {0} は{1}ため占有範囲の検証に通らず,即時上昇しました.({2})</ULS_Log_Warning_Gameplay_GroupMap_LegacyRaisedNow>
+    <ULS_Log_Error_Gameplay_GroupMap_LegacyTransferFailed>旧セーブのコントローラー {1} の下降物 {0} をコントローラーコンテナへ移せなかったため,解体扱いで返還しました.({2})</ULS_Log_Error_Gameplay_GroupMap_LegacyTransferFailed>
+    <ULS_Log_Error_Gameplay_GroupMap_LegacyBlocked>旧形式の構造物 {0} は{1}ため上昇させる必要がありますが,上昇が妨げられています(競合マス {2},障害物 {3}).{4} tick ごとに再試行します.({5})</ULS_Log_Error_Gameplay_GroupMap_LegacyBlocked>
+    <ULS_Log_Info_Gameplay_GroupMap_DeckBackfilled>{0} 台のコントローラーに昇降基台地形を補完しました.({1})</ULS_Log_Info_Gameplay_GroupMap_DeckBackfilled>
+
+    <ULS_Log_Error_Save_AutoGroup_LegacyTargetDropped>セーブデータ内のグループ {0} にある旧検知対象値 {1} が未定義のため,該当項目を破棄しました.</ULS_Log_Error_Save_AutoGroup_LegacyTargetDropped>
+    <ULS_Log_Throw_Save_AutoGroup_LegacyTargetUndefined>旧検知対象値 {0} が未定義のため,このマップの自動グループ設定をすべて破棄しました.</ULS_Log_Throw_Save_AutoGroup_LegacyTargetUndefined>
+    <ULS_Log_Throw_Save_AutoGroup_LegacyFilterCopyMissing>セーブデータ内にフィルター方針のセーブコピーコンポーネントが見つからず,旧形式の検知対象をフィルター方針へ復元できないため,このマップの自動グループ設定をすべて破棄しました.</ULS_Log_Throw_Save_AutoGroup_LegacyFilterCopyMissing>
+
+    <ULS_Log_Info_Gameplay_LiftController_LegacyAnchorOutside>セーブデータ内の {0} の下降物アンカー {1} がコントローラーマス {2} 上にないため,コントローラーマスへ移動しました.</ULS_Log_Info_Gameplay_LiftController_LegacyAnchorOutside>
+    <ULS_Log_Warning_Gameplay_LiftController_LegacyMultiLowered>セーブデータ内の {0} のコンテナに {1} 件入っていますが下降記録が存在しないため,1 件ずつ下降記録を再作成しました.</ULS_Log_Warning_Gameplay_LiftController_LegacyMultiLowered>
+
+    <ULS_Log_Warning_Save_Settings_LegacyUnknownControlMode>設定ファイル内の昇降制御モード {0} を認識できないため,デフォルトに戻しました.</ULS_Log_Warning_Save_Settings_LegacyUnknownControlMode>
+
+    <ULS_Log_Warning_Visual_PowerRange_PlaceWorkerNoDrive>Def {0} に PlaceWorker_ULS_LiftDrive がありますが CompProperties_ULS_LiftDrive がないため,設置プレビューの動力範囲と動力接続線の表示が欠落します.</ULS_Log_Warning_Visual_PowerRange_PlaceWorkerNoDrive>
+
+</LanguageData>

@@ -1,98 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 
-    <!-- ==================== Buttons (Gizmos) ==================== -->
-
-    <!-- [General Operations] -->
     <ULS_LowerGroup>Lower</ULS_LowerGroup>
     <ULS_LowerGroupDesc>Lower the current structure</ULS_LowerGroupDesc>
     <ULS_RaiseGroup>Raise</ULS_RaiseGroup>
     <ULS_RaiseGroupDesc>Raise the lowered structure</ULS_RaiseGroupDesc>
     <ULS_CancelLift>Cancel Lift</ULS_CancelLift>
     <ULS_CancelLiftDesc>Cancel the current lift operation request</ULS_CancelLiftDesc>
+    <ULS_CancelRaise>Cancel Raise</ULS_CancelRaise>
+    <ULS_CancelLower>Cancel Lower</ULS_CancelLower>
 
-    <!-- [Group Management] -->
     <ULS_GroupMergeToPrimary>Join to Selected Group</ULS_GroupMergeToPrimary>
     <ULS_GroupMergeToPrimaryDesc>Merge selected controllers into the same group</ULS_GroupMergeToPrimaryDesc>
     <ULS_GroupSplitToNew>Split to New Group</ULS_GroupSplitToNew>
     <ULS_GroupSplitToNewDesc>Separate selected controllers from the current group into a new group</ULS_GroupSplitToNewDesc>
     <ULS_GroupSetIdDesc>Set the group ID of the controller</ULS_GroupSetIdDesc>
     <ULS_SelectGroupControllers>Select All in Group</ULS_SelectGroupControllers>
-    <ULS_SelectGroupControllersDesc>Select all structure controllers in the current group</ULS_SelectGroupControllersDesc>
+    <ULS_LockGroup>Disable Lift Group</ULS_LockGroup>
+    <ULS_LockGroupDesc>Lock this group in its current state; lift requests will no longer be processed.</ULS_LockGroupDesc>
 
-    <!-- [Auto Controller] -->
-    <ULS_AutoGroup_FilterDesc>Set target filter for auto controller (group)</ULS_AutoGroup_FilterDesc>
-    <ULS_AutoGroup_SetFilter_Friendly>Set to: Friendly</ULS_AutoGroup_SetFilter_Friendly>
-    <ULS_AutoGroup_SetFilter_Hostile>Set to: Hostile</ULS_AutoGroup_SetFilter_Hostile>
-    <ULS_AutoGroup_SetFilter_Neutral>Set to: Neutral</ULS_AutoGroup_SetFilter_Neutral>
+    <ULS_AutoGroup_FilterDesc>Set the target filter of the auto controller group</ULS_AutoGroup_FilterDesc>
+    <ULS_AutoGroup_SetFilter_Friendly>Detect: Friendly</ULS_AutoGroup_SetFilter_Friendly>
+    <ULS_AutoGroup_SetFilter_Hostile>Detect: Hostile</ULS_AutoGroup_SetFilter_Hostile>
+    <ULS_AutoGroup_SetFilter_Neutral>Detect: Neutral</ULS_AutoGroup_SetFilter_Neutral>
 
-    <!-- [Visual/Debug] -->
-    <ULS_OverlayDisplayMasterToggleButton>Show Visual Overlays</ULS_OverlayDisplayMasterToggleButton>
+    <ULS_LiftOverviewToggleButton>Toggle the lift structure overview.\n\nShows all lift wall cells with their group numbers, the scan ranges of auto groups, and ghosts of lowered buildings.</ULS_LiftOverviewToggleButton>
 
 
-    <!-- ==================== Messages ==================== -->
-
-    <!-- [General Validation] -->
     <ULS_NoStored>Controller has no lowered structure</ULS_NoStored>
-    <ULS_NoEdifice>This cell has no lowerable structure</ULS_NoEdifice>
+    <ULS_NothingToLiftable>No liftable structure above</ULS_NothingToLiftable>
 
     <ULS_LowerNotPlayerOwned>Only player-owned structures can be lowered</ULS_LowerNotPlayerOwned>
     <ULS_CannotPlace_ControllerExists>A structure controller already exists at this cell</ULS_CannotPlace_ControllerExists>
-    <ULS_CannotPlace_BlacklistedOverlay>This cell contains restricted structures ({0}), cannot place
-        structure controller</ULS_CannotPlace_BlacklistedOverlay>
+    <ULS_CannotPlace_BlacklistedOverlay>This cell contains a non-whitelisted structure {0}; a lift controller cannot be placed here</ULS_CannotPlace_BlacklistedOverlay>
+    <ULS_CannotPlace_BridgeNeedsWater>Bridge lift controllers can only be built on water</ULS_CannotPlace_BridgeNeedsWater>
 
-    <!-- [Multi-Cell Structure Validation] -->
     <ULS_MultiCellNeedControllerEveryCell>Multi-cell structures require controllers in every
         occupied cell</ULS_MultiCellNeedControllerEveryCell>
-    <ULS_MultiCellControllerHasStored>Some controllers in the group have stored structures, cannot
-        lower multi-cell structure</ULS_MultiCellControllerHasStored>
-    <ULS_MultiCellControllerInGroup>Some controllers are already occupied by other multi-cell
-        structure groups, cannot lower multi-cell structure</ULS_MultiCellControllerInGroup>
-    <ULS_MultiCellGroupAlreadyExists>This multi-cell structure is already in the lift queue</ULS_MultiCellGroupAlreadyExists>
+    <ULS_MultiCellControllerHasStored>Cells under this structure already hold a lowered
+        structure, cannot lower</ULS_MultiCellControllerHasStored>
+    <ULS_MultiCellGroupAlreadyExists>A multi-cell structure has already been lowered at this position</ULS_MultiCellGroupAlreadyExists>
 
-    <!-- [Group Operation Validation] -->
     <ULS_GroupTooLarge>Group size exceeds limit (limit: {0})</ULS_GroupTooLarge>
-    <ULS_GroupNoController>No structure controller found</ULS_GroupNoController>
 
 
-    <ULS_GroupBlacklistedAt>Structure at {0} is not whitelisted</ULS_GroupBlacklistedAt>
-    <ULS_GroupNoLowerable>No lowerable structures in group(already lowered, etc.)</ULS_GroupNoLowerable>
+    <ULS_GroupNoLowerable>No lowerable structure in the group</ULS_GroupNoLowerable>
 
-    <ULS_GroupNoRaiseable>All raiseable structures in group are blocked</ULS_GroupNoRaiseable>
+    <ULS_GroupRaiseBlockedAt>Raise rejected: {0} controller(s) in the group cannot raise because they are {1}</ULS_GroupRaiseBlockedAt>
+    <ULS_RaiseBlock_Obstructed>obstructed</ULS_RaiseBlock_Obstructed>
+    <ULS_RaiseBlock_PowerOff>unpowered</ULS_RaiseBlock_PowerOff>
+    <ULS_GroupBusy>A lift is in progress — command rejected</ULS_GroupBusy>
+    <ULS_GroupLocked>This group is disabled</ULS_GroupLocked>
+    <ULS_MultiCellCrossControllerGroup>Cannot lower: structure spans more than one controller group</ULS_MultiCellCrossControllerGroup>
 
 
     <ULS_AutoGroup_MixAutoAndManual>Auto controller groups and manual controller groups cannot be in
         the same group</ULS_AutoGroup_MixAutoAndManual>
 
-    <!-- [Operation Results] -->
-    <ULS_GroupLowerFailed>Group lower failed</ULS_GroupLowerFailed>
-    <ULS_GroupLoweredPartial>Partially lowered: {0} (failed: {1})</ULS_GroupLoweredPartial>
     <ULS_LiftInProcess>Lift in progress</ULS_LiftInProcess>
-    <ULS_GroupRaisedPartial>Partially raised: {0} (failed: {1})</ULS_GroupRaisedPartial>
 
 
-    <!-- [Power and Console] -->
-    <ULS_PowerOff>Some structure controllers in the group are unpowered</ULS_PowerOff>
-    <ULS_GroupPowerInsufficient>Some structure controllers in the group are unpowered</ULS_GroupPowerInsufficient>
-    <ULS_PowerLost>Lift process interrupted: power lost</ULS_PowerLost>
+    <ULS_PowerOff>Structure controller is unpowered</ULS_PowerOff>
+    <ULS_GroupPowerInsufficient>Another structure controller in the same group is unpowered</ULS_GroupPowerInsufficient>
+    <ULS_LiftFrozen>Lift paused: no power</ULS_LiftFrozen>
     <ULS_LiftConsoleMissing>No available lift console found</ULS_LiftConsoleMissing>
     <ULS_LiftConsolePowerOff>Lift console is not powered</ULS_LiftConsolePowerOff>
 
 
-    <!-- ==================== UI ==================== -->
-
-    <!-- [Settings: Menu/Tabs] -->
     <ULS_SettingsCategory>Universal Lift Structure</ULS_SettingsCategory>
     <ULS_Tab_General>General</ULS_Tab_General>
     <ULS_Tab_Filter>Filter</ULS_Tab_Filter>
     <ULS_Tab_Other>Other</ULS_Tab_Other>
 
     <ULS_Section_Core>Core Settings</ULS_Section_Core>
-    <ULS_Section_Visual></ULS_Section_Visual>
+    <ULS_Section_Visual>Visual</ULS_Section_Visual>
     <ULS_Section_Performance>Lift Duration</ULS_Section_Performance>
     <ULS_Section_Compatibility>Compatibility Options</ULS_Section_Compatibility>
 
-    <!-- [Settings: Core and Features] -->
     <ULS_Settings_LiftControlMode>Lift Control Mode</ULS_Settings_LiftControlMode>
     <ULS_Settings_LiftControlMode_Desc>Choose how to control lifting\nRemote: takes effect
         immediately;\nConsole: unified operation through lift console;\nManual: operate the
@@ -108,20 +92,22 @@
         controller consumes an additional 1000W; \nLift cannot start without sufficient power, power
         loss during lift will cause failure</ULS_Settings_EnableLiftPower_Desc>
 
-    <ULS_Settings_LowerButtonOnController>Show lower button on controller body</ULS_Settings_LowerButtonOnController>
-    <ULS_Settings_LowerButtonOnController_Desc>Enable this option to display the lower button directly on the controller body</ULS_Settings_LowerButtonOnController_Desc>
+    <ULS_Settings_EnableRoofSupport>Enable roof support over lift structure (off by default)</ULS_Settings_EnableRoofSupport>
+    <ULS_Settings_EnableRoofSupport_Desc>When enabled, lift structures permanently count as roof
+        holders, so existing roofs above them no longer collapse when the walls are stored. Off by
+        default: open ground holding up a roof is unrealistic; without it, avoid designating roofs
+        above the structure</ULS_Settings_EnableRoofSupport_Desc>
 
     <ULS_Settings_EnemiesIgnoreLiftController>Enemies cannot destroy lift controllers</ULS_Settings_EnemiesIgnoreLiftController>
     <ULS_Settings_EnemiesIgnoreLiftConsole>Also protect lift console</ULS_Settings_EnemiesIgnoreLiftConsole>
 
     <ULS_Settings_LiftDurationHpSet>Lift Duration Multiplier (HP-based): {0}</ULS_Settings_LiftDurationHpSet>
     <ULS_Settings_LiftDurationMassSet>Lift Duration Multiplier (Mass-based): {0}</ULS_Settings_LiftDurationMassSet>
-    <ULS_Settings_AutoGroupCheckInterval>Auto-group check interval (ticks): {0}</ULS_Settings_AutoGroupCheckInterval>
-    <ULS_Settings_AutoGroupCheckInterval_Desc>Shorter interval responds faster and scans more often</ULS_Settings_AutoGroupCheckInterval_Desc>
-    <ULS_Settings_AutoGroupPassThroughPercent>Door-mode pass-through openness: {0}%</ULS_Settings_AutoGroupPassThroughPercent>
-    <ULS_Settings_AutoGroupPassThroughPercent_Desc>During a lift, the passage is walkable once openness reaches this percent. 100% means fully stored</ULS_Settings_AutoGroupPassThroughPercent_Desc>
+    <ULS_Settings_AutoGroupCheckInterval>Auto-group intercept-mode check interval (ticks): {0}</ULS_Settings_AutoGroupCheckInterval>
+    <ULS_Settings_AutoGroupCheckInterval_Desc>A shorter interval responds faster at a higher performance cost</ULS_Settings_AutoGroupCheckInterval_Desc>
+    <ULS_Settings_AutoGroupPassThroughPercent>Openness required to pass: {0}%</ULS_Settings_AutoGroupPassThroughPercent>
+    <ULS_Settings_AutoGroupPassThroughPercent_Desc>During a lift, the passage becomes walkable once openness reaches this percent. (100% requires fully lowered)</ULS_Settings_AutoGroupPassThroughPercent_Desc>
 
-    <!-- [Settings: Filter and Blacklist] -->
     <ULS_Settings_DefNameBlacklist>Whitelist</ULS_Settings_DefNameBlacklist>
     <ULS_Settings_Search>Search</ULS_Settings_Search>
     <ULS_Settings_ModFilter>From</ULS_Settings_ModFilter>
@@ -130,24 +116,18 @@
     <ULS_Settings_AllowNaturalRock>Allow Natural Rock</ULS_Settings_AllowNaturalRock>
     <ULS_Settings_ResetToDefault>Reset to Default</ULS_Settings_ResetToDefault>
 
-    <!-- [Settings: Visual] -->
-    <ULS_Settings_OverlayDisplay>Overlay Display</ULS_Settings_OverlayDisplay>
-    <ULS_Settings_OverlayDisplay_ShowStoredGhost>Show ghost of lowered structures</ULS_Settings_OverlayDisplay_ShowStoredGhost>
-    <ULS_Settings_OverlayDisplay_ShowControllerCell>Show controller cell indicator</ULS_Settings_OverlayDisplay_ShowControllerCell>
-    <ULS_Settings_OverlayDisplay_ShowAutoGroupDetectionProjection>Show auto controller detection
-        area projection</ULS_Settings_OverlayDisplay_ShowAutoGroupDetectionProjection>
     <ULS_Settings_OverlayDisplay_HideControllerWhenStored>Hide controller when lowered</ULS_Settings_OverlayDisplay_HideControllerWhenStored>
     <ULS_Settings_MuteLiftSound>Mute lift sounds</ULS_Settings_MuteLiftSound>
 
-    <!-- [Dialog: Group Settings] -->
     <ULS_GroupSetIdWithValue>Group Settings: {0}</ULS_GroupSetIdWithValue>
     <ULS_GroupSetId_Desc>Controllers with the same group ID will execute raise/lower as a group</ULS_GroupSetId_Desc>
     <ULS_GroupSetId_Field>Group ID</ULS_GroupSetId_Field>
     <ULS_GroupSetId_Accept>Confirm</ULS_GroupSetId_Accept>
 
-    <!-- [Panel/Inspector Display] -->
     <ULS_Inspect_GroupId>Group {0}</ULS_Inspect_GroupId>
-    <ULS_Inspect_Stored>Stored: {0}</ULS_Inspect_Stored>
+    <ULS_Inspect_Stored>Lowered: {0}</ULS_Inspect_Stored>
+    <ULS_Inspect_AutoGroupMixed>Group unavailable: mixed modes, {0} auto controller(s) and {1} manual controller(s)</ULS_Inspect_AutoGroupMixed>
+    <ULS_Inspect_GroupLocked>Lift group disabled</ULS_Inspect_GroupLocked>
     <ULS_Inspect_Raising>Raising: {0}</ULS_Inspect_Raising>
     <ULS_Inspect_Lowering>Lowering: {0}</ULS_Inspect_Lowering>
 
@@ -157,10 +137,20 @@
     <ULS_AutoGroup_Filter_Hostile>Hostile</ULS_AutoGroup_Filter_Hostile>
     <ULS_AutoGroup_Filter_Neutral>Neutral</ULS_AutoGroup_Filter_Neutral>
 
-    <!-- [Auto Controller: group mode] -->
     <ULS_AutoGroup_Mode_Door>Door mode</ULS_AutoGroup_Mode_Door>
-    <ULS_AutoGroup_Mode_Defense>Defense mode</ULS_AutoGroup_Mode_Defense>
+    <ULS_AutoGroup_Mode_Intercept>Intercept mode</ULS_AutoGroup_Mode_Intercept>
     <ULS_AutoGroup_Mode_Mixed>Mixed</ULS_AutoGroup_Mode_Mixed>
-    <ULS_AutoGroup_ModeDesc>Toggle auto-group working mode\nDoor mode: lowers only when a matching pawn's path goes through the passage; raised walls path like autodoors for matches\nDefense mode: raises when a target is inside the radius; raised walls are real walls for everyone</ULS_AutoGroup_ModeDesc>
+    <ULS_AutoGroup_ModeDesc>Toggle the auto-group working mode\nDoor mode: pawns of the target type treat it as a door\nIntercept mode: raises when a target enters the scan range, lowers after it leaves</ULS_AutoGroup_ModeDesc>
+
+    <ULS_GroupLabel>[{0}]{1}</ULS_GroupLabel>
+    <ULS_GroupLabelWithMode>[{0}]{1}(Mode: {2})</ULS_GroupLabelWithMode>
+    <ULS_GroupLabel_Auto>Auto group</ULS_GroupLabel_Auto>
+    <ULS_GroupLabel_Manual>Manual group</ULS_GroupLabel_Manual>
+    <ULS_GroupLabel_Mixed>Mixed group</ULS_GroupLabel_Mixed>
+    <ULS_GroupLabel_ModeDoor>Door</ULS_GroupLabel_ModeDoor>
+    <ULS_GroupLabel_ModeIntercept>Intercept</ULS_GroupLabel_ModeIntercept>
+    <ULS_GroupShortLabel_Auto>A#{0}</ULS_GroupShortLabel_Auto>
+    <ULS_GroupShortLabel_Manual>M#{0}</ULS_GroupShortLabel_Manual>
+    <ULS_GroupShortLabel_Mixed>X#{0}</ULS_GroupShortLabel_Mixed>
 
 </LanguageData>

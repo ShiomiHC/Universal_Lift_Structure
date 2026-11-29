@@ -1,0 +1,39 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\..\ULS.Build.props" />
+    <Import Project="..\..\..\ULS.BannedApis.props" />
+    <PropertyGroup>
+        <RootNamespace>Universal_Lift_Structure.Compat.WithVehicleFramework</RootNamespace>
+        <AssemblyName>Universal_Lift_Structure.Vehicles</AssemblyName>
+        <OutputPath>..\..\..\Universal Lift Structure\1.7\Mods\SmashPhil.VehicleFramework\Assemblies\</OutputPath>
+        <VehicleFrameworkVersion Condition="Exists('$(WorkshopDir)\3014915404\1.7\Assemblies\Vehicles.dll')">1.7</VehicleFrameworkVersion>
+        <VehicleFrameworkVersion Condition="'$(VehicleFrameworkVersion)' == ''">1.6</VehicleFrameworkVersion>
+        <VehicleFrameworkAssemblies>$(WorkshopDir)\3014915404\$(VehicleFrameworkVersion)\Assemblies</VehicleFrameworkAssemblies>
+    </PropertyGroup>
+    <Target Name="ReportVehicleFrameworkVersion" BeforeTargets="CoreCompile">
+        <Message Importance="high" Text="载具兼容：对载具框架 $(VehicleFrameworkVersion) 编译（$(VehicleFrameworkAssemblies)）" />
+    </Target>
+    <ItemGroup>
+        <ProjectReference Include="..\..\..\Universal Lift Structure.csproj">
+            <Private>False</Private>
+        </ProjectReference>
+        <Reference Include="Vehicles">
+            <HintPath>$(VehicleFrameworkAssemblies)\Vehicles.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="SmashTools">
+            <HintPath>$(VehicleFrameworkAssemblies)\SmashTools.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="CoreLib" Condition="Exists('$(VehicleFrameworkAssemblies)\CoreLib.dll')">
+            <HintPath>$(VehicleFrameworkAssemblies)\CoreLib.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="SmashTools.PathFinder" Condition="Exists('$(VehicleFrameworkAssemblies)\SmashTools.PathFinder.dll')">
+            <HintPath>$(VehicleFrameworkAssemblies)\SmashTools.PathFinder.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+    </ItemGroup>
+    <ItemGroup>
+        <Compile Include="**\*.cs" Exclude="obj\**\*.cs;bin\**\*.cs" />
+    </ItemGroup>
+</Project>

@@ -1,148 +1,297 @@
 namespace Universal_Lift_Structure;
 
-public class ULS_ControllerGroupMapComponent : MapComponent
+internal enum ULS_GroupRestState
 {
-    // 正在升降动画的控制器；Patch_DrawManager_DynamicThings 据此筛重绘
-    private readonly HashSet<Building_WallController> activeAnimatingControllers =
-        new HashSet<Building_WallController>();
+    Empty,
+    InFlight,
+    Uniform
+}
 
-    // 地图上所有控制器；虚影渲染与选中高亮都遍历这份名册
-    private readonly HashSet<Building_WallController> allControllers = new HashSet<Building_WallController>();
+public partial class ULS_ControllerGroupMapComponent : MapComponent
+{
+    public const int MaxGroupId = 9999;
 
-    public void RegisterAnimatingController(Building_WallController controller)
+    private readonly HashSet<Building_LiftController> allControllers = new HashSet<Building_LiftController>();
+
+    internal ULS_ReadOnlySetView<Building_LiftController> GetAllControllers()
     {
-        if (controller != null)
-        {
-            activeAnimatingControllers.Add(controller);
-        }
+        return new ULS_ReadOnlySetView<Building_LiftController>(allControllers);
     }
 
-    public void DeregisterAnimatingController(Building_WallController controller)
+    internal int ControllerSurfaceRevision { get; private set; }
+
+    internal void NotifyControllerSurfaceChanged()
     {
-        if (controller != null)
-        {
-            activeAnimatingControllers.Remove(controller);
-        }
+        ControllerSurfaceRevision = unchecked(ControllerSurfaceRevision + 1);
     }
 
-    public HashSet<Building_WallController> GetActiveAnimatingControllers()
-    {
-        return activeAnimatingControllers;
-    }
-
-    public HashSet<Building_WallController> GetAllControllers()
-    {
-        return allControllers;
-    }
-
-    // 双向映射，必须保持同步
     private readonly Dictionary<int, List<IntVec3>> controllerCellsByGroupId = new();
 
     private readonly Dictionary<IntVec3, int> groupIdByControllerCell = new();
 
-    // 成员格真正变化时递增；消费方只比这个整数判断组是否变过
+    private Building_LiftController[] controllerByCellIndex;
+
     private readonly Dictionary<int, int> membershipRevisionByGroupId = new();
     private int membershipClock;
+
+    private readonly Dictionary<int, ULS_ProblemCellCache> problemCellCacheByGroupId = new();
+
+    internal readonly ULS_LinkedRangeCache linkedRangeCache = new();
+
+    internal readonly ULS_LoweredGhostIndex loweredGhostIndex = new();
 
     private bool indexBuilt;
     private bool rebuildInProgress;
 
-    // 「这组要升还是降」的唯一真相源。成员 Building_WallController 上的同名字段只用于读档迁移
-    private Dictionary<int, ULS_LiftActionRequest> expectedLiftActionByGroupId = new();
+    private Dictionary<int, ULS_LiftActionRequest> wantedLiftActionByGroupId = new();
 
-    // 只对预期 Lower 有意义：降下要从哪一格发起
-    private Dictionary<int, IntVec3> lowerStartCellByGroupId = new();
+    private Dictionary<int, ULS_LiftActionRequest> authorizedLiftActionByGroupId = new();
 
-    // 代表 thingIDNumber；勿存 Building 引用，代表换人时不吊住已销毁实例
-    private Dictionary<int, int> intentRepresentativeThingIdByGroupId = new();
+    private Dictionary<int, IntVec3> intentIssuerCellByGroupId = new();
+
+    private HashSet<int> disabledGroupIds = new();
+
+    internal readonly HashSet<IntVec3> loweredRoofCollapseCells = new();
+
+    private ULS_PowerSupplyMapComponent powerSupplyComp;
+
+    private ULS_PowerSupplyMapComponent PowerSupply =>
+        powerSupplyComp ??= map.GetComponent<ULS_PowerSupplyMapComponent>();
 
     public ULS_ControllerGroupMapComponent(Map map) : base(map)
     {
     }
 
-    // 索引数据不序列化，完全从控制器的 ControllerGroupId 字段重建；组意图字典才是存档内容
+    private ULS_AutoGroupMapComponent cachedAutoComp;
+
+    private ULS_AutoGroupMapComponent AutoComp
+    {
+        get
+        {
+            if (cachedAutoComp == null && map != null)
+            {
+                cachedAutoComp = map.GetComponent<ULS_AutoGroupMapComponent>();
+            }
+
+            return cachedAutoComp;
+        }
+    }
+
     public override void ExposeData()
     {
         base.ExposeData();
 
-        List<int> expectedKeys = null;
-        List<ULS_LiftActionRequest> expectedValues = null;
-        Scribe_Collections.Look(ref expectedLiftActionByGroupId, "expectedLiftActionByGroupId",
-            LookMode.Value, LookMode.Value, ref expectedKeys, ref expectedValues);
+        if (Scribe.mode == LoadSaveMode.Saving && indexBuilt && !rebuildInProgress)
+        {
+            DiscardIntentsNotInIndex();
+        }
 
-        List<int> startCellKeys = null;
-        List<IntVec3> startCellValues = null;
-        Scribe_Collections.Look(ref lowerStartCellByGroupId, "lowerStartCellByGroupId",
-            LookMode.Value, LookMode.Value, ref startCellKeys, ref startCellValues);
+        List<int> wantedKeys = null;
+        List<ULS_LiftActionRequest> wantedValues = null;
+        Scribe_Collections.Look(ref wantedLiftActionByGroupId, "wantedLiftActionByGroupId",
+            LookMode.Value, LookMode.Value, ref wantedKeys, ref wantedValues);
 
-        List<int> representativeKeys = null;
-        List<int> representativeValues = null;
-        Scribe_Collections.Look(ref intentRepresentativeThingIdByGroupId, "intentRepresentativeThingIdByGroupId",
-            LookMode.Value, LookMode.Value, ref representativeKeys, ref representativeValues);
+        List<int> authorizedKeys = null;
+        List<ULS_LiftActionRequest> authorizedValues = null;
+        Scribe_Collections.Look(ref authorizedLiftActionByGroupId, "authorizedLiftActionByGroupId",
+            LookMode.Value, LookMode.Value, ref authorizedKeys, ref authorizedValues);
+
+        Scribe_Collections.Look(ref disabledGroupIds, "disabledGroupIds", LookMode.Value);
+
+        List<int> issuerKeys = null;
+        List<IntVec3> issuerValues = null;
+        Scribe_Collections.Look(ref intentIssuerCellByGroupId, "intentIssuerCellByGroupId",
+            LookMode.Value, LookMode.Value, ref issuerKeys, ref issuerValues);
+
+        ExposeDataLiftRuns();
 
         if (Scribe.mode is LoadSaveMode.PostLoadInit)
         {
             indexBuilt = false;
-            expectedLiftActionByGroupId ??= new();
-            lowerStartCellByGroupId ??= new();
-            intentRepresentativeThingIdByGroupId ??= new();
+            wantedLiftActionByGroupId ??= new();
+            authorizedLiftActionByGroupId ??= new();
+            intentIssuerCellByGroupId ??= new();
+            disabledGroupIds ??= new();
         }
     }
 
-    public ULS_LiftActionRequest GetExpectedLiftAction(int groupId)
+    public bool IsGroupDisabled(int groupId)
     {
-        if (groupId < 1 || expectedLiftActionByGroupId == null)
-        {
-            return ULS_LiftActionRequest.None;
-        }
-
-        return expectedLiftActionByGroupId.TryGetValue(groupId, out ULS_LiftActionRequest action)
-            ? action
-            : ULS_LiftActionRequest.None;
+        return groupId >= 1 && disabledGroupIds != null && disabledGroupIds.Contains(groupId);
     }
 
-    public IntVec3 GetLowerStartCell(int groupId)
-    {
-        if (groupId < 1 || lowerStartCellByGroupId == null)
-        {
-            return IntVec3.Invalid;
-        }
-
-        return lowerStartCellByGroupId.TryGetValue(groupId, out IntVec3 cell) ? cell : IntVec3.Invalid;
-    }
-
-    // 写预期本身不发令：执行器另有授权闸（手动 / 控制台要等小人扳动）
-    public void SetExpectedLiftAction(int groupId, ULS_LiftActionRequest action, IntVec3 lowerStartCell)
+    public void SetGroupDisabled(int groupId, bool disabled)
     {
         if (groupId < 1)
         {
             return;
         }
 
-        expectedLiftActionByGroupId ??= new();
-        lowerStartCellByGroupId ??= new();
-        ULS_LiftActionRequest previous = GetExpectedLiftAction(groupId);
+        disabledGroupIds ??= new();
+        bool changed = disabled ? disabledGroupIds.Add(groupId) : disabledGroupIds.Remove(groupId);
+        if (!changed)
+        {
+            return;
+        }
+
+        if (disabled)
+        {
+            DiscardGroupIntent(groupId);
+        }
+
+        AutoComp?.NotifyGroupDisabledChanged(groupId, disabled);
+        NotifyGroupLookChanged(groupId);
+        SyncGroupDisabledOverlays(groupId);
+    }
+
+    public void SyncGroupDisabledOverlays(int groupId)
+    {
+        if (map == null || groupId < 1 ||
+            !TryGetGroupControllerCells(groupId, out ULS_ReadOnlyListView<IntVec3> cells))
+        {
+            return;
+        }
+
+        foreach (IntVec3 cell in cells)
+        {
+            if (ULS_Utility.TryGetControllerAt(map, cell, out Building_LiftController member))
+            {
+                member.SyncDisabledOverlay();
+            }
+        }
+
+        InvalidateGroupVerdicts(groupId);
+    }
+
+    public ULS_LiftActionRequest GetWantedLiftAction(int groupId)
+    {
+        if (groupId < 1 || wantedLiftActionByGroupId == null)
+        {
+            return ULS_LiftActionRequest.None;
+        }
+
+        return wantedLiftActionByGroupId.TryGetValue(groupId, out ULS_LiftActionRequest action)
+            ? action
+            : ULS_LiftActionRequest.None;
+    }
+
+    public ULS_LiftActionRequest GetAuthorizedLiftAction(int groupId)
+    {
+        if (groupId < 1 || authorizedLiftActionByGroupId == null)
+        {
+            return ULS_LiftActionRequest.None;
+        }
+
+        return authorizedLiftActionByGroupId.TryGetValue(groupId, out ULS_LiftActionRequest action)
+            ? action
+            : ULS_LiftActionRequest.None;
+    }
+
+    public void SetWantedLiftAction(int groupId, ULS_LiftActionRequest action)
+    {
+        if (groupId < 1)
+        {
+            return;
+        }
+
         if (action == ULS_LiftActionRequest.None)
         {
-            expectedLiftActionByGroupId.Remove(groupId);
-            lowerStartCellByGroupId.Remove(groupId);
+            DiscardGroupIntent(groupId);
+            return;
         }
-        else
-        {
-            expectedLiftActionByGroupId[groupId] = action;
-            if (action == ULS_LiftActionRequest.Lower)
-            {
-                lowerStartCellByGroupId[groupId] = lowerStartCell;
-            }
-            else
-            {
-                lowerStartCellByGroupId.Remove(groupId);
-            }
-        }
+
+        wantedLiftActionByGroupId ??= new();
+        ULS_LiftActionRequest previous = GetWantedLiftAction(groupId);
+        wantedLiftActionByGroupId[groupId] = action;
+
+        AutoComp?.WakeDoorGroup(groupId);
 
         if (previous != action)
         {
             MarkIntentChanged(groupId);
+        }
+
+        ConsumeIfSettled(groupId);
+    }
+
+    internal bool IsGroupAwaitingOperator(int groupId)
+    {
+        return GetGroupPendingState(groupId, out _) == GroupPendingState.Awaiting;
+    }
+
+    internal bool HasPendingIntent(int groupId)
+    {
+        if (groupId < 1 || IsGroupDisabled(groupId) ||
+            !TryGetGroupControllerCells(groupId, out ULS_ReadOnlyListView<IntVec3> cells) || cells is not { Count: > 0 })
+        {
+            return false;
+        }
+
+        ULS_LiftActionRequest wanted = GetWantedLiftAction(groupId);
+        if (wanted == ULS_LiftActionRequest.None ||
+            wanted == GetAuthorizedLiftAction(groupId))
+        {
+            return false;
+        }
+
+        return !HasActiveLiftInGroup(groupId, wanted) && !ComputeGroupAligned(groupId, wanted);
+    }
+
+    internal enum GroupPendingState
+    {
+        NotPending,
+        Awaiting,
+        Blocked
+    }
+
+    internal GroupPendingState GetGroupPendingState(int groupId, out ULS_GroupLiftVerdict verdict)
+    {
+        verdict = null;
+        if (!HasPendingIntent(groupId))
+        {
+            return GroupPendingState.NotPending;
+        }
+
+        verdict = EvaluateCommand(groupId, GetWantedLiftAction(groupId));
+        if (verdict.ok)
+        {
+            return GroupPendingState.Awaiting;
+        }
+
+        return GroupPendingState.Blocked;
+    }
+
+    public void AuthorizeGroupIntent(int groupId)
+    {
+        ULS_LiftActionRequest wanted = GetWantedLiftAction(groupId);
+        if (groupId < 1 || wanted == ULS_LiftActionRequest.None)
+        {
+            return;
+        }
+
+        SetAuthorizedLiftAction(groupId, wanted);
+        MarkIntentChanged(groupId);
+    }
+
+    internal void AuthorizePendingIntents()
+    {
+        if (wantedLiftActionByGroupId == null)
+        {
+            return;
+        }
+
+        using var _ = new PooledList<int>(out var groupIds);
+        foreach (KeyValuePair<int, ULS_LiftActionRequest> entry in wantedLiftActionByGroupId)
+        {
+            if (GetAuthorizedLiftAction(entry.Key) != entry.Value)
+            {
+                groupIds.Add(entry.Key);
+            }
+        }
+
+        foreach (int groupId in groupIds)
+        {
+            AuthorizeGroupIntent(groupId);
         }
     }
 
@@ -153,26 +302,43 @@ public class ULS_ControllerGroupMapComponent : MapComponent
             return;
         }
 
-        expectedLiftActionByGroupId?.Remove(groupId);
-        lowerStartCellByGroupId?.Remove(groupId);
-        intentRepresentativeThingIdByGroupId?.Remove(groupId);
-        intentRuntimeByGroupId.Remove(groupId);
+        SetAuthorizedLiftAction(groupId, ULS_LiftActionRequest.None);
+        wantedLiftActionByGroupId?.Remove(groupId);
+        intentIssuerCellByGroupId?.Remove(groupId);
+        RemoveIntentRuntime(groupId);
     }
 
-    // 组号回收 / 索引重建后调用：索引里没有这个 ID 就不该再留着它的意图
-    private void DiscardIntentsNotInIndex()
+    internal void RecordIntentIssuer(int groupId, ULS_LiftActionRequest action, IntVec3 cell)
     {
-        if (expectedLiftActionByGroupId == null)
+        if (groupId < 1 || action == ULS_LiftActionRequest.None)
         {
             return;
         }
 
-        using var _ = new PooledList<int>(out var deadGroupIds);
-        foreach (int groupId in expectedLiftActionByGroupId.Keys)
+        intentIssuerCellByGroupId ??= new();
+        if (GetWantedLiftAction(groupId) != action || !intentIssuerCellByGroupId.ContainsKey(groupId))
         {
-            if (!controllerCellsByGroupId.ContainsKey(groupId))
+            intentIssuerCellByGroupId[groupId] = cell;
+        }
+    }
+
+    internal bool TryGetIntentIssuerCell(int groupId, out IntVec3 cell)
+    {
+        cell = IntVec3.Invalid;
+        return intentIssuerCellByGroupId != null && intentIssuerCellByGroupId.TryGetValue(groupId, out cell);
+    }
+
+    private void DiscardIntentsNotInIndex()
+    {
+        using var _ = new PooledList<int>(out var deadGroupIds);
+        if (wantedLiftActionByGroupId != null)
+        {
+            foreach (int groupId in wantedLiftActionByGroupId.Keys)
             {
-                deadGroupIds.Add(groupId);
+                if (!controllerCellsByGroupId.ContainsKey(groupId))
+                {
+                    deadGroupIds.Add(groupId);
+                }
             }
         }
 
@@ -180,45 +346,376 @@ public class ULS_ControllerGroupMapComponent : MapComponent
         {
             DiscardGroupIntent(groupId);
         }
+
+        if (authorizedLiftActionByGroupId != null)
+        {
+            using var _auth = new PooledList<int>(out var deadAuthorizedGroupIds);
+            foreach (int groupId in authorizedLiftActionByGroupId.Keys)
+            {
+                if (!controllerCellsByGroupId.ContainsKey(groupId))
+                {
+                    deadAuthorizedGroupIds.Add(groupId);
+                }
+            }
+
+            foreach (int groupId in deadAuthorizedGroupIds)
+            {
+                DiscardGroupIntent(groupId);
+            }
+        }
+
+        if (disabledGroupIds == null || disabledGroupIds.Count == 0)
+        {
+            return;
+        }
+
+        using var _1 = new PooledList<int>(out var deadDisabledGroupIds);
+        foreach (int groupId in disabledGroupIds)
+        {
+            if (!controllerCellsByGroupId.ContainsKey(groupId))
+            {
+                deadDisabledGroupIds.Add(groupId);
+            }
+        }
+
+        foreach (int groupId in deadDisabledGroupIds)
+        {
+            disabledGroupIds.Remove(groupId);
+        }
     }
 
     public override void FinalizeInit()
     {
         base.FinalizeInit();
+        ConvertLegacyGroupsOnLoad();
         RebuildIndexFromMap();
-        // 索引里没有的组 ID 须在此清理意图，勿放进 RebuildIndexFromMap
+        AssignDeferredGroupIdsAfterLoad();
         DiscardIntentsNotInIndex();
+
         MigrateMemberLiftIntentsAfterLoad();
+        RestoreAuthorizedGroupIntents();
+        if (UniversalLiftStructureMod.Settings?.liftControlMode == ULS_LiftControlMode.Remote)
+        {
+            AuthorizePendingIntents();
+        }
+        foreach (Building_LiftController controller in allControllers)
+        {
+            controller.SyncDisabledOverlay();
+        }
+
         ULS_DefAdjuster.TryRestoreHpOnMap(map);
+
+        BackfillLegacyControllerDecks();
+
+        ConvertLegacyContentsOnLoad();
+
+        RestoreLoadedLiftRuns();
+
+        PowerSupply.InitializeAfterLoad();
     }
 
     public override void MapComponentTick()
     {
         base.MapComponentTick();
 
-        TickAnimatingControllers();
+        PowerSupply.FlushIfDirty();
+
+        TickLiftRuns();
+        TickLegacyConversions();
         TickGroupIntents();
+        TickLoweredSettlement();
+        TickRegionTopologyReconcile();
+        TickLiftMeshCacheCleanup();
+        ULS_AutoGroupPathing.FlushDirtyRegions(map);
     }
 
-    private void TickAnimatingControllers()
+    private readonly ULS_RefreshGate liftMeshCacheCleanupGate = new();
+
+    private void TickLiftMeshCacheCleanup()
     {
-        if (activeAnimatingControllers.Count == 0)
+        if (!ULS_LiftClipRenderer.HasSettledScopeCaches ||
+            HasAnyLiftRun || ULS_PlatformPawnDraw.HasShownPawns)
         {
             return;
         }
 
-        using var _ = new PooledList<Building_WallController>(out var toTick);
-        foreach (var controller in activeAnimatingControllers)
+        List<Map> maps = Find.Maps;
+        if (maps != null)
         {
-            if (controller != null && controller.Spawned)
+            foreach (Map other in maps)
             {
-                toTick.Add(controller);
+                if (other.GetComponent<ULS_ControllerGroupMapComponent>()?.HasAnyLiftRun == true)
+                {
+                    return;
+                }
             }
         }
 
-        foreach (var controller in toTick)
+        if (!liftMeshCacheCleanupGate.Due(fast: false))
         {
-            controller.TickLiftProcess();
+            return;
+        }
+
+        ULS_StaticCaches.Clear(ULS_StaticCacheScope.LiftsSettled);
+        if (maps != null)
+        {
+            foreach (Map other in maps)
+            {
+                other.GetComponent<ULS_ControllerGroupMapComponent>()?.ResetRenderView();
+            }
+        }
+    }
+
+    private readonly Dictionary<Building_LiftController, int> loweredSettlementWake =
+        new Dictionary<Building_LiftController, int>();
+
+    private readonly PriorityQueue<Building_LiftController, int> loweredSettlementDue =
+        new PriorityQueue<Building_LiftController, int>();
+
+    private readonly PriorityQueue<Building_LiftController, float> loweredSettlementSlotDue =
+        new PriorityQueue<Building_LiftController, float>();
+
+    private const int LoweredSettlementSlotWait = int.MaxValue;
+
+    private readonly HashSet<Building_LiftController> loweredSettlementSelected = new HashSet<Building_LiftController>();
+
+    private int loweredSettlementLastTick = int.MinValue;
+
+    [ULS_ScratchBuffer]
+    private static readonly List<Building_LiftController> LoweredSettlementScratch = new List<Building_LiftController>();
+
+    internal void MarkLoweredSettlement(Building_LiftController controller)
+    {
+        if (controller is { Spawned: true } && allControllers.Contains(controller) &&
+            !AddLoweredSettlementCandidate(controller))
+        {
+            ScheduleLoweredSettlement(controller, Find.TickManager.TicksGame);
+        }
+    }
+
+    private bool AddLoweredSettlementCandidate(Building_LiftController controller)
+    {
+        if (loweredSettlementWake.ContainsKey(controller))
+        {
+            return false;
+        }
+
+        ScheduleLoweredSettlement(controller, Find.TickManager.TicksGame);
+        return true;
+    }
+
+    private void ScheduleLoweredSettlement(Building_LiftController controller, int wakeTick)
+    {
+        loweredSettlementWake[controller] = wakeTick;
+        loweredSettlementDue.Enqueue(controller, wakeTick);
+    }
+
+    private void ClearLoweredSettlement()
+    {
+        loweredSettlementWake.Clear();
+        loweredSettlementDue.Clear();
+        loweredSettlementSlotDue.Clear();
+    }
+
+    private void RescheduleLoweredSettlement(Building_LiftController controller, int now)
+    {
+        int earliest = controller.LoweredSettleEarliestDueTick;
+        if (earliest > now)
+        {
+            ScheduleLoweredSettlement(controller, earliest);
+            return;
+        }
+
+        loweredSettlementWake[controller] = LoweredSettlementSlotWait;
+        loweredSettlementSlotDue.Enqueue(controller, controller.LoweredSettleSlotOpensAt);
+    }
+
+    internal List<Building_LiftController> LoweredSettlementCandidatesForGuard()
+    {
+        return new List<Building_LiftController>(loweredSettlementWake.Keys);
+    }
+
+    internal bool IsLoweredSettlementCandidateForGuard(Building_LiftController controller)
+    {
+        return loweredSettlementWake.ContainsKey(controller);
+    }
+
+    internal int LoweredSettlementWakeForGuard(Building_LiftController controller)
+    {
+        return loweredSettlementWake.TryGetValue(controller, out int wake) ? wake : int.MinValue;
+    }
+
+    internal void MarkLoweredSettlementAt(IntVec3 cell)
+    {
+        if (ULS_Utility.TryGetControllerAt(map, cell, out Building_LiftController controller))
+        {
+            MarkLoweredSettlement(controller);
+        }
+    }
+
+    private void TickLoweredSettlement()
+    {
+        int now = Find.TickManager.TicksGame;
+        if (now < loweredSettlementLastTick)
+        {
+            List<Building_LiftController> all = new List<Building_LiftController>(loweredSettlementWake.Keys);
+            ClearLoweredSettlement();
+            foreach (Building_LiftController controller in all)
+            {
+                ScheduleLoweredSettlement(controller, now);
+            }
+        }
+
+        loweredSettlementLastTick = now;
+        if (loweredSettlementWake.Count == 0)
+        {
+            return;
+        }
+
+        List<Building_LiftController> batch = LoweredSettlementScratch;
+        batch.Clear();
+        loweredSettlementSelected.Clear();
+        List<object> selected = Find.Selector.SelectedObjectsListForReading;
+        for (int i = 0; i < selected.Count; i++)
+        {
+            if (selected[i] is Building_LiftController controller && loweredSettlementWake.ContainsKey(controller) &&
+                loweredSettlementSelected.Add(controller))
+            {
+                batch.Add(controller);
+            }
+        }
+
+        int selectedCount = batch.Count;
+        while (loweredSettlementDue.TryPeek(out Building_LiftController controller, out int wake) && wake <= now)
+        {
+            loweredSettlementDue.Dequeue();
+            if (!loweredSettlementWake.TryGetValue(controller, out int current) || current != wake)
+            {
+                continue;
+            }
+
+            if (loweredSettlementSelected.Contains(controller))
+            {
+                ScheduleLoweredSettlement(controller, Math.Max(controller.LoweredSettleEarliestDueTick, now + 1));
+                continue;
+            }
+
+            batch.Add(controller);
+        }
+
+        float realtime = Time.realtimeSinceStartup;
+        while (loweredSettlementSlotDue.TryPeek(out Building_LiftController controller, out float opensAt) &&
+               opensAt <= realtime)
+        {
+            loweredSettlementSlotDue.Dequeue();
+            if (!loweredSettlementWake.TryGetValue(controller, out int current) || current != LoweredSettlementSlotWait)
+            {
+                continue;
+            }
+
+            if (loweredSettlementSelected.Contains(controller))
+            {
+                ScheduleLoweredSettlement(controller, Math.Max(controller.LoweredSettleEarliestDueTick, now + 1));
+                continue;
+            }
+
+            batch.Add(controller);
+        }
+
+        try
+        {
+            for (int i = 0; i < batch.Count; i++)
+            {
+                Building_LiftController controller = batch[i];
+                if (!loweredSettlementWake.ContainsKey(controller))
+                {
+                    continue;
+                }
+
+                if (controller is not { Spawned: true } || !allControllers.Contains(controller))
+                {
+                    loweredSettlementWake.Remove(controller);
+                    continue;
+                }
+
+                bool isSelected = i < selectedCount;
+                controller.TickLoweredSettlement(isSelected);
+                if (!controller.HasLoweredSettlementWork)
+                {
+                    loweredSettlementWake.Remove(controller);
+                }
+                else if (!isSelected)
+                {
+                    RescheduleLoweredSettlement(controller, now);
+                }
+            }
+        }
+        finally
+        {
+            batch.Clear();
+            loweredSettlementSelected.Clear();
+        }
+    }
+
+
+    private ULS_RefreshGate regionReconcileGate;
+
+    private void TickRegionTopologyReconcile()
+    {
+        if (map == null || map.regionGrid == null)
+        {
+            return;
+        }
+
+        regionReconcileGate ??= new ULS_RefreshGate(map.uniqueID * 131);
+        if (!regionReconcileGate.Due(fast: false))
+        {
+            return;
+        }
+
+        foreach (Building_LiftController controller in allControllers)
+        {
+            if (controller is not { Spawned: true })
+            {
+                continue;
+            }
+
+            if (controller.HasLoweredSettlementWork && AddLoweredSettlementCandidate(controller))
+            {
+                ULS_LogText.ReportOnce("ULS_Log_Warning_Internal_GroupMap_LoweredSettlementUnmarked", controller.thingIDNumber ^ 0x5E771E,
+                    controller.Position, controller);
+            }
+
+            IntVec3 cell = controller.Position;
+            if (controller.PassageFactsStale(out string factsDetail))
+            {
+                ULS_LogText.ReportOnce("ULS_Log_Warning_Internal_GroupMap_PassageFactsStale", controller.thingIDNumber ^ 0x51A7E0,
+                    controller, cell, factsDetail);
+                controller.NotifyPassageCoverageChanged();
+            }
+
+            Region region = map.regionGrid.GetRegionAt_NoRebuild_InvalidAllowed(cell);
+            if (region is { valid: true })
+            {
+                RegionType expected = RegionTypeUtility.GetExpectedRegionType(cell, map);
+                if (region.type != expected)
+                {
+                    ULS_CellPassage passage = ULS_PassageRules.Evaluate(map, cell);
+                    ULS_LogText.ReportOnce("ULS_Log_Warning_Internal_GroupMap_RegionTypeMismatch", controller.thingIDNumber ^ 0x7E61A0,
+                        controller, cell, region.type, expected,
+                        passage.phase, passage.structureClass, passage.groupKind, passage.halfOpen,
+                        (object)(map.edificeGrid[cell]?.def.defName) ?? ULS_LogText.Fragment("ULS_Log_Frag_Common_None"),
+                        (object)(controller.PassageLoweredDef?.defName) ?? ULS_LogText.Fragment("ULS_Log_Frag_Common_Empty"),
+                        controller.LiftGateStateForGuard());
+                    ULS_AutoGroupPathing.DirtyPathingForController(map, controller);
+                }
+            }
+
+            if (ULS_VehicleCompatHooks.ReconcileRegionTypeAt?.Invoke(map, cell) is { } vehicleDetail)
+            {
+                ULS_LogText.ReportOnce("ULS_Log_Warning_Internal_GroupMap_VehicleRegionMismatch", controller.thingIDNumber ^ 0x0EC1A0,
+                    controller, cell, vehicleDetail);
+            }
         }
     }
 
@@ -232,7 +729,6 @@ public class ULS_ControllerGroupMapComponent : MapComponent
         RebuildIndexFromMap();
     }
 
-    // 优先分配 1-1000 范围内的最小可用 ID；若全部占用则回退到 maxId+1
     public int CreateNewGroupId()
     {
         if (!indexBuilt && !rebuildInProgress)
@@ -240,48 +736,221 @@ public class ULS_ControllerGroupMapComponent : MapComponent
             EnsureIndex();
         }
 
-        for (int candidate = 1; candidate <= 1000; candidate++)
+        return AllocateFreeGroupId(null);
+    }
+
+    private int AllocateFreeGroupId(HashSet<int> reserved)
+    {
+        for (int candidate = 1; candidate <= MaxGroupId; candidate++)
         {
-            if (!controllerCellsByGroupId.ContainsKey(candidate))
+            if (!controllerCellsByGroupId.ContainsKey(candidate) &&
+                !(reserved != null && reserved.Contains(candidate)) &&
+                ClaimRecycledGroupId(candidate))
             {
-                ClaimRecycledGroupId(candidate);
                 return candidate;
             }
         }
 
-        Log.Error("[ULS] CreateNewGroupId: 1..1000 全被占用，回退到 maxExistingGroupId + 1。");
-        int maxExistingGroupId = 0;
-        foreach (int existingId in controllerCellsByGroupId.Keys)
+        throw new InvalidOperationException(ULS_LogText.ThrowText("ULS_Log_Throw_Gameplay_GroupMap_GroupIdRangeExhausted", MaxGroupId));
+    }
+
+    private void AssignDeferredGroupIdsAfterLoad()
+    {
+        if (map is null)
         {
-            if (existingId > maxExistingGroupId)
+            return;
+        }
+
+        using var _ = new PooledList<Building_LiftController>(out var unnumbered);
+        foreach (Thing thing in map.listerThings.ThingsInGroup(ThingRequestGroup.BuildingArtificial))
+        {
+            if (thing is Building_LiftController { Destroyed: false, ControllerGroupId: < 1 } controller)
             {
-                maxExistingGroupId = existingId;
+                unnumbered.Add(controller);
             }
         }
 
-        int fallbackId = maxExistingGroupId + 1;
-        ClaimRecycledGroupId(fallbackId);
-        return fallbackId;
-    }
-
-    // 新组拿到这个号之前把上一任的配置与意图一并丢掉，否则会静默继承
-    private void ClaimRecycledGroupId(int groupId)
-    {
-        map.GetComponent<ULS_AutoGroupMapComponent>()?.DiscardOrphanGroupConfig(groupId);
-        if (!controllerCellsByGroupId.ContainsKey(groupId))
+        if (unnumbered.Count == 0)
         {
-            DiscardGroupIntent(groupId);
+            return;
+        }
+
+        HashSet<int> reserved = new();
+        if (liftRunSaveRecords != null)
+        {
+            foreach (ULS_LiftRunSaveRecord record in liftRunSaveRecords)
+            {
+                if (record != null && record.groupId >= 1)
+                {
+                    reserved.Add(record.groupId);
+                }
+            }
+        }
+
+        ULS_AutoGroupMapComponent autoComp = AutoComp;
+        foreach (Building_LiftController controller in unnumbered)
+        {
+            int groupId = AllocateFreeGroupId(reserved);
+            controller.ControllerGroupId = groupId;
+            RegisterOrUpdateController(controller);
+            ULS_AutoGroupPathing.DirtyPathingForController(map, controller);
+            autoComp?.NotifyGroupMembershipChanged(groupId);
+            ULS_LogText.Report("ULS_Log_Info_Save_GroupMap_DeferredGroupIdAssigned", controller, controller.Position, groupId, map);
         }
     }
 
-    public void RegisterOrUpdateController(Building_WallController controller)
+    private bool ClaimRecycledGroupId(int groupId)
+    {
+        ULS_GroupLiftRun run = TryGetLiftRun(groupId);
+        if (run != null)
+        {
+            ULS_LogText.Report("ULS_Log_Error_Gameplay_GroupMap_RecycledGroupHasRun", groupId, map);
+            return false;
+        }
+
+        AutoComp?.DiscardOrphanGroupConfig(groupId);
+        if (!controllerCellsByGroupId.ContainsKey(groupId))
+        {
+            DiscardGroupIntent(groupId);
+            disabledGroupIds?.Remove(groupId);
+        }
+
+        return true;
+    }
+
+    internal void RemapIncomingGroupIds(IReadOnlyList<Building_LiftController> incoming)
+    {
+        if (!indexBuilt && !rebuildInProgress)
+        {
+            EnsureIndex();
+        }
+
+        HashSet<int> reserved = new();
+        foreach (Building_LiftController controller in incoming)
+        {
+            if (controller.ControllerGroupId >= 1)
+            {
+                reserved.Add(controller.ControllerGroupId);
+            }
+        }
+
+        Dictionary<int, int> landedGroupIds = new();
+        foreach (Building_LiftController controller in incoming)
+        {
+            int originalGroupId = controller.ControllerGroupId;
+            if (originalGroupId < 1)
+            {
+                continue;
+            }
+
+            if (!landedGroupIds.TryGetValue(originalGroupId, out int landedGroupId))
+            {
+                landedGroupId = originalGroupId;
+                if (controllerCellsByGroupId.ContainsKey(originalGroupId))
+                {
+                    landedGroupId = AllocateFreeGroupId(reserved);
+                    reserved.Add(landedGroupId);
+                }
+
+                landedGroupIds.Add(originalGroupId, landedGroupId);
+            }
+
+            controller.ControllerGroupId = landedGroupId;
+        }
+
+        ClaimTransferredConfigs(incoming);
+        landingIncoming.AddRange(incoming);
+    }
+
+    private readonly List<Building_LiftController> landingIncoming = new();
+    private readonly HashSet<int> landingConfigGroupIds = new();
+
+    private void ClaimTransferredConfigs(IReadOnlyList<Building_LiftController> incoming)
+    {
+        ULS_AutoGroupTransferCrate crate = ULS_AutoGroupTransferCrate.Crate;
+        if (crate == null)
+        {
+            return;
+        }
+
+        foreach (Building_LiftController controller in incoming)
+        {
+            int groupId = controller.ControllerGroupId;
+            if (groupId < 1 ||
+                !crate.Consume(controller.thingIDNumber,
+                    out ULS_PassageGroupKind mode, out string pawnFilterUid, out bool disabled))
+            {
+                continue;
+            }
+
+            AutoComp?.ApplyTransferredConfig(groupId, mode, pawnFilterUid);
+            landingConfigGroupIds.Add(groupId);
+            if (disabled)
+            {
+                disabledGroupIds ??= new();
+                disabledGroupIds.Add(groupId);
+            }
+        }
+    }
+
+    private void SettleLanding()
+    {
+        if (landingIncoming.Count == 0 && landingConfigGroupIds.Count == 0)
+        {
+            return;
+        }
+
+        foreach (int groupId in landingConfigGroupIds)
+        {
+            if (!controllerCellsByGroupId.ContainsKey(groupId))
+            {
+                ULS_LogText.Report("ULS_Log_Error_Save_GroupMap_LandingConfigNoMember", groupId, map);
+                AutoComp?.DiscardOrphanGroupConfig(groupId);
+                disabledGroupIds?.Remove(groupId);
+            }
+        }
+
+        landingConfigGroupIds.Clear();
+
+        ULS_AutoGroupTransferCrate crate = ULS_AutoGroupTransferCrate.Crate;
+        foreach (Building_LiftController controller in landingIncoming)
+        {
+            if (crate == null || controller.ControllerGroupId < 1 ||
+                !crate.ConsumeRun(controller.thingIDNumber, out ULS_TransferCrateRunRow row))
+            {
+                continue;
+            }
+
+            if (!controller.Spawned || controller.Map != map)
+            {
+                ULS_LogText.Report("ULS_Log_Error_Save_GroupMap_LandingRunRowDropped", controller, map);
+                continue;
+            }
+
+            ClaimTransferRun(controller.ControllerGroupId, row, controller, controller.Position);
+        }
+
+        landingIncoming.Clear();
+    }
+
+    public void RegisterOrUpdateController(Building_LiftController controller)
     {
         if (controller is null || controller.Map != map)
         {
             return;
         }
 
+        if (controller.ControllerGroupId < 1)
+        {
+            ULS_LogText.Report("ULS_Log_Error_Internal_GroupMap_UnnumberedNotRegistered", controller, controller.Position,
+                controller.ControllerGroupId, map);
+            return;
+        }
+
         allControllers.Add(controller);
+        AddLoweredSettlementCandidate(controller);
+        NotifyControllerSurfaceChanged();
+        PowerSupply.MarkTopologyDirty();
 
         IntVec3 cell = controller.Position;
         if (!cell.IsValid)
@@ -289,19 +958,16 @@ public class ULS_ControllerGroupMapComponent : MapComponent
             return;
         }
 
-        int groupId = controller.ControllerGroupId;
-        if (groupId < 1)
-        {
-            groupId = CreateNewGroupId();
-            controller.ControllerGroupId = groupId;
-        }
+        controllerByCellIndex ??= new Building_LiftController[map.cellIndices.NumGridCells];
 
-        if (groupIdByControllerCell.TryGetValue(cell, out int oldGroupId) && oldGroupId != groupId)
+        int groupId = controller.ControllerGroupId;
+
+        bool hadOldGroup = groupIdByControllerCell.TryGetValue(cell, out int oldGroupId);
+        if (hadOldGroup && oldGroupId != groupId)
         {
             RemoveCellFromGroupList(oldGroupId, cell);
         }
 
-        groupIdByControllerCell[cell] = groupId;
         if (!controllerCellsByGroupId.TryGetValue(groupId, out List<IntVec3> list))
         {
             list = new();
@@ -316,13 +982,92 @@ public class ULS_ControllerGroupMapComponent : MapComponent
                 BumpMembershipRevision(groupId);
             }
         }
+
+        foreach (IntVec3 covered in controller.OccupiedRect())
+        {
+            if (!covered.InBounds(map))
+            {
+                continue;
+            }
+
+            controllerByCellIndex[map.cellIndices.CellToIndex(covered)] = controller;
+            if (groupIdByControllerCell.TryGetValue(covered, out int previousGroupId) &&
+                previousGroupId == groupId)
+            {
+                continue;
+            }
+
+            groupIdByControllerCell[covered] = groupId;
+            if (!rebuildInProgress)
+            {
+                NotifyPanelCellChanged(covered, previousGroupId, groupId);
+            }
+        }
+
+        if (!rebuildInProgress && !batchMembershipChange)
+        {
+            RefreshGroupPassageFacts(groupId);
+        }
     }
 
-    public void RemoveControllerCell(IntVec3 cell)
+    private bool batchMembershipChange;
+
+    private readonly Dictionary<int, (int revision, int span)> coverSpanByGroupId = new();
+
+    internal int GroupCoverSpan(int groupId)
     {
-        if (!cell.IsValid)
+        if (!TryGetGroupControllerCells(groupId, out ULS_ReadOnlyListView<IntVec3> cells))
+        {
+            return 1;
+        }
+
+        if (rebuildInProgress)
+        {
+            return ULS_CoverCloseLayout.Span(cells);
+        }
+
+        int revision = membershipRevisionByGroupId.TryGetValue(groupId, out int current) ? current : 0;
+        if (coverSpanByGroupId.TryGetValue(groupId, out (int revision, int span) cached) &&
+            cached.revision == revision)
+        {
+            return cached.span;
+        }
+
+        int span = ULS_CoverCloseLayout.Span(cells);
+        coverSpanByGroupId[groupId] = (revision, span);
+        return span;
+    }
+
+    private void RefreshGroupPassageFacts(int groupId)
+    {
+        if (!controllerCellsByGroupId.TryGetValue(groupId, out List<IntVec3> list))
         {
             return;
+        }
+
+        foreach (IntVec3 cell in list)
+        {
+            if (PassageControllerAt(cell) is { } controller && controller.RefreshPassageFacts())
+            {
+                ULS_AutoGroupPathing.NotifyPassageChangedForController(map, controller);
+            }
+        }
+    }
+
+    private void RemoveControllerCell(IntVec3 cell, Building_LiftController controller)
+    {
+        if (!cell.InBounds(map))
+        {
+            return;
+        }
+
+        if (controllerByCellIndex != null)
+        {
+            int index = map.cellIndices.CellToIndex(cell);
+            if (controllerByCellIndex[index] == controller)
+            {
+                controllerByCellIndex[index] = null;
+            }
         }
 
         if (!groupIdByControllerCell.Remove(cell, out int groupId))
@@ -331,16 +1076,41 @@ public class ULS_ControllerGroupMapComponent : MapComponent
         }
 
         RemoveCellFromGroupList(groupId, cell);
+        NotifyPanelCellChanged(cell, groupId, 0);
     }
 
-    // 组成员格变化时递增；未建组或组已空为 0
+    internal ULS_ProblemCellCache ProblemCellCacheFor(int groupId)
+    {
+        if (!problemCellCacheByGroupId.TryGetValue(groupId, out ULS_ProblemCellCache cache))
+        {
+            cache = new ULS_ProblemCellCache(groupId);
+            problemCellCacheByGroupId.Add(groupId, cache);
+        }
+
+        return cache;
+    }
+
     public int GetMembershipRevision(int groupId)
     {
         EnsureIndex();
         return membershipRevisionByGroupId.TryGetValue(groupId, out int revision) ? revision : 0;
     }
 
-    // 该格是否已有登记控制器；不查 thingGrid
+    internal int GroupMembershipRevision
+    {
+        get
+        {
+            EnsureIndex();
+            return membershipClock;
+        }
+    }
+
+    internal Building_LiftController PassageControllerAt(IntVec3 cell)
+    {
+        Building_LiftController[] cells = controllerByCellIndex;
+        return cells?[map.cellIndices.CellToIndex(cell)];
+    }
+
     public bool HasControllerAt(IntVec3 cell)
     {
         if (!cell.IsValid)
@@ -360,6 +1130,7 @@ public class ULS_ControllerGroupMapComponent : MapComponent
         }
 
         membershipRevisionByGroupId[groupId] = unchecked(++membershipClock);
+        ULS_LoweredGhostEpoch.Bump();
     }
 
     private void RemoveCellFromGroupList(int groupId, IntVec3 cell)
@@ -377,28 +1148,159 @@ public class ULS_ControllerGroupMapComponent : MapComponent
         if (!rebuildInProgress)
         {
             BumpMembershipRevision(groupId);
+            if (!batchMembershipChange)
+            {
+                RefreshGroupPassageFacts(groupId);
+            }
         }
 
         if (list.Count == 0)
         {
             controllerCellsByGroupId.Remove(groupId);
             membershipRevisionByGroupId.Remove(groupId);
+            coverSpanByGroupId.Remove(groupId);
+            verdictsByGroupId.Remove(groupId);
+            problemCellCacheByGroupId.Remove(groupId);
+
+            if (indexBuilt && !rebuildInProgress)
+            {
+                AutoComp?.DiscardOrphanGroupConfig(groupId);
+                DiscardGroupIntent(groupId);
+                disabledGroupIds?.Remove(groupId);
+            }
         }
     }
 
-    public void DeregisterController(Building_WallController controller)
+    public void DeregisterController(Building_LiftController controller)
     {
         if (controller == null) return;
 
+        CellRect occupied = controller.OccupiedRect();
+        int groupId = groupIdByControllerCell.TryGetValue(controller.Position, out int id) ? id : 0;
         allControllers.Remove(controller);
-        RemoveControllerCell(controller.Position);
+        loweredSettlementWake.Remove(controller);
+        NotifyControllerSurfaceChanged();
+        PowerSupply.MarkTopologyDirty();
+        foreach (IntVec3 covered in occupied)
+        {
+            RemoveControllerCell(covered, controller);
+        }
+
+        ULS_AutoGroupPathing.DirtyPathingForControllerLeaving(map, controller);
+
+        if (groupId >= 1)
+        {
+            AutoComp?.NotifyGroupMembershipChanged(groupId);
+        }
     }
 
-    // 返回内部列表的直接引用，调用者不应修改
-    public bool TryGetGroupControllerCells(int groupId, out List<IntVec3> cells)
+    internal bool TryGetGroupControllerCells(int groupId, out ULS_ReadOnlyListView<IntVec3> cells)
     {
         EnsureIndex();
-        return controllerCellsByGroupId.TryGetValue(groupId, out cells);
+        bool found = controllerCellsByGroupId.TryGetValue(groupId, out List<IntVec3> list);
+        cells = new ULS_ReadOnlyListView<IntVec3>(list);
+        return found;
+    }
+
+    public void CopyGroupControllerCells(int groupId, List<IntVec3> into)
+    {
+        if (into == null)
+        {
+            return;
+        }
+
+        into.Clear();
+        EnsureIndex();
+        if (map != null && controllerCellsByGroupId.TryGetValue(groupId, out List<IntVec3> cells))
+        {
+            into.AddRange(cells);
+        }
+    }
+
+    private const int RestMismatchErrorKeyBase = 0x55535200;
+
+    internal ULS_GroupRestState GetGroupRestState(int groupId, out ULS_RestPosition position)
+    {
+        position = ULS_RestPosition.Raised;
+        if (groupId < 1)
+        {
+            return ULS_GroupRestState.Empty;
+        }
+
+        if (TryGetLiftRun(groupId) != null)
+        {
+            return ULS_GroupRestState.InFlight;
+        }
+
+        if (!TryGetGroupControllerCells(groupId, out ULS_ReadOnlyListView<IntVec3> cells) || cells.Count == 0)
+        {
+            return ULS_GroupRestState.Empty;
+        }
+
+        bool any = false;
+        ULS_RestPosition first = ULS_RestPosition.Raised;
+        foreach (IntVec3 cell in cells)
+        {
+            if (!ULS_Utility.TryGetControllerAt(map, cell, out Building_LiftController controller))
+            {
+                continue;
+            }
+
+            if (!any)
+            {
+                first = controller.RestPosition;
+                any = true;
+            }
+            else if (controller.RestPosition != first)
+            {
+                ULS_LogText.ReportOnce("ULS_Log_Error_Gameplay_GroupMap_RestMismatch", RestMismatchErrorKeyBase + groupId,
+                    groupId, cell, controller.RestPosition, first);
+                break;
+            }
+        }
+
+        if (!any)
+        {
+            return ULS_GroupRestState.Empty;
+        }
+
+        position = first;
+        return ULS_GroupRestState.Uniform;
+    }
+
+    private const int DeckMismatchErrorKeyBase = 0x55535700;
+
+    internal bool TryGetGroupWaterVariant(int groupId, out bool water)
+    {
+        water = false;
+        if (groupId < 1 || !TryGetGroupControllerCells(groupId, out ULS_ReadOnlyListView<IntVec3> cells))
+        {
+            return false;
+        }
+
+        bool any = false;
+        foreach (IntVec3 cell in cells)
+        {
+            if (!ULS_Utility.TryGetControllerAt(map, cell, out Building_LiftController controller))
+            {
+                continue;
+            }
+
+            bool memberWater = Comp_ULS_ControllerDeck.IsWaterVariant(controller);
+            if (!any)
+            {
+                water = memberWater;
+                any = true;
+            }
+            else if (memberWater != water)
+            {
+                ULS_LogText.ReportOnce("ULS_Log_Error_Gameplay_GroupMap_DeckMismatch", DeckMismatchErrorKeyBase + groupId, groupId, cell,
+                    controller.def.label);
+                break;
+            }
+        }
+
+        return any;
     }
 
     public void GetAllGroupIds(List<int> outGroupIds)
@@ -430,7 +1332,7 @@ public class ULS_ControllerGroupMapComponent : MapComponent
             return true;
         }
 
-        using var _ = new PooledList<Building_WallController>(out var selected);
+        using var _ = new PooledList<Building_LiftController>(out var selected);
         foreach (IntVec3 cell in controllerCells)
         {
             if (!cell.IsValid || !cell.InBounds(map))
@@ -438,7 +1340,7 @@ public class ULS_ControllerGroupMapComponent : MapComponent
                 continue;
             }
 
-            if (ULS_Utility.TryGetControllerAt(map, cell, out Building_WallController controller))
+            if (ULS_Utility.TryGetControllerAt(map, cell, out Building_LiftController controller))
             {
                 selected.Add(controller);
             }
@@ -459,17 +1361,71 @@ public class ULS_ControllerGroupMapComponent : MapComponent
             return false;
         }
 
-        foreach (Building_WallController controller in selected)
+        if (!indexBuilt && !rebuildInProgress)
         {
-            controller.ControllerGroupId = groupId;
-            RegisterOrUpdateController(controller);
+            EnsureIndex();
         }
 
-        ULS_AutoGroupPathing.DirtyPathingForGroup(map, groupId);
+        if (!controllerCellsByGroupId.ContainsKey(groupId) && !ClaimRecycledGroupId(groupId))
+        {
+            rejectKey = ULS_GroupMembershipRules.BusyKey;
+            return false;
+        }
+
+        using var _1 = new PooledHashSet<int>(out var touchedGroupIds);
+        touchedGroupIds.Add(groupId);
+        batchMembershipChange = true;
+        try
+        {
+            foreach (Building_LiftController controller in selected)
+            {
+                if (controller.ControllerGroupId >= 1)
+                {
+                    touchedGroupIds.Add(controller.ControllerGroupId);
+                }
+
+                controller.ControllerGroupId = groupId;
+                RegisterOrUpdateController(controller);
+            }
+        }
+        finally
+        {
+            batchMembershipChange = false;
+        }
+
+        foreach (int touched in touchedGroupIds)
+        {
+            RefreshGroupPassageFacts(touched);
+        }
+
+        foreach (int touched in touchedGroupIds)
+        {
+            if (touched != groupId && !controllerCellsByGroupId.ContainsKey(touched))
+            {
+                DiscardGroupIntent(touched);
+            }
+        }
+
+        MarkIntentChanged(groupId);
+
+        ULS_AutoGroupMapComponent autoComp = AutoComp;
+        if (autoComp != null)
+        {
+            foreach (int touched in touchedGroupIds)
+            {
+                autoComp.NotifyGroupMembershipChanged(touched);
+            }
+        }
+
+        foreach (int touched in touchedGroupIds)
+        {
+            SyncGroupDisabledOverlays(touched);
+        }
+
+        ULS_AutoGroupPathing.NotifyPassageChanged(map, groupId);
         return true;
     }
 
-    // sourceCells 是内部列表的直接引用，必须先复制再改组
     public void MergeGroups(int targetGroupId, int sourceGroupId)
     {
         if (targetGroupId < 1 || sourceGroupId < 1 || targetGroupId == sourceGroupId)
@@ -478,13 +1434,18 @@ public class ULS_ControllerGroupMapComponent : MapComponent
         }
 
         EnsureIndex();
+        if (!ULS_AutoGroupUtility.CanMergeGroups(map, targetGroupId, sourceGroupId, out _))
+        {
+            return;
+        }
+
         if (!controllerCellsByGroupId.TryGetValue(sourceGroupId, out List<IntVec3> sourceCells) ||
             sourceCells.Count == 0)
         {
             return;
         }
 
-        using var _ = new PooledList<IntVec3>(out var copy);
+        using var _1 = new PooledList<IntVec3>(out var copy);
         copy.AddRange(sourceCells);
         AssignControllerCellsToGroup(copy, targetGroupId);
     }
@@ -492,10 +1453,20 @@ public class ULS_ControllerGroupMapComponent : MapComponent
     private void RebuildIndexFromMap()
     {
         rebuildInProgress = true;
+        membershipClock = unchecked(membershipClock + 1);
+        panelPlacementByGroupId.Clear();
+        groupUsableById.Clear();
+        verdictsByGroupId.Clear();
         controllerCellsByGroupId.Clear();
         groupIdByControllerCell.Clear();
         allControllers.Clear();
+        ClearLoweredSettlement();
+        NotifyControllerSurfaceChanged();
         membershipRevisionByGroupId.Clear();
+        coverSpanByGroupId.Clear();
+        problemCellCacheByGroupId.Clear();
+        linkedRangeCache.gate.Expire();
+        ULS_LoweredGhostEpoch.Bump();
 
         if (map is null)
         {
@@ -507,16 +1478,14 @@ public class ULS_ControllerGroupMapComponent : MapComponent
         List<Thing> things = map.listerThings.ThingsInGroup(ThingRequestGroup.BuildingArtificial);
         foreach (var t in things)
         {
-            if (t is not Building_WallController controller || controller.Destroyed)
+            if (t is not Building_LiftController controller || controller.Destroyed)
             {
                 continue;
             }
 
-            int id = controller.ControllerGroupId;
-            if (id < 1)
+            if (controller.ControllerGroupId < 1)
             {
-                id = CreateNewGroupId();
-                controller.ControllerGroupId = id;
+                continue;
             }
 
             RegisterOrUpdateController(controller);
@@ -527,26 +1496,101 @@ public class ULS_ControllerGroupMapComponent : MapComponent
         foreach (int id in controllerCellsByGroupId.Keys)
         {
             BumpMembershipRevision(id);
+            RefreshGroupPassageFacts(id);
         }
     }
 
-    // 纯内存，不进档：加载期一律标脏，等 FinalizeInit 之后事件或首次执行时再算
     private class GroupIntentRuntime
     {
         public bool alignedCached;
         public bool alignedDirty = true;
-        public bool occupiedCached;
-        public bool occupiedDirty = true;
 
-        // executeAuthorized：Manual / Console 须小人扳动后才 true
         public bool executeAuthorized;
         public bool executePending;
-        public int nextIncompleteRetryTick;
+
+        public int nextRetryTick = int.MaxValue;
     }
 
     private readonly Dictionary<int, GroupIntentRuntime> intentRuntimeByGroupId = new();
 
-    private const int OccupancyRecheckIntervalTicks = 30;
+    private struct IntentLane
+    {
+        public int authorized;
+        public int minWake;
+        public bool dirty;
+
+        public void Touch()
+        {
+            dirty = true;
+        }
+
+        public bool IsOpen(int runtimeCount, int now)
+        {
+            return authorized != 0 && runtimeCount != 0 && (dirty || now >= minWake);
+        }
+
+        public void Settle(int nextMinWake)
+        {
+            minWake = nextMinWake;
+            dirty = false;
+        }
+    }
+
+    private IntentLane intentLane = new IntentLane { dirty = true };
+
+    private void SetAuthorizedLiftAction(int groupId, ULS_LiftActionRequest action)
+    {
+        authorizedLiftActionByGroupId ??= new();
+        if (action == ULS_LiftActionRequest.None)
+        {
+            authorizedLiftActionByGroupId.Remove(groupId);
+        }
+        else
+        {
+            authorizedLiftActionByGroupId[groupId] = action;
+        }
+
+        if (action != ULS_LiftActionRequest.None)
+        {
+            SetExecuteAuthorized(GetOrCreateIntentRuntime(groupId), true);
+        }
+        else if (intentRuntimeByGroupId.TryGetValue(groupId, out GroupIntentRuntime runtime))
+        {
+            SetExecuteAuthorized(runtime, false);
+        }
+
+        WakeIntentLane();
+    }
+
+    private void SetExecuteAuthorized(GroupIntentRuntime runtime, bool value)
+    {
+        if (runtime.executeAuthorized == value)
+        {
+            return;
+        }
+
+        runtime.executeAuthorized = value;
+        intentLane.authorized += value ? 1 : -1;
+        WakeIntentLane();
+    }
+
+    private void WakeIntentLane()
+    {
+        intentLane.Touch();
+    }
+
+    private void RemoveIntentRuntime(int groupId)
+    {
+        if (!intentRuntimeByGroupId.TryGetValue(groupId, out GroupIntentRuntime runtime))
+        {
+            return;
+        }
+
+        SetExecuteAuthorized(runtime, false);
+        intentRuntimeByGroupId.Remove(groupId);
+
+        authorizedLiftActionByGroupId?.Remove(groupId);
+    }
 
     private GroupIntentRuntime GetOrCreateIntentRuntime(int groupId)
     {
@@ -559,7 +1603,6 @@ public class ULS_ControllerGroupMapComponent : MapComponent
         return runtime;
     }
 
-    // 预期变了：对齐与占用结论都作废，但不代表可以发令
     public void MarkIntentChanged(int groupId)
     {
         if (groupId < 1)
@@ -567,78 +1610,58 @@ public class ULS_ControllerGroupMapComponent : MapComponent
             return;
         }
 
+        if (!intentRuntimeByGroupId.ContainsKey(groupId) &&
+            GetWantedLiftAction(groupId) == ULS_LiftActionRequest.None &&
+            GetAuthorizedLiftAction(groupId) == ULS_LiftActionRequest.None)
+        {
+            return;
+        }
+
         GroupIntentRuntime runtime = GetOrCreateIntentRuntime(groupId);
         runtime.alignedDirty = true;
-        runtime.occupiedDirty = true;
-        runtime.nextIncompleteRetryTick = 0;
+        runtime.executePending = true;
+        WakeIntentLane();
     }
 
-    // 升降过程收尾 / 中止：物理态变了，意图还在的话收尾后要再比一次
     public void NotifyLiftPhysicalChanged(int groupId)
     {
-        if (groupId < 1 || !HasIntentOrRuntime(groupId))
+        if (groupId >= 1 && HasIntentOrRuntime(groupId))
         {
-            return;
+            GroupIntentRuntime runtime = GetOrCreateIntentRuntime(groupId);
+            runtime.alignedDirty = true;
+            runtime.executePending = true;
+            WakeIntentLane();
+            ConsumeIfSettled(groupId);
         }
 
-        GroupIntentRuntime runtime = GetOrCreateIntentRuntime(groupId);
-        runtime.alignedDirty = true;
-        runtime.executePending = true;
-    }
-
-    public void NotifyOccupancyChanged(int groupId)
-    {
-        if (groupId < 1 || !HasIntentOrRuntime(groupId))
-        {
-            return;
-        }
-
-        GroupIntentRuntime runtime = GetOrCreateIntentRuntime(groupId);
-        runtime.occupiedDirty = true;
-        runtime.executePending = true;
+        ULS_AutoGroupPathing.ClearReachability(map);
     }
 
     private bool HasIntentOrRuntime(int groupId)
     {
-        return GetExpectedLiftAction(groupId) != ULS_LiftActionRequest.None ||
+        return GetWantedLiftAction(groupId) != ULS_LiftActionRequest.None ||
+               GetAuthorizedLiftAction(groupId) != ULS_LiftActionRequest.None ||
                intentRuntimeByGroupId.ContainsKey(groupId);
     }
 
-    // 外部已发令：补授权，同帧不再 Execute
-    public void NotifyGroupIntentIssuedExternally(int groupId)
+    public bool IsIntentQuiescent(int groupId)
     {
-        if (groupId < 1 || GetExpectedLiftAction(groupId) == ULS_LiftActionRequest.None)
+        if (groupId < 1 || GetWantedLiftAction(groupId) == ULS_LiftActionRequest.None)
         {
-            return;
+            return true;
         }
 
-        GroupIntentRuntime runtime = GetOrCreateIntentRuntime(groupId);
-        runtime.executeAuthorized = true;
-        runtime.alignedDirty = true;
-        runtime.occupiedDirty = true;
-        runtime.executePending = false;
-        runtime.nextIncompleteRetryTick = Find.TickManager.TicksGame + IntentRetryIntervalTicks;
+        return !intentRuntimeByGroupId.TryGetValue(groupId, out GroupIntentRuntime runtime) ||
+               (!runtime.executePending && !runtime.executeAuthorized &&
+                runtime.nextRetryTick == int.MaxValue);
     }
 
-    private static int IntentRetryIntervalTicks
-    {
-        get
-        {
-            UniversalLiftStructureSettings settings = UniversalLiftStructureMod.Settings;
-            int interval = settings != null
-                ? settings.autoGroupCheckIntervalTicks
-                : UniversalLiftStructureSettings.AutoGroupCheckIntervalTicksDefault;
-            return Mathf.Clamp(interval,
-                UniversalLiftStructureSettings.AutoGroupCheckIntervalTicksMin,
-                UniversalLiftStructureSettings.AutoGroupCheckIntervalTicksMax);
-        }
-    }
+    private const int IntentRetryIntervalTicks = ULS_AutoGroupUtility.ExecutorRetryIntervalTicks;
 
-    // 预期 None 视为齐（不执行）；过程中一律不齐
     public bool IsGroupAligned(int groupId)
     {
-        ULS_LiftActionRequest expected = GetExpectedLiftAction(groupId);
-        if (expected == ULS_LiftActionRequest.None)
+        ULS_LiftActionRequest authorized = GetAuthorizedLiftAction(groupId);
+        if (authorized == ULS_LiftActionRequest.None)
         {
             return true;
         }
@@ -649,47 +1672,37 @@ public class ULS_ControllerGroupMapComponent : MapComponent
             return runtime.alignedCached;
         }
 
-        runtime.alignedCached = ComputeGroupAligned(groupId, expected);
+        runtime.alignedCached = ComputeGroupAligned(groupId, authorized);
         runtime.alignedDirty = false;
         return runtime.alignedCached;
     }
 
-    // 多格组只有根格持有收纳物，逐格判会把成员格误读成「没收纳」
-    private bool ComputeGroupAligned(int groupId, ULS_LiftActionRequest expected)
+    public bool IsActionAligned(int groupId, ULS_LiftActionRequest action)
     {
-        if (!TryGetGroupControllerCells(groupId, out List<IntVec3> cells) || cells == null || cells.Count == 0)
+        return action != ULS_LiftActionRequest.None && ComputeGroupAligned(groupId, action);
+    }
+
+    private bool ComputeGroupAligned(int groupId, ULS_LiftActionRequest action)
+    {
+        if (!TryGetGroupControllerCells(groupId, out ULS_ReadOnlyListView<IntVec3> cells) || cells.Count == 0)
         {
             return true;
         }
 
-        using var _ = new PooledHashSet<IntVec3>(out var seenRoots);
+        if (HasActiveLiftInGroup(groupId))
+        {
+            return false;
+        }
+
         foreach (IntVec3 cell in cells)
         {
-            if (!ULS_Utility.TryGetControllerAt(map, cell, out Building_WallController member))
+            if (!ULS_Utility.TryGetControllerAt(map, cell, out Building_LiftController controller))
             {
                 continue;
             }
 
-            IntVec3 rootCell = member.MultiCellGroupRootCell.IsValid
-                ? member.MultiCellGroupRootCell
-                : member.Position;
-            if (!seenRoots.Add(rootCell))
-            {
-                continue;
-            }
-
-            if (!ULS_Utility.TryGetControllerAt(map, rootCell, out Building_WallController rootController))
-            {
-                continue;
-            }
-
-            if (rootController.InLiftProcess)
-            {
-                return false;
-            }
-
-            bool stored = rootController.HasStored;
-            if (expected == ULS_LiftActionRequest.Raise ? stored : !stored)
+            bool raised = controller.LiftPhase == ULS_LiftPhase.Raised;
+            if (raised != (action == ULS_LiftActionRequest.Raise))
             {
                 return false;
             }
@@ -698,182 +1711,227 @@ public class ULS_ControllerGroupMapComponent : MapComponent
         return true;
     }
 
-    public bool IsGroupOccupiedLikeDoor(int groupId)
+    private bool HasAnyGroupController(int groupId)
     {
+        if (!TryGetGroupControllerCells(groupId, out ULS_ReadOnlyListView<IntVec3> cells))
+        {
+            return false;
+        }
+
+        foreach (IntVec3 cell in cells)
+        {
+            if (ULS_Utility.TryGetControllerAt(map, cell, out _))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public bool TryExecuteGroupIntent(int groupId, bool showMessage = false)
+    {
+        return TryExecuteGroupIntentWithVerdict(groupId, showMessage, out _);
+    }
+
+    internal bool TryExecuteGroupIntentWithVerdict(int groupId, bool showMessage, out ULS_GroupLiftVerdict rejectVerdict)
+    {
+        rejectVerdict = null;
+        if (groupId < 1)
+        {
+            return false;
+        }
+
+        ULS_LiftActionRequest wanted = GetWantedLiftAction(groupId);
+        if (wanted == ULS_LiftActionRequest.None)
+        {
+            RemoveIntentRuntime(groupId);
+            return false;
+        }
+
+        SetAuthorizedLiftAction(groupId, wanted);
+        return ExecuteGroupIntentInternal(groupId, showMessage, out rejectVerdict);
+    }
+
+    private bool ExecuteGroupIntentInternal(int groupId, bool showMessage,
+        out ULS_GroupLiftVerdict rejectVerdict)
+    {
+        rejectVerdict = null;
         GroupIntentRuntime runtime = GetOrCreateIntentRuntime(groupId);
-        if (!runtime.occupiedDirty)
+        int now = Find.TickManager.TicksGame;
+
+        WakeIntentLane();
+        runtime.executePending = false;
+        runtime.nextRetryTick = int.MaxValue;
+
+        ULS_LiftActionRequest authorized = GetAuthorizedLiftAction(groupId);
+        if (authorized == ULS_LiftActionRequest.None)
         {
-            return runtime.occupiedCached;
+            RemoveIntentRuntime(groupId);
+            return false;
         }
 
-        runtime.occupiedCached = TryGetGroupControllerCells(groupId, out List<IntVec3> cells) &&
-                                 ULS_AutoGroupPathing.GroupOccupiedLikeDoor(map, cells);
-        runtime.occupiedDirty = false;
-        return runtime.occupiedCached;
-    }
-
-    private bool IsGroupBusy(int groupId)
-    {
-        if (!TryGetGroupControllerCells(groupId, out List<IntVec3> cells) || cells == null)
+        if (ConsumeIfSettled(groupId))
         {
             return false;
         }
 
-        foreach (IntVec3 cell in cells)
+        ULS_GroupLiftVerdict inFlightVerdict = EvaluateCommand(groupId, authorized);
+        if (inFlightVerdict.inFlight == ULS_VerdictInFlight.Same ||
+            inFlightVerdict is { inFlight: ULS_VerdictInFlight.Reverse, ok: false })
         {
-            if (ULS_Utility.TryGetControllerAt(map, cell, out Building_WallController member) &&
-                member.InLiftProcess)
+            runtime.nextRetryTick = now + IntentRetryIntervalTicks;
+            if (!inFlightVerdict.ok)
             {
-                return true;
+                rejectVerdict = inFlightVerdict;
             }
+
+            return inFlightVerdict.ok;
         }
 
-        return false;
-    }
-
-    private bool TryGetCommandingController(int groupId, out Building_WallController commander)
-    {
-        commander = null;
-        if (!TryGetGroupControllerCells(groupId, out List<IntVec3> cells) || cells == null)
+        if (!HasAnyGroupController(groupId))
         {
+            runtime.nextRetryTick = now + IntentRetryIntervalTicks;
+            WakeIntentLane();
             return false;
         }
 
-        foreach (IntVec3 cell in cells)
+        ULS_AutoGroupMapComponent autoGroupComp = AutoComp;
+        bool isAutoGroup = autoGroupComp != null && autoGroupComp.TryGetGroupKind(groupId, out _);
+        if (isAutoGroup && autoGroupComp.TryGetToggleCooldownEnd(groupId, now, out int cooldownEnd))
         {
-            if (ULS_Utility.TryGetControllerAt(map, cell, out Building_WallController member))
-            {
-                commander = member;
-                return true;
-            }
+            runtime.nextRetryTick = cooldownEnd;
+            return false;
         }
 
-        return false;
+        bool accepted = authorized == ULS_LiftActionRequest.Raise
+            ? TryRaiseGroupWithVerdict(groupId, showMessage, out rejectVerdict)
+            : TryLowerGroupWithVerdict(groupId, showMessage, out rejectVerdict);
+
+        if (isAutoGroup && (accepted || authorized == ULS_LiftActionRequest.Lower))
+        {
+            autoGroupComp.NotifyGroupCommandIssued(groupId, now, authorized);
+        }
+
+        SettleAfterCommand(groupId, runtime, now);
+        return accepted;
     }
 
-    // 外部命令入口：调用即授权（Remote Gizmo、小人扳动、自动组传感器）
-    public void TryExecuteGroupIntent(int groupId)
+    private void SettleAfterCommand(int groupId, GroupIntentRuntime runtime, int now)
+    {
+        runtime.alignedDirty = true;
+        if (ConsumeIfSettled(groupId))
+        {
+            return;
+        }
+
+        if (IsGroupAligned(groupId))
+        {
+            SetAuthorizedLiftAction(groupId, ULS_LiftActionRequest.None);
+        }
+
+        runtime.nextRetryTick = now + IntentRetryIntervalTicks;
+        WakeIntentLane();
+    }
+
+    internal void RevokeLowerAuthorization(int groupId)
+    {
+        if (groupId >= 1 && GetAuthorizedLiftAction(groupId) == ULS_LiftActionRequest.Lower)
+        {
+            SetAuthorizedLiftAction(groupId, ULS_LiftActionRequest.None);
+        }
+    }
+
+    public bool ConsumeIfSettled(int groupId)
     {
         if (groupId < 1)
         {
-            return;
+            return false;
         }
 
-        GetOrCreateIntentRuntime(groupId).executeAuthorized = true;
-        ExecuteGroupIntentInternal(groupId);
+        ULS_LiftActionRequest wanted = GetWantedLiftAction(groupId);
+        if (wanted == ULS_LiftActionRequest.None)
+        {
+            if (GetAuthorizedLiftAction(groupId) == ULS_LiftActionRequest.None)
+            {
+                return false;
+            }
+
+            DiscardGroupIntent(groupId);
+            return true;
+        }
+
+        if (HasActiveLiftInGroup(groupId))
+        {
+            return false;
+        }
+
+        if (IsAlignedForConsume(groupId, wanted))
+        {
+            DiscardGroupIntent(groupId);
+            return true;
+        }
+
+        ULS_LiftActionRequest authorized = GetAuthorizedLiftAction(groupId);
+        if (authorized != ULS_LiftActionRequest.None && authorized != wanted &&
+            ComputeGroupAligned(groupId, authorized))
+        {
+            SetAuthorizedLiftAction(groupId, ULS_LiftActionRequest.None);
+            return true;
+        }
+
+        return false;
     }
 
-    private void ExecuteGroupIntentInternal(int groupId)
+    private bool IsAlignedForConsume(int groupId, ULS_LiftActionRequest action)
     {
-        GroupIntentRuntime runtime = GetOrCreateIntentRuntime(groupId);
-        int now = Find.TickManager.TicksGame;
-        runtime.executePending = false;
-        runtime.nextIncompleteRetryTick = 0;
-
-        ULS_LiftActionRequest expected = GetExpectedLiftAction(groupId);
-        if (expected == ULS_LiftActionRequest.None)
-        {
-            runtime.executeAuthorized = false;
-            return;
-        }
-
-        if (IsGroupAligned(groupId))
-        {
-            runtime.executeAuthorized = false;
-            RefreshGroupIntentDesignations(groupId);
-            return;
-        }
-
-        if (expected == ULS_LiftActionRequest.Raise && IsGroupOccupiedLikeDoor(groupId))
-        {
-            // 占用挡住：等沿边或低频重扫
-            runtime.executePending = true;
-            if (now >= runtime.nextIncompleteRetryTick)
-            {
-                runtime.occupiedDirty = true;
-                runtime.nextIncompleteRetryTick = now + OccupancyRecheckIntervalTicks;
-            }
-
-            return;
-        }
-
-        // 过程未收尾时发令只会被逐格拒掉，等 NotifyLiftPhysicalChanged 叫醒
-        if (IsGroupBusy(groupId))
-        {
-            runtime.nextIncompleteRetryTick = now + IntentRetryIntervalTicks;
-            return;
-        }
-
-        if (!TryGetCommandingController(groupId, out Building_WallController commander))
-        {
-            return;
-        }
-
-        bool isAutoGroup = ULS_AutoGroupUtility.IsAutoGroup(map, groupId);
-        if (isAutoGroup)
-        {
-            ULS_AutoGroupMapComponent autoComp = map.GetComponent<ULS_AutoGroupMapComponent>();
-            if (autoComp != null && !autoComp.IsGroupToggleAllowed(groupId, now))
-            {
-                runtime.executePending = true;
-                return;
-            }
-        }
-
-        if (expected == ULS_LiftActionRequest.Raise)
-        {
-            if (isAutoGroup)
-            {
-                commander.AutoRaiseGroup();
-            }
-            else
-            {
-                commander.ExecuteGroupRaise(showMessage: false);
-            }
-        }
-        else
-        {
-            IntVec3 startCell = GetLowerStartCell(groupId);
-            if (!startCell.IsValid)
-            {
-                startCell = commander.Position;
-            }
-
-            if (isAutoGroup)
-            {
-                commander.AutoLowerGroup(startCell);
-            }
-            else
-            {
-                commander.ExecuteGroupLower(startCell, showMessage: false);
-            }
-        }
-
-        if (isAutoGroup)
-        {
-            map.GetComponent<ULS_AutoGroupMapComponent>()?.NotifyGroupCommandIssued(groupId, now, commander);
-        }
-
-        runtime.alignedDirty = true;
-        if (IsGroupAligned(groupId))
-        {
-            runtime.executeAuthorized = false;
-            RefreshGroupIntentDesignations(groupId);
-            return;
-        }
-
-        runtime.nextIncompleteRetryTick = now + IntentRetryIntervalTicks;
+        return action == GetAuthorizedLiftAction(groupId)
+            ? IsGroupAligned(groupId)
+            : ComputeGroupAligned(groupId, action);
     }
+
+    internal static bool intentLaneShadowCheck;
+    internal static int intentLaneShadowChecks;
+    internal static int intentLaneShadowMismatches;
 
     private void TickGroupIntents()
     {
-        if (intentRuntimeByGroupId.Count == 0)
+        int now = Find.TickManager.TicksGame;
+
+        bool gateOpen = intentLane.IsOpen(intentRuntimeByGroupId.Count, now);
+        if (!gateOpen && !intentLaneShadowCheck)
         {
             return;
         }
 
-        int now = Find.TickManager.TicksGame;
-        using var _ = new PooledList<int>(out var dueGroupIds);
+        int shadowDueCount = 0;
+        int firstShadowDue = 0;
+        if (intentLaneShadowCheck)
+        {
+            intentLaneShadowChecks++;
+            foreach (var kv in intentRuntimeByGroupId)
+            {
+                if (IsIntentDue(kv.Value, now) && shadowDueCount++ == 0)
+                {
+                    firstShadowDue = kv.Key;
+                }
+            }
+
+            if (!gateOpen && shadowDueCount > 0)
+            {
+                intentLaneShadowMismatches++;
+                ULS_LogText.Report("ULS_Log_Error_Internal_GroupMap_IntentLaneMissedWake", shadowDueCount, firstShadowDue, now,
+                    intentLane.dirty, intentLane.minWake);
+            }
+        }
+
+        if (!gateOpen)
+        {
+            return;
+        }
+
+        using var _due = new PooledList<int>(out var dueGroupIds);
+        int minWake = int.MaxValue;
         foreach (var kv in intentRuntimeByGroupId)
         {
             GroupIntentRuntime runtime = kv.Value;
@@ -882,20 +1940,43 @@ public class ULS_ControllerGroupMapComponent : MapComponent
                 continue;
             }
 
-            if (runtime.executePending ||
-                (runtime.nextIncompleteRetryTick > 0 && runtime.nextIncompleteRetryTick <= now))
+            if (runtime.executePending)
+            {
+                dueGroupIds.Add(kv.Key);
+                continue;
+            }
+
+            int next = runtime.nextRetryTick;
+            if (next <= now)
             {
                 dueGroupIds.Add(kv.Key);
             }
+            else if (next < minWake)
+            {
+                minWake = next;
+            }
         }
+
+        if (intentLaneShadowCheck && dueGroupIds.Count != shadowDueCount)
+        {
+            intentLaneShadowMismatches++;
+            ULS_LogText.Report("ULS_Log_Error_Internal_GroupMap_IntentLaneMismatch", dueGroupIds.Count, shadowDueCount, now);
+        }
+
+        intentLane.Settle(minWake);
 
         foreach (int groupId in dueGroupIds)
         {
-            ExecuteGroupIntentInternal(groupId);
+            ExecuteGroupIntentInternal(groupId, showMessage: false, out _);
         }
     }
 
-    // 该格属于哪个组；只认控制器成员格，不含防卫扫描圆
+    private static bool IsIntentDue(GroupIntentRuntime runtime, int now)
+    {
+        return runtime.executeAuthorized &&
+               (runtime.executePending || runtime.nextRetryTick <= now);
+    }
+
     public bool TryGetGroupIdAt(IntVec3 cell, out int groupId)
     {
         groupId = 0;
@@ -908,180 +1989,43 @@ public class ULS_ControllerGroupMapComponent : MapComponent
         return groupIdByControllerCell.TryGetValue(cell, out groupId);
     }
 
-    // 选代表须排除 excluded（尚未注销索引的离图实例）
-    public Building_WallController GetIntentRepresentative(int groupId, Building_WallController excluded = null)
+    private void RestoreAuthorizedGroupIntents()
     {
-        if (!TryGetGroupControllerCells(groupId, out List<IntVec3> cells) || cells == null)
-        {
-            return null;
-        }
-
-        int recordedThingId = intentRepresentativeThingIdByGroupId != null &&
-                              intentRepresentativeThingIdByGroupId.TryGetValue(groupId, out int stored)
-            ? stored
-            : -1;
-
-        Building_WallController recorded = null;
-        Building_WallController lowestThingId = null;
-        foreach (IntVec3 cell in cells)
-        {
-            if (!ULS_Utility.TryGetControllerAt(map, cell, out Building_WallController member) ||
-                member == excluded || !member.Spawned)
-            {
-                continue;
-            }
-
-            if (member.thingIDNumber == recordedThingId)
-            {
-                recorded = member;
-            }
-
-            if (lowestThingId == null || member.thingIDNumber < lowestThingId.thingIDNumber)
-            {
-                lowestThingId = member;
-            }
-        }
-
-        return recorded ?? lowestThingId;
-    }
-
-    // 把 ULS_FlickLiftStructure 指定收敛到代表身上：新代表补、其余成员一律撤
-    public void SyncGroupIntentDesignation(int groupId, bool needsDesignation,
-        Building_WallController excluded = null)
-    {
-        if (groupId < 1 || map == null)
+        if (authorizedLiftActionByGroupId == null || authorizedLiftActionByGroupId.Count == 0)
         {
             return;
         }
 
-        Building_WallController representative = needsDesignation
-            ? GetIntentRepresentative(groupId, excluded)
-            : null;
-
-        intentRepresentativeThingIdByGroupId ??= new();
-        if (representative != null)
+        using var _ = new PooledList<int>(out var deadGroupIds);
+        foreach (int groupId in authorizedLiftActionByGroupId.Keys)
         {
-            intentRepresentativeThingIdByGroupId[groupId] = representative.thingIDNumber;
-        }
-        else
-        {
-            intentRepresentativeThingIdByGroupId.Remove(groupId);
-        }
-
-        if (!TryGetGroupControllerCells(groupId, out List<IntVec3> cells) || cells == null)
-        {
-            return;
-        }
-
-        foreach (IntVec3 cell in cells)
-        {
-            if (!ULS_Utility.TryGetControllerAt(map, cell, out Building_WallController member))
+            if (GetWantedLiftAction(groupId) == ULS_LiftActionRequest.None)
             {
-                continue;
-            }
-
-            Designation designation = map.designationManager.DesignationOn(member,
-                ULS_DesignationDefOf.ULS_FlickLiftStructure);
-            if (member == representative)
-            {
-                if (designation == null)
-                {
-                    map.designationManager.AddDesignation(
-                        new Designation(member, ULS_DesignationDefOf.ULS_FlickLiftStructure));
-                }
-            }
-            else if (designation != null)
-            {
-                designation.Delete();
+                deadGroupIds.Add(groupId);
             }
         }
-    }
 
-    // 对齐后指定 / 队列该自行消失：走成员的 UpdateLiftDesignation 统一派生，不在这里分控制模式
-    private void RefreshGroupIntentDesignations(int groupId)
-    {
-        if (TryGetCommandingController(groupId, out Building_WallController commander))
+        foreach (int groupId in deadGroupIds)
         {
-            commander.UpdateLiftDesignation();
+            SetAuthorizedLiftAction(groupId, ULS_LiftActionRequest.None);
         }
-    }
 
-    // 旧档成员意图 / 控制台队列折进组字典；须等 FinalizeInit，SpawnSetup 期间组索引不完整
-    private void MigrateMemberLiftIntentsAfterLoad()
-    {
-        using var _ = new PooledList<int>(out var groupIds);
-        GetAllGroupIds(groupIds);
-        ULS_LiftRequestMapComponent requestComp = map?.GetComponent<ULS_LiftRequestMapComponent>();
-
+        using var _1 = new PooledList<int>(out var groupIds);
+        groupIds.AddRange(authorizedLiftActionByGroupId.Keys);
         foreach (int groupId in groupIds)
         {
-            if (!TryGetGroupControllerCells(groupId, out List<IntVec3> cells) || cells == null)
-            {
-                continue;
-            }
-
-            bool alreadyHasGroupIntent = GetExpectedLiftAction(groupId) != ULS_LiftActionRequest.None;
-            ULS_LiftActionRequest migrated = ULS_LiftActionRequest.None;
-            IntVec3 migratedStartCell = IntVec3.Invalid;
-
-            foreach (IntVec3 cell in cells)
-            {
-                if (!ULS_Utility.TryGetControllerAt(map, cell, out Building_WallController member))
-                {
-                    continue;
-                }
-
-                ULS_LiftActionRequest memberAction = member.LegacyWantedLiftAction;
-                if (memberAction != ULS_LiftActionRequest.None)
-                {
-                    if (migrated == ULS_LiftActionRequest.None)
-                    {
-                        migrated = memberAction;
-                        migratedStartCell = member.LegacyLiftActionStartCell;
-                    }
-                    else if (migrated != memberAction)
-                    {
-                        Log.Warning($"[ULS] 组 {groupId} 的成员意图冲突：取 {migrated}，丢弃 {cell} 上的 {memberAction}。");
-                    }
-                }
-
-                member.ClearLegacyLiftIntentFields();
-            }
-
-            if (!alreadyHasGroupIntent)
-            {
-                // 更旧的档只把 Console 意图留在队列里
-                if (migrated == ULS_LiftActionRequest.None && requestComp != null)
-                {
-                    ULS_LiftRequest request = requestComp.GetRequestForGroup(groupId);
-                    if (request != null)
-                    {
-                        migrated = request.type == ULS_LiftRequestType.RaiseGroup
-                            ? ULS_LiftActionRequest.Raise
-                            : ULS_LiftActionRequest.Lower;
-                        migratedStartCell = request.startCell;
-                    }
-                }
-
-                if (migrated != ULS_LiftActionRequest.None)
-                {
-                    SetExpectedLiftAction(groupId, migrated, migratedStartCell);
-                }
-            }
-
-            if (GetExpectedLiftAction(groupId) != ULS_LiftActionRequest.None)
-            {
-                RefreshGroupIntentDesignations(groupId);
-            }
+            SetExecuteAuthorized(GetOrCreateIntentRuntime(groupId), true);
+            MarkIntentChanged(groupId);
         }
     }
 
     public override void MapRemoved()
     {
+        ULS_PlatformContentDraw.ForgetMap(map);
+        ULS_LiftPresenter.ForgetMapAll(map);
         if (Find.Maps == null || Find.Maps.Count == 0)
         {
-            ULS_LiftClipRenderer.ClearMeshCache();
-            Patch_SelectionDrawer_DrawSelectionOverlays.ClearStaticCaches();
+            ULS_StaticCaches.Clear(ULS_StaticCacheScope.GameTornDown);
         }
     }
 }

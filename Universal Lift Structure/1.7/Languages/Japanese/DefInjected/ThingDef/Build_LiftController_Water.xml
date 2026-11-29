@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_LiftController_Water.label>昇降コントローラー(水上)</ULS_LiftController_Water.label>
+    <ULS_LiftController_Water.description>水上や橋梁可の地盤(泥,沼など)に建設できる昇降コントローラーです.橋とは併用できず,下降時には元の地形が露出します.駆動装置から動力が供給されます.</ULS_LiftController_Water.description>
+
+    <ULS_LiftController_WaterAuto.label>自動昇降コントローラー(水上)</ULS_LiftController_WaterAuto.label>
+    <ULS_LiftController_WaterAuto.description>水上や橋梁可の地盤(泥,沼など)に建設できる自動昇降コントローラーです.橋とは併用できず,下降時には元の地形が露出します.駆動装置から動力が供給されます.</ULS_LiftController_WaterAuto.description>
+</LanguageData>

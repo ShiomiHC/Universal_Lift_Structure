@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Defs>
+    <ThingDef ParentName="BuildingBase" Name="ULS_ElectricLiftDriveBase" Abstract="True">
+        <graphicData>
+            <graphicClass>Graphic_Single</graphicClass>
+        </graphicData>
+        <altitudeLayer>Building</altitudeLayer>
+        <drawerType>MapMeshAndRealTime</drawerType>
+        <tickerType>Normal</tickerType>
+        <passability>PassThroughOnly</passability>
+        <pathCost>50</pathCost>
+        <fillPercent>0.5</fillPercent>
+        <blockWind>true</blockWind>
+        <canOverlapZones>false</canOverlapZones>
+        <rotatable>false</rotatable>
+        <designationCategory>Power</designationCategory>
+        <designatorDropdown>ULS_ElectricLiftDriveDropdown</designatorDropdown>
+        <researchPrerequisites>
+            <li>Machining</li>
+        </researchPrerequisites>
+        <placeWorkers>
+            <li>Universal_Lift_Structure.PlaceWorker_ULS_LiftDrive</li>
+        </placeWorkers>
+        <drawPlaceWorkersWhileSelected>true</drawPlaceWorkersWhileSelected>
+    </ThingDef>
+
+    <ThingDef ParentName="ULS_ElectricLiftDriveBase">
+        <defName>ULS_ElectricLiftDriveSmall</defName>
+        <label />
+        <description />
+        <size>(1,1)</size>
+        <uiIconPath>Things/Building/Misc/ULS_ElectricLiftDriveSmall</uiIconPath>
+        <graphicData>
+            <texPath>Things/Building/Misc/ULS_ElectricLiftDriveSmall</texPath>
+            <drawSize>(1,1)</drawSize>
+            <shadowData>
+                <volume>(0.7,0.4,0.5)</volume>
+                <offset>(-0.05,0,-0.1)</offset>
+            </shadowData>
+            <damageData>
+                <rect>(0.1,0.15,0.75,0.55)</rect>
+            </damageData>
+        </graphicData>
+        <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+        <statBases>
+            <WorkToBuild>1000</WorkToBuild>
+            <MaxHitPoints>150</MaxHitPoints>
+            <Flammability>0.3</Flammability>
+            <Beauty>-2</Beauty>
+        </statBases>
+        <costList>
+            <Steel>70</Steel>
+            <ComponentIndustrial>1</ComponentIndustrial>
+        </costList>
+        <comps>
+            <li Class="CompProperties_Power">
+                <compClass>CompPowerTrader</compClass>
+                <transmitsPower>true</transmitsPower>
+                <basePowerConsumption>15</basePowerConsumption>
+            </li>
+            <li Class="CompProperties_Flickable" />
+            <li Class="CompProperties_Breakdownable" />
+            <li Class="CompProperties_Stunnable">
+                <affectedDamageDefs>
+                    <li>EMP</li>
+                </affectedDamageDefs>
+                <useLargeEMPEffecter>false</useLargeEMPEffecter>
+            </li>
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_LiftDrive">
+                <capacity>15</capacity>
+                <maxSpeedFactor>3</maxSpeedFactor>
+                <radius>1.5</radius>
+            </li>
+        </comps>
+    </ThingDef>
+
+    <ThingDef ParentName="ULS_ElectricLiftDriveBase">
+        <defName>ULS_ElectricLiftDrive</defName>
+        <label />
+        <description />
+        <size>(2,2)</size>
+        <uiIconPath>Things/Building/Misc/ULS_ElectricLiftDrive</uiIconPath>
+        <graphicData>
+            <texPath>Things/Building/Misc/ULS_ElectricLiftDrive</texPath>
+            <drawSize>(2,2)</drawSize>
+            <shadowData>
+                <volume>(1.85,1,1.2)</volume>
+                <offset>(0,0,-0.08)</offset>
+            </shadowData>
+            <damageData>
+                <rect>(0,0,1.85,1.85)</rect>
+            </damageData>
+        </graphicData>
+        <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
+        <statBases>
+            <WorkToBuild>2500</WorkToBuild>
+            <MaxHitPoints>300</MaxHitPoints>
+            <Flammability>0.3</Flammability>
+            <Beauty>-20</Beauty>
+        </statBases>
+        <costList>
+            <Steel>100</Steel>
+            <ComponentIndustrial>2</ComponentIndustrial>
+        </costList>
+        <comps>
+            <li Class="CompProperties_Power">
+                <compClass>CompPowerTrader</compClass>
+                <transmitsPower>true</transmitsPower>
+                <basePowerConsumption>50</basePowerConsumption>
+            </li>
+            <li Class="CompProperties_Flickable" />
+            <li Class="CompProperties_Breakdownable" />
+            <li Class="CompProperties_Stunnable">
+                <affectedDamageDefs>
+                    <li>EMP</li>
+                </affectedDamageDefs>
+                <useLargeEMPEffecter>true</useLargeEMPEffecter>
+            </li>
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_LiftDrive">
+                <capacity>80</capacity>
+                <maxSpeedFactor>6</maxSpeedFactor>
+                <radius>2.5</radius>
+            </li>
+        </comps>
+    </ThingDef>
+</Defs>

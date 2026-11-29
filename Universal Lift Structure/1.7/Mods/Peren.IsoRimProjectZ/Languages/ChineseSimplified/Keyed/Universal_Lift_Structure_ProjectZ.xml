@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+
+    <ULS_Place_Rejected_NoSupportBelow>升降控制器的下方必须存在足以支撑的结构。</ULS_Place_Rejected_NoSupportBelow>
+
+
+    <ULS_Reason_Group_NoSupportBelow>下层缺少支撑结构</ULS_Reason_Group_NoSupportBelow>
+
+
+    <ULS_Message_Remove_SupportsLiftController>不可以移除支撑升降控制器的结构。</ULS_Message_Remove_SupportsLiftController>
+
+</LanguageData>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <ShaderDef>
+    <defName>ULS_ScanStripe</defName>
+    <shaderProgram>
+      <vertexShaderFileName>ULS_ScanStripe.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>ULS_ScanStripe.frag.glsl</fragmentShaderFileName>
+      <transparent>true</transparent>
+      <depthWrite>false</depthWrite>
+      <renderQueue>2900</renderQueue>
+    </shaderProgram>
+  </ShaderDef>
+
+</Defs>

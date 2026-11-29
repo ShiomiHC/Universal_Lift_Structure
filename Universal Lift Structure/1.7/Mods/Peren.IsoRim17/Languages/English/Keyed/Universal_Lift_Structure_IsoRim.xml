@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+
+    <ULS_Dialog_OverhangByModel_Notice>IsoRim detected: while "{0}" is enabled, lowering overhang checks will use the 3D model bounds.\n\nYou can switch to 2D texture checks in Mod Settings › Universal Lift Structure › Compatibility.</ULS_Dialog_OverhangByModel_Notice>
+
+
+    <ULS_Settings_Lowering_OverhangByModel>Check by IsoRim 3D model</ULS_Settings_Lowering_OverhangByModel>
+
+
+    <ULS_Settings_Compat_OverhangByModel>Check edifice overhang by 3D model</ULS_Settings_Compat_OverhangByModel>
+    <ULS_Settings_Compat_OverhangByModel_Desc>Follows IsoRim's "{0}" setting to check edifice overhang against the 3D model bounds.\nNot affected by the 3D view toggle.</ULS_Settings_Compat_OverhangByModel_Desc>
+
+</LanguageData>

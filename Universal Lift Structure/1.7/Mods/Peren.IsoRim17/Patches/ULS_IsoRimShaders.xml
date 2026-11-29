@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Patch>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ShaderDef[defName="IsoRimAO"]/shaderProgram/fragmentShaderFileName</xpath>
+    <value>
+      <fragmentShaderFileName>ULS_IsoRimAO.frag.glsl</fragmentShaderFileName>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ShaderDef[defName="IsoRimSSS"]/shaderProgram/fragmentShaderFileName</xpath>
+    <value>
+      <fragmentShaderFileName>ULS_IsoRimSSS.frag.glsl</fragmentShaderFileName>
+    </value>
+  </Operation>
+  <Operation Class="PatchOperationReplace">
+    <xpath>Defs/ShaderDef[defName="IsoRimSSSBlur"]/shaderProgram/fragmentShaderFileName</xpath>
+    <value>
+      <fragmentShaderFileName>ULS_IsoRimSSSBlur.frag.glsl</fragmentShaderFileName>
+    </value>
+  </Operation>
+</Patch>

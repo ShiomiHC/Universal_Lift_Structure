@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_LiftController.label>lift controller</ULS_LiftController.label>
+    <ULS_LiftController.description>A control device that allows structures to be raised and lowered</ULS_LiftController.description>
+    <ULS_LiftController_Auto.label>lift controller (auto)</ULS_LiftController_Auto.label>
+    <ULS_LiftController_Auto.description>An automatic lift controller with
+        friendly/neutral/hostile filtering, switching between door mode and intercept mode</ULS_LiftController_Auto.description>
+</LanguageData>

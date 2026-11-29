@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_LiftController_Water.label>升降控制器（水面）</ULS_LiftController_Water.label>
+    <ULS_LiftController_Water.description>可建于水面或可架桥地形（泥地、沼泽等）的升降控制器，与桥梁互斥，降下时露出原地形。由驱动设备提供动力。</ULS_LiftController_Water.description>
+
+    <ULS_LiftController_WaterAuto.label>自动升降控制器（水面）</ULS_LiftController_WaterAuto.label>
+    <ULS_LiftController_WaterAuto.description>可建于水面或可架桥地形（泥地、沼泽等）的自动升降控制器，与桥梁互斥，降下时露出原地形。由驱动设备提供动力。</ULS_LiftController_WaterAuto.description>
+</LanguageData>

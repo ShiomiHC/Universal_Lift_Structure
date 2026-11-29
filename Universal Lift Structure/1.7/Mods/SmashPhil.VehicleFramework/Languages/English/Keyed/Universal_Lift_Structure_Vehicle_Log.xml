@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+
+    <ULS_Log_Error_Gameplay_Vehicle_PathRequestMissing>{0}; repathing checks when a vehicle encounters a cell blocked by an auto group are disabled.</ULS_Log_Error_Gameplay_Vehicle_PathRequestMissing>
+    <ULS_Log_Error_Gameplay_Vehicle_LookAheadMissing>{0}; repathing checks when a vehicle encounters a cell blocked by an auto group are disabled.</ULS_Log_Error_Gameplay_Vehicle_LookAheadMissing>
+    <ULS_Log_Error_Gameplay_Vehicle_PathSearchMissing>{0}; passage handling for breachable lift structures ahead of hostile vehicles is disabled.</ULS_Log_Error_Gameplay_Vehicle_PathSearchMissing>
+    <ULS_Log_Warning_Visual_Vehicle_RiderCacheMissing>{0}; shaft clipping for passengers on platform vehicles when zoomed out is disabled.</ULS_Log_Warning_Visual_Vehicle_RiderCacheMissing>
+    <ULS_Log_Warning_Visual_Vehicle_BracketTargetMissing>{0}; sinking handling for selection brackets of vehicles on the platform is disabled.</ULS_Log_Warning_Visual_Vehicle_BracketTargetMissing>
+    <ULS_Log_Warning_Visual_Vehicle_BracketSites>{0}; sinking handling for selection brackets of vehicles on the platform is disabled.</ULS_Log_Warning_Visual_Vehicle_BracketSites>
+    <ULS_Log_Frag_Vehicle_BracketSite>the Thing.DrawPos read site</ULS_Log_Frag_Vehicle_BracketSite>
+    <ULS_Log_Error_Gameplay_Vehicle_PathCostMissing>{0}; vehicle grid path-cost recalculation after lift structure changes is disabled.</ULS_Log_Error_Gameplay_Vehicle_PathCostMissing>
+    <ULS_Log_Frag_Vehicle_PortalMismatch>portal bitmap check={0}, passage table check={1}</ULS_Log_Frag_Vehicle_PortalMismatch>
+    <ULS_Log_Frag_Vehicle_RegionTypeMismatch>vehicle {0}'s {1} region type is {2}, expected {3}</ULS_Log_Frag_Vehicle_RegionTypeMismatch>
+    <ULS_Log_Frag_Vehicle_PortalNotBuilt>not built</ULS_Log_Frag_Vehicle_PortalNotBuilt>
+    <ULS_Log_Error_Gameplay_Vehicle_NoSpawnCell>Could not find a matching spawn cell under vanilla rules for vehicle {0}'s landing footprint {1}; the vehicle will spawn at its root cell.</ULS_Log_Error_Gameplay_Vehicle_NoSpawnCell>
+    <ULS_Log_Throw_Gameplay_Vehicle_RoomsEarlyRetMissing>{0}; assembly of the vehicle portal region/room patch was aborted, and this patch class and all subsequent patch classes were skipped.</ULS_Log_Throw_Gameplay_Vehicle_RoomsEarlyRetMissing>
+    <ULS_Log_Frag_Vehicle_RoomsEarlyRetSite>the early return after single-cell region room assignment</ULS_Log_Frag_Vehicle_RoomsEarlyRetSite>
+    <ULS_Log_Throw_Gameplay_Vehicle_RoomsLoopIncrementMissing>{0}; assembly of the vehicle portal region/room patch was aborted, and this patch class and all subsequent patch classes were skipped.</ULS_Log_Throw_Gameplay_Vehicle_RoomsLoopIncrementMissing>
+    <ULS_Log_Frag_Vehicle_RoomsLoopIncrementSite>the region-group loop increment entry</ULS_Log_Frag_Vehicle_RoomsLoopIncrementSite>
+    <ULS_Log_Throw_Gameplay_Vehicle_ThingCostLoopMissing>{0}; assembly of the lift-structure pricing patch for the vehicle grid was aborted, and this patch class and all subsequent patch classes were skipped.</ULS_Log_Throw_Gameplay_Vehicle_ThingCostLoopMissing>
+    <ULS_Log_Frag_Vehicle_ThingCostLoopSite>the loop branch that filters out vehicles</ULS_Log_Frag_Vehicle_ThingCostLoopSite>
+    <ULS_Log_Throw_Gameplay_Vehicle_PatherTickSitesMissing>{0}; assembly of the per-tick vehicle body gate patch for door waits was aborted, and this patch class and all subsequent patch classes were skipped.</ULS_Log_Throw_Gameplay_Vehicle_PatherTickSitesMissing>
+    <ULS_Log_Frag_Vehicle_PatherTickSite>the acceleration controller Tick and CostToPayThisTick call sites</ULS_Log_Frag_Vehicle_PatherTickSite>
+
+</LanguageData>

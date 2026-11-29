@@ -1,0 +1,38 @@
+newmtl uls_console_body
+Kd 0.780 0.780 0.780
+
+newmtl uls_console_dark
+Kd 0.340 0.340 0.340
+
+newmtl uls_console_line
+Kd 0.470 0.470 0.470
+
+newmtl uls_console_kick
+Kd 0.670 0.670 0.670
+
+newmtl uls_console_key
+Kd 0.390 0.370 0.440
+
+newmtl uls_console_pad
+Kd 0.520 0.520 0.550
+
+newmtl glow_uls_console_back
+Kd 0.340 0.340 0.340
+
+newmtl glow_uls_console_frame
+Kd 0.290 0.480 0.600
+
+newmtl glow_uls_console_screen
+Kd 0.440 0.640 0.760
+
+newmtl uls_console_screen_off
+Kd 0.100 0.110 0.130
+
+newmtl uls_console_red
+Kd 0.630 0.210 0.290
+
+newmtl uls_console_rod
+Kd 0.250 0.250 0.260
+
+newmtl uls_console_socket
+Kd 0.470 0.440 0.380

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Defs>
+    <ThingDef ParentName="ULS_LiftControllerBase">
+        <defName>ULS_LiftController_Water</defName>
+        <terrainAffordanceNeeded Inherit="False" IsNull="True" />
+        <graphicData>
+            <texPath>Things/Building/Linked/ULS_LiftController_Atlas</texPath>
+            <linkFlags>
+                <li>Custom4</li>
+            </linkFlags>
+        </graphicData>
+        <uiIconPath>Things/Building/Linked/ULS_LiftController_Water_Icon</uiIconPath>
+        <comps>
+            <li Class="CompProperties_Power">
+                <compClass>CompPowerTrader</compClass>
+                <basePowerConsumption>1</basePowerConsumption>
+            </li>
+            <li Class="CompProperties_Flickable" />
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDeck" />
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDraw" />
+        </comps>
+        <statBases>
+            <WorkToBuild>2900</WorkToBuild>
+        </statBases>
+        <costList>
+            <Steel>44</Steel>
+            <ComponentIndustrial>1</ComponentIndustrial>
+        </costList>
+        <researchPrerequisites Inherit="False">
+            <li>Electricity</li>
+        </researchPrerequisites>
+    </ThingDef>
+
+    <ThingDef ParentName="ULS_LiftControllerBase">
+        <defName>ULS_LiftController_WaterAuto</defName>
+        <terrainAffordanceNeeded Inherit="False" IsNull="True" />
+        <graphicData>
+            <texPath>Things/Building/Linked/ULS_LiftController_Auto_Atlas</texPath>
+            <linkFlags>
+                <li>Custom4</li>
+            </linkFlags>
+        </graphicData>
+        <uiIconPath>Things/Building/Linked/ULS_LiftController_Water_Auto_Icon</uiIconPath>
+        <comps>
+            <li Class="CompProperties_Power">
+                <compClass>CompPowerTrader</compClass>
+                <basePowerConsumption>5</basePowerConsumption>
+            </li>
+            <li Class="CompProperties_Flickable" />
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_AutoGroupMarker">
+                <autoGroupType>Friendly</autoGroupType>
+                <maxRadius>2</maxRadius>
+                <closeDelayTicks>110</closeDelayTicks>
+                <toggleCooldownTicks>180</toggleCooldownTicks>
+            </li>
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDeck" />
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDraw" />
+        </comps>
+        <statBases>
+            <WorkToBuild>2900</WorkToBuild>
+        </statBases>
+        <costList>
+            <Steel>44</Steel>
+            <ComponentIndustrial>5</ComponentIndustrial>
+        </costList>
+        <researchPrerequisites Inherit="False">
+            <li>Autodoors</li>
+        </researchPrerequisites>
+    </ThingDef>
+</Defs>

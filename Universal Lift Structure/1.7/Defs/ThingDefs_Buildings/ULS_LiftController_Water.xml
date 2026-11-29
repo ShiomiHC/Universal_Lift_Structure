@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Defs>
+    <ThingDef ParentName="ULS_LiftControllerBase">
+        <defName>ULS_LiftController_Water</defName>
+        <terrainAffordanceNeeded>ULS_WaterOrBridgeable</terrainAffordanceNeeded>
+        <graphicData>
+            <texPath>Things/Building/Linked/ULS_LiftController_Atlas</texPath>
+            <linkFlags>
+                <li>Custom4</li>
+            </linkFlags>
+        </graphicData>
+        <uiIconPath>Things/Building/Linked/ULS_LiftController_Water_Icon</uiIconPath>
+        <designatorDropdown>ULS_LiftControllerDropdown_Manual</designatorDropdown>
+        <modExtensions>
+            <li Class="Universal_Lift_Structure.ULS_ControllerPowerExtension">
+                <idlePower>1</idlePower>
+            </li>
+        </modExtensions>
+        <comps>
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDeck">
+                <exposesWaterWhenLowered>true</exposesWaterWhenLowered>
+            </li>
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDraw" />
+        </comps>
+        <statBases>
+            <WorkToBuild>2500</WorkToBuild>
+        </statBases>
+        <costList>
+            <Steel>64</Steel>
+            <ComponentIndustrial>1</ComponentIndustrial>
+        </costList>
+        <researchPrerequisites Inherit="False">
+            <li>Machining</li>
+        </researchPrerequisites>
+    </ThingDef>
+
+    <ThingDef ParentName="ULS_LiftControllerBase">
+        <defName>ULS_LiftController_WaterAuto</defName>
+        <constructionSkillPrerequisite>6</constructionSkillPrerequisite>
+        <terrainAffordanceNeeded>ULS_WaterOrBridgeable</terrainAffordanceNeeded>
+        <graphicData>
+            <texPath>Things/Building/Linked/ULS_LiftController_Auto_Atlas</texPath>
+            <linkFlags>
+                <li>Custom4</li>
+            </linkFlags>
+        </graphicData>
+        <uiIconPath>Things/Building/Linked/ULS_LiftController_Water_Auto_Icon</uiIconPath>
+        <designatorDropdown>ULS_LiftControllerDropdown_Auto</designatorDropdown>
+        <modExtensions>
+            <li Class="Universal_Lift_Structure.ULS_ControllerPowerExtension">
+                <idlePower>5</idlePower>
+            </li>
+        </modExtensions>
+        <comps>
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_AutoGroupMarker">
+                <maxRadius>2</maxRadius>
+                <closeDelayTicks>110</closeDelayTicks>
+                <toggleCooldownTicks>180</toggleCooldownTicks>
+            </li>
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDeck">
+                <exposesWaterWhenLowered>true</exposesWaterWhenLowered>
+            </li>
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDraw" />
+        </comps>
+        <statBases>
+            <WorkToBuild>3000</WorkToBuild>
+            <MarketValue>115</MarketValue>
+        </statBases>
+        <costList>
+            <Steel>64</Steel>
+            <ComponentIndustrial>3</ComponentIndustrial>
+        </costList>
+        <researchPrerequisites Inherit="False">
+            <li>Autodoors</li>
+            <li>Machining</li>
+        </researchPrerequisites>
+    </ThingDef>
+</Defs>

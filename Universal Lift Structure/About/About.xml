@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- RimWorld Mod 元数据-->
 <ModMetaData>
     <name>Universal Lift Structure</name>
     <author>Shiomi</author>
     <supportedVersions>
         <li>1.6</li>
+        <li>1.7</li>
     </supportedVersions>
     <packageId>shiomi.UniversalLiftStructure</packageId>
 
-    <!-- Harmony 为运行时硬依赖：全部 HarmonyPatches/ 依赖它，缺失即启动崩溃，不是可选增强 -->
     <modDependencies>
         <li>
             <packageId>brrainz.harmony</packageId>
@@ -17,11 +16,11 @@
         </li>
     </modDependencies>
 
-    <!-- Harmony 须先于本 mod 加载。
-         VF 可选：PatchAll 时类型须在 AppDomain，否则 Prepare 打不上载具补丁 -->
     <loadAfter>
         <li>Ludeon.RimWorld</li>
         <li>brrainz.harmony</li>
         <li>SmashPhil.VehicleFramework</li>
+        <li>Peren.IsoRim17</li>
+        <li>Peren.IsoRimProjectZ</li>
     </loadAfter>
 </ModMetaData>

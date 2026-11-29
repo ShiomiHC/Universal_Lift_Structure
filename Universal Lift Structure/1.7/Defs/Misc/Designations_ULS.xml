@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <DesignationDef>
+        <defName>ULS_FlickLiftStructure</defName>
+        <texturePath>UI/ULS_Flick</texturePath>
+        <targetType>Thing</targetType>
+        <designateCancelable>false</designateCancelable>
+    </DesignationDef>
+
+    <DesignationDef>
+        <defName>ULS_PendingIntent</defName>
+        <texturePath>UI/ULS_Flick</texturePath>
+        <targetType>Cell</targetType>
+        <designateCancelable>false</designateCancelable>
+    </DesignationDef>
+
+</Defs>

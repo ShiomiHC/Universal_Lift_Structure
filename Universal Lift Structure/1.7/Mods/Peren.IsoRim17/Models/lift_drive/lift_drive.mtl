@@ -1,0 +1,33 @@
+newmtl uls_drive_body
+Kd 0.550 0.550 0.540
+
+newmtl uls_drive_dark
+Kd 0.340 0.340 0.330
+
+newmtl uls_drive_metal
+Kd 0.700 0.700 0.690
+
+newmtl uls_drive_cable
+Kd 0.160 0.160 0.160
+
+newmtl uls_drive_glass
+Kd 0.160 0.220 0.260
+
+newmtl uls_drive_dial
+Kd 0.820 0.810 0.770
+
+newmtl glow_uls_drive_lamp
+Kd 0.460 0.940 0.520
+
+newmtl uls_drive_sign
+Kd 0.670 0.600 0.380
+
+newmtl uls_drive_red
+Kd 0.550 0.220 0.190
+
+newmtl uls_drive_metal_bare
+Kd 0.700 0.700 0.690
+map_Kd IsoRim/Swatches/Metal
+
+newmtl uls_drive_lamp_off
+Kd 0.240 0.300 0.220

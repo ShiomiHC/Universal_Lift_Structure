@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Defs>
+    <ThingDef ParentName="BuildingBase" Name="ULS_LiftControllerBase" Abstract="True">
+        <thingClass>Universal_Lift_Structure.Building_LiftController</thingClass>
+        <tickerType>Never</tickerType>
+        <terrainAffordanceNeeded>Heavy</terrainAffordanceNeeded>
+        <altitudeLayer>Conduits</altitudeLayer>
+        <rotatable>false</rotatable>
+        <graphicData>
+            <graphicClass>Graphic_Single</graphicClass>
+            <linkType>Basic</linkType>
+            <drawSize>(1,1)</drawSize>
+        </graphicData>
+        <useSameGraphicForGhost>false</useSameGraphicForGhost>
+        <building>
+            <blueprintGraphicData>
+                <texPath>Things/Building/Linked/ULS_LiftController_BP_Atlas</texPath>
+                <graphicClass>Graphic_Single</graphicClass>
+            </blueprintGraphicData>
+            <isEdifice>false</isEdifice>
+            <canPlaceOverWall>true</canPlaceOverWall>
+            <isPlaceOverableWall>true</isPlaceOverableWall>
+            <isInert>true</isInert>
+        </building>
+
+        <label />
+        <description />
+        <uiIconPath>Things/Building/Linked/ULS_LiftController_Icon</uiIconPath>
+        <size>(1,1)</size>
+
+        <researchPrerequisites>
+            <li>Electricity</li>
+        </researchPrerequisites>
+
+        <statBases>
+            <WorkToBuild>400</WorkToBuild>
+            <MaxHitPoints>200</MaxHitPoints>
+            <Flammability>0.1</Flammability>
+            <MarketValue>50</MarketValue>
+        </statBases>
+
+        <designationCategory>Structure</designationCategory>
+        <drawStyleCategory>Default2D</drawStyleCategory>
+
+        <placeWorkers>
+            <li>Universal_Lift_Structure.PlaceWorker_ULS_LiftController</li>
+        </placeWorkers>
+        <drawerType>MapMeshAndRealTime</drawerType>
+    </ThingDef>
+
+    <ThingDef ParentName="ULS_LiftControllerBase">
+        <defName>ULS_LiftController</defName>
+        <graphicData>
+            <texPath>Things/Building/Linked/ULS_LiftController_Atlas</texPath>
+            <linkFlags>
+                <li>Custom4</li>
+            </linkFlags>
+        </graphicData>
+        <uiIconPath>Things/Building/Linked/ULS_LiftController_Icon</uiIconPath>
+        <comps>
+            <li Class="CompProperties_Power">
+                <compClass>CompPowerTrader</compClass>
+                <basePowerConsumption>1</basePowerConsumption>
+            </li>
+            <li Class="CompProperties_Flickable" />
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDraw" />
+        </comps>
+        <costList>
+            <Steel>30</Steel>
+            <ComponentIndustrial>1</ComponentIndustrial>
+        </costList>
+    </ThingDef>
+
+    <ThingDef ParentName="ULS_LiftControllerBase">
+        <defName>ULS_LiftController_Auto</defName>
+        <graphicData>
+            <texPath>Things/Building/Linked/ULS_LiftController_Auto_Atlas</texPath>
+            <linkFlags>
+                <li>Custom4</li>
+            </linkFlags>
+        </graphicData>
+        <uiIconPath>Things/Building/Linked/ULS_LiftController_Auto_Icon</uiIconPath>
+        <comps>
+            <li Class="CompProperties_Power">
+                <compClass>CompPowerTrader</compClass>
+                <basePowerConsumption>5</basePowerConsumption>
+            </li>
+            <li Class="CompProperties_Flickable" />
+
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_AutoGroupMarker">
+                <autoGroupType>Friendly</autoGroupType>
+                <maxRadius>2</maxRadius>
+                <closeDelayTicks>110</closeDelayTicks>
+                <toggleCooldownTicks>180</toggleCooldownTicks>
+            </li>
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDraw" />
+        </comps>
+        <costList>
+            <Steel>30</Steel>
+            <ComponentIndustrial>5</ComponentIndustrial>
+        </costList>
+        <researchPrerequisites Inherit="False">
+            <li>Autodoors</li>
+        </researchPrerequisites>
+    </ThingDef>
+</Defs>

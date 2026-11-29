@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+    <ULS_Log_Warning_Visual_IsoRim_CutTransitSites>{0}; wall cutaway handling for lifting wall segments is disabled.</ULS_Log_Warning_Visual_IsoRim_CutTransitSites>
+    <ULS_Log_Warning_Visual_IsoRim_LinksMissing>{0}; connector arm handling for linked models during lifting is disabled.</ULS_Log_Warning_Visual_IsoRim_LinksMissing>
+    <ULS_Log_Warning_Visual_IsoRim_HandlesSites>{0}; live 3D model baking during lifting is disabled.</ULS_Log_Warning_Visual_IsoRim_HandlesSites>
+    <ULS_Log_Frag_IsoRim_HandlesSite>the Handles call site</ULS_Log_Frag_IsoRim_HandlesSite>
+    <ULS_Log_Warning_Visual_IsoRim_SkyPlaneMissing>{0}; distant depth-plane cutout handling for lift shafts is disabled.</ULS_Log_Warning_Visual_IsoRim_SkyPlaneMissing>
+    <ULS_Log_Warning_Visual_IsoRim_SunShadowInjectionSite>{0}; culling north-edge shadows of lifting structures before generation is disabled.</ULS_Log_Warning_Visual_IsoRim_SunShadowInjectionSite>
+    <ULS_Log_Frag_IsoRim_SunShadowInjectionSite>the per-cell building read injection point</ULS_Log_Frag_IsoRim_SunShadowInjectionSite>
+    <ULS_Log_Warning_Visual_IsoRim_WallsInjectionSite>{0}; wall-layer culling for lifting structures is disabled.</ULS_Log_Warning_Visual_IsoRim_WallsInjectionSite>
+    <ULS_Log_Frag_IsoRim_WallsInjectionSite>the per-cell edifice read injection point</ULS_Log_Frag_IsoRim_WallsInjectionSite>
+    <ULS_Log_Warning_Visual_IsoRim_SlabHoleTargetMissing>{0}; floor slab cutout handling on shaft cells is disabled.</ULS_Log_Warning_Visual_IsoRim_SlabHoleTargetMissing>
+    <ULS_Log_Warning_Visual_IsoRim_CutRedrawTargetMissing>{0}; shaft wall column rebuild handling after wall cutaway is disabled.</ULS_Log_Warning_Visual_IsoRim_CutRedrawTargetMissing>
+    <ULS_Log_Throw_Visual_IsoRim_WallColumnNoController>Floor cell mapping mismatch between ProjectZ and IsoRim: lower-floor cell {0} was identified as a shaft wall column, but upper-floor cell {1} has no lift controller; this shaft-wall layer rebuild was aborted and 3D shaft wall columns will be missing.</ULS_Log_Throw_Visual_IsoRim_WallColumnNoController>
+    <ULS_Log_Warning_Visual_IsoRim_BuiltHeightSites>{0}; screen-space sun shadow height handling for lifting structures is disabled.</ULS_Log_Warning_Visual_IsoRim_BuiltHeightSites>
+    <ULS_Log_Frag_IsoRim_BuiltHeightSite>the WallBoxes.BuiltHeightAt read site</ULS_Log_Frag_IsoRim_BuiltHeightSite>
+    <ULS_Log_Throw_Visual_IsoRim_WritePartRejectedWellSegment>IsoRim's ModelBaker.WritePart rejected writing the shaft wall segment; this shaft-wall layer rebuild was aborted and 3D inner shaft walls cannot be displayed.</ULS_Log_Throw_Visual_IsoRim_WritePartRejectedWellSegment>
+    <ULS_Log_Warning_Visual_IsoRim_ControllerModelUnusable>The {1} asset in this mod's IsoRim controller models ({0}) is unusable; 3D controller models are missing.</ULS_Log_Warning_Visual_IsoRim_ControllerModelUnusable>
+    <ULS_Log_Warning_Visual_IsoRim_FlameTargetsMissing>{0}; flame height handling for lifting torches and campfires is disabled.</ULS_Log_Warning_Visual_IsoRim_FlameTargetsMissing>
+    <ULS_Log_Throw_Visual_IsoRim_BakeChannelMismatch>Vertex channel length mismatch while merging 3D baked meshes by material: channel {1} of material {0} does not match vertex count (source {2} / vertices {3}, merged {4} / vertices {5}); merging of this batch was aborted and 3D structures are missing.</ULS_Log_Throw_Visual_IsoRim_BakeChannelMismatch>
+    <ULS_Log_Warning_Visual_IsoRim_StagingFieldsMissing>{0}; 3D baking for structures and items raising from inside controllers is disabled.</ULS_Log_Warning_Visual_IsoRim_StagingFieldsMissing>
+    <ULS_Log_Warning_Visual_IsoRim_GhostMemberMissing>{0}; 3D ghost rendering for lowered objects in this shape is disabled.</ULS_Log_Warning_Visual_IsoRim_GhostMemberMissing>
+    <ULS_Log_Throw_Visual_IsoRim_GhostChannelMismatch>Vertex color count ({1}) does not match vertex count ({2}) on submesh of material {0} while baking ghost for lowered object; ghost baking for this object was aborted.</ULS_Log_Throw_Visual_IsoRim_GhostChannelMismatch>
+    <ULS_Log_Warning_Visual_IsoRim_BlobHeightSites>{0}; shadow blob height handling for lifting pawns is disabled.</ULS_Log_Warning_Visual_IsoRim_BlobHeightSites>
+    <ULS_Log_Frag_IsoRim_BlobHeightSite>the shadow height read site</ULS_Log_Frag_IsoRim_BlobHeightSite>
+    <ULS_Log_Warning_Visual_IsoRim_BracketSinkMissing>{0}; sinking handling for 3D selection brackets is disabled.</ULS_Log_Warning_Visual_IsoRim_BracketSinkMissing>
+    <ULS_Log_Warning_Visual_IsoRim_RingHeightSites>{0}; height offset handling for selection rings of pawns on shaft cells is disabled.</ULS_Log_Warning_Visual_IsoRim_RingHeightSites>
+    <ULS_Log_Frag_IsoRim_RingHeightSite>the ring height read site</ULS_Log_Frag_IsoRim_RingHeightSite>
+    <ULS_Log_Throw_Visual_IsoRim_ModelStateMissingPowerComp>ThingDef {1} bound to IsoRim model {0} does not exist or lacks CompPowerTrader; state {2} cannot be evaluated, so model state registration was aborted and unpowered state evaluation is missing.</ULS_Log_Throw_Visual_IsoRim_ModelStateMissingPowerComp>
+    <ULS_Log_Throw_Visual_IsoRim_RuinPartWriteIncomplete>IsoRim's ModelBaker did not finish writing ruin pit part {0}; this pit-part layer rebuild was aborted and the mesh is missing.</ULS_Log_Throw_Visual_IsoRim_RuinPartWriteIncomplete>
+    <ULS_Log_Warning_Visual_IsoRim_RuinModelUnusable>The {1} asset in this mod's IsoRim controller ruin pit parts ({0}) is unusable; 3D controller ruin models are missing.</ULS_Log_Warning_Visual_IsoRim_RuinModelUnusable>
+    <ULS_Log_Throw_Visual_IsoRim_WellSegmentVertexCount>Shaft wall segments wrote {0} vertices instead of the expected {1} ({2} segment(s)); ModelBaker did not write all shaft wall segments into the Lit(0) submesh. Shaft-wall layer rebuild was aborted and inner shaft walls are missing.</ULS_Log_Throw_Visual_IsoRim_WellSegmentVertexCount>
+    <ULS_Log_Throw_Visual_IsoRim_LitMarkChannelMismatch>Submesh channel {0} length mismatch in the shaft-wall light-marking pass (source {1} / {2}, marked {3} / {4}); static shaft-wall layer rebuild was aborted, leaving shaft depth planes and inner-wall light markings missing.</ULS_Log_Throw_Visual_IsoRim_LitMarkChannelMismatch>
+    <ULS_Log_Throw_Visual_IsoRim_TakeoffSnapMissing>Could not read snapshot during gravship takeoff cutscene (ShipFlight.snap is null); ground cutout update for this frame was aborted.</ULS_Log_Throw_Visual_IsoRim_TakeoffSnapMissing>
+    <ULS_Log_Throw_Visual_IsoRim_LandingFrozenMultiMap>Frozen ground during landing cutscene spans two maps ({0} / {1}); frozen-ground cutout update for this frame was aborted.</ULS_Log_Throw_Visual_IsoRim_LandingFrozenMultiMap>
+    <ULS_Log_Throw_Visual_IsoRim_LandingSnapMissing>Could not read snapshot during gravship landing cutscene (ShipFlight.snap is null); frozen-ground cutout update for this frame was aborted.</ULS_Log_Throw_Visual_IsoRim_LandingSnapMissing>
+    <ULS_Log_Throw_Visual_IsoRim_ShipCellsMissing>Could not read snapshot deck during flight cutscene (ShipFlight.cells is null); ground cutout update for this frame was aborted.</ULS_Log_Throw_Visual_IsoRim_ShipCellsMissing>
+    <ULS_Log_Warning_Visual_IsoRim_SolidForkConditionCount>{0}; light-marking handling for vertical faces below ground level is disabled.</ULS_Log_Warning_Visual_IsoRim_SolidForkConditionCount>
+    <ULS_Log_Frag_IsoRim_SolidForkConditionSite>condition "{0}"</ULS_Log_Frag_IsoRim_SolidForkConditionSite>
+    <ULS_Log_Throw_Gameplay_IsoRim_UpperShaftNoFloorHook>Floor injection point ULS_FloorCompatHooks.StackedCell is not registered; shaft max depth conversion for upper-floor ProjectZ shafts was aborted.</ULS_Log_Throw_Gameplay_IsoRim_UpperShaftNoFloorHook>
+
+</LanguageData>

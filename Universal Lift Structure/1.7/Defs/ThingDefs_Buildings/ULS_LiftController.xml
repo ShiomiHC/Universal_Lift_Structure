@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Defs>
+    <ThingDef ParentName="BuildingBase" Name="ULS_LiftControllerBase" Abstract="True">
+        <thingClass>Universal_Lift_Structure.Building_LiftController</thingClass>
+        <tickerType>Never</tickerType>
+        <terrainAffordanceNeeded>Heavy</terrainAffordanceNeeded>
+        <pathCost>1</pathCost>
+        <altitudeLayer>Floor</altitudeLayer>
+        <rotatable>false</rotatable>
+        <graphicData>
+            <graphicClass>Graphic_Single</graphicClass>
+            <linkType>Basic</linkType>
+            <drawSize>(1,1)</drawSize>
+            <damageData>
+                <enabled>false</enabled>
+            </damageData>
+        </graphicData>
+        <useSameGraphicForGhost>false</useSameGraphicForGhost>
+        <building>
+            <blueprintGraphicData>
+                <texPath>Things/Building/Linked/ULS_LiftController_BP_Atlas</texPath>
+                <graphicClass>Graphic_Single</graphicClass>
+            </blueprintGraphicData>
+            <isEdifice>false</isEdifice>
+            <isInert>true</isInert>
+            <ai_chillDestination>false</ai_chillDestination>
+            <paintable>true</paintable>
+            <relatedBuildCommands>
+                <li>ULS_ElectricLiftDriveSmall</li>
+                <li>ULS_ElectricLiftDrive</li>
+                <li>ULS_LiftConsole</li>
+            </relatedBuildCommands>
+        </building>
+
+        <label />
+        <description />
+        <uiIconPath>Things/Building/Linked/ULS_LiftController_Icon</uiIconPath>
+        <size>(1,1)</size>
+
+        <researchPrerequisites>
+            <li>Machining</li>
+        </researchPrerequisites>
+
+        <statBases>
+            <WorkToBuild>800</WorkToBuild>
+            <MaxHitPoints>200</MaxHitPoints>
+            <Flammability>0.1</Flammability>
+            <MarketValue>77</MarketValue>
+        </statBases>
+
+        <designationCategory>Structure</designationCategory>
+        <uiOrder>2011</uiOrder>
+        <drawStyleCategory>Default2D</drawStyleCategory>
+
+        <placeWorkers>
+            <li>Universal_Lift_Structure.PlaceWorker_ULS_LiftController</li>
+        </placeWorkers>
+        <drawerType>MapMeshOnly</drawerType>
+    </ThingDef>
+
+    <ThingDef ParentName="ULS_LiftControllerBase">
+        <defName>ULS_LiftController</defName>
+        <graphicData>
+            <texPath>Things/Building/Linked/ULS_LiftController_Atlas</texPath>
+            <linkFlags>
+                <li>Custom4</li>
+            </linkFlags>
+        </graphicData>
+        <uiIconPath>Things/Building/Linked/ULS_LiftController_Icon</uiIconPath>
+        <designatorDropdown>ULS_LiftControllerDropdown_Manual</designatorDropdown>
+        <modExtensions>
+            <li Class="Universal_Lift_Structure.ULS_ControllerPowerExtension">
+                <idlePower>1</idlePower>
+            </li>
+        </modExtensions>
+        <comps>
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDeck" />
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDraw" />
+        </comps>
+        <costList>
+            <Steel>50</Steel>
+            <ComponentIndustrial>1</ComponentIndustrial>
+        </costList>
+    </ThingDef>
+
+    <ThingDef ParentName="ULS_LiftControllerBase">
+        <defName>ULS_LiftController_Auto</defName>
+        <constructionSkillPrerequisite>6</constructionSkillPrerequisite>
+        <graphicData>
+            <texPath>Things/Building/Linked/ULS_LiftController_Auto_Atlas</texPath>
+            <linkFlags>
+                <li>Custom4</li>
+            </linkFlags>
+        </graphicData>
+        <uiIconPath>Things/Building/Linked/ULS_LiftController_Auto_Icon</uiIconPath>
+        <designatorDropdown>ULS_LiftControllerDropdown_Auto</designatorDropdown>
+        <modExtensions>
+            <li Class="Universal_Lift_Structure.ULS_ControllerPowerExtension">
+                <idlePower>5</idlePower>
+            </li>
+        </modExtensions>
+        <comps>
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_AutoGroupMarker">
+                <maxRadius>2</maxRadius>
+                <closeDelayTicks>110</closeDelayTicks>
+                <toggleCooldownTicks>180</toggleCooldownTicks>
+            </li>
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDeck" />
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDraw" />
+        </comps>
+        <statBases>
+            <WorkToBuild>1000</WorkToBuild>
+            <MarketValue>115</MarketValue>
+        </statBases>
+        <costList>
+            <Steel>50</Steel>
+            <ComponentIndustrial>3</ComponentIndustrial>
+        </costList>
+        <researchPrerequisites Inherit="False">
+            <li>Autodoors</li>
+            <li>Machining</li>
+        </researchPrerequisites>
+    </ThingDef>
+</Defs>

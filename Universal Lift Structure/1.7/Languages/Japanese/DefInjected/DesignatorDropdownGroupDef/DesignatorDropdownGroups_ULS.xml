@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_LiftControllerDropdown_Manual.label>手動昇降コントローラー</ULS_LiftControllerDropdown_Manual.label>
+    <ULS_LiftControllerDropdown_Auto.label>自動昇降コントローラー</ULS_LiftControllerDropdown_Auto.label>
+    <ULS_ElectricLiftDriveDropdown.label>昇降駆動装置(電力)</ULS_ElectricLiftDriveDropdown.label>
+</LanguageData>

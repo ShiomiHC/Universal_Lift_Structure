@@ -1,82 +1,68 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 
-    <!-- ==================== ボタン (Gizmos) ==================== -->
-
-    <!-- [共通操作] -->
     <ULS_LowerGroup>下降</ULS_LowerGroup>
     <ULS_LowerGroupDesc>現在の構造を下降させる</ULS_LowerGroupDesc>
     <ULS_RaiseGroup>上昇</ULS_RaiseGroup>
     <ULS_RaiseGroupDesc>下降した構造を上昇させる</ULS_RaiseGroupDesc>
     <ULS_CancelLift>昇降キャンセル</ULS_CancelLift>
     <ULS_CancelLiftDesc>現在の昇降操作リクエストをキャンセルする</ULS_CancelLiftDesc>
+    <ULS_CancelRaise>上昇キャンセル</ULS_CancelRaise>
+    <ULS_CancelLower>下降キャンセル</ULS_CancelLower>
 
-    <!-- [グループ管理] -->
     <ULS_GroupMergeToPrimary>選択グループへリンク</ULS_GroupMergeToPrimary>
     <ULS_GroupMergeToPrimaryDesc>選択したコントローラーを同じグループに統合する</ULS_GroupMergeToPrimaryDesc>
     <ULS_GroupSplitToNew>新規グループに分離</ULS_GroupSplitToNew>
     <ULS_GroupSplitToNewDesc>選択したコントローラーを現在のグループから新しいグループに分離する</ULS_GroupSplitToNewDesc>
     <ULS_GroupSetIdDesc>コントローラーのグループIDを設定する</ULS_GroupSetIdDesc>
     <ULS_SelectGroupControllers>グループ内の全コントローラーを選択</ULS_SelectGroupControllers>
-    <ULS_SelectGroupControllersDesc>現在のグループ内のすべての構造コントローラーを選択します</ULS_SelectGroupControllersDesc>
+    <ULS_LockGroup>昇降グループを無効化</ULS_LockGroup>
+    <ULS_LockGroupDesc>このグループを現在の状態で固定し、昇降要求を処理しなくなります</ULS_LockGroupDesc>
 
-    <!-- [自動コントローラー] -->
-    <ULS_AutoGroup_FilterDesc>自動コントローラー(グループ)のターゲットフィルタを設定する</ULS_AutoGroup_FilterDesc>
-    <ULS_AutoGroup_SetFilter_Friendly>設定：友好</ULS_AutoGroup_SetFilter_Friendly>
-    <ULS_AutoGroup_SetFilter_Hostile>設定：敵対</ULS_AutoGroup_SetFilter_Hostile>
-    <ULS_AutoGroup_SetFilter_Neutral>設定：中立</ULS_AutoGroup_SetFilter_Neutral>
+    <ULS_AutoGroup_FilterDesc>自動コントローラーグループのターゲットフィルタを設定する</ULS_AutoGroup_FilterDesc>
+    <ULS_AutoGroup_SetFilter_Friendly>検出：友好</ULS_AutoGroup_SetFilter_Friendly>
+    <ULS_AutoGroup_SetFilter_Hostile>検出：敵対</ULS_AutoGroup_SetFilter_Hostile>
+    <ULS_AutoGroup_SetFilter_Neutral>検出：中立</ULS_AutoGroup_SetFilter_Neutral>
 
-    <!-- [視覚/デバッグ] -->
-    <ULS_OverlayDisplayMasterToggleButton>補助表示レイヤーを表示</ULS_OverlayDisplayMasterToggleButton>
+    <ULS_LiftOverviewToggleButton>昇降構造オーバービューの可視 切り替え\n\nすべての昇降壁のマスとグループ番号、自動グループの走査範囲、下降済みの建物のゴーストを表示します。</ULS_LiftOverviewToggleButton>
 
 
-    <!-- ==================== メッセージ (Messages) ==================== -->
-
-    <!-- [共通検証] -->
     <ULS_NoStored>現在のコントローラーに下降した構造がありません</ULS_NoStored>
-    <ULS_NoEdifice>このセルには下降可能な構造がありません</ULS_NoEdifice>
+    <ULS_NothingToLiftable>上に昇降できる構造がありません</ULS_NothingToLiftable>
 
     <ULS_LowerNotPlayerOwned>プレイヤー所有の構造のみ下降できます</ULS_LowerNotPlayerOwned>
     <ULS_CannotPlace_ControllerExists>このセルには既に昇降コントローラーが存在します</ULS_CannotPlace_ControllerExists>
-    <ULS_CannotPlace_BlacklistedOverlay>このセルの構造にホワイトリスト外の構造（{0}）があるため、昇降コントローラーを配置できません</ULS_CannotPlace_BlacklistedOverlay>
+    <ULS_CannotPlace_BlacklistedOverlay>このセルにホワイトリスト外の構造 {0} があるため、昇降コントローラーを配置できません</ULS_CannotPlace_BlacklistedOverlay>
+    <ULS_CannotPlace_BridgeNeedsWater>橋型昇降コントローラーは水面にのみ設置できます</ULS_CannotPlace_BridgeNeedsWater>
 
-    <!-- [マルチセル構造検証] -->
     <ULS_MultiCellNeedControllerEveryCell>マルチセル構造は占有するすべてのセルに昇降コントローラーを配置する必要があります</ULS_MultiCellNeedControllerEveryCell>
-    <ULS_MultiCellControllerHasStored>グループ内に既に構造を下降させているコントローラーがあるため、マルチセル構造を下降できません</ULS_MultiCellControllerHasStored>
-    <ULS_MultiCellControllerInGroup>一部のコントローラーが他のマルチセル構造グループに占有されているため、マルチセル構造を下降できません</ULS_MultiCellControllerInGroup>
-    <ULS_MultiCellGroupAlreadyExists>このマルチセル構造は既に昇降待機リストにあります</ULS_MultiCellGroupAlreadyExists>
+    <ULS_MultiCellControllerHasStored>構造物が占めるマスに既に下降済みの構造があるため、下降できません</ULS_MultiCellControllerHasStored>
+    <ULS_MultiCellGroupAlreadyExists>この位置には既にマルチセル構造が下降しています</ULS_MultiCellGroupAlreadyExists>
 
-    <!-- [グループ操作検証] -->
     <ULS_GroupTooLarge>グループサイズが上限を超えています（上限：{0}）</ULS_GroupTooLarge>
-    <ULS_GroupNoController>昇降コントローラーが見つかりません</ULS_GroupNoController>
 
 
-    <ULS_GroupBlacklistedAt>座標 {0} の構造がホワイトリストにありません</ULS_GroupBlacklistedAt>
-    <ULS_GroupNoLowerable>グループ内に下降可能な構造がありません（既に下降済みの構造など）</ULS_GroupNoLowerable>
+    <ULS_GroupNoLowerable>グループ内に下降可能な構造がありません</ULS_GroupNoLowerable>
 
-    <ULS_GroupNoRaiseable>グループ内のすべての上昇予定構造がブロックされています</ULS_GroupNoRaiseable>
+    <ULS_GroupRaiseBlockedAt>上昇拒否：グループ内に {1} のため上昇できないコントローラーが {0} 台あります</ULS_GroupRaiseBlockedAt>
+    <ULS_RaiseBlock_Obstructed>障害物あり</ULS_RaiseBlock_Obstructed>
+    <ULS_RaiseBlock_PowerOff>電力供給なし</ULS_RaiseBlock_PowerOff>
+    <ULS_GroupBusy>昇降進行中のためコマンドを拒否しました</ULS_GroupBusy>
+    <ULS_GroupLocked>このグループは無効化されています</ULS_GroupLocked>
+    <ULS_MultiCellCrossControllerGroup>降下できません：構造物が複数のコントローラー編成にまたがっています</ULS_MultiCellCrossControllerGroup>
 
 
     <ULS_AutoGroup_MixAutoAndManual>自動コントローラーグループと手動コントローラーグループを同じグループに統合できません</ULS_AutoGroup_MixAutoAndManual>
 
-    <!-- [操作結果] -->
-    <ULS_GroupLowerFailed>グループの下降に失敗しました</ULS_GroupLowerFailed>
-    <ULS_GroupLoweredPartial>一部下降成功：{0}（失敗：{1}）</ULS_GroupLoweredPartial>
     <ULS_LiftInProcess>昇降実行中</ULS_LiftInProcess>
-    <ULS_GroupRaisedPartial>一部上昇成功：{0}（失敗：{1}）</ULS_GroupRaisedPartial>
 
 
-    <!-- [電力とコンソール] -->
-    <ULS_PowerOff>グループ内に電力供給されていない昇降コントローラーがあります</ULS_PowerOff>
-    <ULS_GroupPowerInsufficient>グループ内に電力供給されていない昇降コントローラーがあります</ULS_GroupPowerInsufficient>
-    <ULS_PowerLost>昇降プロセス中断：停電</ULS_PowerLost>
+    <ULS_PowerOff>昇降コントローラーに電力が供給されていません</ULS_PowerOff>
+    <ULS_GroupPowerInsufficient>同じグループの他の昇降コントローラーに電力が供給されていません</ULS_GroupPowerInsufficient>
+    <ULS_LiftFrozen>昇降一時停止：電力不足</ULS_LiftFrozen>
     <ULS_LiftConsoleMissing>利用可能な昇降コンソールが見つかりません</ULS_LiftConsoleMissing>
     <ULS_LiftConsolePowerOff>昇降コンソールが電力網に接続されていません</ULS_LiftConsolePowerOff>
 
-
-    <!-- ==================== UI ==================== -->
-
-    <!-- [設定：メニュー/タブ] -->
 
     <ULS_SettingsCategory>ユニバーサル昇降構造</ULS_SettingsCategory>
     <ULS_Tab_General>一般</ULS_Tab_General>
@@ -88,7 +74,6 @@
     <ULS_Section_Performance>昇降所要時間</ULS_Section_Performance>
     <ULS_Section_Compatibility>互換性オプション</ULS_Section_Compatibility>
 
-    <!-- [設定：コアと機能] -->
     <ULS_Settings_LiftControlMode>昇降制御モード</ULS_Settings_LiftControlMode>
     <ULS_Settings_LiftControlMode_Desc>
         昇降を操作する方式を選択\nリモート制御：即座に発動；\nコンソール：昇降コンソールで統一操作；\n手動：コントローラー本体を直接操作</ULS_Settings_LiftControlMode_Desc>
@@ -102,20 +87,20 @@
     <ULS_Settings_EnableLiftPower_Desc>
         有効時：昇降プロセス中、参加する各コントローラーが追加で1000Wを消費；\n電力不足時は昇降を開始できず、昇降中に停電すると失敗</ULS_Settings_EnableLiftPower_Desc>
 
-    <ULS_Settings_LowerButtonOnController>コントローラー本体に下降ボタンを表示</ULS_Settings_LowerButtonOnController>
-    <ULS_Settings_LowerButtonOnController_Desc>このオプションを有効にすると、コントローラー本体に直接下降ボタンが表示されます</ULS_Settings_LowerButtonOnController_Desc>
+    <ULS_Settings_EnableRoofSupport>昇降構造の屋根サポートを有効化（デフォルトオフ）</ULS_Settings_EnableRoofSupport>
+    <ULS_Settings_EnableRoofSupport_Desc>
+        有効にすると、昇降構造が常時屋根の支撑として扱われ、壁を格納しても上の既存屋根は崩落しなくなります。デフォルトはオフ：格納後の空き地で屋根を支えるのは不自然なため</ULS_Settings_EnableRoofSupport_Desc>
 
     <ULS_Settings_EnemiesIgnoreLiftController>敵が昇降コントローラーを破壊できない</ULS_Settings_EnemiesIgnoreLiftController>
     <ULS_Settings_EnemiesIgnoreLiftConsole>昇降コンソールも保護する</ULS_Settings_EnemiesIgnoreLiftConsole>
 
     <ULS_Settings_LiftDurationHpSet>昇降所要時間倍率(耐久度基準): {0}</ULS_Settings_LiftDurationHpSet>
     <ULS_Settings_LiftDurationMassSet>昇降所要時間倍率(重量基準): {0}</ULS_Settings_LiftDurationMassSet>
-    <ULS_Settings_AutoGroupCheckInterval>自動グループ検出間隔（tick）: {0}</ULS_Settings_AutoGroupCheckInterval>
-    <ULS_Settings_AutoGroupCheckInterval_Desc>間隔が短いほど反応は速いが、走査も頻繁になる</ULS_Settings_AutoGroupCheckInterval_Desc>
-    <ULS_Settings_AutoGroupPassThroughPercent>ドアモード通行開放度: {0}%</ULS_Settings_AutoGroupPassThroughPercent>
-    <ULS_Settings_AutoGroupPassThroughPercent_Desc>昇降中、開放度がこの割合に達すると通行できる。100% は完全収納後のみ</ULS_Settings_AutoGroupPassThroughPercent_Desc>
+    <ULS_Settings_AutoGroupCheckInterval>自動グループ阻止モード検出間隔（tick）: {0}</ULS_Settings_AutoGroupCheckInterval>
+    <ULS_Settings_AutoGroupCheckInterval_Desc>間隔が短いほど反応は速いが、負荷も高くなる</ULS_Settings_AutoGroupCheckInterval_Desc>
+    <ULS_Settings_AutoGroupPassThroughPercent>通行に必要な開放度: {0}%</ULS_Settings_AutoGroupPassThroughPercent>
+    <ULS_Settings_AutoGroupPassThroughPercent_Desc>昇降中、開放度がこの割合に達すると通行できる。（100% は完全下降が必要）</ULS_Settings_AutoGroupPassThroughPercent_Desc>
 
-    <!-- [設定：フィルタとブラックリスト] -->
     <ULS_Settings_DefNameBlacklist>ホワイトリスト</ULS_Settings_DefNameBlacklist>
     <ULS_Settings_Search>検索</ULS_Settings_Search>
     <ULS_Settings_ModFilter>MOD元</ULS_Settings_ModFilter>
@@ -124,23 +109,18 @@
     <ULS_Settings_AllowNaturalRock>天然の岩壁を許可</ULS_Settings_AllowNaturalRock>
     <ULS_Settings_ResetToDefault>デフォルトにリセット</ULS_Settings_ResetToDefault>
 
-    <!-- [設定：視覚] -->
-    <ULS_Settings_OverlayDisplay>オーバーレイ表示</ULS_Settings_OverlayDisplay>
-    <ULS_Settings_OverlayDisplay_ShowStoredGhost>下降した構造の影を表示</ULS_Settings_OverlayDisplay_ShowStoredGhost>
-    <ULS_Settings_OverlayDisplay_ShowControllerCell>コントローラー存在セルのヒントを表示</ULS_Settings_OverlayDisplay_ShowControllerCell>
-    <ULS_Settings_OverlayDisplay_ShowAutoGroupDetectionProjection>自動コントローラーの探知範囲を表示</ULS_Settings_OverlayDisplay_ShowAutoGroupDetectionProjection>
     <ULS_Settings_OverlayDisplay_HideControllerWhenStored>下降時にコントローラーを非表示</ULS_Settings_OverlayDisplay_HideControllerWhenStored>
     <ULS_Settings_MuteLiftSound>昇降音をミュート</ULS_Settings_MuteLiftSound>
 
-    <!-- [ダイアログ：グループ設定] -->
     <ULS_GroupSetIdWithValue>グループ設定:{0}</ULS_GroupSetIdWithValue>
     <ULS_GroupSetId_Desc>同じグループIDのコントローラーは同一グループとして上昇/下降を実行します</ULS_GroupSetId_Desc>
     <ULS_GroupSetId_Field>グループID</ULS_GroupSetId_Field>
     <ULS_GroupSetId_Accept>確認</ULS_GroupSetId_Accept>
 
-    <!-- [パネル/インスペクタ表示] -->
     <ULS_Inspect_GroupId>グループ {0}</ULS_Inspect_GroupId>
-    <ULS_Inspect_Stored>収納：{0}</ULS_Inspect_Stored>
+    <ULS_Inspect_Stored>下降済み：{0}</ULS_Inspect_Stored>
+    <ULS_Inspect_AutoGroupMixed>グループ使用不可：モードが統一されていない自動制御器 {0} 基と手動制御器 {1} 基が混在</ULS_Inspect_AutoGroupMixed>
+    <ULS_Inspect_GroupLocked>昇降グループ無効化中</ULS_Inspect_GroupLocked>
     <ULS_Inspect_Raising>上昇中：{0}</ULS_Inspect_Raising>
     <ULS_Inspect_Lowering>下降中：{0}</ULS_Inspect_Lowering>
 
@@ -150,10 +130,20 @@
     <ULS_AutoGroup_Filter_Hostile>敵対</ULS_AutoGroup_Filter_Hostile>
     <ULS_AutoGroup_Filter_Neutral>中立</ULS_AutoGroup_Filter_Neutral>
 
-    <!-- [自動コントローラー：グループ動作] -->
     <ULS_AutoGroup_Mode_Door>ドアモード</ULS_AutoGroup_Mode_Door>
-    <ULS_AutoGroup_Mode_Defense>防衛モード</ULS_AutoGroup_Mode_Defense>
+    <ULS_AutoGroup_Mode_Intercept>阻止モード</ULS_AutoGroup_Mode_Intercept>
     <ULS_AutoGroup_Mode_Mixed>混在</ULS_AutoGroup_Mode_Mixed>
-    <ULS_AutoGroup_ModeDesc>自動グループの動作を切り替え\nドアモード：経路が通路を通るときだけ下降。上昇後は一致する対象に自動ドアとして経路探索\n防衛モード：範囲内に対象がいれば上昇。上昇後は誰にとっても壁</ULS_AutoGroup_ModeDesc>
+    <ULS_AutoGroup_ModeDesc>自動グループの動作を切り替え\nドアモード：対象タイプのポーンはこれをドアとして扱う\n阻止モード：走査範囲内に対象が入ると上昇し、離れると下降</ULS_AutoGroup_ModeDesc>
+
+    <ULS_GroupLabel>[{0}]{1}</ULS_GroupLabel>
+    <ULS_GroupLabelWithMode>[{0}]{1}(モード：{2})</ULS_GroupLabelWithMode>
+    <ULS_GroupLabel_Auto>自動グループ</ULS_GroupLabel_Auto>
+    <ULS_GroupLabel_Manual>手動グループ</ULS_GroupLabel_Manual>
+    <ULS_GroupLabel_Mixed>混在グループ</ULS_GroupLabel_Mixed>
+    <ULS_GroupLabel_ModeDoor>ドア</ULS_GroupLabel_ModeDoor>
+    <ULS_GroupLabel_ModeIntercept>阻止</ULS_GroupLabel_ModeIntercept>
+    <ULS_GroupShortLabel_Auto>A#{0}</ULS_GroupShortLabel_Auto>
+    <ULS_GroupShortLabel_Manual>M#{0}</ULS_GroupShortLabel_Manual>
+    <ULS_GroupShortLabel_Mixed>X#{0}</ULS_GroupShortLabel_Mixed>
 
 </LanguageData>

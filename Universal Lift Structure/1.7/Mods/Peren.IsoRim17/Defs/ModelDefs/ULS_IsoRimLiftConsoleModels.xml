@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <IsoRim.ModelDef>
+    <defName>ULS_IsoRim_LiftConsole</defName>
+    <thingDef>ULS_LiftConsole</thingDef>
+    <model>1.7/Mods/Peren.IsoRim17/Models/lift_console/lift_console.obj</model>
+    <surfaceHeight>0</surfaceHeight>
+    <outlineMinSize>0.20</outlineMinSize>
+    <builtFor>(1, 1)</builtFor>
+    <byState>
+      <li>
+        <state>ULS_PowerOff</state>
+        <model>1.7/Mods/Peren.IsoRim17/Models/lift_console/lift_console_off.obj</model>
+      </li>
+    </byState>
+  </IsoRim.ModelDef>
+</Defs>

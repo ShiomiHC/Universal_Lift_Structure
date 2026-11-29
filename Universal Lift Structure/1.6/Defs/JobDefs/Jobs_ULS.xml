@@ -1,40 +1,30 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
     <JobDef>
-        <defName>ULS_FlickLiftStructure</defName>
-        <!-- 工作步骤 -->
-        <driverClass>Universal_Lift_Structure.JobDriver_FlickLiftStructure</driverClass>
-        <reportString /> <!-- pawn报告 -->
+        <defName>ULS_OperateLiftController</defName>
+        <driverClass>Universal_Lift_Structure.JobDriver_ULS_OperateLiftController</driverClass>
+        <reportString />
 
-        <!-- 允许顺路执行 -->
         <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
     </JobDef>
     <WorkGiverDef>
-        <defName>ULS_FlickLiftStructure</defName>
+        <defName>ULS_OperateLiftController</defName>
         <label />
 
-        <!--判断某个 Thing 是否有待执行的工作（HasJobOnThing）
-             if有，创建对应的 Job 实例（JobOnThing）-->
-        <giverClass>Universal_Lift_Structure.WorkGiver_FlickLiftStructure</giverClass>
+        <giverClass>Universal_Lift_Structure.WorkGiver_ULS_OperateLiftController</giverClass>
 
-        <!--工作类型分类-->
         <workType>BasicWorker</workType>
 
-        <!--优先级-->
         <priorityInType>300</priorityInType>
 
-        <!--动词描述-->
         <verb/>
 
-        <!--正在进行时描述-->
         <gerund />
 
-        <!-- 需求pawn能力- Manipulation = 操作能力（手部功能正常）-->
         <requiredCapacities>
             <li>Manipulation</li>
         </requiredCapacities>
 
-        <!--持续执行-->
         <prioritizeSustains>true</prioritizeSustains>
     </WorkGiverDef>
 

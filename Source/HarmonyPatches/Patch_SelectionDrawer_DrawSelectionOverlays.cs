@@ -3,41 +3,6 @@ namespace Universal_Lift_Structure;
 [HarmonyPatch(typeof(SelectionDrawer), nameof(SelectionDrawer.DrawSelectionOverlays))]
 public static class Patch_SelectionDrawer_DrawSelectionOverlays
 {
-    private static readonly List<IntVec3> TmpFillCells = new();
-    private static readonly List<Matrix4x4> TmpFillMatrices = new();
-
-    private static readonly List<int> TmpGroupIds = new();
-
-    private readonly struct OverlaySlice
-    {
-        public readonly ULS_AutoGroupType FilterType;
-        public readonly List<IntVec3> OverlayCells;
-
-        public OverlaySlice(ULS_AutoGroupType filterType, List<IntVec3> overlayCells)
-        {
-            FilterType = filterType;
-            OverlayCells = overlayCells;
-        }
-    }
-
-    private static readonly List<OverlaySlice> TmpSlices = new();
-    private static readonly List<IntVec3> CachedFriendlyCells = new();
-    private static readonly List<IntVec3> CachedHostileCells = new();
-    private static readonly List<IntVec3> CachedNeutralCells = new();
-    private static int cachedStripeFingerprint;
-    private static bool hasStripeCache;
-    private static int scanCacheMapId;
-
-    private sealed class ScanCache
-    {
-        public int membershipRevision;
-        public int maxRadius;
-        public List<IntVec3> scanCells;
-    }
-
-    private static readonly Dictionary<int, ScanCache> ScanCacheByGroupId = new();
-    private static readonly HashSet<IntVec3> TmpScanSet = new();
-
     public static void Postfix()
     {
         if (Current.ProgramState is not ProgramState.Playing)
@@ -50,20 +15,6 @@ public static class Patch_SelectionDrawer_DrawSelectionOverlays
             return;
         }
 
-        UniversalLiftStructureSettings settings = UniversalLiftStructureMod.Settings;
-        if (settings is null)
-        {
-            return;
-        }
-
-        bool overlayMaster = settings.enableOverlayDisplay;
-        bool showFill = overlayMaster && settings.ShowControllerCell;
-        bool showAutoProjection = overlayMaster && settings.showAutoGroupDetectionProjection;
-        if (!showFill && !showAutoProjection)
-        {
-            return;
-        }
-
         Map map = Find.CurrentMap;
         if (map is null || map.Disposed)
         {
@@ -71,239 +22,314 @@ public static class Patch_SelectionDrawer_DrawSelectionOverlays
         }
 
         ULS_ControllerGroupMapComponent groupComp = map.GetComponent<ULS_ControllerGroupMapComponent>();
-        if (groupComp is null)
-        {
-            return;
-        }
-
-        if (showFill)
-        {
-            HashSet<Building_WallController> allControllers = groupComp.GetAllControllers();
-            if (allControllers is { Count: > 0 })
-            {
-                TmpFillCells.Clear();
-                foreach (var controller in allControllers)
-                {
-                    if (controller == null || !controller.Spawned)
-                    {
-                        continue;
-                    }
-
-                    TmpFillCells.Add(controller.Position);
-                }
-
-                if (TmpFillCells.Count > 0)
-                {
-                    const float altOffset = 0.001f;
-                    Color fillColor = new Color(0.98f, 0.97f, 0.96f, 0.35f);
-
-                    Material fillMat = MaterialPool.MatFrom(BaseContent.WhiteTex, ShaderDatabase.Transparent, fillColor,
-                        renderQueue: 2900);
-                    fillMat.enableInstancing = true;
-
-                    TmpFillMatrices.Clear();
-                    foreach (var cell in TmpFillCells)
-                    {
-                        if (!cell.InBounds(map))
-                        {
-                            continue;
-                        }
-
-                        TmpFillMatrices.Add(Matrix4x4.TRS(
-                            cell.ToVector3ShiftedWithAltitude(AltitudeLayer.MetaOverlays) +
-                            new Vector3(0f, altOffset, 0f),
-                            Quaternion.identity,
-                            Vector3.one));
-                    }
-
-                    if (TmpFillMatrices.Count > 0)
-                    {
-                        Graphics.DrawMeshInstanced(MeshPool.plane10, 0, fillMat, TmpFillMatrices);
-                    }
-                }
-            }
-        }
-
-        if (!showAutoProjection)
-        {
-            return;
-        }
-
         ULS_AutoGroupMapComponent autoGroupComp = map.GetComponent<ULS_AutoGroupMapComponent>();
-        if (autoGroupComp is null)
+        UniversalLiftStructureSettings settings = UniversalLiftStructureMod.Settings;
+        ULS_OverlayWhen all = ULS_OverlayLayers.ActiveAllGroups();
+
+        ULS_OverlayLayers.CollectSelectedGroupIds(map, TmpSelectedGroupIds);
+        if (all != ULS_OverlayWhen.None)
         {
-            return;
+            groupComp.GetAllGroupIds(TmpGroupIds);
+        }
+        else
+        {
+            TmpGroupIds.AddRange(TmpSelectedGroupIds);
+        }
+
+        bool allGhosts = ULS_OverlayLayers.AllGroupGhosts(all);
+        foreach (int groupId in TmpGroupIds)
+        {
+            DrawGroup(map, groupComp, autoGroupComp, settings, groupId, all,
+                TmpSelectedGroupIds.Contains(groupId), allGhosts);
         }
 
         TmpGroupIds.Clear();
-        groupComp.GetAllGroupIds(TmpGroupIds);
-        if (TmpGroupIds.Count <= 0)
+        TmpSelectedGroupIds.Clear();
+
+        if (allGhosts && !ULS_LiftPresenter.IsDefaultView(map) &&
+            ULS_DrawCompatHooks.LoweredGhostsLayered?.Invoke(map) != true)
+        {
+            DrawAllGhosts(map, groupComp);
+        }
+
+        if ((all & ULS_OverlayWhen.Placing) != 0 && settings.overlayCarryPreview)
+        {
+            DrawPlacementCarryPreview(map, groupComp);
+        }
+
+        ULS_LinkedRangeOverlay.Draw(map, (settings.overlayLinkedRange & all & ULS_OverlayWhen.Overview) != 0,
+            (settings.overlayLinkedRange & ULS_OverlayWhen.Selected) != 0,
+            (settings.overlayLinkedRange & ULS_OverlayWhen.Placing) != 0 && ULS_OverlayLayers.IsLinkedRangeHover());
+
+        ULS_PowerRangeOverlay.Draw(map, (settings.overlayPowerRange & all & ULS_OverlayWhen.Overview) != 0,
+            (settings.overlayPowerRange & ULS_OverlayWhen.Selected) != 0);
+    }
+
+    [ULS_ScratchBuffer]
+    private static readonly List<int> TmpGroupIds = new();
+
+    private static void DrawAllGhosts(Map map, ULS_ControllerGroupMapComponent groupComp)
+    {
+        ULS_LoweredGhostIndex index = groupComp.loweredGhostIndex;
+        index.Refresh(groupComp);
+        CellRect view = Find.CameraDriver.CurrentViewRect.ExpandedBy(1);
+        List<Building_LiftController> controllers = index.controllers;
+        for (int i = 0; i < controllers.Count; i++)
+        {
+            Building_LiftController controller = controllers[i];
+            if (controller.Spawned && controller.Map == map && view.Contains(controller.Position) &&
+                !controller.Position.Fogged(map))
+            {
+                controller.DrawLoweredGhost();
+            }
+        }
+    }
+
+    [ULS_ScratchBuffer]
+    private static readonly List<IntVec3> TmpPlacementBlockCells = new();
+
+    private static void DrawPlacementCarryPreview(Map map, ULS_ControllerGroupMapComponent groupComp)
+    {
+        ULS_PlacementCarryPreview.CollectCarryWarningCells(map, groupComp, TmpPlacementBlockCells);
+        ULS_OverlayDraw.DrawPlacementGlow(TmpPlacementBlockCells);
+        TmpPlacementBlockCells.Clear();
+    }
+
+    [ULS_ScratchBuffer]
+    private static readonly List<int> TmpSelectedGroupIds = new();
+    [ULS_ScratchBuffer]
+    private static readonly HashSet<IntVec3> TmpLandingConflictSet = new();
+    [ULS_ScratchBuffer]
+    private static readonly List<(IntVec3 cell, ULS_LiftBlockKind kind, ULS_LiftActionRequest direction)>
+        TmpAnomalyCells = new();
+
+    private static void DrawGroup(Map map, ULS_ControllerGroupMapComponent groupComp,
+        ULS_AutoGroupMapComponent autoComp, UniversalLiftStructureSettings settings, int groupId,
+        ULS_OverlayWhen all, bool selected, bool allGhosts)
+    {
+        if (!groupComp.TryGetGroupControllerCells(groupId, out ULS_ReadOnlyListView<IntVec3> occupiedCells) ||
+            occupiedCells.Count == 0)
         {
             return;
         }
 
-        if (scanCacheMapId != map.uniqueID)
+        if (selected && settings.overlayGroupOutline)
         {
-            ScanCacheByGroupId.Clear();
-            hasStripeCache = false;
-            scanCacheMapId = map.uniqueID;
+            DrawGroupOutline(autoComp, groupId, occupiedCells, ULS_OverlayDraw.SelectedOutlineAlpha);
         }
 
-        TmpSlices.Clear();
-        int fingerprint = Mix(17, map.uniqueID);
-
-        foreach (var groupId in TmpGroupIds)
+        bool problemCells = ULS_OverlayLayers.Shows(settings.overlayProblemCells, all, selected);
+        bool stripes = ULS_OverlayLayers.Shows(settings.overlayOverhangStripes, all, selected);
+        bool raiseHoldPreview = selected && settings.overlayRaiseHoldPreview;
+        if (problemCells || stripes || raiseHoldPreview)
         {
-            if (groupId < 1)
-            {
-                continue;
-            }
-
-            if (!groupComp.TryGetGroupControllerCells(groupId, out List<IntVec3> groupCells) ||
-                groupCells is not { Count: > 0 })
-            {
-                continue;
-            }
-
-
-            Building_WallController representative = null;
-            foreach (var t in groupCells)
-            {
-                if (ULS_Utility.TryGetControllerAt(map, t, out Building_WallController c))
-                {
-                    representative = c;
-                    break;
-                }
-            }
-
-            if (representative == null)
-            {
-                continue;
-            }
-
-            ULS_AutoGroupMarker marker = representative.GetComp<ULS_AutoGroupMarker>();
-            if (marker == null)
-            {
-                continue;
-            }
-
-            CompProperties_ULS_AutoGroupMarker props = marker.Props;
-            int maxRadius = props.maxRadius;
-            ULS_AutoGroupType filterType = autoGroupComp.GetOrInitGroupFilterType(groupId, props.autoGroupType);
-            bool defense = autoGroupComp.IsDefenseMode(groupId);
-
-
-            int membershipRevision = groupComp.GetMembershipRevision(groupId);
-            if (!ScanCacheByGroupId.TryGetValue(groupId, out ScanCache cache) || cache == null)
-            {
-                cache = new ScanCache();
-                ScanCacheByGroupId[groupId] = cache;
-            }
-
-            if (defense && (cache.scanCells == null || cache.scanCells.Count == 0 ||
-                cache.membershipRevision != membershipRevision ||
-                cache.maxRadius != maxRadius))
-            {
-                cache.membershipRevision = membershipRevision;
-                cache.maxRadius = maxRadius;
-                cache.scanCells = BuildScanCells(map, groupCells, maxRadius);
-            }
-
-            List<IntVec3> overlayCells = defense ? cache.scanCells : groupCells;
-            if (overlayCells is not { Count: > 0 })
-            {
-                continue;
-            }
-
-            TmpSlices.Add(new OverlaySlice(filterType, overlayCells));
-            fingerprint = Mix(fingerprint, groupId);
-            fingerprint = Mix(fingerprint, membershipRevision);
-            fingerprint = Mix(fingerprint, maxRadius);
-            fingerprint = Mix(fingerprint, (int)filterType);
-            fingerprint = Mix(fingerprint, defense ? 1 : 0);
+            DrawGroupProblemCells(map, groupComp, groupId, occupiedCells, problemCells, stripes, raiseHoldPreview,
+                landingFast: selected);
         }
 
-        if (!hasStripeCache || fingerprint != cachedStripeFingerprint)
+        if (ULS_OverlayLayers.Shows(settings.overlayScanRange, all, selected))
         {
-            CachedFriendlyCells.Clear();
-            CachedHostileCells.Clear();
-            CachedNeutralCells.Clear();
-            for (int i = 0; i < TmpSlices.Count; i++)
-            {
-                OverlaySlice slice = TmpSlices[i];
-                List<IntVec3> targetList = slice.FilterType switch
-                {
-                    ULS_AutoGroupType.Friendly => CachedFriendlyCells,
-                    ULS_AutoGroupType.Hostile => CachedHostileCells,
-                    ULS_AutoGroupType.Neutral => CachedNeutralCells,
-                    _ => null
-                };
-                targetList?.AddRange(slice.OverlayCells);
-            }
-
-            cachedStripeFingerprint = fingerprint;
-            hasStripeCache = true;
+            DrawGroupScanRange(autoComp, groupId);
         }
 
-        if (CachedFriendlyCells.Count > 0)
+        if (!allGhosts && selected && (settings.overlayGhosts & ULS_OverlayWhen.Selected) != 0)
         {
-            GenDraw.DrawDiagonalStripes(CachedFriendlyCells, new Color(0.25f, 1.00f, 0.25f, 0.22f), altOffset: 0.0020f);
-        }
-
-        if (CachedNeutralCells.Count > 0)
-        {
-            GenDraw.DrawDiagonalStripes(CachedNeutralCells, new Color(1.00f, 0.95f, 0.25f, 0.22f), altOffset: 0.0023f);
-        }
-
-        if (CachedHostileCells.Count > 0)
-        {
-            GenDraw.DrawDiagonalStripes(CachedHostileCells, new Color(1.00f, 0.25f, 0.25f, 0.22f), altOffset: 0.0026f);
+            DrawGroupGhosts(map, occupiedCells);
         }
     }
 
-
-    public static void ClearStaticCaches()
+    private static void DrawGroupOutline(ULS_AutoGroupMapComponent autoComp, int groupId, ULS_ReadOnlyListView<IntVec3> cells,
+        float alpha)
     {
-        ScanCacheByGroupId.Clear();
-        TmpSlices.Clear();
-        CachedFriendlyCells.Clear();
-        CachedHostileCells.Clear();
-        CachedNeutralCells.Clear();
-        hasStripeCache = false;
-        scanCacheMapId = 0;
+        ULS_OverlayDraw.DrawGroupOutline(cells, ULS_OverlayLayers.GroupColor(autoComp, groupId, alpha));
     }
 
-    private static int Mix(int hash, int value)
+    private static void DrawGroupProblemCells(Map map, ULS_ControllerGroupMapComponent groupComp, int groupId,
+        ULS_ReadOnlyListView<IntVec3> groupCells, bool drawCells, bool drawFlashes,
+        bool raiseHoldPreview, bool landingFast)
     {
-        unchecked
+        Building_LiftController controller = null;
+        foreach (IntVec3 cell in groupCells)
         {
-            return hash * 31 + value;
-        }
-    }
-
-    private static List<IntVec3> BuildScanCells(Map map, List<IntVec3> groupCells, int maxRadius)
-    {
-        if (maxRadius < 0) maxRadius = 0;
-
-        TmpScanSet.Clear();
-        if (groupCells != null)
-        {
-            foreach (var center in groupCells)
+            if (ULS_Utility.TryGetControllerAt(map, cell, out controller))
             {
-                for (int dx = -maxRadius; dx <= maxRadius; dx++)
-                {
-                    for (int dz = -maxRadius; dz <= maxRadius; dz++)
-                    {
-                        IntVec3 cell = new IntVec3(center.x + dx, 0, center.z + dz);
-                        if (cell.InBounds(map))
-                        {
-                            TmpScanSet.Add(cell);
-                        }
-                    }
-                }
+                break;
             }
         }
 
-        return TmpScanSet.Count > 0 ? new List<IntVec3>(TmpScanSet) : null;
+        if (controller == null)
+        {
+            return;
+        }
+
+        if (!controller.IsGizmoCacheValid)
+        {
+            controller.RefreshGizmoCache();
+        }
+
+        ULS_ProblemCellCache cache = groupComp.ProblemCellCacheFor(groupId);
+        if (RefreshVerdictCells(cache, controller))
+        {
+            cache.landingGate.Expire();
+        }
+
+        CellRect view = Find.CameraDriver.CurrentViewRect.ExpandedBy(1);
+        if (!view.Overlaps(GroupCellBounds(groupCells)) &&
+            (cache.anomalyExtent.IsEmpty || !view.Overlaps(cache.anomalyExtent)))
+        {
+            return;
+        }
+
+        if ((raiseHoldPreview || drawCells && groupComp.IsGroupRaiseHeld(groupId)) &&
+            !groupComp.HasActiveLiftInGroup(groupId, ULS_LiftActionRequest.Lower))
+        {
+            RefreshLandingCells(cache, groupComp, groupId, landingFast);
+            ULS_OverlayDraw.DrawOutlineCached(cache.landingCells, cache.landingOutline,
+                ULS_Palette.LandingConflict, ULS_OverlayDraw.AltProblemCell, shader: ShaderDatabase.MetaOverlay);
+        }
+        else if (cache.landingCells.Count > 0)
+        {
+            cache.landingCells.Clear();
+            cache.landingOutline.Invalidate();
+            cache.landingGate.Expire();
+        }
+
+        if (drawCells)
+        {
+            for (int i = 0; i < ULS_ProblemCellCache.KindColors.Length; i++)
+            {
+                ULS_OverlayDraw.DrawOutlineCached(cache.kindCells[i], cache.kindOutlines[i], ULS_ProblemCellCache.KindColors[i],
+                    ULS_OverlayDraw.AltProblemCell, shader: ShaderDatabase.MetaOverlay);
+            }
+        }
+
+        if (drawFlashes)
+        {
+            ULS_OverlayDraw.DrawOverhangFlashes(map, cache.bands);
+        }
+    }
+
+    private static bool RefreshVerdictCells(ULS_ProblemCellCache cache, Building_LiftController controller)
+    {
+        ULS_GroupLiftVerdict raise = controller.CachedRaiseVerdict;
+        ULS_GroupLiftVerdict lower = controller.CachedLowerVerdict;
+        if (cache.verdictBuilt && ReferenceEquals(raise, cache.raise) && ReferenceEquals(lower, cache.lower))
+        {
+            return false;
+        }
+
+        cache.raise = raise;
+        cache.lower = lower;
+        cache.verdictBuilt = true;
+        for (int i = 0; i < cache.kindCells.Length; i++)
+        {
+            cache.kindCells[i].Clear();
+            cache.kindOutlines[i].Invalidate();
+        }
+
+        controller.CollectGroupAnomalies(TmpAnomalyCells, cache.bands);
+        bool any = false;
+        int minX = 0, minZ = 0, maxX = 0, maxZ = 0;
+        foreach ((IntVec3 cell, ULS_LiftBlockKind kind, _) in TmpAnomalyCells)
+        {
+            cache.kindCells[ULS_ProblemCellCache.KindIndex(kind)].Add(cell);
+            Encapsulate(ref any, ref minX, ref minZ, ref maxX, ref maxZ, cell.x, cell.z, cell.x, cell.z);
+        }
+
+        foreach (ULS_OverhangBand band in cache.bands)
+        {
+            if (band.owner is { Spawned: true })
+            {
+                CellRect rect = band.owner.OccupiedRect();
+                Encapsulate(ref any, ref minX, ref minZ, ref maxX, ref maxZ, rect.minX, rect.minZ, rect.maxX,
+                    rect.maxZ);
+            }
+        }
+
+        cache.anomalyExtent = any ? CellRect.FromLimits(minX, minZ, maxX, maxZ) : CellRect.Empty;
+        TmpAnomalyCells.Clear();
+        return true;
+    }
+
+    private static void RefreshLandingCells(ULS_ProblemCellCache cache,
+        ULS_ControllerGroupMapComponent groupComp, int groupId, bool fast)
+    {
+        int revision = groupComp.GetMembershipRevision(groupId);
+        if (revision != cache.landingRevision)
+        {
+            cache.landingGate.Expire();
+        }
+
+        if (!cache.landingGate.Due(fast))
+        {
+            return;
+        }
+
+        cache.landingRevision = revision;
+        cache.landingCells.Clear();
+        cache.landingOutline.Invalidate();
+        using var pooled = new PooledList<(IntVec3 cell, Thing blocker)>(out var raiseHoldHits);
+        groupComp.CollectRaiseHoldPreview(groupId, raiseHoldHits);
+        foreach ((IntVec3 cell, _) in raiseHoldHits)
+        {
+            if (TmpLandingConflictSet.Add(cell))
+            {
+                cache.landingCells.Add(cell);
+            }
+        }
+
+        TmpLandingConflictSet.Clear();
+    }
+
+    private static CellRect GroupCellBounds(ULS_ReadOnlyListView<IntVec3> cells)
+    {
+        bool any = false;
+        int minX = 0, minZ = 0, maxX = 0, maxZ = 0;
+        for (int i = 0; i < cells.Count; i++)
+        {
+            IntVec3 cell = cells[i];
+            Encapsulate(ref any, ref minX, ref minZ, ref maxX, ref maxZ, cell.x, cell.z, cell.x, cell.z);
+        }
+
+        return any ? CellRect.FromLimits(minX, minZ, maxX, maxZ) : CellRect.Empty;
+    }
+
+    private static void Encapsulate(ref bool any, ref int minX, ref int minZ, ref int maxX, ref int maxZ,
+        int x0, int z0, int x1, int z1)
+    {
+        if (!any)
+        {
+            (minX, minZ, maxX, maxZ, any) = (x0, z0, x1, z1, true);
+            return;
+        }
+
+        minX = Math.Min(minX, x0);
+        minZ = Math.Min(minZ, z0);
+        maxX = Math.Max(maxX, x1);
+        maxZ = Math.Max(maxZ, z1);
+    }
+
+    private static void DrawGroupScanRange(ULS_AutoGroupMapComponent autoComp, int groupId)
+    {
+        if (!autoComp.TryGetDetectScanCells(groupId, out List<IntVec3> scanCells,
+                out ULS_OverlayDraw.ScanBandCache scanBand, out CellRect scanBounds) ||
+            !Find.CameraDriver.CurrentViewRect.ExpandedBy(1).Overlaps(scanBounds) ||
+            !autoComp.TryGetGroupFilterView(groupId, out ULS_GroupFilterView view))
+        {
+            return;
+        }
+
+        ULS_OverlayDraw.DrawScanBandCached(scanCells, scanBand, view.color);
+    }
+
+    private static void DrawGroupGhosts(Map map, ULS_ReadOnlyListView<IntVec3> groupCells)
+    {
+        foreach (IntVec3 cell in groupCells)
+        {
+            if (ULS_Utility.TryGetControllerAt(map, cell, out Building_LiftController controller))
+            {
+                controller.DrawLoweredGhost();
+            }
+        }
     }
 }

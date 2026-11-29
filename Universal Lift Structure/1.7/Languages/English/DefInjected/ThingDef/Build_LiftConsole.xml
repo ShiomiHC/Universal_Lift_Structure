@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_LiftConsole.label>lift console</ULS_LiftConsole.label>
+    <ULS_LiftConsole.description>Allows colonists to remotely operate all groups awaiting a lift.</ULS_LiftConsole.description>
+</LanguageData>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <SoundDef>
+        <defName>ULS_Lift_Start</defName>
+        <context>MapOnly</context>
+        <maxSimultaneous>1</maxSimultaneous>
+        <subSounds>
+            <li>
+                <grains>
+                    <li Class="AudioGrain_Clip">
+                        <clipPath>ULS/Lift_Start</clipPath>
+                    </li>
+                </grains>
+                <volumeRange>4</volumeRange>
+                <distRange>25~55</distRange>
+            </li>
+        </subSounds>
+    </SoundDef>
+
+    <SoundDef>
+        <defName>ULS_Lift_End</defName>
+        <context>MapOnly</context>
+        <maxSimultaneous>1</maxSimultaneous>
+        <subSounds>
+            <li>
+                <grains>
+                    <li Class="AudioGrain_Clip">
+                        <clipPath>ULS/Lift_End</clipPath>
+                    </li>
+                </grains>
+                <volumeRange>7.5</volumeRange>
+                <distRange>25~55</distRange>
+            </li>
+        </subSounds>
+    </SoundDef>
+
+    <SoundDef>
+        <defName>ULS_Lift_Ambience</defName>
+        <sustain>True</sustain>
+        <context>MapOnly</context>
+        <maxVoices>1</maxVoices>
+        <maxSimultaneous>1</maxSimultaneous>
+        <priorityMode>PrioritizeNearest</priorityMode>
+        <sustainFadeoutTime>0.3</sustainFadeoutTime>
+        <subSounds>
+            <li>
+                <muteWhenPaused>True</muteWhenPaused>
+                <startDelayRange>0.15</startDelayRange>
+                <sustainAttack>0.25</sustainAttack>
+                <sustainSkipFirstAttack>False</sustainSkipFirstAttack>
+                <grains>
+                    <li Class="AudioGrain_Clip">
+                        <clipPath>ULS/Lift_Sustain</clipPath>
+                    </li>
+                </grains>
+                <volumeRange>2</volumeRange>
+                <distRange>25~55</distRange>
+            </li>
+        </subSounds>
+    </SoundDef>
+</Defs>

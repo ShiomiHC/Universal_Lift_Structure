@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_ElectricLiftDriveSmall.label>小型驱动设备（电力）</ULS_ElectricLiftDriveSmall.label>
+    <ULS_ElectricLiftDriveSmall.description>为范围内的15台升降控制器提供动力。范围内的控制器和组内其他控制器视为一个动力片区。\n同一片区可由多台驱动设备提供动力，需要电缆直接相连。</ULS_ElectricLiftDriveSmall.description>
+    <ULS_ElectricLiftDrive.label>驱动设备（电力）</ULS_ElectricLiftDrive.label>
+    <ULS_ElectricLiftDrive.description>为范围内的80台升降控制器提供动力。范围内的控制器和组内其他控制器视为一个动力片区。\n同一片区可由多台驱动设备提供动力，需要电缆直接相连。</ULS_ElectricLiftDrive.description>
+</LanguageData>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<loadFolders>
+  <v1.6>
+    <li>/</li>
+    <li>1.6</li>
+    <li IfModActive="SmashPhil.VehicleFramework">1.6/Mods/SmashPhil.VehicleFramework</li>
+  </v1.6>
+  <v1.7>
+    <li>/</li>
+    <li>1.7</li>
+    <li IfModActive="SmashPhil.VehicleFramework">1.7/Mods/SmashPhil.VehicleFramework</li>
+    <li IfModActive="Peren.IsoRim17">1.7/Mods/Peren.IsoRim17</li>
+    <li IfModActive="Peren.IsoRimProjectZ">1.7/Mods/Peren.IsoRimProjectZ</li>
+  </v1.7>
+</loadFolders>

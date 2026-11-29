@@ -1,83 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 
-    <!-- ==================== 按钮 (Gizmos) ==================== -->
-
-    <!-- [通用操作] -->
     <ULS_LowerGroup>降下</ULS_LowerGroup>
     <ULS_LowerGroupDesc>降下当前结构</ULS_LowerGroupDesc>
     <ULS_RaiseGroup>升起</ULS_RaiseGroup>
     <ULS_RaiseGroupDesc>升起降下的结构</ULS_RaiseGroupDesc>
     <ULS_CancelLift>取消升降</ULS_CancelLift>
     <ULS_CancelLiftDesc>取消当前的升降操作请求</ULS_CancelLiftDesc>
+    <ULS_CancelRaise>取消升起</ULS_CancelRaise>
+    <ULS_CancelLower>取消降下</ULS_CancelLower>
 
-    <!-- [组管理] -->
     <ULS_GroupMergeToPrimary>链接到选定组</ULS_GroupMergeToPrimary>
     <ULS_GroupMergeToPrimaryDesc>将选中的控制器合并到同一组</ULS_GroupMergeToPrimaryDesc>
     <ULS_GroupSplitToNew>分离为新组</ULS_GroupSplitToNew>
-    <ULS_GroupSplitToNewDesc>将选中的控制器从当前组分离为新组</ULS_GroupSplitToNewDesc>
-    <ULS_GroupSetIdDesc>设置控制器的组ID</ULS_GroupSetIdDesc>
+    <ULS_GroupSplitToNewDesc>将选中的控制器从当前组分离为新组。</ULS_GroupSplitToNewDesc>
+    <ULS_GroupSetIdDesc>设置控制器的组号。</ULS_GroupSetIdDesc>
     <ULS_SelectGroupControllers>选中同组所有控制器</ULS_SelectGroupControllers>
-    <ULS_SelectGroupControllersDesc>选中当前组内的所有结构控制器</ULS_SelectGroupControllersDesc>
+    <ULS_LockGroup>禁用升降组</ULS_LockGroup>
+    <ULS_LockGroupDesc>锁定本组当前状态，不再处理升降请求</ULS_LockGroupDesc>
 
-    <!-- [自动控制器] -->
-    <ULS_AutoGroup_FilterDesc>设置自动控制器(组)的目标筛选</ULS_AutoGroup_FilterDesc>
-    <ULS_AutoGroup_SetFilter_Friendly>设为：友方</ULS_AutoGroup_SetFilter_Friendly>
-    <ULS_AutoGroup_SetFilter_Hostile>设为：敌方</ULS_AutoGroup_SetFilter_Hostile>
-    <ULS_AutoGroup_SetFilter_Neutral>设为：中立</ULS_AutoGroup_SetFilter_Neutral>
+    <ULS_AutoGroup_FilterDesc>设置自动控制器组的目标筛选</ULS_AutoGroup_FilterDesc>
+    <ULS_AutoGroup_SetFilter_Friendly>识别：友方</ULS_AutoGroup_SetFilter_Friendly>
+    <ULS_AutoGroup_SetFilter_Hostile>识别：敌方</ULS_AutoGroup_SetFilter_Hostile>
+    <ULS_AutoGroup_SetFilter_Neutral>识别：中立</ULS_AutoGroup_SetFilter_Neutral>
 
-    <!-- [视觉/调试] -->
-    <ULS_OverlayDisplayMasterToggleButton>显示提示叠加层</ULS_OverlayDisplayMasterToggleButton>
+    <ULS_LiftOverviewToggleButton>开关升降结构总览显示。\n\n显示全部升降墙格与组号、自动组的感应范围，以及被降下建筑的虚影。</ULS_LiftOverviewToggleButton>
 
 
-    <!-- ==================== 消息 (Messages) ==================== -->
-
-    <!-- [通用验证] -->
     <ULS_NoStored>当前控制器未降下结构</ULS_NoStored>
-    <ULS_NoEdifice>该格没有可降下的结构</ULS_NoEdifice>
+    <ULS_NothingToLiftable>上方无可升降结构</ULS_NothingToLiftable>
 
     <ULS_LowerNotPlayerOwned>仅允许降下玩家所有的结构</ULS_LowerNotPlayerOwned>
     <ULS_CannotPlace_ControllerExists>该格已存在升降控制器</ULS_CannotPlace_ControllerExists>
-    <ULS_CannotPlace_BlacklistedOverlay>该格结构存在非白名单结构（{0}），无法放置升降控制器</ULS_CannotPlace_BlacklistedOverlay>
+    <ULS_CannotPlace_BlacklistedOverlay>该格结构存在非白名单结构 {0}，无法放置升降控制器</ULS_CannotPlace_BlacklistedOverlay>
     <ULS_CannotPlace_BridgeNeedsWater>桥版升降控制器只能建造在水面上</ULS_CannotPlace_BridgeNeedsWater>
 
-    <!-- [多格结构验证] -->
-    <ULS_MultiCellNeedControllerEveryCell>多格结构要求其占格内填满升降控制器</ULS_MultiCellNeedControllerEveryCell>
-    <ULS_MultiCellControllerHasStored>组内存在已降下结构的控制器，无法降下多格结构</ULS_MultiCellControllerHasStored>
-    <ULS_MultiCellControllerInGroup>部分控制器已被其他多格结构组占用，无法降下多格结构</ULS_MultiCellControllerInGroup>
-    <ULS_MultiCellGroupAlreadyExists>该多格结构已位于待升降列表</ULS_MultiCellGroupAlreadyExists>
+    <ULS_MultiCellNeedControllerEveryCell>多格结构的占格内必须填满升降控制器</ULS_MultiCellNeedControllerEveryCell>
+    <ULS_MultiCellControllerHasStored>结构占格内已有被降下的建筑，无法降下</ULS_MultiCellControllerHasStored>
+    <ULS_MultiCellGroupAlreadyExists>该位置已降下了一个多格结构</ULS_MultiCellGroupAlreadyExists>
 
-    <!-- [组操作验证] -->
     <ULS_GroupTooLarge>组规模超过上限（上限：{0}）</ULS_GroupTooLarge>
-    <ULS_GroupNoController>未找到升降控制器</ULS_GroupNoController>
 
 
-    <ULS_GroupBlacklistedAt>坐标 {0} 的结构未在白名单中</ULS_GroupBlacklistedAt>
-    <ULS_GroupNoLowerable>组内没有可被降下的结构（存在已降下的建筑等）</ULS_GroupNoLowerable>
-
-    <ULS_GroupNoRaiseable>组内所有待升起结构均被阻挡</ULS_GroupNoRaiseable>
+    <ULS_GroupNoLowerable>组内没有可被降下的结构</ULS_GroupNoLowerable>
 
 
-    <ULS_AutoGroup_MixAutoAndManual>自动控制器组与手动控制器组不能混为同一组</ULS_AutoGroup_MixAutoAndManual>
+    <ULS_GroupRaiseBlockedAt>升起被拒：组内存在 {0} 个因为 {1} 而无法升起的控制器</ULS_GroupRaiseBlockedAt>
+    <ULS_RaiseBlock_Obstructed>被阻碍</ULS_RaiseBlock_Obstructed>
+    <ULS_RaiseBlock_PowerOff>未供电</ULS_RaiseBlock_PowerOff>
+    <ULS_GroupBusy>组内升降进行中，命令被拒</ULS_GroupBusy>
+    <ULS_GroupLocked>本组已禁用</ULS_GroupLocked>
+    <ULS_MultiCellCrossControllerGroup>结构跨越多个组，无法降下</ULS_MultiCellCrossControllerGroup>
 
-    <!-- [操作结果] -->
-    <ULS_GroupLowerFailed>组降下失败</ULS_GroupLowerFailed>
-    <ULS_GroupLoweredPartial>部分降下成功：{0}（失败：{1}）</ULS_GroupLoweredPartial>
+
+    <ULS_AutoGroup_MixAutoAndManual>自动组与手动组不能合并为同一组。</ULS_AutoGroup_MixAutoAndManual>
+
     <ULS_LiftInProcess>升降正在进行</ULS_LiftInProcess>
-    <ULS_GroupRaisedPartial>部分升起成功：{0}（失败：{1}）</ULS_GroupRaisedPartial>
 
 
-    <!-- [电力与控制台] -->
-    <ULS_PowerOff>组内存在未供电的升降控制器</ULS_PowerOff>
-    <ULS_GroupPowerInsufficient>组内存在未供电的升降控制器</ULS_GroupPowerInsufficient>
-    <ULS_PowerLost>升降过程中断: 断电</ULS_PowerLost>
+    <ULS_PowerOff>升降控制器未供电</ULS_PowerOff>
+    <ULS_GroupPowerInsufficient>同组的其他升降控制器未供电</ULS_GroupPowerInsufficient>
+    <ULS_LiftFrozen>升降暂停：电力不足</ULS_LiftFrozen>
     <ULS_LiftConsoleMissing>未找到可用的升降控制台</ULS_LiftConsoleMissing>
     <ULS_LiftConsolePowerOff>升降控制台未连接到电网</ULS_LiftConsolePowerOff>
 
 
-    <!-- ==================== 界面 (UI) ==================== -->
-
-    <!-- [设置：菜单/标签] -->
     <ULS_SettingsCategory>通用升降结构</ULS_SettingsCategory>
     <ULS_Tab_General>常规</ULS_Tab_General>
     <ULS_Tab_Filter>筛选</ULS_Tab_Filter>
@@ -88,7 +75,6 @@
     <ULS_Section_Performance>升降耗时</ULS_Section_Performance>
     <ULS_Section_Compatibility>兼容性选项</ULS_Section_Compatibility>
 
-    <!-- [设置：核心与功能] -->
     <ULS_Settings_LiftControlMode>升降控制模式</ULS_Settings_LiftControlMode>
     <ULS_Settings_LiftControlMode_Desc>选择操控升降的方式\n超凡遥控器：立即生效；控制台：统一操作升降控制台；手动：直接操作控制器本体</ULS_Settings_LiftControlMode_Desc>
     <ULS_LiftControlMode_Remote>超凡遥控器</ULS_LiftControlMode_Remote>
@@ -100,45 +86,39 @@
     <ULS_Settings_EnableLiftPower>启用升降额外耗电逻辑</ULS_Settings_EnableLiftPower>
     <ULS_Settings_EnableLiftPower_Desc>启用时：升降过程中，每个参与的控制器额外耗电1000W； \n缺电时无法开始升降，升降途中断电将失败</ULS_Settings_EnableLiftPower_Desc>
 
+    <ULS_Settings_EnableRoofSupport>启用升降结构隐形支撑</ULS_Settings_EnableRoofSupport>
+    <ULS_Settings_EnableRoofSupport_Desc>开启后：升降结构视作屋顶支撑</ULS_Settings_EnableRoofSupport_Desc>
+
     <ULS_Settings_EnemiesIgnoreLiftController>敌人无法破坏升降控制器</ULS_Settings_EnemiesIgnoreLiftController>
     <ULS_Settings_EnemiesIgnoreLiftConsole>同时保护升降控制台</ULS_Settings_EnemiesIgnoreLiftConsole>
 
-    <ULS_Settings_LowerButtonOnController>在控制器本体显示降下按钮</ULS_Settings_LowerButtonOnController>
-    <ULS_Settings_LowerButtonOnController_Desc>启用此项以允许在控制器本体上显示降下按钮</ULS_Settings_LowerButtonOnController_Desc>
-
     <ULS_Settings_LiftDurationHpSet>升降耗时倍率(基于耐久): {0}</ULS_Settings_LiftDurationHpSet>
     <ULS_Settings_LiftDurationMassSet>升降耗时倍率(基于重量): {0}</ULS_Settings_LiftDurationMassSet>
-    <ULS_Settings_AutoGroupCheckInterval>自动组检测间隔（tick）: {0}</ULS_Settings_AutoGroupCheckInterval>
-    <ULS_Settings_AutoGroupCheckInterval_Desc>间隔越短响应越快，扫描越频繁</ULS_Settings_AutoGroupCheckInterval_Desc>
-    <ULS_Settings_AutoGroupPassThroughPercent>门模式可走敞开度: {0}%</ULS_Settings_AutoGroupPassThroughPercent>
-    <ULS_Settings_AutoGroupPassThroughPercent_Desc>升降过程中敞开度达到该百分比即可通过。100% 表示完全收纳后才能走</ULS_Settings_AutoGroupPassThroughPercent_Desc>
+    <ULS_Settings_AutoGroupCheckInterval>自动组感应检测间隔：{0} tick</ULS_Settings_AutoGroupCheckInterval>
+    <ULS_Settings_AutoGroupCheckInterval_Desc>间隔越短，响应越快，性能占用越高。</ULS_Settings_AutoGroupCheckInterval_Desc>
+    <ULS_Settings_AutoGroupPassThroughPercent>可通过所需敞开度: {0}%</ULS_Settings_AutoGroupPassThroughPercent>
+    <ULS_Settings_AutoGroupPassThroughPercent_Desc>升降过程中敞开度达到该百分比即可通过。（100% 要求完全降下）</ULS_Settings_AutoGroupPassThroughPercent_Desc>
 
-    <!-- [设置：筛选与黑名单] -->
     <ULS_Settings_DefNameBlacklist>白名单</ULS_Settings_DefNameBlacklist>
     <ULS_Settings_Search>搜索</ULS_Settings_Search>
     <ULS_Settings_ModFilter>来自</ULS_Settings_ModFilter>
     <ULS_Settings_ModFilter_All>全部</ULS_Settings_ModFilter_All>
     <ULS_Settings_BuiltInRules>特殊规则</ULS_Settings_BuiltInRules>
     <ULS_Settings_AllowNaturalRock>允许自然岩壁</ULS_Settings_AllowNaturalRock>
-    <ULS_Settings_ResetToDefault>重置为默认</ULS_Settings_ResetToDefault>
+    <ULS_Settings_ResetToDefault>重置为默认值</ULS_Settings_ResetToDefault>
 
-    <!-- [设置：视觉] -->
-    <ULS_Settings_OverlayDisplay>叠加层显示</ULS_Settings_OverlayDisplay>
-    <ULS_Settings_OverlayDisplay_ShowStoredGhost>显示降下的结构的虚影</ULS_Settings_OverlayDisplay_ShowStoredGhost>
-    <ULS_Settings_OverlayDisplay_ShowControllerCell>显示存在控制器地块提示</ULS_Settings_OverlayDisplay_ShowControllerCell>
-    <ULS_Settings_OverlayDisplay_ShowAutoGroupDetectionProjection>显示自动控制器的检测区域投影</ULS_Settings_OverlayDisplay_ShowAutoGroupDetectionProjection>
     <ULS_Settings_OverlayDisplay_HideControllerWhenStored>降下时隐藏控制器</ULS_Settings_OverlayDisplay_HideControllerWhenStored>
     <ULS_Settings_MuteLiftSound>静音升降音效</ULS_Settings_MuteLiftSound>
 
-    <!-- [对话框：组设置] -->
     <ULS_GroupSetIdWithValue>组设置:{0}</ULS_GroupSetIdWithValue>
-    <ULS_GroupSetId_Desc>相同组ID的控制器将作为同一组执行升起/降下</ULS_GroupSetId_Desc>
-    <ULS_GroupSetId_Field>组ID</ULS_GroupSetId_Field>
-    <ULS_GroupSetId_Accept>确认</ULS_GroupSetId_Accept>
+    <ULS_GroupSetId_Desc>相同组号的控制器作为同一组升起、降下。</ULS_GroupSetId_Desc>
+    <ULS_GroupSetId_Field>组号</ULS_GroupSetId_Field>
+    <ULS_GroupSetId_Accept>确定</ULS_GroupSetId_Accept>
 
-    <!-- [面板/检查器显示] -->
-    <ULS_Inspect_GroupId>组 {0}</ULS_Inspect_GroupId>
-    <ULS_Inspect_Stored>收纳：{0}</ULS_Inspect_Stored>
+    <ULS_Inspect_GroupId>组{0}</ULS_Inspect_GroupId>
+    <ULS_Inspect_Stored>已降下：{0}</ULS_Inspect_Stored>
+    <ULS_Inspect_AutoGroupMixed>组不可用：存在非统一模式的自动控制器 {0} 台与手动控制器 {1} 台</ULS_Inspect_AutoGroupMixed>
+    <ULS_Inspect_GroupLocked>升降组已禁用</ULS_Inspect_GroupLocked>
     <ULS_Inspect_Raising>升起中：{0}</ULS_Inspect_Raising>
     <ULS_Inspect_Lowering>降下中：{0}</ULS_Inspect_Lowering>
 
@@ -148,10 +128,20 @@
     <ULS_AutoGroup_Filter_Hostile>敌方</ULS_AutoGroup_Filter_Hostile>
     <ULS_AutoGroup_Filter_Neutral>中立</ULS_AutoGroup_Filter_Neutral>
 
-    <!-- [自动控制器：组工作方式] -->
     <ULS_AutoGroup_Mode_Door>门模式</ULS_AutoGroup_Mode_Door>
-    <ULS_AutoGroup_Mode_Defense>防卫模式</ULS_AutoGroup_Mode_Defense>
-    <ULS_AutoGroup_Mode_Mixed>混合的</ULS_AutoGroup_Mode_Mixed>
-    <ULS_AutoGroup_ModeDesc>切换自动组工作方式\n门模式：路径要穿过通道时才降下，升起后对匹配者按自动门寻路\n防卫模式：圈内有目标就升起，升起后对所有人是墙</ULS_AutoGroup_ModeDesc>
+    <ULS_AutoGroup_Mode_Intercept>拦截模式</ULS_AutoGroup_Mode_Intercept>
+    <ULS_AutoGroup_Mode_Mixed>混合</ULS_AutoGroup_Mode_Mixed>
+    <ULS_AutoGroup_ModeDesc>切换自动组工作方式\n门模式：目标类型的pawn会将其视为门\n拦截模式：扫描范围内出现目标时升起，目标离开后降下</ULS_AutoGroup_ModeDesc>
+
+    <ULS_GroupLabel>[{0}]{1}</ULS_GroupLabel>
+    <ULS_GroupLabelWithMode>[{0}]{1}（模式：{2}）</ULS_GroupLabelWithMode>
+    <ULS_GroupLabel_Auto>自动组</ULS_GroupLabel_Auto>
+    <ULS_GroupLabel_Manual>手动组</ULS_GroupLabel_Manual>
+    <ULS_GroupLabel_Mixed>混编组</ULS_GroupLabel_Mixed>
+    <ULS_GroupLabel_ModeDoor>门</ULS_GroupLabel_ModeDoor>
+    <ULS_GroupLabel_ModeIntercept>拦截</ULS_GroupLabel_ModeIntercept>
+    <ULS_GroupShortLabel_Auto>A#{0}</ULS_GroupShortLabel_Auto>
+    <ULS_GroupShortLabel_Manual>M#{0}</ULS_GroupShortLabel_Manual>
+    <ULS_GroupShortLabel_Mixed>X#{0}</ULS_GroupShortLabel_Mixed>
 
 </LanguageData>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Defs>
+    <TerrainAffordanceDef>
+        <defName>ULS_WaterOrBridgeable</defName>
+        <label />
+        <order>2401</order>
+    </TerrainAffordanceDef>
+</Defs>

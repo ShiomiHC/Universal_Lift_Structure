@@ -1,0 +1,41 @@
+<Project>
+    <PropertyGroup>
+        <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
+        <TargetFramework>net10.0</TargetFramework>
+        <LangVersion>14.0</LangVersion>
+        <Nullable>disable</Nullable>
+        <WarningsAsErrors>$(WarningsAsErrors);CS8509</WarningsAsErrors>
+        <NoWarn>$(NoWarn);CS8524</NoWarn>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <EnableDefaultItems>false</EnableDefaultItems>
+        <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <GenerateDependencyFile>false</GenerateDependencyFile>
+        <DebugType>none</DebugType>
+        <Optimize>true</Optimize>
+        <RimWorldDir>D:\SteamLibrary\steamapps\common\RimWorld</RimWorldDir>
+        <WorkshopDir>D:\SteamLibrary\steamapps\workshop\content\294100</WorkshopDir>
+        <HarmonyAssembliesDir>$(WorkshopDir)\2009463077\1.7\Assemblies</HarmonyAssembliesDir>
+    </PropertyGroup>
+    <ItemGroup>
+        <Reference Include="0Harmony">
+            <HintPath>$(HarmonyAssembliesDir)\0Harmony.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Assembly-CSharp">
+            <HintPath>$(RimWorldDir)\Assembly-CSharp.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="UnityStubs">
+            <HintPath>$(RimWorldDir)\UnityStubs.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="Waylith">
+            <HintPath>$(RimWorldDir)\Waylith.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+    </ItemGroup>
+    <Target Name="CheckUlsReferences" BeforeTargets="BeforeBuild">
+        <Error Condition="!Exists('%(Reference.HintPath)')" Text="找不到引用：%(Reference.HintPath)" />
+    </Target>
+</Project>

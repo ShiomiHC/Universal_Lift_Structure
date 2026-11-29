@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_ElectricLiftDriveSmall.label>small electric lift drive</ULS_ElectricLiftDriveSmall.label>
+    <ULS_ElectricLiftDriveSmall.description>Powers up to 15 lift controllers within range. Controllers in range and others in the same group form a drive zone.\nMultiple lift drives can power the same zone. Requires a direct power conduit connection.</ULS_ElectricLiftDriveSmall.description>
+    <ULS_ElectricLiftDrive.label>electric lift drive</ULS_ElectricLiftDrive.label>
+    <ULS_ElectricLiftDrive.description>Powers up to 80 lift controllers within range. Controllers in range and others in the same group form a drive zone.\nMultiple lift drives can power the same zone. Requires a direct power conduit connection.</ULS_ElectricLiftDrive.description>
+</LanguageData>

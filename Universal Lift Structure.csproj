@@ -1,114 +1,13 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="4.0" DefaultTargets="Build"
-    xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
-    <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props"
-        Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="ULS.Build.props" />
+    <Import Project="ULS.BannedApis.props" />
     <PropertyGroup>
-        <!-- 缺省 Release：仅 Release 配置定义了 OutputPath，Debug 缺省会把产物落到默认 bin\ 而非 Mod 的 Assemblies -->
-        <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
-        <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-        <ProjectGuid>{730797A8-A01C-44D8-8FFD-C4BC29519738}</ProjectGuid>
-        <OutputType>Library</OutputType>
-        <AppDesignerFolder>Properties</AppDesignerFolder>
         <RootNamespace>Universal_Lift_Structure</RootNamespace>
         <AssemblyName>Universal_Lift_Structure</AssemblyName>
-        <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
-        <FileAlignment>512</FileAlignment>
-        <LangVersion>10</LangVersion>
-        <Nullable>disable</Nullable>
-        <!-- 关掉隐式 mscorlib：游戏跑在 Unity 自带的 Mono corlib 上，其 API 面比 .NET Framework 4.8
-             的引用程序集更宽（如 Dictionary.Remove(key, out value)）。改由下方显式引用 Managed 目录里
-             游戏真正加载的那套 BCL，避免「按 4.8 面编译、在 Mono 面运行」的错配。 -->
-        <NoStdLib>true</NoStdLib>
-        <NoConfig>true</NoConfig>
-        <AddAdditionalExplicitAssemblyReferences>false</AddAdditionalExplicitAssemblyReferences>
-        <ImplicitlyExpandDesignTimeFacades>false</ImplicitlyExpandDesignTimeFacades>
-        <RimWorldManaged>D:\SteamLibrary\steamapps\common\RimWorld\RimWorldWin64_Data\Managed</RimWorldManaged>
+        <OutputPath>Universal Lift Structure\1.7\Assemblies\</OutputPath>
     </PropertyGroup>
-    <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-        <PlatformTarget>AnyCPU</PlatformTarget>
-        <DebugType>none</DebugType>
-        <Optimize>true</Optimize>
-        <OutputPath>Universal Lift Structure\1.6\Assemblies\</OutputPath>
-        <DefineConstants>TRACE</DefineConstants>
-        <ErrorReport>prompt</ErrorReport>
-        <WarningLevel>4</WarningLevel>
-    </PropertyGroup>
-    <!-- 引用一律 HintPath 直指游戏与 workshop 的真实 DLL，工程内不留 PackageReference。
-         旧式 csproj 消费 PackageReference 依赖 VS 安装里的 NuGet targets，dotnet CLI 不注入，
-         引用会整批解析不到；零包之后 dotnet build 可直接构建，TestRunner 的冷启动闭环才有 build 入口。 -->
     <ItemGroup>
-        <Reference Include="0Harmony">
-            <HintPath>D:\SteamLibrary\steamapps\workshop\content\294100\839005762\1.6\Assemblies\0Harmony.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="Assembly-CSharp">
-            <HintPath>D:\SteamLibrary\steamapps\common\RimWorld\RimWorldWin64_Data\Managed\Assembly-CSharp.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="UnityEngine">
-            <HintPath>D:\SteamLibrary\steamapps\common\RimWorld\RimWorldWin64_Data\Managed\UnityEngine.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="UnityEngine.CoreModule">
-            <HintPath>D:\SteamLibrary\steamapps\common\RimWorld\RimWorldWin64_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="UnityEngine.IMGUIModule">
-            <HintPath>D:\SteamLibrary\steamapps\common\RimWorld\RimWorldWin64_Data\Managed\UnityEngine.IMGUIModule.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="UnityEngine.TextRenderingModule">
-            <HintPath>D:\SteamLibrary\steamapps\common\RimWorld\RimWorldWin64_Data\Managed\UnityEngine.TextRenderingModule.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <!-- 升降剪裁渲染直接操作 Mesh/Material/Graphics，不在 CoreModule 之外另需模块；
-             AssetBundleModule 供 1.6/AssetBundles 的着色器包加载使用 -->
-        <Reference Include="UnityEngine.AssetBundleModule">
-            <HintPath>D:\SteamLibrary\steamapps\common\RimWorld\RimWorldWin64_Data\Managed\UnityEngine.AssetBundleModule.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="mscorlib">
-            <HintPath>$(RimWorldManaged)\mscorlib.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="System">
-            <HintPath>$(RimWorldManaged)\System.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="System.Core">
-            <HintPath>$(RimWorldManaged)\System.Core.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="System.Data">
-            <HintPath>$(RimWorldManaged)\System.Data.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <Reference Include="System.Xml">
-            <HintPath>$(RimWorldManaged)\System.Xml.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-        <!-- 游戏侧类型（含 Verse 的多个 struct）经 netstandard 门面暴露 ValueType 等基元，缺它即 CS0012 -->
-        <Reference Include="netstandard">
-            <HintPath>$(RimWorldManaged)\netstandard.dll</HintPath>
-            <Private>False</Private>
-        </Reference>
-    </ItemGroup>
-    <ItemGroup>
-        <!-- 递归通配：新增 / 移动 / 分子夹文件无需再维护本表。
-             Exclude 的 Source\ULSTestRunner 是 TestRunner 工程的源码根，须留在主 DLL 之外——
-             它由 Source\ULSTestRunner\ULSTestRunner.csproj 单独编成第二个 DLL，
-             且不得进入发布内容。
-             **这条排除比看上去要紧**：该目录下的 Engine 是指向 RimRunner 仓引擎源码的
-             junction，漏排等于把整个引擎编进产品 DLL，游戏随后会加载两份同名类型，
-             Harmony 补丁打在其中一份上而对另一份毫无效果——离根因极远的一类故障。
-             今天它以编译错误现形（引擎用到主工程没引的几个 Unity 模块），
-             但那是运气不是机制：主工程哪天补齐那几条引用，漏排就变成静默通过 -->
         <Compile Include="Properties\**\*.cs" Exclude="Properties\obj\**\*.cs" />
-        <Compile Include="Source\**\*.cs" Exclude="Source\ULSTestRunner\**\*.cs;Source\**\obj\**\*.cs" />
+        <Compile Include="Source\**\*.cs" Exclude="Source\ULSRimRunner\**\*.cs;Source\Compat\**\*.cs;Source\**\obj\**\*.cs" />
     </ItemGroup>
-    <ItemGroup>
-        <Folder Include="Universal Lift Structure\UI\" />
-    </ItemGroup>
-    <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

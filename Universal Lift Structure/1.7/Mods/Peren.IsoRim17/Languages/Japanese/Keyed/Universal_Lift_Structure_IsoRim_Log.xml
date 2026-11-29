@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+    <ULS_Log_Warning_Visual_IsoRim_CutTransitSites>{0},昇降中壁セグメントの壁切り抜き処理は無効になります.</ULS_Log_Warning_Visual_IsoRim_CutTransitSites>
+    <ULS_Log_Warning_Visual_IsoRim_LinksMissing>{0},昇降中における連結型モデルの接続アーム処理は無効になります.</ULS_Log_Warning_Visual_IsoRim_LinksMissing>
+    <ULS_Log_Warning_Visual_IsoRim_HandlesSites>{0},昇降中 3D モデルパーツのリアルタイム描画ベイクは無効になります.</ULS_Log_Warning_Visual_IsoRim_HandlesSites>
+    <ULS_Log_Frag_IsoRim_HandlesSite>Handles 呼び出し箇所</ULS_Log_Frag_IsoRim_HandlesSite>
+    <ULS_Log_Warning_Visual_IsoRim_SkyPlaneMissing>{0},昇降口の遠景深度面の穴あけ処理は無効になります.</ULS_Log_Warning_Visual_IsoRim_SkyPlaneMissing>
+    <ULS_Log_Warning_Visual_IsoRim_SunShadowInjectionSite>{0},昇降中構造物の北縁の影を生成前に除外する処理は無効になります.</ULS_Log_Warning_Visual_IsoRim_SunShadowInjectionSite>
+    <ULS_Log_Frag_IsoRim_SunShadowInjectionSite>マス別建築取得の注入箇所</ULS_Log_Frag_IsoRim_SunShadowInjectionSite>
+    <ULS_Log_Warning_Visual_IsoRim_WallsInjectionSite>{0},昇降中構造物の壁レイヤー除外処理は無効になります.</ULS_Log_Warning_Visual_IsoRim_WallsInjectionSite>
+    <ULS_Log_Frag_IsoRim_WallsInjectionSite>マス別本体建築取得の注入箇所</ULS_Log_Frag_IsoRim_WallsInjectionSite>
+    <ULS_Log_Warning_Visual_IsoRim_SlabHoleTargetMissing>{0},昇降口マスの床スラブ開口処理は無効になります.</ULS_Log_Warning_Visual_IsoRim_SlabHoleTargetMissing>
+    <ULS_Log_Warning_Visual_IsoRim_CutRedrawTargetMissing>{0},壁切り抜き後の昇降口壁柱の再構築処理は無効になります.</ULS_Log_Warning_Visual_IsoRim_CutRedrawTargetMissing>
+    <ULS_Log_Throw_Visual_IsoRim_WallColumnNoController>ProjectZ と IsoRim の階層マス対応が一致しません: 下層マス {0} は昇降口壁柱と判定されましたが,上層マス {1} に昇降コントローラーがありません.今回の壁レイヤー再構築は中断され,3D 昇降口壁柱が欠落します.</ULS_Log_Throw_Visual_IsoRim_WallColumnNoController>
+    <ULS_Log_Warning_Visual_IsoRim_BuiltHeightSites>{0},昇降中構造物のスクリーンスペース太陽影の高さ処理は無効になります.</ULS_Log_Warning_Visual_IsoRim_BuiltHeightSites>
+    <ULS_Log_Frag_IsoRim_BuiltHeightSite>WallBoxes.BuiltHeightAt 取得箇所</ULS_Log_Frag_IsoRim_BuiltHeightSite>
+    <ULS_Log_Throw_Visual_IsoRim_WritePartRejectedWellSegment>IsoRim の ModelBaker.WritePart が昇降口壁セグメントの書き込みを拒否しました.今回の壁レイヤー再構築は中断され,3D 昇降口内壁を表示できません.</ULS_Log_Throw_Visual_IsoRim_WritePartRejectedWellSegment>
+    <ULS_Log_Warning_Visual_IsoRim_ControllerModelUnusable>本 Mod の IsoRim コントローラーモデル({0})内の {1} は使用できません.コントローラーの 3D モデルが欠落しています.</ULS_Log_Warning_Visual_IsoRim_ControllerModelUnusable>
+    <ULS_Log_Warning_Visual_IsoRim_FlameTargetsMissing>{0},昇降中の松明や焚き火の炎の高さ処理は無効になります.</ULS_Log_Warning_Visual_IsoRim_FlameTargetsMissing>
+    <ULS_Log_Throw_Visual_IsoRim_BakeChannelMismatch>3D ベイクパーツのマテリアル別結合時に,マテリアル {0} のサブメッシュチャンネル {1} が頂点数と一致しません(元 {2} / 頂点 {3},結合メッシュ {4} / 頂点 {5}).このバッチの結合は中断され,3D 構造物が欠落します.</ULS_Log_Throw_Visual_IsoRim_BakeChannelMismatch>
+    <ULS_Log_Warning_Visual_IsoRim_StagingFieldsMissing>{0},コントローラー内から上昇する構造物とアイテムの 3D ベイクは無効になります.</ULS_Log_Warning_Visual_IsoRim_StagingFieldsMissing>
+    <ULS_Log_Warning_Visual_IsoRim_GhostMemberMissing>{0},この形状における下降ゴーストの 3D 描画は無効になります.</ULS_Log_Warning_Visual_IsoRim_GhostMemberMissing>
+    <ULS_Log_Throw_Visual_IsoRim_GhostChannelMismatch>下降対象のゴーストベイク時に,マテリアル {0} のサブメッシュ頂点カラー {1} 個と頂点 {2} 個が一致しません.この対象のゴーストベイクは中断されました.</ULS_Log_Throw_Visual_IsoRim_GhostChannelMismatch>
+    <ULS_Log_Warning_Visual_IsoRim_BlobHeightSites>{0},昇降中ポーンの影ブロブ高さ処理は無効になります.</ULS_Log_Warning_Visual_IsoRim_BlobHeightSites>
+    <ULS_Log_Frag_IsoRim_BlobHeightSite>影高さ取得箇所</ULS_Log_Frag_IsoRim_BlobHeightSite>
+    <ULS_Log_Warning_Visual_IsoRim_BracketSinkMissing>{0},3D 選択ブラケットの沈下処理は無効になります.</ULS_Log_Warning_Visual_IsoRim_BracketSinkMissing>
+    <ULS_Log_Warning_Visual_IsoRim_RingHeightSites>{0},昇降口マス上のポーン選択リングの高さ補正処理は無効になります.</ULS_Log_Warning_Visual_IsoRim_RingHeightSites>
+    <ULS_Log_Frag_IsoRim_RingHeightSite>リング高さ取得箇所</ULS_Log_Frag_IsoRim_RingHeightSite>
+    <ULS_Log_Throw_Visual_IsoRim_ModelStateMissingPowerComp>IsoRim モデル {0} に紐付けられた ThingDef {1} が存在しないか CompPowerTrader を持っていないため,状態 {2} を判定できません.モデル状態の登録は中断され,未通電状態の判定が欠落します.</ULS_Log_Throw_Visual_IsoRim_ModelStateMissingPowerComp>
+    <ULS_Log_Throw_Visual_IsoRim_RuinPartWriteIncomplete>IsoRim の ModelBaker が廃墟ピットパーツ {0} を完全に書き込めませんでした.今回のピットパーツレイヤー再構築は中断され,メッシュが欠落しています.</ULS_Log_Throw_Visual_IsoRim_RuinPartWriteIncomplete>
+    <ULS_Log_Warning_Visual_IsoRim_RuinModelUnusable>本 Mod の IsoRim コントローラー廃墟ピットパーツ({0})内の {1} は使用できません.コントローラー廃墟の 3D モデルが欠落しています.</ULS_Log_Warning_Visual_IsoRim_RuinModelUnusable>
+    <ULS_Log_Throw_Visual_IsoRim_WellSegmentVertexCount>昇降口壁セグメントの書き込み頂点数が {0} 個でした(想定 {1} 個,全 {2} セグメント).ModelBaker が壁セグメントをすべて Lit(0) サブメッシュに書き込めなかったため,壁レイヤー再構築は中断され昇降口内壁が欠落します.</ULS_Log_Throw_Visual_IsoRim_WellSegmentVertexCount>
+    <ULS_Log_Throw_Visual_IsoRim_LitMarkChannelMismatch>昇降口壁ライトマーキングパスで,サブメッシュチャンネル {0} と頂点数が一致しません(元 {1} / {2},マーク済み {3} / {4}).固定壁レイヤー再構築は中断され,昇降口の深度面と内壁ライトマーキングが欠落します.</ULS_Log_Throw_Visual_IsoRim_LitMarkChannelMismatch>
+    <ULS_Log_Throw_Visual_IsoRim_TakeoffSnapMissing>グラヴシップの離陸カットシーン中にスナップショットを読み取れません(ShipFlight.snap が null).このフレームの地面開口更新は中断されました.</ULS_Log_Throw_Visual_IsoRim_TakeoffSnapMissing>
+    <ULS_Log_Throw_Visual_IsoRim_LandingFrozenMultiMap>着陸カットシーン中の凍結地面が 2 つのマップにまたがっています({0} / {1}).このフレームの凍結地面開口更新は中断されました.</ULS_Log_Throw_Visual_IsoRim_LandingFrozenMultiMap>
+    <ULS_Log_Throw_Visual_IsoRim_LandingSnapMissing>グラヴシップの着陸カットシーン中にスナップショットを読み取れません(ShipFlight.snap が null).このフレームの凍結地面開口更新は中断されました.</ULS_Log_Throw_Visual_IsoRim_LandingSnapMissing>
+    <ULS_Log_Throw_Visual_IsoRim_ShipCellsMissing>離着陸カットシーン中にスナップショット甲板を読み取れません(ShipFlight.cells が null).このフレームの地面開口更新は中断されました.</ULS_Log_Throw_Visual_IsoRim_ShipCellsMissing>
+    <ULS_Log_Warning_Visual_IsoRim_SolidForkConditionCount>{0},地表下の垂直面に対するライトマーキング処理は無効になります.</ULS_Log_Warning_Visual_IsoRim_SolidForkConditionCount>
+    <ULS_Log_Frag_IsoRim_SolidForkConditionSite>判定条件「{0}」</ULS_Log_Frag_IsoRim_SolidForkConditionSite>
+    <ULS_Log_Throw_Gameplay_IsoRim_UpperShaftNoFloorHook>階層注入ポイント ULS_FloorCompatHooks.StackedCell が未登録のため,ProjectZ 上層昇降口における最大昇降深さの換算を中止しました.</ULS_Log_Throw_Gameplay_IsoRim_UpperShaftNoFloorHook>
+
+</LanguageData>

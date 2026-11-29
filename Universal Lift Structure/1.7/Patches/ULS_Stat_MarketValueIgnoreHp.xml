@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+
+    <Operation Class="Verse.PatchOperationConditional">
+        <xpath>/Defs/StatDef[defName="MarketValueIgnoreHp"]/parts</xpath>
+        <match Class="Verse.PatchOperationAdd">
+            <xpath>/Defs/StatDef[defName="MarketValueIgnoreHp"]/parts</xpath>
+            <value>
+                <li Class="Universal_Lift_Structure.StatPart_ULS_LoweredMarketValue"/>
+            </value>
+        </match>
+        <nomatch Class="Verse.PatchOperationAdd">
+            <xpath>/Defs/StatDef[defName="MarketValueIgnoreHp"]</xpath>
+            <value>
+                <parts>
+                    <li Class="Universal_Lift_Structure.StatPart_ULS_LoweredMarketValue"/>
+                </parts>
+            </value>
+        </nomatch>
+    </Operation>
+</Patch>

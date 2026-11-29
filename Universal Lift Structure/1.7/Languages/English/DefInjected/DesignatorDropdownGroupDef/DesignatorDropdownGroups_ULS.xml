@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_LiftControllerDropdown_Manual.label>manual lift controller</ULS_LiftControllerDropdown_Manual.label>
+    <ULS_LiftControllerDropdown_Auto.label>auto lift controller</ULS_LiftControllerDropdown_Auto.label>
+    <ULS_ElectricLiftDriveDropdown.label>electric lift drive</ULS_ElectricLiftDriveDropdown.label>
+</LanguageData>

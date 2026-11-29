@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_LiftController_Water.label>lift controller (bridge)</ULS_LiftController_Water.label>
+    <ULS_LiftController_Water.description>A lift control device that can be built over water.</ULS_LiftController_Water.description>
+
+    <ULS_LiftController_WaterAuto.label>lift controller (bridge/auto)</ULS_LiftController_WaterAuto.label>
+    <ULS_LiftController_WaterAuto.description>An automatic lift controller that can be built over water, with door mode and intercept mode.</ULS_LiftController_WaterAuto.description>
+</LanguageData>

@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+
+    <ULS_Dialog_OverhangByModel_Notice>检测到IsoRim：选项{0}开启时的降下越界检查将跟随3D模型结构进行判定。\n\n可在Mod设置›通用升降结构›兼容调整为按2D贴图判定。</ULS_Dialog_OverhangByModel_Notice>
+
+
+    <ULS_Settings_Lowering_OverhangByModel>按IsoRim的3D模型判定</ULS_Settings_Lowering_OverhangByModel>
+
+
+    <ULS_Settings_Compat_OverhangByModel>建筑超出组内控制器按3D模型判定</ULS_Settings_Compat_OverhangByModel>
+    <ULS_Settings_Compat_OverhangByModel_Desc>建筑超出组内控制器按3D模型判定跟随IsoRim的“{0}”设置根据3D模型范围判定。\n不受3D视图开关影响。</ULS_Settings_Compat_OverhangByModel_Desc>
+
+</LanguageData>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Defs>
+    <TerrainDef ParentName="BridgeBase">
+        <defName>ULS_ControllerDeck</defName>
+        <label />
+        <description />
+        <texturePath>Terrain/Surfaces/GenericFloorTile</texturePath>
+        <color>(0.5, 0.5, 0.5)</color>
+        <bridgePropsPath>Terrain/ULS_ControllerDeckProps</bridgePropsPath>
+        <spaceBridgePropsPath>Terrain/Misc/BridgeSpaceProps</spaceBridgePropsPath>
+        <affordances>
+            <li>Light</li>
+            <li>Medium</li>
+            <li>Heavy</li>
+            <li>Walkable</li>
+        </affordances>
+        <designationCategory Inherit="False" IsNull="True" />
+        <statBases>
+            <Flammability>0</Flammability>
+        </statBases>
+        <destroyOnBombDamageThreshold>45</destroyOnBombDamageThreshold>
+    </TerrainDef>
+</Defs>

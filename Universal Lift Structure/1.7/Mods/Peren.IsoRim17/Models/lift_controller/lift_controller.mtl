@@ -1,0 +1,97 @@
+newmtl uls_platform
+Kd 0.439 0.420 0.412
+map_Kd ULS_IsoRim/ULS_LiftPlatform_Top
+
+newmtl uls_platform_side
+Kd 0.439 0.420 0.412
+map_Kd IsoRim/Swatches/Metal
+
+newmtl uls_shoe
+Kd 0.588 0.580 0.565
+map_Kd IsoRim/Swatches/Metal
+
+newmtl uls_shoe_top
+Kd 0.588 0.580 0.565
+map_Kd ULS_IsoRim/ULS_LiftShoe_Top
+
+newmtl uls_seam
+Kd 0.373 0.388 0.349
+map_Kd IsoRim/Swatches/Metal
+
+newmtl uls_seam_side
+Kd 0.373 0.388 0.349
+
+newmtl uls_frame
+Kd 0.333 0.349 0.310
+map_Kd IsoRim/Swatches/Metal
+
+newmtl uls_frame_inner
+Kd 0.333 0.349 0.310
+
+newmtl uls_frame_tab
+Kd 0.333 0.349 0.310
+map_Kd IsoRim/Swatches/Metal
+
+newmtl uls_panel
+Kd 0.384 0.376 0.369
+map_Kd IsoRim/Swatches/Metal
+
+newmtl uls_panel_lamp
+Kd 0.173 0.173 0.173
+
+newmtl uls_lamp_glow
+Kd 0.941 0.941 0.910
+
+newmtl uls_lamp_halo
+Kd 0.941 0.941 0.910
+
+newmtl uls_cover
+Kd 0.392 0.380 0.369
+
+newmtl uls_well
+Kd 0.180 0.176 0.165
+
+newmtl uls_well_post
+Kd 0.243 0.235 0.224
+
+newmtl uls_well_ring
+Kd 0.275 0.267 0.251
+
+newmtl uls_well_rail
+Kd 0.518 0.510 0.494
+
+newmtl uls_well_track
+Kd 0.212 0.204 0.196
+
+newmtl uls_well_shell
+Kd 0.463 0.463 0.475
+
+newmtl uls_well_slot
+Kd 0.078 0.075 0.067
+
+newmtl uls_seam_auto
+Kd 0.337 0.380 0.455
+map_Kd IsoRim/Swatches/Metal
+
+newmtl uls_seam_auto_side
+Kd 0.337 0.380 0.455
+
+newmtl uls_frame_auto
+Kd 0.298 0.341 0.416
+map_Kd IsoRim/Swatches/Metal
+
+newmtl uls_frame_auto_inner
+Kd 0.298 0.341 0.416
+
+newmtl uls_frame_auto_tab
+Kd 0.298 0.341 0.416
+map_Kd IsoRim/Swatches/Metal
+
+newmtl uls_frame_band
+Kd 0.275 0.282 0.290
+
+newmtl uls_band_glow
+Kd 0.518 1.000 0.518
+
+newmtl uls_band_halo
+Kd 0.361 0.902 0.361

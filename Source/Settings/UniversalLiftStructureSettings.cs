@@ -1,266 +1,294 @@
 namespace Universal_Lift_Structure;
 
-public class UniversalLiftStructureSettings : ModSettings
+public partial class UniversalLiftStructureSettings : ModSettings
 {
-    public bool excludeNaturalRock = true;
-    public List<string> defNameBlacklist = new();
+    public bool showLiftOverview;
+    public bool hideControllerWhenLowered;
 
-    private HashSet<string> defNameBlacklistSet;
+    public bool liftAnimation = true;
+    public bool liftDust = true;
+    public bool liftSound = true;
 
-    public int groupMaxSize = 20;
+    public ULS_LiftControlMode liftControlMode = ULS_LiftControlMode.Operator;
 
-    public bool showStoredGhostOverlay = true;
-    public bool enableOverlayDisplay = true;
-    public bool ShowControllerCell;
-    public bool showAutoGroupDetectionProjection;
-    public bool hideControllerWhenStored; // 降下时隐藏控制器
-    public bool muteLiftSound;
+    public bool captureDiagnostics;
 
-    public LiftControlMode liftControlMode = LiftControlMode.Console;
+    public const float LiftDurationScaleMin = 0.1f;
+    public const float LiftDurationScaleMax = 5f;
+    public const float LiftDurationScaleDefault = 1f;
 
-    public float liftDurationHpSet = 1.0f;
-    public float liftDurationMassSet = 1.0f;
-    public const int AutoGroupCheckIntervalTicksMin = 30;
+    public float liftDurationScale = LiftDurationScaleDefault;
+
+    public const int AutoGroupCheckIntervalTicksMin = 1;
     public const int AutoGroupCheckIntervalTicksMax = 300;
-    public const int AutoGroupCheckIntervalTicksDefault = 45;
-    public int autoGroupCheckIntervalTicks = AutoGroupCheckIntervalTicksDefault;
+    public const int AutoGroupCheckIntervalTicksDefault = 15;
+    public int detectCheckIntervalTicks = AutoGroupCheckIntervalTicksDefault;
 
     public const int AutoGroupPassThroughPercentMin = 0;
     public const int AutoGroupPassThroughPercentMax = 100;
     public const int AutoGroupPassThroughPercentDefault = 50;
-    public int autoGroupPassThroughPercent = AutoGroupPassThroughPercentDefault;
+    public int liftPassThroughPercent = AutoGroupPassThroughPercentDefault;
 
-    public bool enableLiftPower = true;
-    public bool lowerButtonOnController; // 控制器本体降下按钮（兼容其他 Mod）
-
-    // 改 bool 后须调 ULS_DefAdjuster.ApplyImmunity，勿只写字段
-    public bool enemiesIgnoreLiftController;
+    public bool liftControllerDamageImmune;
 
     public bool enemiesIgnoreLiftConsole;
+
+    public bool confirmLowerRoofCollapse = true;
+
+    public bool allowLowerNonDestroyable;
+
+    public bool lowerStructures = true;
+    public bool lowerNonEdifice = true;
+    public bool lowerPawns = true;
+    public bool lowerCorpses = true;
+    public bool lowerItems = true;
+
+    public bool lowerPlants = true;
+
+    public bool lowerOther = true;
+
+    public bool lowerConduitLayer;
+
+    public bool liftButtonOnStructures = true;
+    public bool liftButtonOnNonEdifice = true;
+    public bool liftButtonOnConduitLayer = true;
+    public bool liftButtonOnPawns;
+    public bool liftButtonOnCorpses = true;
+    public bool liftButtonOnItems = true;
+    public bool liftButtonOnPlants = true;
+
+    public bool tickLoweredContents = true;
+
+    public bool requireOverhangSupport = true;
+
+    public bool requireWaterDeckSupport = true;
+
+    public const ULS_GroupLabelStyle OverlayLabelOverviewDefault = ULS_GroupLabelStyle.Short;
+    public const ULS_GroupLabelStyle OverlayLabelSelectedDefault = ULS_GroupLabelStyle.Full;
+    public const ULS_GroupLabelStyle OverlayLabelPlacingDefault = ULS_GroupLabelStyle.None;
+    public const ULS_OverlayWhen OverlayCellMarkDefault = ULS_OverlayWhen.Overview;
+    public const ULS_OverlayWhen OverlayScanRangeDefault = ULS_OverlayWhen.Overview | ULS_OverlayWhen.Selected;
+    public const ULS_OverlayWhen OverlayGhostsDefault =
+        ULS_OverlayWhen.Overview | ULS_OverlayWhen.Selected | ULS_OverlayWhen.Placing;
+    public const ULS_OverlayWhen OverlayProblemCellsDefault = ULS_OverlayWhen.Selected;
+    public const ULS_OverlayWhen OverlayOverhangStripesDefault = ULS_OverlayWhen.Selected;
+    public const ULS_OverlayWhen OverlayLinkedRangeDefault = ULS_OverlayWhen.Selected | ULS_OverlayWhen.Placing;
+    public const ULS_OverlayWhen OverlayPowerRangeDefault = ULS_OverlayWhen.Selected | ULS_OverlayWhen.Placing;
+
+    public ULS_GroupLabelStyle overlayLabelOverview = OverlayLabelOverviewDefault;
+    public ULS_GroupLabelStyle overlayLabelSelected = OverlayLabelSelectedDefault;
+    public ULS_GroupLabelStyle overlayLabelPlacing = OverlayLabelPlacingDefault;
+    public ULS_OverlayWhen overlayCellMark = OverlayCellMarkDefault;
+
+    public bool overlayGroupOutline = true;
+
+    public bool overlayMergePreview = true;
+
+    public bool overlayScanRangePreview = true;
+
+    public bool overlayRaiseHoldPreview = true;
+    public ULS_OverlayWhen overlayScanRange = OverlayScanRangeDefault;
+    public ULS_OverlayWhen overlayGhosts = OverlayGhostsDefault;
+    public ULS_OverlayWhen overlayProblemCells = OverlayProblemCellsDefault;
+    public ULS_OverlayWhen overlayOverhangStripes = OverlayOverhangStripesDefault;
+
+    public ULS_OverlayWhen overlayLinkedRange = OverlayLinkedRangeDefault;
+    public ULS_OverlayWhen overlayPowerRange = OverlayPowerRangeDefault;
+
+    public bool overlayCarryPreview = true;
+
+    public bool overlayPowerLink = true;
+
+    public List<ULS_PawnFilter> pawnFilters = new();
+    public string doorDefaultPawnFilter = ULS_PawnFilters.NonHostileUid;
+    public string detectRaiseDefaultPawnFilter = ULS_PawnFilters.ThreatUid;
+    public string detectLowerDefaultPawnFilter = ULS_PawnFilters.PlayerFactionUid;
 
     public override void ExposeData()
     {
         base.ExposeData();
+        ReadLegacyDefaults(out bool liftSoundDefault, out bool pawnsCorpsesItemsDefault);
 
-        Scribe_Values.Look(ref excludeNaturalRock, "excludeNaturalRock", true);
-        Scribe_Collections.Look(ref defNameBlacklist, "defNameBlacklist", LookMode.Value);
-        Scribe_Values.Look(ref groupMaxSize, "groupMaxSize", 20);
-        Scribe_Values.Look(ref showStoredGhostOverlay, "showStoredGhostOverlay", true);
-        Scribe_Values.Look(ref enableOverlayDisplay, "enableOverlayDisplay", true);
-        Scribe_Values.Look(ref ShowControllerCell, "ShowControllerCell");
-        Scribe_Values.Look(ref showAutoGroupDetectionProjection, "showAutoGroupDetectionProjection");
-        Scribe_Values.Look(ref hideControllerWhenStored, "hideControllerWhenStored");
-        Scribe_Values.Look(ref muteLiftSound, "muteLiftSound", false);
-        Scribe_Values.Look(ref liftControlMode, "liftControlMode");
-        Scribe_Values.Look(ref liftDurationHpSet, "liftDurationHpSet", 1.0f);
-        Scribe_Values.Look(ref liftDurationMassSet, "liftDurationMassSet", 1.0f);
-        Scribe_Values.Look(ref autoGroupCheckIntervalTicks, "autoGroupCheckIntervalTicks",
+        Scribe_Values.Look(ref showLiftOverview, "showLiftOverview");
+        Scribe_Values.Look(ref hideControllerWhenLowered, "hideControllerWhenStored");
+        Scribe_Values.Look(ref liftAnimation, "liftAnimation", true);
+        Scribe_Values.Look(ref liftDust, "liftDust", true);
+        Scribe_Values.Look(ref liftSound, "liftSound", liftSoundDefault);
+        string modeName = Scribe.mode == LoadSaveMode.Saving ? liftControlMode.ToString() : null;
+        Scribe_Values.Look(ref modeName, "liftControlMode");
+        if (Scribe.mode == LoadSaveMode.LoadingVars)
+        {
+            liftControlMode = ParseLiftControlMode(modeName);
+        }
+        Scribe_Values.Look(ref liftDurationScale, "liftDurationScale", LiftDurationScaleDefault);
+        Scribe_Values.Look(ref detectCheckIntervalTicks, "autoGroupCheckIntervalTicks",
             AutoGroupCheckIntervalTicksDefault);
-        Scribe_Values.Look(ref autoGroupPassThroughPercent, "autoGroupPassThroughPercent",
+        Scribe_Values.Look(ref liftPassThroughPercent, "autoGroupPassThroughPercent",
             AutoGroupPassThroughPercentDefault);
-        Scribe_Values.Look(ref enableLiftPower, "enableLiftPower", true);
-        Scribe_Values.Look(ref lowerButtonOnController, "lowerButtonOnController");
-        Scribe_Values.Look(ref enemiesIgnoreLiftController, "enemiesIgnoreLiftController");
+        Scribe_Values.Look(ref liftControllerDamageImmune, "enemiesIgnoreLiftController");
         Scribe_Values.Look(ref enemiesIgnoreLiftConsole, "enemiesIgnoreLiftConsole");
-
-        if (Scribe.mode is LoadSaveMode.PostLoadInit && defNameBlacklist is null)
-        {
-            defNameBlacklist = new();
-        }
+        Scribe_Values.Look(ref confirmLowerRoofCollapse, "confirmLowerRoofCollapse", true);
+        Scribe_Values.Look(ref allowLowerNonDestroyable, "allowLowerNonDestroyable");
+        Scribe_Values.Look(ref lowerStructures, "lowerStructures", true);
+        Scribe_Values.Look(ref lowerNonEdifice, "lowerNonEdifice", true);
+        Scribe_Values.Look(ref lowerPawns, "lowerPawns", pawnsCorpsesItemsDefault);
+        Scribe_Values.Look(ref lowerCorpses, "lowerCorpses", pawnsCorpsesItemsDefault);
+        Scribe_Values.Look(ref lowerItems, "lowerItems", pawnsCorpsesItemsDefault);
+        Scribe_Values.Look(ref lowerPlants, "lowerPlants", true);
+        Scribe_Values.Look(ref lowerOther, "lowerOther", true);
+        Scribe_Values.Look(ref lowerConduitLayer, "lowerConduitLayer");
+        Scribe_Values.Look(ref liftButtonOnStructures, "liftButtonOnStructures", true);
+        Scribe_Values.Look(ref liftButtonOnNonEdifice, "liftButtonOnNonEdifice", true);
+        Scribe_Values.Look(ref liftButtonOnConduitLayer, "liftButtonOnConduitLayer", true);
+        Scribe_Values.Look(ref liftButtonOnPawns, "liftButtonOnPawns");
+        Scribe_Values.Look(ref liftButtonOnCorpses, "liftButtonOnCorpses", true);
+        Scribe_Values.Look(ref liftButtonOnItems, "liftButtonOnItems", true);
+        Scribe_Values.Look(ref liftButtonOnPlants, "liftButtonOnPlants", true);
+        Scribe_Values.Look(ref tickLoweredContents, "tickLoweredContents", true);
+        Scribe_Values.Look(ref requireOverhangSupport, "requireOverhangSupport", true);
+        Scribe_Values.Look(ref requireWaterDeckSupport, "requireWaterDeckSupport", true);
+        Scribe_Values.Look(ref captureDiagnostics, "captureDiagnostics", false);
+        Scribe_Values.Look(ref overlayLabelOverview, "overlayLabelOverview", OverlayLabelOverviewDefault);
+        Scribe_Values.Look(ref overlayLabelSelected, "overlayLabelSelected", OverlayLabelSelectedDefault);
+        Scribe_Values.Look(ref overlayLabelPlacing, "overlayLabelPlacing", OverlayLabelPlacingDefault);
+        Scribe_Values.Look(ref overlayCellMark, "overlayCellMark", OverlayCellMarkDefault);
+        Scribe_Values.Look(ref overlayGroupOutline, "overlayGroupOutline", true);
+        Scribe_Values.Look(ref overlayMergePreview, "overlayMergePreview", true);
+        Scribe_Values.Look(ref overlayScanRangePreview, "overlayScanRangePreview", true);
+        Scribe_Values.Look(ref overlayRaiseHoldPreview, "overlayRaiseHoldPreview", true);
+        Scribe_Values.Look(ref overlayScanRange, "overlayScanRange", OverlayScanRangeDefault);
+        Scribe_Values.Look(ref overlayGhosts, "overlayGhosts", OverlayGhostsDefault);
+        Scribe_Values.Look(ref overlayProblemCells, "overlayProblemCells", OverlayProblemCellsDefault);
+        Scribe_Values.Look(ref overlayOverhangStripes, "overlayOverhangStripes", OverlayOverhangStripesDefault);
+        Scribe_Values.Look(ref overlayLinkedRange, "overlayLinkedRange", OverlayLinkedRangeDefault);
+        Scribe_Values.Look(ref overlayPowerRange, "overlayPowerRange", OverlayPowerRangeDefault);
+        Scribe_Values.Look(ref overlayCarryPreview, "overlayCarryPreview", true);
+        Scribe_Values.Look(ref overlayPowerLink, "overlayPowerLink", true);
+        Scribe_Collections.Look(ref pawnFilters, "pawnFilters", LookMode.Deep);
+        Scribe_Values.Look(ref doorDefaultPawnFilter, "doorDefaultPawnFilter", ULS_PawnFilters.NonHostileUid);
+        Scribe_Values.Look(ref detectRaiseDefaultPawnFilter, "detectRaiseDefaultPawnFilter", ULS_PawnFilters.ThreatUid);
+        Scribe_Values.Look(ref detectLowerDefaultPawnFilter, "detectLowerDefaultPawnFilter", ULS_PawnFilters.PlayerFactionUid);
 
         if (Scribe.mode is LoadSaveMode.PostLoadInit)
         {
-            CleanupAndNormalizeBlacklist();
-            RebuildBlacklistCache();
-        }
-
-        if (Scribe.mode is LoadSaveMode.PostLoadInit && groupMaxSize < 1)
-        {
-            groupMaxSize = 20;
-        }
-
-        if (Scribe.mode is LoadSaveMode.PostLoadInit)
-        {
-            autoGroupCheckIntervalTicks = Mathf.Clamp(autoGroupCheckIntervalTicks,
+            detectCheckIntervalTicks = Math.Clamp(detectCheckIntervalTicks,
                 AutoGroupCheckIntervalTicksMin, AutoGroupCheckIntervalTicksMax);
-            autoGroupPassThroughPercent = Mathf.Clamp(autoGroupPassThroughPercent,
+            liftPassThroughPercent = Math.Clamp(liftPassThroughPercent,
                 AutoGroupPassThroughPercentMin, AutoGroupPassThroughPercentMax);
-        }
-    }
+            liftDurationScale = Math.Clamp(liftDurationScale, LiftDurationScaleMin, LiftDurationScaleMax);
 
-    // 空字符串视为已在黑名单中（安全默认）
-    public bool IsDefNameBlacklisted(string defName)
-    {
-        if (defName.NullOrEmpty())
-        {
-            return true;
-        }
-
-        EnsureBlacklistCache();
-        return defNameBlacklistSet.Contains(defName);
-    }
-
-
-    public bool AddDefNameToBlacklist(string defName)
-    {
-        if (defName.NullOrEmpty())
-        {
-            return false;
-        }
-
-        EnsureBlacklistCache();
-        if (defNameBlacklistSet.Add(defName))
-        {
-            defNameBlacklist.Add(defName);
-            return true;
-        }
-
-        return false;
-    }
-
-
-    public bool RemoveDefNameFromBlacklist(string defName)
-    {
-        if (defName.NullOrEmpty())
-        {
-            return false;
-        }
-
-        EnsureBlacklistCache();
-        if (defNameBlacklistSet.Remove(defName))
-        {
-            defNameBlacklist.Remove(defName);
-            return true;
-        }
-
-        return false;
-    }
-
-
-    public bool AddDefNamesToBlacklist(IEnumerable<string> defNames)
-    {
-        if (defNames is null)
-        {
-            return false;
-        }
-
-        EnsureBlacklistCache();
-        bool changed = false;
-        foreach (string defName in defNames)
-        {
-            if (defName.NullOrEmpty())
+            pawnFilters ??= new();
+            int dropped = pawnFilters.RemoveAll(f => f == null || f.uid.NullOrEmpty());
+            if (dropped > 0)
             {
-                continue;
+                ULS_LogText.Report("ULS_Log_Error_Save_Settings_FilterMissingUid", dropped);
             }
 
-            if (defNameBlacklistSet.Add(defName))
+            doorDefaultPawnFilter = ValidDefault(doorDefaultPawnFilter, ULS_PawnFilters.NonHostileUid, ULS_LogText.Term("ULS_Gizmo_AutoGroup_Mode_Door"));
+            detectRaiseDefaultPawnFilter = ValidDefault(detectRaiseDefaultPawnFilter, ULS_PawnFilters.ThreatUid, ULS_LogText.Term("ULS_Gizmo_AutoGroup_Mode_DetectRaise"));
+            detectLowerDefaultPawnFilter = ValidDefault(detectLowerDefaultPawnFilter, ULS_PawnFilters.PlayerFactionUid, ULS_LogText.Term("ULS_Gizmo_AutoGroup_Mode_DetectLower"));
+        }
+    }
+
+    private string ValidDefault(string uid, string fallback, ULS_LogText.Part kindLabel)
+    {
+        if (uid is ULS_PawnFilters.PlayerFactionUid or ULS_PawnFilters.NonHostileUid or ULS_PawnFilters.ThreatUid
+            or ULS_PawnFilters.AnyUid)
+        {
+            return uid;
+        }
+
+        foreach (ULS_PawnFilter filter in pawnFilters)
+        {
+            if (filter.uid == uid)
             {
-                defNameBlacklist.Add(defName);
-                changed = true;
+                return uid;
             }
         }
 
-        return changed;
+        ULS_LogText.Report("ULS_Log_Warning_Save_Settings_DefaultFilterMissing", kindLabel, uid, fallback);
+        return fallback;
     }
 
-
-    public bool RemoveDefNamesFromBlacklist(IEnumerable<string> defNames)
+    internal bool StoresCategory(ULS_LoweringCategory category) => category switch
     {
-        if (defNames is null)
-        {
-            return false;
-        }
+        ULS_LoweringCategory.None => false,
+        ULS_LoweringCategory.Structure => lowerStructures,
+        ULS_LoweringCategory.NonEdifice => lowerNonEdifice,
+        ULS_LoweringCategory.ConduitLayer => lowerConduitLayer,
+        ULS_LoweringCategory.Pawn => lowerPawns,
+        ULS_LoweringCategory.Corpse => lowerCorpses,
+        ULS_LoweringCategory.Item => lowerItems,
+        ULS_LoweringCategory.Plant => lowerPlants,
+        ULS_LoweringCategory.Other => lowerOther,
+        _ => throw new ArgumentOutOfRangeException(nameof(category), category, null)
+    };
 
-        EnsureBlacklistCache();
-        bool changed = false;
-        foreach (string defName in defNames)
-        {
-            if (defName.NullOrEmpty())
-            {
-                continue;
-            }
-
-            if (defNameBlacklistSet.Remove(defName))
-            {
-                defNameBlacklist.Remove(defName);
-                changed = true;
-            }
-        }
-
-        return changed;
-    }
-
-
-    public void CleanupAndNormalizeBlacklist()
+    internal bool ShowsLiftButton(ULS_LoweringCategory category) => category switch
     {
-        if (defNameBlacklist is null)
-        {
-            defNameBlacklist = new();
-            return;
-        }
-
-
-        for (int i = defNameBlacklist.Count - 1; i >= 0; i--)
-        {
-            string defName = defNameBlacklist[i];
-            if (defName.NullOrEmpty() || DefDatabase<ThingDef>.GetNamedSilentFail(defName) is null)
-            {
-                defNameBlacklist.RemoveAt(i);
-            }
-        }
-
-
-        defNameBlacklist = defNameBlacklist
-            .Distinct(StringComparer.Ordinal)
-            .OrderBy(x => x, StringComparer.Ordinal)
-            .ToList();
-    }
-
-
-    public void RebuildBlacklistCache()
-    {
-        defNameBlacklistSet =
-            new HashSet<string>(defNameBlacklist ?? Enumerable.Empty<string>(), StringComparer.Ordinal);
-    }
-
-
-    private void EnsureBlacklistCache()
-    {
-        if (defNameBlacklistSet != null)
-        {
-            return;
-        }
-
-        RebuildBlacklistCache();
-    }
-
+        ULS_LoweringCategory.None or ULS_LoweringCategory.Other => false,
+        ULS_LoweringCategory.Structure => liftButtonOnStructures,
+        ULS_LoweringCategory.NonEdifice => liftButtonOnNonEdifice,
+        ULS_LoweringCategory.ConduitLayer => liftButtonOnConduitLayer,
+        ULS_LoweringCategory.Pawn => liftButtonOnPawns,
+        ULS_LoweringCategory.Corpse => liftButtonOnCorpses,
+        ULS_LoweringCategory.Item => liftButtonOnItems,
+        ULS_LoweringCategory.Plant => liftButtonOnPlants,
+        _ => throw new ArgumentOutOfRangeException(nameof(category), category, null)
+    };
 
     public void ResetToDefault()
     {
-        excludeNaturalRock = true;
-        defNameBlacklist.Clear();
-        defNameBlacklistSet?.Clear();
+        liftControlMode = ULS_LiftControlMode.Operator;
 
-        groupMaxSize = 20;
-        liftControlMode = LiftControlMode.Console;
-        enableLiftPower = true;
-        lowerButtonOnController = false;
-
-        enemiesIgnoreLiftController = false;
+        liftControllerDamageImmune = false;
         enemiesIgnoreLiftConsole = false;
+        confirmLowerRoofCollapse = true;
+        allowLowerNonDestroyable = false;
+        lowerStructures = true;
+        lowerNonEdifice = true;
+        lowerPawns = true;
+        lowerCorpses = true;
+        lowerItems = true;
+        lowerPlants = true;
+        lowerOther = true;
+        lowerConduitLayer = false;
+        liftButtonOnStructures = true;
+        liftButtonOnNonEdifice = true;
+        liftButtonOnConduitLayer = true;
+        liftButtonOnPawns = false;
+        liftButtonOnCorpses = true;
+        liftButtonOnItems = true;
+        liftButtonOnPlants = true;
+        tickLoweredContents = true;
+        requireOverhangSupport = true;
+        requireWaterDeckSupport = true;
+        captureDiagnostics = false;
 
-        showStoredGhostOverlay = true;
-        enableOverlayDisplay = true;
-        ShowControllerCell = false;
-        showAutoGroupDetectionProjection = false;
-        hideControllerWhenStored = false;
-        muteLiftSound = false;
+        hideControllerWhenLowered = false;
+        liftAnimation = true;
+        liftDust = true;
+        liftSound = true;
 
-        liftDurationHpSet = 1.0f;
-        liftDurationMassSet = 1.0f;
-        autoGroupCheckIntervalTicks = AutoGroupCheckIntervalTicksDefault;
-        autoGroupPassThroughPercent = AutoGroupPassThroughPercentDefault;
+        overlayLabelOverview = OverlayLabelOverviewDefault;
+        overlayLabelSelected = OverlayLabelSelectedDefault;
+        overlayLabelPlacing = OverlayLabelPlacingDefault;
+        overlayCellMark = OverlayCellMarkDefault;
+        overlayGroupOutline = true;
+        overlayMergePreview = true;
+        overlayScanRangePreview = true;
+        overlayRaiseHoldPreview = true;
+        overlayScanRange = OverlayScanRangeDefault;
+        overlayGhosts = OverlayGhostsDefault;
+        overlayProblemCells = OverlayProblemCellsDefault;
+        overlayOverhangStripes = OverlayOverhangStripesDefault;
+        overlayLinkedRange = OverlayLinkedRangeDefault;
+        overlayPowerRange = OverlayPowerRangeDefault;
+        overlayCarryPreview = true;
+        overlayPowerLink = true;
 
-        ULS_DefAdjuster.ApplyImmunity(enemiesIgnoreLiftController, enemiesIgnoreLiftConsole);
+        liftDurationScale = LiftDurationScaleDefault;
+        detectCheckIntervalTicks = AutoGroupCheckIntervalTicksDefault;
+        liftPassThroughPercent = AutoGroupPassThroughPercentDefault;
     }
 }

@@ -7,7 +7,6 @@ public static class Patch_MemoryUtility_ClearAllMapsAndWorld
 {
     public static void Postfix()
     {
-        ULS_LiftClipRenderer.ClearMeshCache();
-        Patch_SelectionDrawer_DrawSelectionOverlays.ClearStaticCaches();
+        ULS_StaticCaches.Clear(ULS_StaticCacheScope.GameTornDown);
     }
 }

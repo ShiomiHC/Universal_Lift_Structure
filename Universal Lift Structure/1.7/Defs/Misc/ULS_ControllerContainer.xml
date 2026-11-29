@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Defs>
+    <ThingDef>
+        <defName>ULS_ControllerContainer</defName>
+        <label/>
+        <thingClass>Universal_Lift_Structure.Thing_ULS_ControllerContainer</thingClass>
+        <category>None</category>
+        <selectable>false</selectable>
+        <useHitPoints>false</useHitPoints>
+        <destroyable>true</destroyable>
+        <drawerType>None</drawerType>
+        <tickerType>Never</tickerType>
+        <isSaveable>true</isSaveable>
+        <saveCompressible>false</saveCompressible>
+        <alwaysHaulable>false</alwaysHaulable>
+        <designateHaulable>false</designateHaulable>
+    </ThingDef>
+</Defs>

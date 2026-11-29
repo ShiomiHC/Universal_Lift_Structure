@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Defs>
+    <TerrainDef ParentName="FloorBase">
+        <defName>ULS_LiftBase</defName>
+        <label />
+        <description />
+        <isFoundation>true</isFoundation>
+        <layerable>false</layerable>
+        <pathCost>0</pathCost>
+        <texturePath>Terrain/Surfaces/GenericFloorTile</texturePath>
+        <color>(0.5, 0.5, 0.5)</color>
+        <affordances Inherit="False">
+            <li>Light</li>
+            <li>Medium</li>
+            <li>Heavy</li>
+            <li>Walkable</li>
+            <li>WaterproofConduitable</li>
+            <li>ULS_WaterOrBridgeable</li>
+        </affordances>
+        <designationCategory Inherit="False" IsNull="True" />
+        <statBases>
+            <Flammability>0</Flammability>
+        </statBases>
+        <preventCraters>true</preventCraters>
+    </TerrainDef>
+</Defs>

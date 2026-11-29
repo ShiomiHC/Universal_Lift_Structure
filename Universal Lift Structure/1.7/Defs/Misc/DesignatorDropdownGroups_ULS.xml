@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Defs>
+    <DesignatorDropdownGroupDef>
+        <defName>ULS_LiftControllerDropdown_Manual</defName>
+        <label />
+        <iconSource>Placed</iconSource>
+    </DesignatorDropdownGroupDef>
+
+    <DesignatorDropdownGroupDef>
+        <defName>ULS_LiftControllerDropdown_Auto</defName>
+        <label />
+        <iconSource>Placed</iconSource>
+    </DesignatorDropdownGroupDef>
+
+    <DesignatorDropdownGroupDef>
+        <defName>ULS_ElectricLiftDriveDropdown</defName>
+        <label />
+        <iconSource>Placed</iconSource>
+    </DesignatorDropdownGroupDef>
+</Defs>

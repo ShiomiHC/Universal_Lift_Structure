@@ -1,0 +1,6 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_LiftControllerDropdown_Manual.label>手动升降控制器</ULS_LiftControllerDropdown_Manual.label>
+    <ULS_LiftControllerDropdown_Auto.label>自动升降控制器</ULS_LiftControllerDropdown_Auto.label>
+    <ULS_ElectricLiftDriveDropdown.label>驱动设备（电力）</ULS_ElectricLiftDriveDropdown.label>
+</LanguageData>

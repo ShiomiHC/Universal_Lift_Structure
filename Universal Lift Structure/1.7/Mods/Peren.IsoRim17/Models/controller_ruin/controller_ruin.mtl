@@ -1,0 +1,14 @@
+newmtl uls_ruin_floor
+Kd 0.375 0.361 0.336
+
+newmtl uls_ruin_lip
+Kd 0.476 0.465 0.440
+
+newmtl uls_ruin_chunk
+Kd 0.498 0.487 0.465
+
+newmtl uls_ruin_frame
+Kd 0.361 0.379 0.336
+
+newmtl uls_ruin_steel
+Kd 0.455 0.455 0.437

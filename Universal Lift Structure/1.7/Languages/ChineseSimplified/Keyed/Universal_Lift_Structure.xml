@@ -1,0 +1,373 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+    <ULS_Place_Rejected_FloorPending>此处已有待建的地板。</ULS_Place_Rejected_FloorPending>
+    <ULS_Place_Rejected_FloorOnController>不能放置在升降控制器上。</ULS_Place_Rejected_FloorOnController>
+    <ULS_Place_Rejected_OnBridge>不能放置在桥梁上。</ULS_Place_Rejected_OnBridge>
+
+    <ULS_Place_Replace_Lifting>正在升降</ULS_Place_Replace_Lifting>
+    <ULS_Place_Replace_LinkedRange>被降下的东西占用多台升降控制器</ULS_Place_Replace_LinkedRange>
+
+    <ULS_Gizmo_Group_Lower>降下</ULS_Gizmo_Group_Lower>
+    <ULS_Gizmo_Group_Lower_Desc>整组降下。</ULS_Gizmo_Group_Lower_Desc>
+    <ULS_Gizmo_Group_Raise>升起</ULS_Gizmo_Group_Raise>
+    <ULS_Gizmo_Group_Raise_Desc>整组升起。</ULS_Gizmo_Group_Raise_Desc>
+    <ULS_Gizmo_Group_CancelRaise>取消升起</ULS_Gizmo_Group_CancelRaise>
+    <ULS_Gizmo_Group_CancelLower>取消降下</ULS_Gizmo_Group_CancelLower>
+    <ULS_Gizmo_Group_CancelLift_Desc>取消当前的升降请求。</ULS_Gizmo_Group_CancelLift_Desc>
+
+    <ULS_Gizmo_Group_LinkToSelected>链接到选定组</ULS_Gizmo_Group_LinkToSelected>
+    <ULS_Gizmo_Group_LinkToSelected_Desc>将选中控制器所在的各组整组合并为同一组。</ULS_Gizmo_Group_LinkToSelected_Desc>
+    <ULS_Gizmo_Group_SplitToNew>分离为新组</ULS_Gizmo_Group_SplitToNew>
+    <ULS_Gizmo_Group_SplitToNew_Desc>将选中的控制器从当前组分离为新组。</ULS_Gizmo_Group_SplitToNew_Desc>
+    <ULS_Gizmo_Group_SetNumber>设置组号</ULS_Gizmo_Group_SetNumber>
+    <ULS_Gizmo_Group_SetNumber_Desc>设置控制器的组号。</ULS_Gizmo_Group_SetNumber_Desc>
+    <ULS_Gizmo_Group_SelectAllControllers>选中同组所有控制器</ULS_Gizmo_Group_SelectAllControllers>
+
+    <ULS_Gizmo_Group_AllowLift>允许升降</ULS_Gizmo_Group_AllowLift>
+    <ULS_Gizmo_Group_Disabled_Desc>已禁用\n\n锁定在当前状态。</ULS_Gizmo_Group_Disabled_Desc>
+    <ULS_Gizmo_Group_NotDisabled_Desc>未禁用\n\n可以进行升降。</ULS_Gizmo_Group_NotDisabled_Desc>
+    <ULS_Gizmo_Group_DisabledRoofSupport_Desc>{0}可以用于支撑屋顶建造。</ULS_Gizmo_Group_DisabledRoofSupport_Desc>
+    <ULS_Gizmo_Group_NotDisabledRoofSupport_Desc>{0}将无法用于支撑屋顶建造。</ULS_Gizmo_Group_NotDisabledRoofSupport_Desc>
+
+    <ULS_Gizmo_AutoGroup_Mode>模式： {0}</ULS_Gizmo_AutoGroup_Mode>
+    <ULS_Gizmo_AutoGroup_Mode_Door>门</ULS_Gizmo_AutoGroup_Mode_Door>
+    <ULS_Gizmo_AutoGroup_Mode_DetectRaise>接近时升起</ULS_Gizmo_AutoGroup_Mode_DetectRaise>
+    <ULS_Gizmo_AutoGroup_Mode_DetectLower>接近时降下</ULS_Gizmo_AutoGroup_Mode_DetectLower>
+    <ULS_Gizmo_AutoGroup_Mode_Mixed>多种</ULS_Gizmo_AutoGroup_Mode_Mixed>
+    <ULS_Gizmo_AutoGroup_Mode_Desc>选择自动组的工作方式。</ULS_Gizmo_AutoGroup_Mode_Desc>
+    <ULS_Gizmo_AutoGroup_Mode_Door_Desc>匹配过滤的单位将其视为门，可以主动通过。</ULS_Gizmo_AutoGroup_Mode_Door_Desc>
+    <ULS_Gizmo_AutoGroup_Mode_DetectRaise_Desc>感应范围内出现匹配单位时升起。</ULS_Gizmo_AutoGroup_Mode_DetectRaise_Desc>
+    <ULS_Gizmo_AutoGroup_Mode_DetectLower_Desc>感应范围内出现匹配单位时降下。</ULS_Gizmo_AutoGroup_Mode_DetectLower_Desc>
+
+    <ULS_Gizmo_AutoGroup_PawnFilter>过滤方案： {0}</ULS_Gizmo_AutoGroup_PawnFilter>
+    <ULS_Gizmo_AutoGroup_PawnFilter_Desc>选择自动组识别单位所用的过滤方案。</ULS_Gizmo_AutoGroup_PawnFilter_Desc>
+    <ULS_Gizmo_AutoGroup_PawnFilter_Mixed>多种</ULS_Gizmo_AutoGroup_PawnFilter_Mixed>
+    <ULS_Gizmo_AutoGroup_PawnFilter_FollowDefault>跟随默认</ULS_Gizmo_AutoGroup_PawnFilter_FollowDefault>
+    <ULS_Gizmo_AutoGroup_PawnFilter_FollowDefault_Desc>跟随所在模式的默认过滤方案，当前为{0}。</ULS_Gizmo_AutoGroup_PawnFilter_FollowDefault_Desc>
+    <ULS_Gizmo_AutoGroup_PawnFilter_FollowDefaultMixed_Desc>各组跟随对应模式的默认过滤方案。</ULS_Gizmo_AutoGroup_PawnFilter_FollowDefaultMixed_Desc>
+    <ULS_Gizmo_AutoGroup_PawnFilter_SaveOnly_Desc>存档内方案：该过滤方案仅在当前存档可用。</ULS_Gizmo_AutoGroup_PawnFilter_SaveOnly_Desc>
+    <ULS_Gizmo_AutoGroup_PawnFilter_Partial_Desc>存在正在使用此过滤方案的组。</ULS_Gizmo_AutoGroup_PawnFilter_Partial_Desc>
+    <ULS_Gizmo_AutoGroup_PawnFilter_Manage>管理过滤方案</ULS_Gizmo_AutoGroup_PawnFilter_Manage>
+
+    <ULS_Gizmo_Drive_Overdrive>超载加速</ULS_Gizmo_Drive_Overdrive>
+    <ULS_Gizmo_Drive_OverdriveBar>{0}({1}W)</ULS_Gizmo_Drive_OverdriveBar>
+    <ULS_Gizmo_Drive_Overdrive_Desc>拖动设定此驱动设备的超载加速档。控制器的升降加速由动力片区内的全部驱动设备共同提供。</ULS_Gizmo_Drive_Overdrive_Desc>
+
+
+    <ULS_Map_LiftOverview_Toggle_Desc>开关升降总览显示。\n\n显示设置中启用的覆盖层信息，如组范围与编号或被降下建筑的虚影。</ULS_Map_LiftOverview_Toggle_Desc>
+
+    <ULS_Map_GroupLabel_NoMode>[{0}]{1}</ULS_Map_GroupLabel_NoMode>
+    <ULS_Map_GroupLabel_WithMode>[{0}]{1}（模式：{2}）</ULS_Map_GroupLabel_WithMode>
+    <ULS_Map_GroupLabel_Auto>自动</ULS_Map_GroupLabel_Auto>
+    <ULS_Map_GroupLabel_Manual>手动</ULS_Map_GroupLabel_Manual>
+    <ULS_Map_GroupShortLabel_Auto>A#{0}</ULS_Map_GroupShortLabel_Auto>
+    <ULS_Map_GroupShortLabel_Manual>M#{0}</ULS_Map_GroupShortLabel_Manual>
+
+
+    <ULS_Inspect_Group_Number>组{0}</ULS_Inspect_Group_Number>
+    <ULS_Inspect_Operation_Pending>等待手动操作：{0}</ULS_Inspect_Operation_Pending>
+
+    <ULS_Inspect_Position_Raised>已升起</ULS_Inspect_Position_Raised>
+    <ULS_Inspect_Position_Lowered>已降下</ULS_Inspect_Position_Lowered>
+    <ULS_Inspect_Position_LoweredWith>已降下：{0}</ULS_Inspect_Position_LoweredWith>
+    <ULS_Inspect_Position_LoweredMore>（以及{0}件）</ULS_Inspect_Position_LoweredMore>
+    <ULS_Inspect_Position_Lowering>降下中（高度{0}）</ULS_Inspect_Position_Lowering>
+    <ULS_Inspect_Position_Raising>升起中（高度{0}）</ULS_Inspect_Position_Raising>
+    <ULS_Inspect_Position_LoweringPaused>降下暂停（高度{0}）</ULS_Inspect_Position_LoweringPaused>
+    <ULS_Inspect_Position_RaisingPaused>升起暂停（高度{0}）</ULS_Inspect_Position_RaisingPaused>
+    <ULS_Inspect_Position_CoverOpening>盖板打开中</ULS_Inspect_Position_CoverOpening>
+    <ULS_Inspect_Position_CoverClosing>盖板关闭中</ULS_Inspect_Position_CoverClosing>
+    <ULS_Inspect_Position_CoverOpeningPaused>盖板打开暂停</ULS_Inspect_Position_CoverOpeningPaused>
+    <ULS_Inspect_Position_CoverClosingPaused>盖板关闭暂停</ULS_Inspect_Position_CoverClosingPaused>
+    <ULS_Inspect_Position_PillarRaising>井台升起中</ULS_Inspect_Position_PillarRaising>
+    <ULS_Inspect_Position_PillarLowering>井台降下中</ULS_Inspect_Position_PillarLowering>
+    <ULS_Inspect_Position_PillarRaisingPaused>井台升起暂停</ULS_Inspect_Position_PillarRaisingPaused>
+    <ULS_Inspect_Position_PillarLoweringPaused>井台降下暂停</ULS_Inspect_Position_PillarLoweringPaused>
+    <ULS_Inspect_Position_RaiseBlocked>升起被{0}阻塞</ULS_Inspect_Position_RaiseBlocked>
+    <ULS_Inspect_Position_RaiseBlockedUnnamed>升起被阻塞</ULS_Inspect_Position_RaiseBlockedUnnamed>
+
+    <ULS_Inspect_Power_Supplied>片区动力：{0}/{1}</ULS_Inspect_Power_Supplied>
+    <ULS_Inspect_Power_NoDrive>未接入驱动设备</ULS_Inspect_Power_NoDrive>
+
+    <ULS_Inspect_Rejected_Raise>升起受阻：{0}</ULS_Inspect_Rejected_Raise>
+    <ULS_Inspect_Rejected_Lower>降下受阻：{0}</ULS_Inspect_Rejected_Lower>
+    <ULS_Inspect_Rejected_Lift>升降受阻：{0}</ULS_Inspect_Rejected_Lift>
+    <ULS_Inspect_Rejected_ProblemCells>{0}格（{1}）</ULS_Inspect_Rejected_ProblemCells>
+
+    <ULS_Inspect_Drive_NoController>未接入升降控制器</ULS_Inspect_Drive_NoController>
+    <ULS_Inspect_Drive_OverdriveSpeed>超载速度：{0}（片区速度{1}）</ULS_Inspect_Drive_OverdriveSpeed>
+
+    <ULS_Inspect_Ruin_Contents>掩埋：{0}</ULS_Inspect_Ruin_Contents>
+
+
+    <ULS_Reason_Group_Disabled>组已禁用</ULS_Reason_Group_Disabled>
+    <ULS_Reason_Group_PowerInsufficient>动力不足</ULS_Reason_Group_PowerInsufficient>
+    <ULS_Reason_Group_MultiCellNeedControllerEveryCell>多格结构的占格内必须填满升降控制器</ULS_Reason_Group_MultiCellNeedControllerEveryCell>
+    <ULS_Reason_Group_MultiCellCrossGroup>结构跨越多个组</ULS_Reason_Group_MultiCellCrossGroup>
+    <ULS_Reason_Group_Unsupported>需求的地形不满足</ULS_Reason_Group_Unsupported>
+    <ULS_Reason_Group_Overhang>主体建筑超出了组内控制器范围</ULS_Reason_Group_Overhang>
+    <ULS_Reason_Group_NonDestroyable>目标不可摧毁</ULS_Reason_Group_NonDestroyable>
+
+    <ULS_Reason_Console_GroupsCannotLift>有{0}个组无法升降</ULS_Reason_Console_GroupsCannotLift>
+
+
+    <ULS_Message_Lift_RaiseRejected>升起被拒：{0}</ULS_Message_Lift_RaiseRejected>
+    <ULS_Message_Lift_LowerRejected>降下被拒：{0}</ULS_Message_Lift_LowerRejected>
+    <ULS_Message_Lift_RaiseIncomplete>该组可能因{0}无法完全升起</ULS_Message_Lift_RaiseIncomplete>
+    <ULS_Message_Lift_Paused>升降暂停：动力不足</ULS_Message_Lift_Paused>
+    <ULS_Message_Console_GroupsRejected>有{0}个组的升降无法执行</ULS_Message_Console_GroupsRejected>
+    <ULS_Message_Console_GroupsRaiseIncomplete>有{0}个组可能无法完全升起</ULS_Message_Console_GroupsRaiseIncomplete>
+
+    <ULS_Message_GroupAssign_Lifting>该组正在升降</ULS_Message_GroupAssign_Lifting>
+    <ULS_Message_GroupAssign_LiftStateMismatch>升降状态不同的控制器不能合并为同一组</ULS_Message_GroupAssign_LiftStateMismatch>
+    <ULS_Message_GroupAssign_WaterMismatch>水面版控制器与普通版不能合并为同一组</ULS_Message_GroupAssign_WaterMismatch>
+    <ULS_Message_GroupAssign_SplitsLowered>降下了多格东西的控制器不能拆分</ULS_Message_GroupAssign_SplitsLowered>
+    <ULS_Message_GroupAssign_TooFar>编入的控制器与同组其他控制器相距过远</ULS_Message_GroupAssign_TooFar>
+    <ULS_Message_GroupAssign_MixAutoAndManual>自动组与手动组不能合并为同一组</ULS_Message_GroupAssign_MixAutoAndManual>
+
+    <ULS_Message_PawnFilter_IsDefault>该过滤方案为默认方案。</ULS_Message_PawnFilter_IsDefault>
+
+    <ULS_Message_Roof_LiftStructureNoSupport>可被升降的结构无法用于支撑</ULS_Message_Roof_LiftStructureNoSupport>
+    <ULS_Message_Roof_LoweredCollapse>一处屋顶因结构降下失去支撑而坍塌</ULS_Message_Roof_LoweredCollapse>
+
+    <ULS_Message_Replace_BlockedByLinkedRange>警告：此处被降下的东西占用多台升降控制器，{0}无法独立替换</ULS_Message_Replace_BlockedByLinkedRange>
+
+    <ULS_Message_Placement_Unsupported>警告：所在组将因为{0}需求的地形不满足无法降下</ULS_Message_Placement_Unsupported>
+
+    <ULS_Message_Deconstruct_Unsupported>拆除后{0}需求的地形不满足</ULS_Message_Deconstruct_Unsupported>
+    <ULS_Message_Deconstruct_Blocked>拆除后{0}会被{1}阻挡</ULS_Message_Deconstruct_Blocked>
+
+    <ULS_Message_LinkedRange_Deconstruct>警告：会连带拆除相连的{0}台</ULS_Message_LinkedRange_Deconstruct>
+
+    <ULS_Message_Ruin_Blocked>{0}被{1}阻挡</ULS_Message_Ruin_Blocked>
+    <ULS_Message_Ruin_Unsupported>{0}需求的地形不满足</ULS_Message_Ruin_Unsupported>
+    <ULS_Message_Ruin_ClearCancelled>由于{0}，清理指派已取消</ULS_Message_Ruin_ClearCancelled>
+    <ULS_Message_Ruin_ForceClear>警告：由于{0}，废墟里的建筑将被拆除</ULS_Message_Ruin_ForceClear>
+
+
+    <ULS_Dialog_Roof_LowerCollapse_Confirm>降下后，{0}格屋顶会失去支撑而坍塌。\n\n你确定要降下吗？</ULS_Dialog_Roof_LowerCollapse_Confirm>
+
+    <ULS_Dialog_Confirm_DontShowAgain>不再提示</ULS_Dialog_Confirm_DontShowAgain>
+
+    <ULS_Dialog_SetGroupNumber_Intro>相同组号的控制器作为同一组升起、降下。</ULS_Dialog_SetGroupNumber_Intro>
+    <ULS_Dialog_SetGroupNumber_Field>组号</ULS_Dialog_SetGroupNumber_Field>
+    <ULS_Dialog_SetGroupNumber_Accept>确定</ULS_Dialog_SetGroupNumber_Accept>
+
+
+    <ULS_Dialog_PawnFilter_Delete_Confirm>确定要删除方案「{0}」吗？</ULS_Dialog_PawnFilter_Delete_Confirm>
+    <ULS_Dialog_PawnFilter_DeleteInUse>该方案已被{0}个自动组使用，删除后这些自动组改为跟随默认过滤方案。</ULS_Dialog_PawnFilter_DeleteInUse>
+    <ULS_Dialog_PawnFilter_DeleteInUseAtLeast>该方案已被至少{0}个自动组使用，删除后这些组将跟随默认方案。</ULS_Dialog_PawnFilter_DeleteInUseAtLeast>
+
+
+    <ULS_Legacy_Letter_DriveRequired_Title>升降控制器需要驱动设备</ULS_Legacy_Letter_DriveRequired_Title>
+    <ULS_Legacy_Letter_DriveRequired_Text>升降控制器现在由驱动设备提供动力：驱动设备为其范围内的控制器提供动力，动力经直接相邻的控制器与组内其他控制器传导。\n驱动设备接入前，升降控制器均视为动力不足。</ULS_Legacy_Letter_DriveRequired_Text>
+
+
+    <ULS_Settings_Tab_Category>通用升降结构</ULS_Settings_Tab_Category>
+    <ULS_Settings_Tab_Settings>设置</ULS_Settings_Tab_Settings>
+    <ULS_Settings_Tab_PawnFilters>过滤方案</ULS_Settings_Tab_PawnFilters>
+    <ULS_Settings_Tab_Category_Mechanics>机制</ULS_Settings_Tab_Category_Mechanics>
+    <ULS_Settings_Tab_Category_Presentation>效果表现</ULS_Settings_Tab_Category_Presentation>
+    <ULS_Settings_Tab_Category_Other>其他</ULS_Settings_Tab_Category_Other>
+    <ULS_Settings_Tab_Controller>控制器</ULS_Settings_Tab_Controller>
+    <ULS_Settings_Tab_Controller_Subtitle>控制器相关设定</ULS_Settings_Tab_Controller_Subtitle>
+    <ULS_Settings_Tab_Lowering>降下</ULS_Settings_Tab_Lowering>
+    <ULS_Settings_Tab_Lowering_Subtitle>升降范围与行为</ULS_Settings_Tab_Lowering_Subtitle>
+    <ULS_Settings_Tab_Presentation>升降表现</ULS_Settings_Tab_Presentation>
+    <ULS_Settings_Tab_Presentation_Subtitle>控制器与升降过程的画面与声音呈现</ULS_Settings_Tab_Presentation_Subtitle>
+    <ULS_Settings_Tab_Overlay>覆盖层</ULS_Settings_Tab_Overlay>
+    <ULS_Settings_Tab_Overlay_Subtitle>覆盖层的显示种类</ULS_Settings_Tab_Overlay_Subtitle>
+    <ULS_Settings_Tab_Compat>兼容</ULS_Settings_Tab_Compat>
+    <ULS_Settings_Tab_Compat_Subtitle>与其他Mod的联动配置</ULS_Settings_Tab_Compat_Subtitle>
+    <ULS_Settings_Tab_Diagnostics>诊断</ULS_Settings_Tab_Diagnostics>
+    <ULS_Settings_Tab_Diagnostics_Subtitle>额外信息</ULS_Settings_Tab_Diagnostics_Subtitle>
+    <ULS_Settings_Tab_ResetToDefault>重置为默认值</ULS_Settings_Tab_ResetToDefault>
+    <ULS_Settings_Tab_ResetToDefault_Confirm>确定重置</ULS_Settings_Tab_ResetToDefault_Confirm>
+    <ULS_Settings_Tab_ResetToDefault_Desc>页面内容全部重置为默认值</ULS_Settings_Tab_ResetToDefault_Desc>
+
+
+    <ULS_Settings_Controller_ControlMode>升降控制模式</ULS_Settings_Controller_ControlMode>
+    <ULS_Settings_Controller_ControlMode_Remote>超凡遥控器</ULS_Settings_Controller_ControlMode_Remote>
+    <ULS_Settings_Controller_ControlMode_Remote_Desc>按钮立刻触发升降。</ULS_Settings_Controller_ControlMode_Remote_Desc>
+    <ULS_Settings_Controller_ControlMode_Operator>手动操作</ULS_Settings_Controller_ControlMode_Operator>
+    <ULS_Settings_Controller_ControlMode_Operator_Desc>按钮仅指派任务，需要等待殖民者操作控制器或控制台。</ULS_Settings_Controller_ControlMode_Operator_Desc>
+
+    <ULS_Settings_Controller_Section_LiftParameters>升降参数</ULS_Settings_Controller_Section_LiftParameters>
+    <ULS_Settings_Controller_LiftDurationScale>升降耗时倍率：{0}</ULS_Settings_Controller_LiftDurationScale>
+    <ULS_Settings_Controller_PassThroughHeight>可通过所需高度：{0}%</ULS_Settings_Controller_PassThroughHeight>
+    <ULS_Settings_Controller_PassThroughHeight_Desc>不可通过结构在升降中高度达到该百分比即可通过（100%要求完全降下）。\n此选项同时决定托盘上东西的升降判定。</ULS_Settings_Controller_PassThroughHeight_Desc>
+    <ULS_Settings_Controller_AutoGroupCheckInterval>自动组接近模式的检测间隔：{0} tick</ULS_Settings_Controller_AutoGroupCheckInterval>
+    <ULS_Settings_Controller_AutoGroupCheckInterval_Desc>更短间隔在提升响应速度时占用更高的性能。</ULS_Settings_Controller_AutoGroupCheckInterval_Desc>
+
+    <ULS_Settings_Controller_Section_ConfirmDialog>确认弹窗</ULS_Settings_Controller_Section_ConfirmDialog>
+    <ULS_Settings_Controller_ConfirmLowerRoofCollapse>降下会导致屋顶坍塌时确认</ULS_Settings_Controller_ConfirmLowerRoofCollapse>
+    <ULS_Settings_Controller_ConfirmLowerRoofCollapse_Desc>对手动组下令降下时，若会导致已有屋顶坍塌则弹窗确认。</ULS_Settings_Controller_ConfirmLowerRoofCollapse_Desc>
+
+    <ULS_Settings_Controller_Section_Damage>伤害</ULS_Settings_Controller_Section_Damage>
+    <ULS_Settings_Controller_DamageImmune>升降控制器不受伤害</ULS_Settings_Controller_DamageImmune>
+    <ULS_Settings_Controller_ConsoleDamageImmune>升降控制台不受伤害</ULS_Settings_Controller_ConsoleDamageImmune>
+
+
+    <ULS_Settings_Lowering_Section_Scope>降下范围</ULS_Settings_Lowering_Section_Scope>
+    <ULS_Settings_Lowering_Column_Lowerable>可被降下</ULS_Settings_Lowering_Column_Lowerable>
+    <ULS_Settings_Lowering_Column_Lowerable_Desc>可被控制器降下的东西。关闭时留在原格。</ULS_Settings_Lowering_Column_Lowerable_Desc>
+    <ULS_Settings_Lowering_Column_LiftButton>显示升降按钮</ULS_Settings_Lowering_Column_LiftButton>
+    <ULS_Settings_Lowering_Column_LiftButton_Desc>选中控制器上该类别的东西时，显示所在组的升降按钮。</ULS_Settings_Lowering_Column_LiftButton_Desc>
+    <ULS_Settings_Lowering_Column_LiftButtonDisabled_Desc>当前未启用降下。</ULS_Settings_Lowering_Column_LiftButtonDisabled_Desc>
+    <ULS_Settings_Lowering_Category_MainBuilding>主体建筑</ULS_Settings_Lowering_Category_MainBuilding>
+    <ULS_Settings_Lowering_Category_MainBuilding_Desc>主体建筑，例如墙、门、床。启用时水栽培植物盆、花盆上种植的植物会一并降下</ULS_Settings_Lowering_Category_MainBuilding_Desc>
+    <ULS_Settings_Lowering_Category_AuxiliaryBuilding>附属建筑</ULS_Settings_Lowering_Category_AuxiliaryBuilding>
+    <ULS_Settings_Lowering_Category_AuxiliaryBuilding_Desc>附属建筑，例如壁灯、壁挂火把、地毯、雕板。</ULS_Settings_Lowering_Category_AuxiliaryBuilding_Desc>
+    <ULS_Settings_Lowering_Category_CableAndPipe>电缆与管道</ULS_Settings_Lowering_Category_CableAndPipe>
+    <ULS_Settings_Lowering_Category_CableAndPipe_Desc>电缆与管道，例如电缆、远古管道。\n降下期间线路断开。</ULS_Settings_Lowering_Category_CableAndPipe_Desc>
+    <ULS_Settings_Lowering_Category_Creature>生物</ULS_Settings_Lowering_Category_Creature>
+    <ULS_Settings_Lowering_Category_Creature_Desc>生物，例如殖民者、动物、机械族、实体。</ULS_Settings_Lowering_Category_Creature_Desc>
+    <ULS_Settings_Lowering_Category_Corpse>尸体</ULS_Settings_Lowering_Category_Corpse>
+    <ULS_Settings_Lowering_Category_Corpse_Desc>尸体，例如人、动物、机械族的尸体。</ULS_Settings_Lowering_Category_Corpse_Desc>
+    <ULS_Settings_Lowering_Category_Item>物品</ULS_Settings_Lowering_Category_Item>
+    <ULS_Settings_Lowering_Category_Item_Desc>物品，例如钢铁、武器、石块、打包的建筑。</ULS_Settings_Lowering_Category_Item_Desc>
+    <ULS_Settings_Lowering_Category_Plant>依赖土地的植物</ULS_Settings_Lowering_Category_Plant>
+    <ULS_Settings_Lowering_Category_Plant_Desc>依赖土地的植物，例如草、灌木、橡树。不含种植建筑上的作物。</ULS_Settings_Lowering_Category_Plant_Desc>
+    <ULS_Settings_Lowering_Category_Misc>杂项</ULS_Settings_Lowering_Category_Misc>
+    <ULS_Settings_Lowering_Category_Misc_Desc>不属于以上类别的东西，例如尘土、血、呕吐物等污物，以及恒星狭缝。</ULS_Settings_Lowering_Category_Misc_Desc>
+
+    <ULS_Settings_Lowering_Section_Lowerability>可降下性</ULS_Settings_Lowering_Section_Lowerability>
+    <ULS_Settings_Lowering_AllowLowerNonDestroyable>不可摧毁的建筑</ULS_Settings_Lowering_AllowLowerNonDestroyable>
+    <ULS_Settings_Lowering_AllowLowerNonDestroyable_Desc>允许降下不可摧毁的建筑如虚空巨石、蒸汽间歇喷泉。</ULS_Settings_Lowering_AllowLowerNonDestroyable_Desc>
+    <ULS_Settings_Lowering_RequireWaterSupport>要求水面承载</ULS_Settings_Lowering_RequireWaterSupport>
+    <ULS_Settings_Lowering_RequireWaterSupport_Desc>水面版控制器下的地形必须满足不随托盘降下的建筑与框架的地形需求。\n需求地形不满足的蓝图在降下时被取消。</ULS_Settings_Lowering_RequireWaterSupport_Desc>
+    <ULS_Settings_Lowering_RequireNoOverhang>主体建筑不允许超出组内控制器</ULS_Settings_Lowering_RequireNoOverhang>
+    <ULS_Settings_Lowering_RequireNoOverhang_Desc>主体建筑的完整尺寸不可超出同组控制器的范围。（不包含高度）</ULS_Settings_Lowering_RequireNoOverhang_Desc>
+
+    <ULS_Settings_Lowering_Section_LoweredTargets>被降下目标</ULS_Settings_Lowering_Section_LoweredTargets>
+    <ULS_Settings_Lowering_KeepLoweredActive>[实验性]部分被降下目标维持运作</ULS_Settings_Lowering_KeepLoweredActive>
+    <ULS_Settings_Lowering_KeepLoweredActive_Desc>开启后，被降下的生物、物品、被降下建筑内部的物品与尸体维持运作，例如饥饿、腐烂。\n关闭后这些对象在降下期间冻结。</ULS_Settings_Lowering_KeepLoweredActive_Desc>
+
+
+    <ULS_Settings_Presentation_HideControllerWhenLowered>降下后隐藏控制器</ULS_Settings_Presentation_HideControllerWhenLowered>
+    <ULS_Settings_Presentation_HideControllerWhenLowered_Desc>降下后不显示控制器本体。</ULS_Settings_Presentation_HideControllerWhenLowered_Desc>
+    <ULS_Settings_Presentation_Section_LiftEffects>升降动效</ULS_Settings_Presentation_Section_LiftEffects>
+    <ULS_Settings_Presentation_LiftDust>升降尘雾</ULS_Settings_Presentation_LiftDust>
+    <ULS_Settings_Presentation_LiftSound>升降声音</ULS_Settings_Presentation_LiftSound>
+    <ULS_Settings_Presentation_LiftAnimation>升降动画</ULS_Settings_Presentation_LiftAnimation>
+    <ULS_Settings_Presentation_LiftAnimation_Desc>无法启用升降动画：绘制补丁挂载失败。</ULS_Settings_Presentation_LiftAnimation_Desc>
+
+
+    <ULS_Settings_Overlay_Column_Overview>总览启用</ULS_Settings_Overlay_Column_Overview>
+    <ULS_Settings_Overlay_Column_Overview_Desc>由地图右下角的升降总览按钮开启\n显示全部组的信息</ULS_Settings_Overlay_Column_Overview_Desc>
+    <ULS_Settings_Overlay_Column_Selected>选中时</ULS_Settings_Overlay_Column_Selected>
+    <ULS_Settings_Overlay_Column_Selected_Desc>由选中控制器或控制器上的建筑显示\n显示所选组的信息；选中驱动设备时，显示所在片区的信息。</ULS_Settings_Overlay_Column_Selected_Desc>
+    <ULS_Settings_Overlay_Column_Placing>放置或拆除时</ULS_Settings_Overlay_Column_Placing>
+    <ULS_Settings_Overlay_Column_Placing_Desc>建造、安装或指定区域时。</ULS_Settings_Overlay_Column_Placing_Desc>
+
+    <ULS_Settings_Overlay_Group_Identity>标识</ULS_Settings_Overlay_Group_Identity>
+    <ULS_Settings_Overlay_Group_Range>范围</ULS_Settings_Overlay_Group_Range>
+    <ULS_Settings_Overlay_Group_Warning>警示</ULS_Settings_Overlay_Group_Warning>
+    <ULS_Settings_Overlay_Group_Power>动力</ULS_Settings_Overlay_Group_Power>
+
+    <ULS_Settings_Overlay_GroupLabel>组号标签</ULS_Settings_Overlay_GroupLabel>
+    <ULS_Settings_Overlay_GroupLabel_Desc>显示组号，同一组的组号标签取各列中最详细的一档。</ULS_Settings_Overlay_GroupLabel_Desc>
+    <ULS_Settings_Overlay_GroupLabelStyle_None>隐藏</ULS_Settings_Overlay_GroupLabelStyle_None>
+    <ULS_Settings_Overlay_GroupLabelStyle_Short>简短</ULS_Settings_Overlay_GroupLabelStyle_Short>
+    <ULS_Settings_Overlay_GroupLabelStyle_Full>完整</ULS_Settings_Overlay_GroupLabelStyle_Full>
+    <ULS_Settings_Overlay_ControllerMarker>控制器标记</ULS_Settings_Overlay_ControllerMarker>
+    <ULS_Settings_Overlay_ControllerMarker_Desc>被遮挡的控制器显示内缩框。</ULS_Settings_Overlay_ControllerMarker_Desc>
+    <ULS_Settings_Overlay_GroupOutline>组轮廓</ULS_Settings_Overlay_GroupOutline>
+    <ULS_Settings_Overlay_GroupOutline_Desc>显示当前组的外轮廓。</ULS_Settings_Overlay_GroupOutline_Desc>
+    <ULS_Settings_Overlay_MergePreview>合并预览</ULS_Settings_Overlay_MergePreview>
+    <ULS_Settings_Overlay_MergePreview_Desc>显示建成后合并为同一组的控制器的外轮廓。</ULS_Settings_Overlay_MergePreview_Desc>
+    <ULS_Settings_Overlay_DetectRange>感应范围</ULS_Settings_Overlay_DetectRange>
+    <ULS_Settings_Overlay_DetectRange_Desc>显示接近时升起与降下模式的感应范围。</ULS_Settings_Overlay_DetectRange_Desc>
+    <ULS_Settings_Overlay_DetectRangePreview>感应范围预览</ULS_Settings_Overlay_DetectRangePreview>
+    <ULS_Settings_Overlay_DetectRangePreview_Desc>放置自动控制器时，显示对应的感应范围。</ULS_Settings_Overlay_DetectRangePreview_Desc>
+    <ULS_Settings_Overlay_LoweredGhosts>被降下目标虚影</ULS_Settings_Overlay_LoweredGhosts>
+    <ULS_Settings_Overlay_LoweredGhosts_Desc>显示被降下目标的半透明图像。</ULS_Settings_Overlay_LoweredGhosts_Desc>
+    <ULS_Settings_Overlay_ProblemCells>升降阻塞</ULS_Settings_Overlay_ProblemCells>
+    <ULS_Settings_Overlay_ProblemCells_Desc>显示动力不足、需求的地形不满足、升起被阻塞、目标不可摧毁、主体建筑超出了组内控制器范围的格。</ULS_Settings_Overlay_ProblemCells_Desc>
+    <ULS_Settings_Overlay_RaiseBlockedPreview>潜在升起阻塞</ULS_Settings_Overlay_RaiseBlockedPreview>
+    <ULS_Settings_Overlay_RaiseBlockedPreview_Desc>显示升起时会被阻塞的格。</ULS_Settings_Overlay_RaiseBlockedPreview_Desc>
+    <ULS_Settings_Overlay_OverhangWarning>超出警示</ULS_Settings_Overlay_OverhangWarning>
+    <ULS_Settings_Overlay_OverhangWarning_Desc>闪烁显示主体建筑超出组内控制器的部分。</ULS_Settings_Overlay_OverhangWarning_Desc>
+    <ULS_Settings_Overlay_LinkedRange>多格连带范围</ULS_Settings_Overlay_LinkedRange>
+    <ULS_Settings_Overlay_LinkedRange_Desc>显示多格被降下目标的外沿。</ULS_Settings_Overlay_LinkedRange_Desc>
+    <ULS_Settings_Overlay_PowerRange>动力范围</ULS_Settings_Overlay_PowerRange>
+    <ULS_Settings_Overlay_PowerRange_Desc>显示驱动设备的动力范围。</ULS_Settings_Overlay_PowerRange_Desc>
+    <ULS_Settings_Overlay_PowerLink>动力连接线</ULS_Settings_Overlay_PowerLink>
+    <ULS_Settings_Overlay_PowerLink_Desc>显示控制器或驱动设备建成后会与它相连的驱动设备与控制器。</ULS_Settings_Overlay_PowerLink_Desc>
+    <ULS_Settings_Overlay_SupportWarning>承载警示</ULS_Settings_Overlay_SupportWarning>
+    <ULS_Settings_Overlay_SupportWarning_Desc>显示在控制器降下后放置物的地形需求不满足的格。</ULS_Settings_Overlay_SupportWarning_Desc>
+
+
+    <ULS_Settings_Diagnostics_Capture>[调试]捕获诊断信息</ULS_Settings_Diagnostics_Capture>
+    <ULS_Settings_Diagnostics_Capture_Desc>将渲染信息写入日志</ULS_Settings_Diagnostics_Capture_Desc>
+
+
+    <ULS_PawnFilter_Panel_Intro>创建和管理自动组的过滤方案。过滤方案库在所有存档间共用。</ULS_PawnFilter_Panel_Intro>
+    <ULS_PawnFilter_List_New>新建过滤方案</ULS_PawnFilter_List_New>
+    <ULS_PawnFilter_List_NewName>过滤方案{0}</ULS_PawnFilter_List_NewName>
+    <ULS_PawnFilter_Panel_NoneSelected>未选择过滤方案</ULS_PawnFilter_Panel_NoneSelected>
+    <ULS_PawnFilter_SaveOnly_Section>仅本存档</ULS_PawnFilter_SaveOnly_Section>
+    <ULS_PawnFilter_SaveOnly_Edit_Desc>该过滤方案仅在当前存档可用，修改后将加入过滤方案库。</ULS_PawnFilter_SaveOnly_Edit_Desc>
+    <ULS_PawnFilter_Preset_ReadOnly>预置过滤方案为只读，复制后可编辑。</ULS_PawnFilter_Preset_ReadOnly>
+
+    <ULS_PawnFilter_Preset_PlayerFaction>玩家派系</ULS_PawnFilter_Preset_PlayerFaction>
+    <ULS_PawnFilter_Preset_NonHostile>非敌对</ULS_PawnFilter_Preset_NonHostile>
+    <ULS_PawnFilter_Preset_ThreatPawn>威胁单位</ULS_PawnFilter_Preset_ThreatPawn>
+    <ULS_PawnFilter_Preset_Unlimited>无限制</ULS_PawnFilter_Preset_Unlimited>
+
+    <ULS_PawnFilter_Editor_Color>颜色</ULS_PawnFilter_Editor_Color>
+    <ULS_PawnFilter_Faction_Player>玩家派系</ULS_PawnFilter_Faction_Player>
+    <ULS_PawnFilter_Faction_Player_Desc>属于玩家派系的生物，奴隶与囚犯除外。</ULS_PawnFilter_Faction_Player_Desc>
+    <ULS_PawnFilter_Faction_Other>其他派系</ULS_PawnFilter_Faction_Other>
+    <ULS_PawnFilter_Faction_Other_Desc>属于玩家以外派系的生物。</ULS_PawnFilter_Faction_Other_Desc>
+    <ULS_PawnFilter_Faction_None>无派系</ULS_PawnFilter_Faction_None>
+    <ULS_PawnFilter_Faction_None_Desc>不属于任何派系的生物，例如野生动物。</ULS_PawnFilter_Faction_None_Desc>
+    <ULS_PawnFilter_Section_Type>生物类型</ULS_PawnFilter_Section_Type>
+    <ULS_PawnFilter_Type_Humanlike>人型</ULS_PawnFilter_Type_Humanlike>
+    <ULS_PawnFilter_Type_Humanlike_Desc>人型种族的生物。</ULS_PawnFilter_Type_Humanlike_Desc>
+    <ULS_PawnFilter_Type_Animal_Desc>动物与虫族。</ULS_PawnFilter_Type_Animal_Desc>
+    <ULS_PawnFilter_Type_Mechanoid>机械族</ULS_PawnFilter_Type_Mechanoid>
+    <ULS_PawnFilter_Type_Mechanoid_Desc>机械族。</ULS_PawnFilter_Type_Mechanoid_Desc>
+    <ULS_PawnFilter_Type_Other>其他</ULS_PawnFilter_Type_Other>
+    <ULS_PawnFilter_Type_Other_Desc>人型、动物、机械族、实体之外的其余种族。\n默认允许。</ULS_PawnFilter_Type_Other_Desc>
+    <ULS_PawnFilter_Type_RaceGroupLabel>{0}（{1} / {2}）</ULS_PawnFilter_Type_RaceGroupLabel>
+    <ULS_PawnFilter_Section_Threat>威胁类型</ULS_PawnFilter_Section_Threat>
+    <ULS_PawnFilter_Threat_Unrestricted>不限</ULS_PawnFilter_Threat_Unrestricted>
+    <ULS_PawnFilter_Threat_Unrestricted_Desc>不按威胁筛选单位。</ULS_PawnFilter_Threat_Unrestricted_Desc>
+    <ULS_PawnFilter_Threat_Hostile_Desc>与玩家敌对的生物。</ULS_PawnFilter_Threat_Hostile_Desc>
+    <ULS_PawnFilter_Threat_ActiveThreat>活跃威胁</ULS_PawnFilter_Threat_ActiveThreat>
+    <ULS_PawnFilter_Threat_ActiveThreat_Desc>有直接威胁的敌对生物。</ULS_PawnFilter_Threat_ActiveThreat_Desc>
+    <ULS_PawnFilter_Threat_NonHostile>非敌对</ULS_PawnFilter_Threat_NonHostile>
+    <ULS_PawnFilter_Threat_NonHostile_Desc>与玩家不敌对的生物。</ULS_PawnFilter_Threat_NonHostile_Desc>
+    <ULS_PawnFilter_Editor_NoMatchWarning>派系与类型各勾选至少一项后，该过滤方案才能匹配单位。</ULS_PawnFilter_Editor_NoMatchWarning>
+
+    <ULS_PawnFilter_Header_SetDefault_Desc>将此过滤方案设为自动组某个模式的默认方案。</ULS_PawnFilter_Header_SetDefault_Desc>
+    <ULS_PawnFilter_SetDefault_Door>设为门模式默认</ULS_PawnFilter_SetDefault_Door>
+    <ULS_PawnFilter_SetDefault_DetectRaise>设为接近时升起模式默认</ULS_PawnFilter_SetDefault_DetectRaise>
+    <ULS_PawnFilter_SetDefault_DetectLower>设为接近时降下模式默认</ULS_PawnFilter_SetDefault_DetectLower>
+    <ULS_PawnFilter_DefaultMark_Door>门模式默认</ULS_PawnFilter_DefaultMark_Door>
+    <ULS_PawnFilter_DefaultMark_DetectRaise>接近时升起模式默认</ULS_PawnFilter_DefaultMark_DetectRaise>
+    <ULS_PawnFilter_DefaultMark_DetectLower>接近时降下模式默认</ULS_PawnFilter_DefaultMark_DetectLower>
+
+    <ULS_PawnFilter_Header_Copy_Desc>创建选中方案的副本</ULS_PawnFilter_Header_Copy_Desc>
+    <ULS_PawnFilter_Header_Rename_Desc>重命名选中方案</ULS_PawnFilter_Header_Rename_Desc>
+    <ULS_PawnFilter_Header_Delete_Desc>删除选中的方案</ULS_PawnFilter_Header_Delete_Desc>
+
+    <ULS_PawnFilter_Reset_Library_Desc>删除自定义过滤方案并将默认方案重置为预置。\n正被使用的过滤方案保留在当前存档中。</ULS_PawnFilter_Reset_Library_Desc>
+
+
+    <ULS_Dev_Group_ForcePower>强制提供动力</ULS_Dev_Group_ForcePower>
+    <ULS_Dev_Group_Raise>整组升起</ULS_Dev_Group_Raise>
+    <ULS_Dev_Group_Lower>整组降下</ULS_Dev_Group_Lower>
+
+    <ULS_Dev_AllControllers_ForcePower>强制为全部控制器提供动力（{0}）</ULS_Dev_AllControllers_ForcePower>
+    <ULS_Dev_Toggle_On>开</ULS_Dev_Toggle_On>
+    <ULS_Dev_Toggle_Off>关</ULS_Dev_Toggle_Off>
+
+
+    <ULS_Legacy_PawnFilter_Name_Friendly>友方（旧版）</ULS_Legacy_PawnFilter_Name_Friendly>
+    <ULS_Legacy_PawnFilter_Name_Neutral>中立（旧版）</ULS_Legacy_PawnFilter_Name_Neutral>
+    <ULS_Legacy_PawnFilter_Name_Hostile>敌方（旧版）</ULS_Legacy_PawnFilter_Name_Hostile>
+
+</LanguageData>

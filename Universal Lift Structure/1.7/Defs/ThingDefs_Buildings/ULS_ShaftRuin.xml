@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Defs>
+    <ThingDef ParentName="BuildingBase">
+        <defName>ULS_ShaftRuin</defName>
+        <thingClass>Universal_Lift_Structure.Building_ULS_ControllerRuin</thingClass>
+        <tickerType>Rare</tickerType>
+        <label />
+        <description />
+        <graphicData>
+            <texPath>Things/Building/Ruin/ULS_ControllerRuin_Icon</texPath>
+            <graphicClass>Graphic_Single</graphicClass>
+            <drawSize>(1,1)</drawSize>
+        </graphicData>
+        <altitudeLayer>FloorEmplacement</altitudeLayer>
+        <drawerType>MapMeshOnly</drawerType>
+        <passability>Standable</passability>
+        <pathCost>0</pathCost>
+        <fillPercent>0</fillPercent>
+        <blockPlants>true</blockPlants>
+        <building>
+            <isEdifice>false</isEdifice>
+            <isInert>true</isInert>
+        </building>
+        <rotatable>false</rotatable>
+        <useHitPoints>false</useHitPoints>
+        <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+        <statBases>
+            <WorkToBuild>400</WorkToBuild>
+        </statBases>
+    </ThingDef>
+</Defs>

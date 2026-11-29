@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_LiftController.label>昇降コントローラー</ULS_LiftController.label>
+    <ULS_LiftController.description>マス上の建物,アイテム,生物などをプラットフォームごと地下へ下降させるコントローラーです.駆動装置から動力が供給されます.</ULS_LiftController.description>
+    <ULS_LiftController_Auto.label>自動昇降コントローラー</ULS_LiftController_Auto.label>
+    <ULS_LiftController_Auto.description>フィルター方針で生物を識別して自動昇降するコントローラーです.ドア,接近時に上昇,接近時に下降の各モードに対応します.ドアモードでは,通行が許可された入植者や動物などが通行可能なドアとして扱います.駆動装置から動力が供給されます.</ULS_LiftController_Auto.description>
+    <ULS_ShaftRuin.label>昇降坑の廃墟</ULS_ShaftRuin.label>
+    <ULS_ShaftRuin.description>昇降コントローラーが破壊された後に残る廃墟で,損傷した建物やアイテムが含まれています.解体すると,内部の建物は阻害の有無に応じて再建または解体されます.</ULS_ShaftRuin.description>
+    <ULS_ControllerContainer.label>コントローラーコンテナ</ULS_ControllerContainer.label>
+</LanguageData>

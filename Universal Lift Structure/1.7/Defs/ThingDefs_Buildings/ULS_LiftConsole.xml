@@ -1,0 +1,55 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ThingDef ParentName="BuildingBase">
+        <defName>ULS_LiftConsole</defName>
+        <label />
+        <description />
+        <graphicData>
+            <texPath>Things/Building/Misc/ULS_Console</texPath>
+
+            <graphicClass>Graphic_Single</graphicClass>
+            <drawRotated>false</drawRotated>
+            <drawSize>(1.5,1.5)</drawSize>
+            <drawOffset>(0,0,0.25)</drawOffset>
+        </graphicData>
+        <uiIconPath>Things/Building/Misc/ULS_Console</uiIconPath>
+        <size>(1,1)</size>
+        <rotatable>false</rotatable>
+        <pathCost>14</pathCost>
+        <fillPercent>0.15</fillPercent>
+        <minifiedDef>MinifiedThing</minifiedDef>
+        <thingCategories>
+            <li>BuildingsMisc</li>
+        </thingCategories>
+        <statBases>
+            <WorkToBuild>800</WorkToBuild>
+            <MaxHitPoints>200</MaxHitPoints>
+            <Flammability>0.3</Flammability>
+            <Mass>5</Mass>
+        </statBases>
+
+        <costList>
+            <Steel>60</Steel>
+            <ComponentIndustrial>2</ComponentIndustrial>
+        </costList>
+
+        <researchPrerequisites>
+            <li>Machining</li>
+        </researchPrerequisites>
+
+        <designationCategory>Misc</designationCategory>
+        <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+        <comps>
+            <li Class="CompProperties_Power">
+                <compClass>CompPowerTrader</compClass>
+
+                <basePowerConsumption>40</basePowerConsumption>
+            </li>
+
+            <li Class="CompProperties_Flickable" />
+            <li Class="CompProperties_Breakdownable" />
+
+            <li Class="Universal_Lift_Structure.CompProperties_ULS_LiftConsole" />
+        </comps>
+    </ThingDef>
+</Defs>

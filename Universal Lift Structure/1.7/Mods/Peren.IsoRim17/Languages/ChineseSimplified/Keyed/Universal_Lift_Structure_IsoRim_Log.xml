@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+    <ULS_Log_Warning_Visual_IsoRim_CutTransitSites>{0}，升降中墙段的切墙处理停用。</ULS_Log_Warning_Visual_IsoRim_CutTransitSites>
+    <ULS_Log_Warning_Visual_IsoRim_LinksMissing>{0}，升降中连接型模型的连接臂处理停用。</ULS_Log_Warning_Visual_IsoRim_LinksMissing>
+    <ULS_Log_Warning_Visual_IsoRim_HandlesSites>{0}，升降中的3D模型件实时绘制烘焙停用。</ULS_Log_Warning_Visual_IsoRim_HandlesSites>
+    <ULS_Log_Frag_IsoRim_HandlesSite>Handles 调用点</ULS_Log_Frag_IsoRim_HandlesSite>
+    <ULS_Log_Warning_Visual_IsoRim_SkyPlaneMissing>{0}，升降井口的远景深度面挖洞处理停用。</ULS_Log_Warning_Visual_IsoRim_SkyPlaneMissing>
+    <ULS_Log_Warning_Visual_IsoRim_SunShadowInjectionSite>{0}，升降中结构北沿影的生成前剔除停用。</ULS_Log_Warning_Visual_IsoRim_SunShadowInjectionSite>
+    <ULS_Log_Frag_IsoRim_SunShadowInjectionSite>按格取建筑的注入点</ULS_Log_Frag_IsoRim_SunShadowInjectionSite>
+    <ULS_Log_Warning_Visual_IsoRim_WallsInjectionSite>{0}，升降中结构的墙层剔除处理停用。</ULS_Log_Warning_Visual_IsoRim_WallsInjectionSite>
+    <ULS_Log_Frag_IsoRim_WallsInjectionSite>按格取主格建筑的注入点</ULS_Log_Frag_IsoRim_WallsInjectionSite>
+    <ULS_Log_Warning_Visual_IsoRim_SlabHoleTargetMissing>{0}，井口格的楼板留空处理停用。</ULS_Log_Warning_Visual_IsoRim_SlabHoleTargetMissing>
+    <ULS_Log_Warning_Visual_IsoRim_CutRedrawTargetMissing>{0}，切墙后的井壁柱重建处理停用。</ULS_Log_Warning_Visual_IsoRim_CutRedrawTargetMissing>
+    <ULS_Log_Throw_Visual_IsoRim_WallColumnNoController>ProjectZ 与 IsoRim 的楼层格对应不一致：下层格 {0} 判为井壁柱，上层格 {1} 没有升降控制器，本次井壁层重建中断，将缺少3D井壁柱。</ULS_Log_Throw_Visual_IsoRim_WallColumnNoController>
+    <ULS_Log_Warning_Visual_IsoRim_BuiltHeightSites>{0}，升降中结构的屏幕空间太阳影高度处理停用。</ULS_Log_Warning_Visual_IsoRim_BuiltHeightSites>
+    <ULS_Log_Frag_IsoRim_BuiltHeightSite>WallBoxes.BuiltHeightAt 取值点</ULS_Log_Frag_IsoRim_BuiltHeightSite>
+    <ULS_Log_Throw_Visual_IsoRim_WritePartRejectedWellSegment>IsoRim 的 ModelBaker.WritePart 拒写井壁段。本次井壁层重建中断，无法显示3D井口内壁。</ULS_Log_Throw_Visual_IsoRim_WritePartRejectedWellSegment>
+    <ULS_Log_Warning_Visual_IsoRim_ControllerModelUnusable>本 mod 的 IsoRim 控制器模型（{0}）中的 {1} 无法使用，控制器的3D模型缺失。</ULS_Log_Warning_Visual_IsoRim_ControllerModelUnusable>
+    <ULS_Log_Warning_Visual_IsoRim_FlameTargetsMissing>{0}，升降中火把、篝火的火焰高度处理停用。</ULS_Log_Warning_Visual_IsoRim_FlameTargetsMissing>
+    <ULS_Log_Throw_Visual_IsoRim_BakeChannelMismatch>3D 烘焙件按材质合并时，材质 {0} 的子网格通道 {1} 与顶点数不一致（源 {2} / 顶点 {3}，合并网格 {4} / 顶点 {5}），该批件的合并中断并缺少3D结构。</ULS_Log_Throw_Visual_IsoRim_BakeChannelMismatch>
+    <ULS_Log_Warning_Visual_IsoRim_StagingFieldsMissing>{0}，从控制器内升起的结构与物品的 3D 烘焙停用。</ULS_Log_Warning_Visual_IsoRim_StagingFieldsMissing>
+    <ULS_Log_Warning_Visual_IsoRim_GhostMemberMissing>{0}，该形态降下虚影的 3D 绘制停用。</ULS_Log_Warning_Visual_IsoRim_GhostMemberMissing>
+    <ULS_Log_Throw_Visual_IsoRim_GhostChannelMismatch>被降下目标的虚影烘焙时，材质 {0} 的子网格顶点色 {1} 个与顶点 {2} 个无法匹配，该件的虚影烘焙中断。</ULS_Log_Throw_Visual_IsoRim_GhostChannelMismatch>
+    <ULS_Log_Warning_Visual_IsoRim_BlobHeightSites>{0}，升降中单位的影子团高度处理停用。</ULS_Log_Warning_Visual_IsoRim_BlobHeightSites>
+    <ULS_Log_Frag_IsoRim_BlobHeightSite>影子高度取值点</ULS_Log_Frag_IsoRim_BlobHeightSite>
+    <ULS_Log_Warning_Visual_IsoRim_BracketSinkMissing>{0}，3D 选中框的下沉处理停用。</ULS_Log_Warning_Visual_IsoRim_BracketSinkMissing>
+    <ULS_Log_Warning_Visual_IsoRim_RingHeightSites>{0}，坑格上单位选中环的抬起处理停用。</ULS_Log_Warning_Visual_IsoRim_RingHeightSites>
+    <ULS_Log_Frag_IsoRim_RingHeightSite>环高取值点</ULS_Log_Frag_IsoRim_RingHeightSite>
+    <ULS_Log_Throw_Visual_IsoRim_ModelStateMissingPowerComp>IsoRim 模型 {0} 绑定的 ThingDef {1} 不存在或不带 CompPowerTrader，{2} 状态无从判定，模型状态登记中断并缺少动力不足判定。</ULS_Log_Throw_Visual_IsoRim_ModelStateMissingPowerComp>
+    <ULS_Log_Throw_Visual_IsoRim_RuinPartWriteIncomplete>IsoRim 的 ModelBaker 未完整写入废墟坑件 {0}，本次坑件层重建中断并缺失。</ULS_Log_Throw_Visual_IsoRim_RuinPartWriteIncomplete>
+    <ULS_Log_Warning_Visual_IsoRim_RuinModelUnusable>本 mod 的 IsoRim 控制器废墟坑件（{0}）中的 {1} 无法使用，控制器废墟的3D模型缺失。</ULS_Log_Warning_Visual_IsoRim_RuinModelUnusable>
+    <ULS_Log_Throw_Visual_IsoRim_WellSegmentVertexCount>井壁段写入 {0} 个顶点，预期 {1} 个（{2} 段），ModelBaker 没有把井壁段全写进 Lit(0) 子网格。井壁层重建中断并缺失井口内壁。</ULS_Log_Throw_Visual_IsoRim_WellSegmentVertexCount>
+    <ULS_Log_Throw_Visual_IsoRim_LitMarkChannelMismatch>井壁灯光标记遍里，子网格通道 {0} 与顶点不等长（源 {1} / {2}，标记 {3} / {4}）。井壁固定件层重建中断并缺失井口的深度面与内壁灯光标记。</ULS_Log_Throw_Visual_IsoRim_LitMarkChannelMismatch>
+    <ULS_Log_Throw_Visual_IsoRim_TakeoffSnapMissing>逆重飞船起飞过场里无法读取快照（ShipFlight.snap 为空），本帧地面开洞更新中断。</ULS_Log_Throw_Visual_IsoRim_TakeoffSnapMissing>
+    <ULS_Log_Throw_Visual_IsoRim_LandingFrozenMultiMap>着陆过场的冻结地面跨两张图：{0} / {1}，本帧冻结地面开洞更新中断。</ULS_Log_Throw_Visual_IsoRim_LandingFrozenMultiMap>
+    <ULS_Log_Throw_Visual_IsoRim_LandingSnapMissing>逆重飞船着陆过场里无法读取快照（ShipFlight.snap 为空），本帧冻结地面开洞更新中断。</ULS_Log_Throw_Visual_IsoRim_LandingSnapMissing>
+    <ULS_Log_Throw_Visual_IsoRim_ShipCellsMissing>起降过场里无法读取快照甲板（ShipFlight.cells 为空），本帧地面开洞更新中断。</ULS_Log_Throw_Visual_IsoRim_ShipCellsMissing>
+    <ULS_Log_Warning_Visual_IsoRim_SolidForkConditionCount>{0}，地面以下竖直面的灯光标记处理停用。</ULS_Log_Warning_Visual_IsoRim_SolidForkConditionCount>
+    <ULS_Log_Frag_IsoRim_SolidForkConditionSite>判据「{0}」</ULS_Log_Frag_IsoRim_SolidForkConditionSite>
+    <ULS_Log_Throw_Gameplay_IsoRim_UpperShaftNoFloorHook>楼层注入点 ULS_FloorCompatHooks.StackedCell 未登记，ProjectZ 上层井的井深上限换算中止。</ULS_Log_Throw_Gameplay_IsoRim_UpperShaftNoFloorHook>
+
+</LanguageData>

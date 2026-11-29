@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+
+    <ULS_Place_Rejected_NoSupportBelow>A supporting structure is required directly beneath the lift controller.</ULS_Place_Rejected_NoSupportBelow>
+
+
+    <ULS_Reason_Group_NoSupportBelow>missing supporting structure below</ULS_Reason_Group_NoSupportBelow>
+
+
+    <ULS_Message_Remove_SupportsLiftController>Cannot remove a structure supporting a lift controller.</ULS_Message_Remove_SupportsLiftController>
+
+</LanguageData>

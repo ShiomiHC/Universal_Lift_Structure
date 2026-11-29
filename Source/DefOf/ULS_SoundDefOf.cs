@@ -8,7 +8,9 @@ public static class ULS_SoundDefOf
         DefOfHelper.EnsureInitializedInCtor(typeof(ULS_SoundDefOf));
     }
 
-    public static SoundDef ULS_Lift_StartStop;
+    public static SoundDef ULS_Lift_Start;
+
+    public static SoundDef ULS_Lift_End;
 
     public static SoundDef ULS_Lift_Ambience;
 }

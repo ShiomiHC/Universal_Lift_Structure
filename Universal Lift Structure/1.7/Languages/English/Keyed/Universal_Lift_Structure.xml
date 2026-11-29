@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+    <ULS_Place_Rejected_FloorPending>A floor is already pending construction here.</ULS_Place_Rejected_FloorPending>
+    <ULS_Place_Rejected_FloorOnController>Cannot place on a lift controller.</ULS_Place_Rejected_FloorOnController>
+    <ULS_Place_Rejected_OnBridge>Cannot place on a bridge.</ULS_Place_Rejected_OnBridge>
+
+    <ULS_Place_Replace_Lifting>currently lifting</ULS_Place_Replace_Lifting>
+    <ULS_Place_Replace_LinkedRange>lowered object spans multiple lift controllers</ULS_Place_Replace_LinkedRange>
+
+
+    <ULS_Gizmo_Group_Lower>Lower</ULS_Gizmo_Group_Lower>
+    <ULS_Gizmo_Group_Lower_Desc>Lower the entire group.</ULS_Gizmo_Group_Lower_Desc>
+    <ULS_Gizmo_Group_Raise>Raise</ULS_Gizmo_Group_Raise>
+    <ULS_Gizmo_Group_Raise_Desc>Raise the entire group.</ULS_Gizmo_Group_Raise_Desc>
+    <ULS_Gizmo_Group_CancelRaise>Cancel raise</ULS_Gizmo_Group_CancelRaise>
+    <ULS_Gizmo_Group_CancelLower>Cancel lower</ULS_Gizmo_Group_CancelLower>
+    <ULS_Gizmo_Group_CancelLift_Desc>Cancel the current lift request.</ULS_Gizmo_Group_CancelLift_Desc>
+
+    <ULS_Gizmo_Group_LinkToSelected>Merge into selected group</ULS_Gizmo_Group_LinkToSelected>
+    <ULS_Gizmo_Group_LinkToSelected_Desc>Merge all groups of the selected controllers into one group.</ULS_Gizmo_Group_LinkToSelected_Desc>
+    <ULS_Gizmo_Group_SplitToNew>Split to new group</ULS_Gizmo_Group_SplitToNew>
+    <ULS_Gizmo_Group_SplitToNew_Desc>Split the selected controllers from the current group into a new group.</ULS_Gizmo_Group_SplitToNew_Desc>
+    <ULS_Gizmo_Group_SetNumber>Set group ID</ULS_Gizmo_Group_SetNumber>
+    <ULS_Gizmo_Group_SetNumber_Desc>Set the controller's group ID.</ULS_Gizmo_Group_SetNumber_Desc>
+    <ULS_Gizmo_Group_SelectAllControllers>Select all in group</ULS_Gizmo_Group_SelectAllControllers>
+
+    <ULS_Gizmo_Group_AllowLift>Allow lifting</ULS_Gizmo_Group_AllowLift>
+    <ULS_Gizmo_Group_Disabled_Desc>Disabled\n\nLocked in its current state.</ULS_Gizmo_Group_Disabled_Desc>
+    <ULS_Gizmo_Group_NotDisabled_Desc>Enabled\n\nAvailable for lifting.</ULS_Gizmo_Group_NotDisabled_Desc>
+    <ULS_Gizmo_Group_DisabledRoofSupport_Desc>{0} can be used to support roof construction.</ULS_Gizmo_Group_DisabledRoofSupport_Desc>
+    <ULS_Gizmo_Group_NotDisabledRoofSupport_Desc>{0} will not be able to support roof construction.</ULS_Gizmo_Group_NotDisabledRoofSupport_Desc>
+
+    <ULS_Gizmo_AutoGroup_Mode>Mode: {0}</ULS_Gizmo_AutoGroup_Mode>
+    <ULS_Gizmo_AutoGroup_Mode_Door>Door</ULS_Gizmo_AutoGroup_Mode_Door>
+    <ULS_Gizmo_AutoGroup_Mode_DetectRaise>Raise on approach</ULS_Gizmo_AutoGroup_Mode_DetectRaise>
+    <ULS_Gizmo_AutoGroup_Mode_DetectLower>Lower on approach</ULS_Gizmo_AutoGroup_Mode_DetectLower>
+    <ULS_Gizmo_AutoGroup_Mode_Mixed>Mixed</ULS_Gizmo_AutoGroup_Mode_Mixed>
+    <ULS_Gizmo_AutoGroup_Mode_Desc>Select the auto group's mode.</ULS_Gizmo_AutoGroup_Mode_Desc>
+    <ULS_Gizmo_AutoGroup_Mode_Door_Desc>Matching pawns treat it as a door and can pass through.</ULS_Gizmo_AutoGroup_Mode_Door_Desc>
+    <ULS_Gizmo_AutoGroup_Mode_DetectRaise_Desc>Raises when a matching pawn enters the detection range.</ULS_Gizmo_AutoGroup_Mode_DetectRaise_Desc>
+    <ULS_Gizmo_AutoGroup_Mode_DetectLower_Desc>Lowers when a matching pawn enters the detection range.</ULS_Gizmo_AutoGroup_Mode_DetectLower_Desc>
+
+    <ULS_Gizmo_AutoGroup_PawnFilter>Filter policy: {0}</ULS_Gizmo_AutoGroup_PawnFilter>
+    <ULS_Gizmo_AutoGroup_PawnFilter_Desc>Select the filter policy used by the auto group to identify pawns.</ULS_Gizmo_AutoGroup_PawnFilter_Desc>
+    <ULS_Gizmo_AutoGroup_PawnFilter_Mixed>Mixed</ULS_Gizmo_AutoGroup_PawnFilter_Mixed>
+    <ULS_Gizmo_AutoGroup_PawnFilter_FollowDefault>Follow default</ULS_Gizmo_AutoGroup_PawnFilter_FollowDefault>
+    <ULS_Gizmo_AutoGroup_PawnFilter_FollowDefault_Desc>Follows the default filter policy for this mode (currently {0}).</ULS_Gizmo_AutoGroup_PawnFilter_FollowDefault_Desc>
+    <ULS_Gizmo_AutoGroup_PawnFilter_FollowDefaultMixed_Desc>Each group follows the default filter policy of its respective mode.</ULS_Gizmo_AutoGroup_PawnFilter_FollowDefaultMixed_Desc>
+    <ULS_Gizmo_AutoGroup_PawnFilter_SaveOnly_Desc>Save-only policy: this filter policy is only available in the current save.</ULS_Gizmo_AutoGroup_PawnFilter_SaveOnly_Desc>
+    <ULS_Gizmo_AutoGroup_PawnFilter_Partial_Desc>Some selected groups are currently using this filter policy.</ULS_Gizmo_AutoGroup_PawnFilter_Partial_Desc>
+    <ULS_Gizmo_AutoGroup_PawnFilter_Manage>Manage filter policies</ULS_Gizmo_AutoGroup_PawnFilter_Manage>
+
+    <ULS_Gizmo_Drive_Overdrive>Speed boost</ULS_Gizmo_Drive_Overdrive>
+    <ULS_Gizmo_Drive_OverdriveBar>{0} ({1}W)</ULS_Gizmo_Drive_OverdriveBar>
+    <ULS_Gizmo_Drive_Overdrive_Desc>Drag to set this lift drive's speed boost level. Lift speed boost is provided jointly by all lift drives within the drive zone.</ULS_Gizmo_Drive_Overdrive_Desc>
+
+
+    <ULS_Map_LiftOverview_Toggle_Desc>Toggle the lift overview display.\n\nShows overlay elements enabled in settings, such as group ranges, group IDs, or ghosts of lowered objects.</ULS_Map_LiftOverview_Toggle_Desc>
+
+    <ULS_Map_GroupLabel_NoMode>[{0}] {1}</ULS_Map_GroupLabel_NoMode>
+    <ULS_Map_GroupLabel_WithMode>[{0}] {1} (Mode: {2})</ULS_Map_GroupLabel_WithMode>
+    <ULS_Map_GroupLabel_Auto>Auto</ULS_Map_GroupLabel_Auto>
+    <ULS_Map_GroupLabel_Manual>Manual</ULS_Map_GroupLabel_Manual>
+    <ULS_Map_GroupShortLabel_Auto>A#{0}</ULS_Map_GroupShortLabel_Auto>
+    <ULS_Map_GroupShortLabel_Manual>M#{0}</ULS_Map_GroupShortLabel_Manual>
+
+
+    <ULS_Inspect_Group_Number>Group {0}</ULS_Inspect_Group_Number>
+    <ULS_Inspect_Operation_Pending>Awaiting manual operation: {0}</ULS_Inspect_Operation_Pending>
+
+    <ULS_Inspect_Position_Raised>Raised</ULS_Inspect_Position_Raised>
+    <ULS_Inspect_Position_Lowered>Lowered</ULS_Inspect_Position_Lowered>
+    <ULS_Inspect_Position_LoweredWith>Lowered: {0}</ULS_Inspect_Position_LoweredWith>
+    <ULS_Inspect_Position_LoweredMore> (+{0} more)</ULS_Inspect_Position_LoweredMore>
+    <ULS_Inspect_Position_Lowering>Lowering (height {0})</ULS_Inspect_Position_Lowering>
+    <ULS_Inspect_Position_Raising>Raising (height {0})</ULS_Inspect_Position_Raising>
+    <ULS_Inspect_Position_LoweringPaused>Lowering paused (height {0})</ULS_Inspect_Position_LoweringPaused>
+    <ULS_Inspect_Position_RaisingPaused>Raising paused (height {0})</ULS_Inspect_Position_RaisingPaused>
+    <ULS_Inspect_Position_CoverOpening>Cover opening</ULS_Inspect_Position_CoverOpening>
+    <ULS_Inspect_Position_CoverClosing>Cover closing</ULS_Inspect_Position_CoverClosing>
+    <ULS_Inspect_Position_CoverOpeningPaused>Cover opening paused</ULS_Inspect_Position_CoverOpeningPaused>
+    <ULS_Inspect_Position_CoverClosingPaused>Cover closing paused</ULS_Inspect_Position_CoverClosingPaused>
+    <ULS_Inspect_Position_PillarRaising>Pillar raising</ULS_Inspect_Position_PillarRaising>
+    <ULS_Inspect_Position_PillarLowering>Pillar lowering</ULS_Inspect_Position_PillarLowering>
+    <ULS_Inspect_Position_PillarRaisingPaused>Pillar raising paused</ULS_Inspect_Position_PillarRaisingPaused>
+    <ULS_Inspect_Position_PillarLoweringPaused>Pillar lowering paused</ULS_Inspect_Position_PillarLoweringPaused>
+    <ULS_Inspect_Position_RaiseBlocked>Raise blocked by {0}</ULS_Inspect_Position_RaiseBlocked>
+    <ULS_Inspect_Position_RaiseBlockedUnnamed>Raise blocked</ULS_Inspect_Position_RaiseBlockedUnnamed>
+
+    <ULS_Inspect_Power_Supplied>Drive zone: {0}/{1}</ULS_Inspect_Power_Supplied>
+    <ULS_Inspect_Power_NoDrive>No lift drive connected</ULS_Inspect_Power_NoDrive>
+
+    <ULS_Inspect_Rejected_Raise>Raise blocked: {0}</ULS_Inspect_Rejected_Raise>
+    <ULS_Inspect_Rejected_Lower>Lower blocked: {0}</ULS_Inspect_Rejected_Lower>
+    <ULS_Inspect_Rejected_Lift>Lift blocked: {0}</ULS_Inspect_Rejected_Lift>
+    <ULS_Inspect_Rejected_ProblemCells>{0} cell(s) ({1})</ULS_Inspect_Rejected_ProblemCells>
+
+    <ULS_Inspect_Drive_NoController>Not connected to a lift controller</ULS_Inspect_Drive_NoController>
+    <ULS_Inspect_Drive_OverdriveSpeed>Boost speed: {0} (zone speed {1})</ULS_Inspect_Drive_OverdriveSpeed>
+
+    <ULS_Inspect_Ruin_Contents>Buried: {0}</ULS_Inspect_Ruin_Contents>
+
+
+    <ULS_Reason_Group_Disabled>Group disabled</ULS_Reason_Group_Disabled>
+    <ULS_Reason_Group_PowerInsufficient>insufficient power</ULS_Reason_Group_PowerInsufficient>
+    <ULS_Reason_Group_MultiCellNeedControllerEveryCell>multi-cell structure requires lift controllers in every cell</ULS_Reason_Group_MultiCellNeedControllerEveryCell>
+    <ULS_Reason_Group_MultiCellCrossGroup>structure spans multiple groups</ULS_Reason_Group_MultiCellCrossGroup>
+    <ULS_Reason_Group_Unsupported>terrain requirements not met</ULS_Reason_Group_Unsupported>
+    <ULS_Reason_Group_Overhang>edifice extends beyond group controllers</ULS_Reason_Group_Overhang>
+    <ULS_Reason_Group_NonDestroyable>target is indestructible</ULS_Reason_Group_NonDestroyable>
+
+    <ULS_Reason_Console_GroupsCannotLift>{0} groups cannot lift</ULS_Reason_Console_GroupsCannotLift>
+
+
+    <ULS_Message_Lift_RaiseRejected>Raise rejected: {0}</ULS_Message_Lift_RaiseRejected>
+    <ULS_Message_Lift_LowerRejected>Lower rejected: {0}</ULS_Message_Lift_LowerRejected>
+    <ULS_Message_Lift_RaiseIncomplete>{0} may prevent this group from fully raising.</ULS_Message_Lift_RaiseIncomplete>
+    <ULS_Message_Lift_Paused>Lift paused: insufficient power</ULS_Message_Lift_Paused>
+    <ULS_Message_Console_GroupsRejected>{0} groups could not lift.</ULS_Message_Console_GroupsRejected>
+    <ULS_Message_Console_GroupsRaiseIncomplete>{0} groups may not fully raise.</ULS_Message_Console_GroupsRaiseIncomplete>
+
+    <ULS_Message_GroupAssign_Lifting>This group is currently lifting.</ULS_Message_GroupAssign_Lifting>
+    <ULS_Message_GroupAssign_LiftStateMismatch>Controllers in different lift states cannot be merged into the same group.</ULS_Message_GroupAssign_LiftStateMismatch>
+    <ULS_Message_GroupAssign_WaterMismatch>Water and standard lift controllers cannot be merged into the same group.</ULS_Message_GroupAssign_WaterMismatch>
+    <ULS_Message_GroupAssign_SplitsLowered>Controllers holding a multi-cell lowered object cannot be split.</ULS_Message_GroupAssign_SplitsLowered>
+    <ULS_Message_GroupAssign_TooFar>The assigned controller is too far from other controllers in the group.</ULS_Message_GroupAssign_TooFar>
+    <ULS_Message_GroupAssign_MixAutoAndManual>Auto groups and manual groups cannot be merged into the same group.</ULS_Message_GroupAssign_MixAutoAndManual>
+
+    <ULS_Message_PawnFilter_IsDefault>This filter policy is currently set as a default.</ULS_Message_PawnFilter_IsDefault>
+
+    <ULS_Message_Roof_LiftStructureNoSupport>Liftable structures cannot be used as structural support.</ULS_Message_Roof_LiftStructureNoSupport>
+    <ULS_Message_Roof_LoweredCollapse>A roof has collapsed because a supporting structure was lowered.</ULS_Message_Roof_LoweredCollapse>
+
+    <ULS_Message_Replace_BlockedByLinkedRange>Warning: the lowered object here spans multiple lift controllers; {0} cannot replace this controller independently.</ULS_Message_Replace_BlockedByLinkedRange>
+
+    <ULS_Message_Placement_Unsupported>Warning: this group will be unable to lower because terrain requirements for {0} are not met.</ULS_Message_Placement_Unsupported>
+
+    <ULS_Message_Deconstruct_Unsupported>Deconstructing would leave {0} without required terrain support.</ULS_Message_Deconstruct_Unsupported>
+    <ULS_Message_Deconstruct_Blocked>Deconstructing would leave {0} blocked by {1}.</ULS_Message_Deconstruct_Blocked>
+
+    <ULS_Message_LinkedRange_Deconstruct>Warning: {0} linked controller(s) will also be deconstructed.</ULS_Message_LinkedRange_Deconstruct>
+
+    <ULS_Message_Ruin_Blocked>{0} is blocked by {1}</ULS_Message_Ruin_Blocked>
+    <ULS_Message_Ruin_Unsupported>terrain requirements for {0} are not met</ULS_Message_Ruin_Unsupported>
+    <ULS_Message_Ruin_ClearCancelled>Clear designation canceled because {0}.</ULS_Message_Ruin_ClearCancelled>
+    <ULS_Message_Ruin_ForceClear>Warning: buildings inside the ruin will be deconstructed because {0}.</ULS_Message_Ruin_ForceClear>
+
+
+    <ULS_Dialog_Roof_LowerCollapse_Confirm>Lowering will cause {0} roof tile(s) to lose support and collapse.\n\nAre you sure you want to lower?</ULS_Dialog_Roof_LowerCollapse_Confirm>
+
+    <ULS_Dialog_Confirm_DontShowAgain>Don't show again</ULS_Dialog_Confirm_DontShowAgain>
+
+    <ULS_Dialog_SetGroupNumber_Intro>Controllers with the same group ID raise and lower together as a group.</ULS_Dialog_SetGroupNumber_Intro>
+    <ULS_Dialog_SetGroupNumber_Field>Group ID</ULS_Dialog_SetGroupNumber_Field>
+    <ULS_Dialog_SetGroupNumber_Accept>Confirm</ULS_Dialog_SetGroupNumber_Accept>
+
+
+    <ULS_Dialog_PawnFilter_Delete_Confirm>Are you sure you want to delete the filter policy "{0}"?</ULS_Dialog_PawnFilter_Delete_Confirm>
+    <ULS_Dialog_PawnFilter_DeleteInUse>This policy is currently used by {0} auto group(s). After deletion, those groups will follow the default filter policy.</ULS_Dialog_PawnFilter_DeleteInUse>
+    <ULS_Dialog_PawnFilter_DeleteInUseAtLeast>This policy is currently used by at least {0} auto group(s). After deletion, those groups will follow the default filter policy.</ULS_Dialog_PawnFilter_DeleteInUseAtLeast>
+
+
+    <ULS_Legacy_Letter_DriveRequired_Title>Lift controllers require lift drives</ULS_Legacy_Letter_DriveRequired_Title>
+    <ULS_Legacy_Letter_DriveRequired_Text>Lift controllers are now powered by lift drives: a lift drive supplies controllers within its range, and power is conducted through directly adjacent controllers and other controllers in the same group.\nUntil connected to a lift drive, lift controllers are treated as having insufficient power.</ULS_Legacy_Letter_DriveRequired_Text>
+
+
+    <ULS_Settings_Tab_Category>Universal Lift Structure</ULS_Settings_Tab_Category>
+    <ULS_Settings_Tab_Settings>Settings</ULS_Settings_Tab_Settings>
+    <ULS_Settings_Tab_PawnFilters>Filter policies</ULS_Settings_Tab_PawnFilters>
+    <ULS_Settings_Tab_Category_Mechanics>Mechanics</ULS_Settings_Tab_Category_Mechanics>
+    <ULS_Settings_Tab_Category_Presentation>Presentation</ULS_Settings_Tab_Category_Presentation>
+    <ULS_Settings_Tab_Category_Other>Other</ULS_Settings_Tab_Category_Other>
+    <ULS_Settings_Tab_Controller>Controller</ULS_Settings_Tab_Controller>
+    <ULS_Settings_Tab_Controller_Subtitle>Controller behavior and parameters</ULS_Settings_Tab_Controller_Subtitle>
+    <ULS_Settings_Tab_Lowering>Lowering</ULS_Settings_Tab_Lowering>
+    <ULS_Settings_Tab_Lowering_Subtitle>Lowering scope and rules</ULS_Settings_Tab_Lowering_Subtitle>
+    <ULS_Settings_Tab_Presentation>Lift visuals &amp; audio</ULS_Settings_Tab_Presentation>
+    <ULS_Settings_Tab_Presentation_Subtitle>Visual and audio presentation for controllers and lifting</ULS_Settings_Tab_Presentation_Subtitle>
+    <ULS_Settings_Tab_Overlay>Overlays</ULS_Settings_Tab_Overlay>
+    <ULS_Settings_Tab_Overlay_Subtitle>Overlay visibility categories</ULS_Settings_Tab_Overlay_Subtitle>
+    <ULS_Settings_Tab_Compat>Compatibility</ULS_Settings_Tab_Compat>
+    <ULS_Settings_Tab_Compat_Subtitle>Integration options with other mods</ULS_Settings_Tab_Compat_Subtitle>
+    <ULS_Settings_Tab_Diagnostics>Diagnostics</ULS_Settings_Tab_Diagnostics>
+    <ULS_Settings_Tab_Diagnostics_Subtitle>Additional diagnostic information</ULS_Settings_Tab_Diagnostics_Subtitle>
+    <ULS_Settings_Tab_ResetToDefault>Reset to default</ULS_Settings_Tab_ResetToDefault>
+    <ULS_Settings_Tab_ResetToDefault_Confirm>Confirm reset</ULS_Settings_Tab_ResetToDefault_Confirm>
+    <ULS_Settings_Tab_ResetToDefault_Desc>Reset all items on this page to their default values.</ULS_Settings_Tab_ResetToDefault_Desc>
+
+
+    <ULS_Settings_Controller_ControlMode>Lift control mode</ULS_Settings_Controller_ControlMode>
+    <ULS_Settings_Controller_ControlMode_Remote>Remote</ULS_Settings_Controller_ControlMode_Remote>
+    <ULS_Settings_Controller_ControlMode_Remote_Desc>Buttons trigger lifting immediately.</ULS_Settings_Controller_ControlMode_Remote_Desc>
+    <ULS_Settings_Controller_ControlMode_Operator>Manual</ULS_Settings_Controller_ControlMode_Operator>
+    <ULS_Settings_Controller_ControlMode_Operator_Desc>Buttons only queue a task; colonists must operate a controller or lift console.</ULS_Settings_Controller_ControlMode_Operator_Desc>
+
+    <ULS_Settings_Controller_Section_LiftParameters>Lift parameters</ULS_Settings_Controller_Section_LiftParameters>
+    <ULS_Settings_Controller_LiftDurationScale>Lift duration multiplier: {0}</ULS_Settings_Controller_LiftDurationScale>
+    <ULS_Settings_Controller_PassThroughHeight>Pass-through height: {0}%</ULS_Settings_Controller_PassThroughHeight>
+    <ULS_Settings_Controller_PassThroughHeight_Desc>Impassable structures become passable once lowered by this percentage of their height (100% requires fully lowered).\nThis also determines when objects on the platform are lowered or raised.</ULS_Settings_Controller_PassThroughHeight_Desc>
+    <ULS_Settings_Controller_AutoGroupCheckInterval>Auto-group approach detection interval: {0} ticks</ULS_Settings_Controller_AutoGroupCheckInterval>
+    <ULS_Settings_Controller_AutoGroupCheckInterval_Desc>Shorter intervals respond faster at higher performance cost.</ULS_Settings_Controller_AutoGroupCheckInterval_Desc>
+
+    <ULS_Settings_Controller_Section_ConfirmDialog>Confirmations</ULS_Settings_Controller_Section_ConfirmDialog>
+    <ULS_Settings_Controller_ConfirmLowerRoofCollapse>Confirm when lowering collapses roofs</ULS_Settings_Controller_ConfirmLowerRoofCollapse>
+    <ULS_Settings_Controller_ConfirmLowerRoofCollapse_Desc>Show a confirmation dialog when ordering a manual group to lower if it would collapse existing roofs.</ULS_Settings_Controller_ConfirmLowerRoofCollapse_Desc>
+
+    <ULS_Settings_Controller_Section_Damage>Damage</ULS_Settings_Controller_Section_Damage>
+    <ULS_Settings_Controller_DamageImmune>Lift controllers take no damage</ULS_Settings_Controller_DamageImmune>
+    <ULS_Settings_Controller_ConsoleDamageImmune>Lift consoles take no damage</ULS_Settings_Controller_ConsoleDamageImmune>
+
+
+    <ULS_Settings_Lowering_Section_Scope>Lowering scope</ULS_Settings_Lowering_Section_Scope>
+    <ULS_Settings_Lowering_Column_Lowerable>Lowerable</ULS_Settings_Lowering_Column_Lowerable>
+    <ULS_Settings_Lowering_Column_Lowerable_Desc>Objects that can be lowered by controllers. When disabled, they remain on the cell.</ULS_Settings_Lowering_Column_Lowerable_Desc>
+    <ULS_Settings_Lowering_Column_LiftButton>Show lift button</ULS_Settings_Lowering_Column_LiftButton>
+    <ULS_Settings_Lowering_Column_LiftButton_Desc>Show the group's lift button when selecting objects of this category on a controller.</ULS_Settings_Lowering_Column_LiftButton_Desc>
+    <ULS_Settings_Lowering_Column_LiftButtonDisabled_Desc>Lowering is currently disabled.</ULS_Settings_Lowering_Column_LiftButtonDisabled_Desc>
+    <ULS_Settings_Lowering_Category_MainBuilding>Edifices</ULS_Settings_Lowering_Category_MainBuilding>
+    <ULS_Settings_Lowering_Category_MainBuilding_Desc>Edifices, such as walls, doors, and beds. When enabled, plants growing in hydroponics basins or plant pots are lowered with them.</ULS_Settings_Lowering_Category_MainBuilding_Desc>
+    <ULS_Settings_Lowering_Category_AuxiliaryBuilding>Non-edifice buildings</ULS_Settings_Lowering_Category_AuxiliaryBuilding>
+    <ULS_Settings_Lowering_Category_AuxiliaryBuilding_Desc>Non-edifice buildings, such as wall lamps, wall torch lamps, rugs, and slabs.</ULS_Settings_Lowering_Category_AuxiliaryBuilding_Desc>
+    <ULS_Settings_Lowering_Category_CableAndPipe>Conduits &amp; pipes</ULS_Settings_Lowering_Category_CableAndPipe>
+    <ULS_Settings_Lowering_Category_CableAndPipe_Desc>Conduits and pipes, such as power conduits and ancient pipes.\nConnections break while lowered.</ULS_Settings_Lowering_Category_CableAndPipe_Desc>
+    <ULS_Settings_Lowering_Category_Creature>Creatures</ULS_Settings_Lowering_Category_Creature>
+    <ULS_Settings_Lowering_Category_Creature_Desc>Creatures, such as colonists, animals, mechanoids, and entities.</ULS_Settings_Lowering_Category_Creature_Desc>
+    <ULS_Settings_Lowering_Category_Corpse>Corpses</ULS_Settings_Lowering_Category_Corpse>
+    <ULS_Settings_Lowering_Category_Corpse_Desc>Corpses, such as humanlike, animal, and mechanoid corpses.</ULS_Settings_Lowering_Category_Corpse_Desc>
+    <ULS_Settings_Lowering_Category_Item>Items</ULS_Settings_Lowering_Category_Item>
+    <ULS_Settings_Lowering_Category_Item_Desc>Items, such as steel, weapons, stone chunks, and minified buildings.</ULS_Settings_Lowering_Category_Item_Desc>
+    <ULS_Settings_Lowering_Category_Plant>Ground plants</ULS_Settings_Lowering_Category_Plant>
+    <ULS_Settings_Lowering_Category_Plant_Desc>Plants rooted in the ground, such as grass, bushes, and oak trees. Excludes crops in hydroponics basins or plant pots.</ULS_Settings_Lowering_Category_Plant_Desc>
+    <ULS_Settings_Lowering_Category_Misc>Misc</ULS_Settings_Lowering_Category_Misc>
+    <ULS_Settings_Lowering_Category_Misc_Desc>Objects outside the above categories, such as filth (dirt, blood, vomit) and solar pinholes.</ULS_Settings_Lowering_Category_Misc_Desc>
+
+    <ULS_Settings_Lowering_Section_Lowerability>Lowerability</ULS_Settings_Lowering_Section_Lowerability>
+    <ULS_Settings_Lowering_AllowLowerNonDestroyable>Indestructible buildings</ULS_Settings_Lowering_AllowLowerNonDestroyable>
+    <ULS_Settings_Lowering_AllowLowerNonDestroyable_Desc>Allow lowering indestructible buildings such as void monoliths and steam geysers.</ULS_Settings_Lowering_AllowLowerNonDestroyable_Desc>
+    <ULS_Settings_Lowering_RequireWaterSupport>Require water terrain support</ULS_Settings_Lowering_RequireWaterSupport>
+    <ULS_Settings_Lowering_RequireWaterSupport_Desc>Terrain under water controllers must meet the terrain requirements of buildings and frames that do not lower with the platform.\nBlueprints whose terrain requirements are not met are canceled when lowering.</ULS_Settings_Lowering_RequireWaterSupport_Desc>
+    <ULS_Settings_Lowering_RequireNoOverhang>Prevent edifices from overhanging group controllers</ULS_Settings_Lowering_RequireNoOverhang>
+    <ULS_Settings_Lowering_RequireNoOverhang_Desc>An edifice's full size must not extend beyond controllers in the same group (excluding height).</ULS_Settings_Lowering_RequireNoOverhang_Desc>
+
+    <ULS_Settings_Lowering_Section_LoweredTargets>Lowered objects</ULS_Settings_Lowering_Section_LoweredTargets>
+    <ULS_Settings_Lowering_KeepLoweredActive>[Experimental] Keep some lowered objects active</ULS_Settings_Lowering_KeepLoweredActive>
+    <ULS_Settings_Lowering_KeepLoweredActive_Desc>When enabled, lowered creatures, items, items inside lowered buildings, and corpses stay active (such as hunger and rotting).\nWhen disabled, they are frozen while lowered.</ULS_Settings_Lowering_KeepLoweredActive_Desc>
+
+
+    <ULS_Settings_Presentation_HideControllerWhenLowered>Hide controller when lowered</ULS_Settings_Presentation_HideControllerWhenLowered>
+    <ULS_Settings_Presentation_HideControllerWhenLowered_Desc>Hide the controller graphic while lowered.</ULS_Settings_Presentation_HideControllerWhenLowered_Desc>
+    <ULS_Settings_Presentation_Section_LiftEffects>Lift effects</ULS_Settings_Presentation_Section_LiftEffects>
+    <ULS_Settings_Presentation_LiftDust>Lift dust</ULS_Settings_Presentation_LiftDust>
+    <ULS_Settings_Presentation_LiftSound>Lift sound</ULS_Settings_Presentation_LiftSound>
+    <ULS_Settings_Presentation_LiftAnimation>Lift animation</ULS_Settings_Presentation_LiftAnimation>
+    <ULS_Settings_Presentation_LiftAnimation_Desc>Cannot enable lift animation: failed to apply rendering patch.</ULS_Settings_Presentation_LiftAnimation_Desc>
+
+
+    <ULS_Settings_Overlay_Column_Overview>Overview</ULS_Settings_Overlay_Column_Overview>
+    <ULS_Settings_Overlay_Column_Overview_Desc>Toggled by the lift overview button in the bottom-right corner.\nShows info for all groups.</ULS_Settings_Overlay_Column_Overview_Desc>
+    <ULS_Settings_Overlay_Column_Selected>Selected</ULS_Settings_Overlay_Column_Selected>
+    <ULS_Settings_Overlay_Column_Selected_Desc>Shown when selecting a controller or a building on it.\nShows info for the selected group; when selecting a lift drive, shows info for its drive zone.</ULS_Settings_Overlay_Column_Selected_Desc>
+    <ULS_Settings_Overlay_Column_Placing>Build / Deconstruct</ULS_Settings_Overlay_Column_Placing>
+    <ULS_Settings_Overlay_Column_Placing_Desc>Shown while building, installing, or designating zones.</ULS_Settings_Overlay_Column_Placing_Desc>
+
+    <ULS_Settings_Overlay_Group_Identity>Identity</ULS_Settings_Overlay_Group_Identity>
+    <ULS_Settings_Overlay_Group_Range>Range</ULS_Settings_Overlay_Group_Range>
+    <ULS_Settings_Overlay_Group_Warning>Warnings</ULS_Settings_Overlay_Group_Warning>
+    <ULS_Settings_Overlay_Group_Power>Power</ULS_Settings_Overlay_Group_Power>
+
+    <ULS_Settings_Overlay_GroupLabel>Group ID label</ULS_Settings_Overlay_GroupLabel>
+    <ULS_Settings_Overlay_GroupLabel_Desc>Show group IDs; each group uses the most detailed style enabled across columns.</ULS_Settings_Overlay_GroupLabel_Desc>
+    <ULS_Settings_Overlay_GroupLabelStyle_None>Hidden</ULS_Settings_Overlay_GroupLabelStyle_None>
+    <ULS_Settings_Overlay_GroupLabelStyle_Short>Short</ULS_Settings_Overlay_GroupLabelStyle_Short>
+    <ULS_Settings_Overlay_GroupLabelStyle_Full>Full</ULS_Settings_Overlay_GroupLabelStyle_Full>
+    <ULS_Settings_Overlay_ControllerMarker>Controller markers</ULS_Settings_Overlay_ControllerMarker>
+    <ULS_Settings_Overlay_ControllerMarker_Desc>Show inset frames on occluded controllers.</ULS_Settings_Overlay_ControllerMarker_Desc>
+    <ULS_Settings_Overlay_GroupOutline>Group outline</ULS_Settings_Overlay_GroupOutline>
+    <ULS_Settings_Overlay_GroupOutline_Desc>Show the outer outline of the current group.</ULS_Settings_Overlay_GroupOutline_Desc>
+    <ULS_Settings_Overlay_MergePreview>Merge preview</ULS_Settings_Overlay_MergePreview>
+    <ULS_Settings_Overlay_MergePreview_Desc>Show the combined outline of controllers that will merge into the same group once built.</ULS_Settings_Overlay_MergePreview_Desc>
+    <ULS_Settings_Overlay_DetectRange>Detection range</ULS_Settings_Overlay_DetectRange>
+    <ULS_Settings_Overlay_DetectRange_Desc>Show the detection range for raise-on-approach and lower-on-approach modes.</ULS_Settings_Overlay_DetectRange_Desc>
+    <ULS_Settings_Overlay_DetectRangePreview>Detection range preview</ULS_Settings_Overlay_DetectRangePreview>
+    <ULS_Settings_Overlay_DetectRangePreview_Desc>Show the detection range while placing auto lift controllers.</ULS_Settings_Overlay_DetectRangePreview_Desc>
+    <ULS_Settings_Overlay_LoweredGhosts>Lowered object ghosts</ULS_Settings_Overlay_LoweredGhosts>
+    <ULS_Settings_Overlay_LoweredGhosts_Desc>Show translucent ghosts of lowered objects.</ULS_Settings_Overlay_LoweredGhosts_Desc>
+    <ULS_Settings_Overlay_ProblemCells>Lift problem cells</ULS_Settings_Overlay_ProblemCells>
+    <ULS_Settings_Overlay_ProblemCells_Desc>Highlight cells with insufficient power, unmet terrain requirements, blocked raise, indestructible targets, or edifice overhang.</ULS_Settings_Overlay_ProblemCells_Desc>
+    <ULS_Settings_Overlay_RaiseBlockedPreview>Potential raise blockers</ULS_Settings_Overlay_RaiseBlockedPreview>
+    <ULS_Settings_Overlay_RaiseBlockedPreview_Desc>Highlight cells that would obstruct raising.</ULS_Settings_Overlay_RaiseBlockedPreview_Desc>
+    <ULS_Settings_Overlay_OverhangWarning>Overhang warning</ULS_Settings_Overlay_OverhangWarning>
+    <ULS_Settings_Overlay_OverhangWarning_Desc>Flash the portion of an edifice extending beyond group controllers.</ULS_Settings_Overlay_OverhangWarning_Desc>
+    <ULS_Settings_Overlay_LinkedRange>Multi-cell linked range</ULS_Settings_Overlay_LinkedRange>
+    <ULS_Settings_Overlay_LinkedRange_Desc>Show the outer border of multi-cell lowered objects.</ULS_Settings_Overlay_LinkedRange_Desc>
+    <ULS_Settings_Overlay_PowerRange>Drive range</ULS_Settings_Overlay_PowerRange>
+    <ULS_Settings_Overlay_PowerRange_Desc>Show the supply range of lift drives.</ULS_Settings_Overlay_PowerRange_Desc>
+    <ULS_Settings_Overlay_PowerLink>Drive links</ULS_Settings_Overlay_PowerLink>
+    <ULS_Settings_Overlay_PowerLink_Desc>Show connections between controllers and lift drives that will link once built.</ULS_Settings_Overlay_PowerLink_Desc>
+    <ULS_Settings_Overlay_SupportWarning>Support warning</ULS_Settings_Overlay_SupportWarning>
+    <ULS_Settings_Overlay_SupportWarning_Desc>Highlight cells where a placed object's terrain requirements will not be met after the controller lowers.</ULS_Settings_Overlay_SupportWarning_Desc>
+
+
+    <ULS_Settings_Diagnostics_Capture>[Debug] Capture diagnostics</ULS_Settings_Diagnostics_Capture>
+    <ULS_Settings_Diagnostics_Capture_Desc>Write rendering diagnostics to the log.</ULS_Settings_Diagnostics_Capture_Desc>
+
+
+    <ULS_PawnFilter_Panel_Intro>Create and manage filter policies for auto groups. The policy library is shared across all saves.</ULS_PawnFilter_Panel_Intro>
+    <ULS_PawnFilter_List_New>New filter policy</ULS_PawnFilter_List_New>
+    <ULS_PawnFilter_List_NewName>Filter policy {0}</ULS_PawnFilter_List_NewName>
+    <ULS_PawnFilter_Panel_NoneSelected>No filter policy selected</ULS_PawnFilter_Panel_NoneSelected>
+    <ULS_PawnFilter_SaveOnly_Section>Save-only</ULS_PawnFilter_SaveOnly_Section>
+    <ULS_PawnFilter_SaveOnly_Edit_Desc>This filter policy is only available in the current save; editing it will add it to the policy library.</ULS_PawnFilter_SaveOnly_Edit_Desc>
+    <ULS_PawnFilter_Preset_ReadOnly>Preset filter policies are read-only; duplicate one to edit.</ULS_PawnFilter_Preset_ReadOnly>
+
+    <ULS_PawnFilter_Preset_PlayerFaction>Player faction</ULS_PawnFilter_Preset_PlayerFaction>
+    <ULS_PawnFilter_Preset_NonHostile>Non-hostile</ULS_PawnFilter_Preset_NonHostile>
+    <ULS_PawnFilter_Preset_ThreatPawn>Threats</ULS_PawnFilter_Preset_ThreatPawn>
+    <ULS_PawnFilter_Preset_Unlimited>Unrestricted</ULS_PawnFilter_Preset_Unlimited>
+
+    <ULS_PawnFilter_Editor_Color>Color</ULS_PawnFilter_Editor_Color>
+    <ULS_PawnFilter_Faction_Player>Player faction</ULS_PawnFilter_Faction_Player>
+    <ULS_PawnFilter_Faction_Player_Desc>Pawns belonging to the player faction, excluding slaves and prisoners.</ULS_PawnFilter_Faction_Player_Desc>
+    <ULS_PawnFilter_Faction_Other>Other factions</ULS_PawnFilter_Faction_Other>
+    <ULS_PawnFilter_Faction_Other_Desc>Pawns belonging to factions other than the player.</ULS_PawnFilter_Faction_Other_Desc>
+    <ULS_PawnFilter_Faction_None>Factionless</ULS_PawnFilter_Faction_None>
+    <ULS_PawnFilter_Faction_None_Desc>Pawns belonging to no faction, such as wildlife.</ULS_PawnFilter_Faction_None_Desc>
+    <ULS_PawnFilter_Section_Type>Creature type</ULS_PawnFilter_Section_Type>
+    <ULS_PawnFilter_Type_Humanlike>Humanlike</ULS_PawnFilter_Type_Humanlike>
+    <ULS_PawnFilter_Type_Humanlike_Desc>Humanlike races.</ULS_PawnFilter_Type_Humanlike_Desc>
+    <ULS_PawnFilter_Type_Animal_Desc>Animals and insects.</ULS_PawnFilter_Type_Animal_Desc>
+    <ULS_PawnFilter_Type_Mechanoid>Mechanoid</ULS_PawnFilter_Type_Mechanoid>
+    <ULS_PawnFilter_Type_Mechanoid_Desc>Mechanoids.</ULS_PawnFilter_Type_Mechanoid_Desc>
+    <ULS_PawnFilter_Type_Other>Other</ULS_PawnFilter_Type_Other>
+    <ULS_PawnFilter_Type_Other_Desc>All races other than humanlike, animal, mechanoid, and entity.\nAllowed by default.</ULS_PawnFilter_Type_Other_Desc>
+    <ULS_PawnFilter_Type_RaceGroupLabel>{0} ({1} / {2})</ULS_PawnFilter_Type_RaceGroupLabel>
+    <ULS_PawnFilter_Section_Threat>Threat type</ULS_PawnFilter_Section_Threat>
+    <ULS_PawnFilter_Threat_Unrestricted>Any</ULS_PawnFilter_Threat_Unrestricted>
+    <ULS_PawnFilter_Threat_Unrestricted_Desc>Do not filter pawns by threat.</ULS_PawnFilter_Threat_Unrestricted_Desc>
+    <ULS_PawnFilter_Threat_Hostile_Desc>Pawns hostile to the player.</ULS_PawnFilter_Threat_Hostile_Desc>
+    <ULS_PawnFilter_Threat_ActiveThreat>Active threat</ULS_PawnFilter_Threat_ActiveThreat>
+    <ULS_PawnFilter_Threat_ActiveThreat_Desc>Hostile pawns posing a direct threat.</ULS_PawnFilter_Threat_ActiveThreat_Desc>
+    <ULS_PawnFilter_Threat_NonHostile>Non-hostile</ULS_PawnFilter_Threat_NonHostile>
+    <ULS_PawnFilter_Threat_NonHostile_Desc>Pawns not hostile to the player.</ULS_PawnFilter_Threat_NonHostile_Desc>
+    <ULS_PawnFilter_Editor_NoMatchWarning>Select at least one faction and one creature type for this filter policy to match any pawns.</ULS_PawnFilter_Editor_NoMatchWarning>
+
+    <ULS_PawnFilter_Header_SetDefault_Desc>Set this filter policy as the default for an auto-group mode.</ULS_PawnFilter_Header_SetDefault_Desc>
+    <ULS_PawnFilter_SetDefault_Door>Set as Door default</ULS_PawnFilter_SetDefault_Door>
+    <ULS_PawnFilter_SetDefault_DetectRaise>Set as Raise-on-approach default</ULS_PawnFilter_SetDefault_DetectRaise>
+    <ULS_PawnFilter_SetDefault_DetectLower>Set as Lower-on-approach default</ULS_PawnFilter_SetDefault_DetectLower>
+    <ULS_PawnFilter_DefaultMark_Door>Door mode default</ULS_PawnFilter_DefaultMark_Door>
+    <ULS_PawnFilter_DefaultMark_DetectRaise>Raise-on-approach default</ULS_PawnFilter_DefaultMark_DetectRaise>
+    <ULS_PawnFilter_DefaultMark_DetectLower>Lower-on-approach default</ULS_PawnFilter_DefaultMark_DetectLower>
+
+    <ULS_PawnFilter_Header_Copy_Desc>Create a duplicate of the selected policy.</ULS_PawnFilter_Header_Copy_Desc>
+    <ULS_PawnFilter_Header_Rename_Desc>Rename the selected policy.</ULS_PawnFilter_Header_Rename_Desc>
+    <ULS_PawnFilter_Header_Delete_Desc>Delete the selected policy.</ULS_PawnFilter_Header_Delete_Desc>
+
+    <ULS_PawnFilter_Reset_Library_Desc>Delete custom filter policies and reset defaults to presets.\nFilter policies currently in use remain in the current save.</ULS_PawnFilter_Reset_Library_Desc>
+
+
+    <ULS_Dev_Group_ForcePower>Force power</ULS_Dev_Group_ForcePower>
+    <ULS_Dev_Group_Raise>Raise group</ULS_Dev_Group_Raise>
+    <ULS_Dev_Group_Lower>Lower group</ULS_Dev_Group_Lower>
+
+    <ULS_Dev_AllControllers_ForcePower>Force power for all controllers ({0})</ULS_Dev_AllControllers_ForcePower>
+    <ULS_Dev_Toggle_On>On</ULS_Dev_Toggle_On>
+    <ULS_Dev_Toggle_Off>Off</ULS_Dev_Toggle_Off>
+
+
+    <ULS_Legacy_PawnFilter_Name_Friendly>Friendly (Legacy)</ULS_Legacy_PawnFilter_Name_Friendly>
+    <ULS_Legacy_PawnFilter_Name_Neutral>Neutral (Legacy)</ULS_Legacy_PawnFilter_Name_Neutral>
+    <ULS_Legacy_PawnFilter_Name_Hostile>Hostile (Legacy)</ULS_Legacy_PawnFilter_Name_Hostile>
+
+</LanguageData>

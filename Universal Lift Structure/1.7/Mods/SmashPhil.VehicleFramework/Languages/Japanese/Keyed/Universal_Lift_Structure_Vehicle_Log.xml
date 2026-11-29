@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+
+    <ULS_Log_Error_Gameplay_Vehicle_PathRequestMissing>{0},車両の前方が自動グループに遮られた際の再経路探索判定は無効になります.</ULS_Log_Error_Gameplay_Vehicle_PathRequestMissing>
+    <ULS_Log_Error_Gameplay_Vehicle_LookAheadMissing>{0},車両の前方が自動グループに遮られた際の再経路探索判定は無効になります.</ULS_Log_Error_Gameplay_Vehicle_LookAheadMissing>
+    <ULS_Log_Error_Gameplay_Vehicle_PathSearchMissing>{0},敵対車両の進路前方にある破壊可能な昇降構造の通行許可処理は無効になります.</ULS_Log_Error_Gameplay_Vehicle_PathSearchMissing>
+    <ULS_Log_Warning_Visual_Vehicle_RiderCacheMissing>{0},ズームアウト時のプラットフォーム車両の乗員に対する昇降口クリッピングは無効になります.</ULS_Log_Warning_Visual_Vehicle_RiderCacheMissing>
+    <ULS_Log_Warning_Visual_Vehicle_BracketTargetMissing>{0},プラットフォーム上の車両に対する選択ブラケットの沈下処理は無効になります.</ULS_Log_Warning_Visual_Vehicle_BracketTargetMissing>
+    <ULS_Log_Warning_Visual_Vehicle_BracketSites>{0},プラットフォーム上の車両に対する選択ブラケットの沈下処理は無効になります.</ULS_Log_Warning_Visual_Vehicle_BracketSites>
+    <ULS_Log_Frag_Vehicle_BracketSite>Thing.DrawPos 取得箇所</ULS_Log_Frag_Vehicle_BracketSite>
+    <ULS_Log_Error_Gameplay_Vehicle_PathCostMissing>{0},昇降構造の変化に伴う車両グリッドの経路コスト再計算は無効になります.</ULS_Log_Error_Gameplay_Vehicle_PathCostMissing>
+    <ULS_Log_Frag_Vehicle_PortalMismatch>ポータルビットマップ判定 {0},通行テーブル判定 {1}</ULS_Log_Frag_Vehicle_PortalMismatch>
+    <ULS_Log_Frag_Vehicle_RegionTypeMismatch>車両 {0} の {1} リージョン種別が {2},想定 {3}</ULS_Log_Frag_Vehicle_RegionTypeMismatch>
+    <ULS_Log_Frag_Vehicle_PortalNotBuilt>未構築</ULS_Log_Frag_Vehicle_PortalNotBuilt>
+    <ULS_Log_Error_Gameplay_Vehicle_NoSpawnCell>車両 {0} の下降時占有範囲 {1} に対しバニラ基準で対応する生成マスが見つからないため,車両を下降時のマスに生成します.</ULS_Log_Error_Gameplay_Vehicle_NoSpawnCell>
+    <ULS_Log_Throw_Gameplay_Vehicle_RoomsEarlyRetMissing>{0},車両ポータルリージョン・部屋割り当てパッチの適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_Vehicle_RoomsEarlyRetMissing>
+    <ULS_Log_Frag_Vehicle_RoomsEarlyRetSite>単一マスリージョンの部屋割り当て後の早期リターン</ULS_Log_Frag_Vehicle_RoomsEarlyRetSite>
+    <ULS_Log_Throw_Gameplay_Vehicle_RoomsLoopIncrementMissing>{0},車両ポータルリージョン・部屋割り当てパッチの適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_Vehicle_RoomsLoopIncrementMissing>
+    <ULS_Log_Frag_Vehicle_RoomsLoopIncrementSite>リージョングループループのインクリメント入口</ULS_Log_Frag_Vehicle_RoomsLoopIncrementSite>
+    <ULS_Log_Throw_Gameplay_Vehicle_ThingCostLoopMissing>{0},車両グリッドの昇降構造コスト計算パッチの適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_Vehicle_ThingCostLoopMissing>
+    <ULS_Log_Frag_Vehicle_ThingCostLoopSite>車両を除外するループ分岐</ULS_Log_Frag_Vehicle_ThingCostLoopSite>
+    <ULS_Log_Throw_Gameplay_Vehicle_PatherTickSitesMissing>{0},ドア待ち車体ゲートのティック毎パッチの適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_Vehicle_PatherTickSitesMissing>
+    <ULS_Log_Frag_Vehicle_PatherTickSite>加減速コントローラーの Tick と CostToPayThisTick の呼び出し箇所</ULS_Log_Frag_Vehicle_PatherTickSite>
+
+</LanguageData>

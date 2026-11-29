@@ -1,0 +1,16 @@
+<Project>
+    <PropertyGroup>
+        <UlsBannedApiAnalyzerVersion>5.6.0</UlsBannedApiAnalyzerVersion>
+        <UlsBannedApiAnalyzerDir>$(NuGetPackageRoot)microsoft.codeanalysis.bannedapianalyzers\$(UlsBannedApiAnalyzerVersion)\analyzers\dotnet\cs</UlsBannedApiAnalyzerDir>
+        <WarningsAsErrors>$(WarningsAsErrors);RS0030</WarningsAsErrors>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageDownload Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="[$(UlsBannedApiAnalyzerVersion)]" />
+        <Analyzer Include="$(UlsBannedApiAnalyzerDir)\Microsoft.CodeAnalysis.BannedApiAnalyzers.dll" />
+        <Analyzer Include="$(UlsBannedApiAnalyzerDir)\Microsoft.CodeAnalysis.CSharp.BannedApiAnalyzers.dll" />
+        <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" />
+    </ItemGroup>
+    <Target Name="CheckUlsBannedApiAnalyzer" BeforeTargets="BeforeBuild">
+        <Error Condition="!Exists('%(Analyzer.Identity)')" Text="找不到封禁分析器：%(Analyzer.Identity)（先 dotnet restore）" />
+    </Target>
+</Project>

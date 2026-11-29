@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_LiftController_Water.label>昇降コントローラー（橋）</ULS_LiftController_Water.label>
+    <ULS_LiftController_Water.description>水上に建造できる昇降制御装置。</ULS_LiftController_Water.description>
+
+    <ULS_LiftController_WaterAuto.label>昇降コントローラー（橋/自動）</ULS_LiftController_WaterAuto.label>
+    <ULS_LiftController_WaterAuto.description>水上に建造できる自動昇降制御装置。ドア/阻止モードに対応。</ULS_LiftController_WaterAuto.description>
+</LanguageData>

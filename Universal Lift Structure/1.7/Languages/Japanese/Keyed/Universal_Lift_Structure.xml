@@ -1,0 +1,374 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+    <ULS_Place_Rejected_FloorPending>ここにはすでに建設予定の床があります.</ULS_Place_Rejected_FloorPending>
+    <ULS_Place_Rejected_FloorOnController>昇降コントローラーの上には配置できません.</ULS_Place_Rejected_FloorOnController>
+    <ULS_Place_Rejected_OnBridge>橋の上には配置できません.</ULS_Place_Rejected_OnBridge>
+
+    <ULS_Place_Replace_Lifting>昇降中</ULS_Place_Replace_Lifting>
+    <ULS_Place_Replace_LinkedRange>下降対象が複数の昇降コントローラーにまたがっている</ULS_Place_Replace_LinkedRange>
+
+
+    <ULS_Gizmo_Group_Lower>下降</ULS_Gizmo_Group_Lower>
+    <ULS_Gizmo_Group_Lower_Desc>グループ全体を下降させます.</ULS_Gizmo_Group_Lower_Desc>
+    <ULS_Gizmo_Group_Raise>上昇</ULS_Gizmo_Group_Raise>
+    <ULS_Gizmo_Group_Raise_Desc>グループ全体を上昇させます.</ULS_Gizmo_Group_Raise_Desc>
+    <ULS_Gizmo_Group_CancelRaise>上昇キャンセル</ULS_Gizmo_Group_CancelRaise>
+    <ULS_Gizmo_Group_CancelLower>下降キャンセル</ULS_Gizmo_Group_CancelLower>
+    <ULS_Gizmo_Group_CancelLift_Desc>現在の昇降リクエストをキャンセルします.</ULS_Gizmo_Group_CancelLift_Desc>
+
+    <ULS_Gizmo_Group_LinkToSelected>選択グループに統合</ULS_Gizmo_Group_LinkToSelected>
+    <ULS_Gizmo_Group_LinkToSelected_Desc>選択したコントローラーが属する各グループを1つのグループに統合します.</ULS_Gizmo_Group_LinkToSelected_Desc>
+    <ULS_Gizmo_Group_SplitToNew>新規グループに分離</ULS_Gizmo_Group_SplitToNew>
+    <ULS_Gizmo_Group_SplitToNew_Desc>選択したコントローラーを現在のグループから新しいグループに分離します.</ULS_Gizmo_Group_SplitToNew_Desc>
+    <ULS_Gizmo_Group_SetNumber>グループID設定</ULS_Gizmo_Group_SetNumber>
+    <ULS_Gizmo_Group_SetNumber_Desc>コントローラーのグループIDを設定します.</ULS_Gizmo_Group_SetNumber_Desc>
+    <ULS_Gizmo_Group_SelectAllControllers>同グループの全コントローラーを選択</ULS_Gizmo_Group_SelectAllControllers>
+
+    <ULS_Gizmo_Group_AllowLift>昇降を許可</ULS_Gizmo_Group_AllowLift>
+    <ULS_Gizmo_Group_Disabled_Desc>無効\n\n現在の状態で固定されています.</ULS_Gizmo_Group_Disabled_Desc>
+    <ULS_Gizmo_Group_NotDisabled_Desc>有効\n\n昇降を実行できます.</ULS_Gizmo_Group_NotDisabled_Desc>
+    <ULS_Gizmo_Group_DisabledRoofSupport_Desc>{0}は屋根建設の支えとして使用できます.</ULS_Gizmo_Group_DisabledRoofSupport_Desc>
+    <ULS_Gizmo_Group_NotDisabledRoofSupport_Desc>{0}は屋根建設の支えとして使用できなくなります.</ULS_Gizmo_Group_NotDisabledRoofSupport_Desc>
+
+    <ULS_Gizmo_AutoGroup_Mode>モード:{0}</ULS_Gizmo_AutoGroup_Mode>
+    <ULS_Gizmo_AutoGroup_Mode_Door>ドア</ULS_Gizmo_AutoGroup_Mode_Door>
+    <ULS_Gizmo_AutoGroup_Mode_DetectRaise>接近時に上昇</ULS_Gizmo_AutoGroup_Mode_DetectRaise>
+    <ULS_Gizmo_AutoGroup_Mode_DetectLower>接近時に下降</ULS_Gizmo_AutoGroup_Mode_DetectLower>
+    <ULS_Gizmo_AutoGroup_Mode_Mixed>混在</ULS_Gizmo_AutoGroup_Mode_Mixed>
+    <ULS_Gizmo_AutoGroup_Mode_Desc>自動グループの動作モードを選択します.</ULS_Gizmo_AutoGroup_Mode_Desc>
+    <ULS_Gizmo_AutoGroup_Mode_Door_Desc>方針に一致する生物はこれをドアとして扱い,通行できます.</ULS_Gizmo_AutoGroup_Mode_Door_Desc>
+    <ULS_Gizmo_AutoGroup_Mode_DetectRaise_Desc>検知範囲内に一致する生物が入ると上昇します.</ULS_Gizmo_AutoGroup_Mode_DetectRaise_Desc>
+    <ULS_Gizmo_AutoGroup_Mode_DetectLower_Desc>検知範囲内に一致する生物が入ると下降します.</ULS_Gizmo_AutoGroup_Mode_DetectLower_Desc>
+
+    <ULS_Gizmo_AutoGroup_PawnFilter>フィルター方針:{0}</ULS_Gizmo_AutoGroup_PawnFilter>
+    <ULS_Gizmo_AutoGroup_PawnFilter_Desc>自動グループが生物を識別するためのフィルター方針を選択します.</ULS_Gizmo_AutoGroup_PawnFilter_Desc>
+    <ULS_Gizmo_AutoGroup_PawnFilter_Mixed>混在</ULS_Gizmo_AutoGroup_PawnFilter_Mixed>
+    <ULS_Gizmo_AutoGroup_PawnFilter_FollowDefault>デフォルトに従う</ULS_Gizmo_AutoGroup_PawnFilter_FollowDefault>
+    <ULS_Gizmo_AutoGroup_PawnFilter_FollowDefault_Desc>このモードのデフォルトフィルター方針に従います.現在は{0}です.</ULS_Gizmo_AutoGroup_PawnFilter_FollowDefault_Desc>
+    <ULS_Gizmo_AutoGroup_PawnFilter_FollowDefaultMixed_Desc>各グループはそれぞれのモードのデフォルトフィルター方針に従います.</ULS_Gizmo_AutoGroup_PawnFilter_FollowDefaultMixed_Desc>
+    <ULS_Gizmo_AutoGroup_PawnFilter_SaveOnly_Desc>セーブ限定方針:このフィルター方針は現在のセーブデータでのみ利用可能です.</ULS_Gizmo_AutoGroup_PawnFilter_SaveOnly_Desc>
+    <ULS_Gizmo_AutoGroup_PawnFilter_Partial_Desc>このフィルター方針を使用中のグループがあります.</ULS_Gizmo_AutoGroup_PawnFilter_Partial_Desc>
+    <ULS_Gizmo_AutoGroup_PawnFilter_Manage>フィルター方針の管理</ULS_Gizmo_AutoGroup_PawnFilter_Manage>
+
+    <ULS_Gizmo_Drive_Overdrive>出力ブースト</ULS_Gizmo_Drive_Overdrive>
+    <ULS_Gizmo_Drive_OverdriveBar>{0}({1}W)</ULS_Gizmo_Drive_OverdriveBar>
+    <ULS_Gizmo_Drive_Overdrive_Desc>ドラッグしてこの駆動装置の出力ブーストを設定します.コントローラーの昇降加速は,動力エリア内の全駆動装置で合算して供給されます.</ULS_Gizmo_Drive_Overdrive_Desc>
+
+
+    <ULS_Map_LiftOverview_Toggle_Desc>昇降オーバービューの可視 切り替え\n\n設定で有効にしているオーバーレイ情報(グループ範囲やグループID,下降対象のゴーストなど)を表示します.</ULS_Map_LiftOverview_Toggle_Desc>
+
+    <ULS_Map_GroupLabel_NoMode>[{0}]{1}</ULS_Map_GroupLabel_NoMode>
+    <ULS_Map_GroupLabel_WithMode>[{0}]{1}(モード:{2})</ULS_Map_GroupLabel_WithMode>
+    <ULS_Map_GroupLabel_Auto>自動</ULS_Map_GroupLabel_Auto>
+    <ULS_Map_GroupLabel_Manual>手動</ULS_Map_GroupLabel_Manual>
+    <ULS_Map_GroupShortLabel_Auto>A#{0}</ULS_Map_GroupShortLabel_Auto>
+    <ULS_Map_GroupShortLabel_Manual>M#{0}</ULS_Map_GroupShortLabel_Manual>
+
+
+    <ULS_Inspect_Group_Number>グループ{0}</ULS_Inspect_Group_Number>
+    <ULS_Inspect_Operation_Pending>手動操作待ち:{0}</ULS_Inspect_Operation_Pending>
+
+    <ULS_Inspect_Position_Raised>上昇済み</ULS_Inspect_Position_Raised>
+    <ULS_Inspect_Position_Lowered>下降済み</ULS_Inspect_Position_Lowered>
+    <ULS_Inspect_Position_LoweredWith>下降済み:{0}</ULS_Inspect_Position_LoweredWith>
+    <ULS_Inspect_Position_LoweredMore>(ほか{0}件)</ULS_Inspect_Position_LoweredMore>
+    <ULS_Inspect_Position_Lowering>下降中(高さ{0})</ULS_Inspect_Position_Lowering>
+    <ULS_Inspect_Position_Raising>上昇中(高さ{0})</ULS_Inspect_Position_Raising>
+    <ULS_Inspect_Position_LoweringPaused>下降一時停止(高さ{0})</ULS_Inspect_Position_LoweringPaused>
+    <ULS_Inspect_Position_RaisingPaused>上昇一時停止(高さ{0})</ULS_Inspect_Position_RaisingPaused>
+    <ULS_Inspect_Position_CoverOpening>カバー開放中</ULS_Inspect_Position_CoverOpening>
+    <ULS_Inspect_Position_CoverClosing>カバー閉鎖中</ULS_Inspect_Position_CoverClosing>
+    <ULS_Inspect_Position_CoverOpeningPaused>カバー開放一時停止</ULS_Inspect_Position_CoverOpeningPaused>
+    <ULS_Inspect_Position_CoverClosingPaused>カバー閉鎖一時停止</ULS_Inspect_Position_CoverClosingPaused>
+    <ULS_Inspect_Position_PillarRaising>支柱上昇中</ULS_Inspect_Position_PillarRaising>
+    <ULS_Inspect_Position_PillarLowering>支柱下降中</ULS_Inspect_Position_PillarLowering>
+    <ULS_Inspect_Position_PillarRaisingPaused>支柱上昇一時停止</ULS_Inspect_Position_PillarRaisingPaused>
+    <ULS_Inspect_Position_PillarLoweringPaused>支柱下降一時停止</ULS_Inspect_Position_PillarLoweringPaused>
+    <ULS_Inspect_Position_RaiseBlocked>上昇阻害({0})</ULS_Inspect_Position_RaiseBlocked>
+    <ULS_Inspect_Position_RaiseBlockedUnnamed>上昇阻害</ULS_Inspect_Position_RaiseBlockedUnnamed>
+
+    <ULS_Inspect_Power_Supplied>エリア動力:{0}/{1}</ULS_Inspect_Power_Supplied>
+    <ULS_Inspect_Power_NoDrive>駆動装置未接続</ULS_Inspect_Power_NoDrive>
+
+    <ULS_Inspect_Rejected_Raise>上昇不可:{0}</ULS_Inspect_Rejected_Raise>
+    <ULS_Inspect_Rejected_Lower>下降不可:{0}</ULS_Inspect_Rejected_Lower>
+    <ULS_Inspect_Rejected_Lift>昇降不可:{0}</ULS_Inspect_Rejected_Lift>
+    <ULS_Inspect_Rejected_ProblemCells>{0}マス({1})</ULS_Inspect_Rejected_ProblemCells>
+
+    <ULS_Inspect_Drive_NoController>昇降コントローラー未接続</ULS_Inspect_Drive_NoController>
+    <ULS_Inspect_Drive_OverdriveSpeed>ブースト速度:{0}(エリア速度{1})</ULS_Inspect_Drive_OverdriveSpeed>
+
+    <ULS_Inspect_Ruin_Contents>埋没:{0}</ULS_Inspect_Ruin_Contents>
+
+
+    <ULS_Reason_Group_Disabled>グループ無効</ULS_Reason_Group_Disabled>
+    <ULS_Reason_Group_PowerInsufficient>動力不足</ULS_Reason_Group_PowerInsufficient>
+    <ULS_Reason_Group_MultiCellNeedControllerEveryCell>複数マス構造の占有マスすべてに昇降コントローラーが必要</ULS_Reason_Group_MultiCellNeedControllerEveryCell>
+    <ULS_Reason_Group_MultiCellCrossGroup>構造物が複数グループにまたがっている</ULS_Reason_Group_MultiCellCrossGroup>
+    <ULS_Reason_Group_Unsupported>必要な地盤が不足</ULS_Reason_Group_Unsupported>
+    <ULS_Reason_Group_Overhang>本体建築がグループ内コントローラーの範囲からはみ出している</ULS_Reason_Group_Overhang>
+    <ULS_Reason_Group_NonDestroyable>対象が破壊不可</ULS_Reason_Group_NonDestroyable>
+
+    <ULS_Reason_Console_GroupsCannotLift>{0}グループが昇降不可</ULS_Reason_Console_GroupsCannotLift>
+
+
+    <ULS_Message_Lift_RaiseRejected>上昇できません:{0}</ULS_Message_Lift_RaiseRejected>
+    <ULS_Message_Lift_LowerRejected>下降できません:{0}</ULS_Message_Lift_LowerRejected>
+    <ULS_Message_Lift_RaiseIncomplete>このグループは{0}により完全に上昇できない可能性があります.</ULS_Message_Lift_RaiseIncomplete>
+    <ULS_Message_Lift_Paused>動力不足のため,昇降を一時停止しました.</ULS_Message_Lift_Paused>
+    <ULS_Message_Console_GroupsRejected>{0}グループの昇降を実行できませんでした.</ULS_Message_Console_GroupsRejected>
+    <ULS_Message_Console_GroupsRaiseIncomplete>{0}グループが完全に上昇できない可能性があります.</ULS_Message_Console_GroupsRaiseIncomplete>
+
+    <ULS_Message_GroupAssign_Lifting>このグループは現在昇降中です.</ULS_Message_GroupAssign_Lifting>
+    <ULS_Message_GroupAssign_LiftStateMismatch>昇降状態が異なるコントローラーは同じグループに統合できません.</ULS_Message_GroupAssign_LiftStateMismatch>
+    <ULS_Message_GroupAssign_WaterMismatch>水上版コントローラーと通常版は同じグループに統合できません.</ULS_Message_GroupAssign_WaterMismatch>
+    <ULS_Message_GroupAssign_SplitsLowered>複数マスの下降対象を保持しているコントローラーは分離できません.</ULS_Message_GroupAssign_SplitsLowered>
+    <ULS_Message_GroupAssign_TooFar>割り当てるコントローラーが同グループの他のコントローラーから離れすぎています.</ULS_Message_GroupAssign_TooFar>
+    <ULS_Message_GroupAssign_MixAutoAndManual>自動グループと手動グループは同じグループに統合できません.</ULS_Message_GroupAssign_MixAutoAndManual>
+
+    <ULS_Message_PawnFilter_IsDefault>このフィルター方針はデフォルトに設定されています.</ULS_Message_PawnFilter_IsDefault>
+
+    <ULS_Message_Roof_LiftStructureNoSupport>昇降可能な構造物は支えとして使用できません.</ULS_Message_Roof_LiftStructureNoSupport>
+    <ULS_Message_Roof_LoweredCollapse>構造物の下降により支えを失ったため,屋根が崩落しました.</ULS_Message_Roof_LoweredCollapse>
+
+    <ULS_Message_Replace_BlockedByLinkedRange>警告:ここの下降対象は複数の昇降コントローラーにまたがっているため,{0}へ単独で置き換えることはできません.</ULS_Message_Replace_BlockedByLinkedRange>
+
+    <ULS_Message_Placement_Unsupported>警告:{0}の必要な地盤が満たされないため,このグループは下降できなくなります.</ULS_Message_Placement_Unsupported>
+
+    <ULS_Message_Deconstruct_Unsupported>解体すると{0}の必要な地盤が満たされなくなります.</ULS_Message_Deconstruct_Unsupported>
+    <ULS_Message_Deconstruct_Blocked>解体すると{0}が{1}に阻まれます.</ULS_Message_Deconstruct_Blocked>
+
+    <ULS_Message_LinkedRange_Deconstruct>警告:連動している他{0}台のコントローラーも同時に解体されます.</ULS_Message_LinkedRange_Deconstruct>
+
+    <ULS_Message_Ruin_Blocked>{0}が{1}に阻まれている</ULS_Message_Ruin_Blocked>
+    <ULS_Message_Ruin_Unsupported>{0}の必要な地盤が満たされていない</ULS_Message_Ruin_Unsupported>
+    <ULS_Message_Ruin_ClearCancelled>{0}ため,解体指示がキャンセルされました.</ULS_Message_Ruin_ClearCancelled>
+    <ULS_Message_Ruin_ForceClear>警告:{0}ため,廃墟内の建物は解体されます.</ULS_Message_Ruin_ForceClear>
+
+
+    <ULS_Dialog_Roof_LowerCollapse_Confirm>下降すると,{0}マスの屋根が支えを失って崩落します.\n\n本当に下降しますか?</ULS_Dialog_Roof_LowerCollapse_Confirm>
+
+    <ULS_Dialog_Confirm_DontShowAgain>今後表示しない</ULS_Dialog_Confirm_DontShowAgain>
+
+    <ULS_Dialog_SetGroupNumber_Intro>同じグループIDのコントローラーは1つのグループとして上昇・下降します.</ULS_Dialog_SetGroupNumber_Intro>
+    <ULS_Dialog_SetGroupNumber_Field>グループID</ULS_Dialog_SetGroupNumber_Field>
+    <ULS_Dialog_SetGroupNumber_Accept>了承</ULS_Dialog_SetGroupNumber_Accept>
+
+
+    <ULS_Dialog_PawnFilter_Delete_Confirm>本当に方針「{0}」を削除しますか?</ULS_Dialog_PawnFilter_Delete_Confirm>
+    <ULS_Dialog_PawnFilter_DeleteInUse>この方針は現在{0}つの自動グループで使用されています.削除後,これらのグループはデフォルトのフィルター方針に従います.</ULS_Dialog_PawnFilter_DeleteInUse>
+    <ULS_Dialog_PawnFilter_DeleteInUseAtLeast>この方針は少なくとも{0}つの自動グループで使用されています.削除後,これらのグループはデフォルトのフィルター方針に従います.</ULS_Dialog_PawnFilter_DeleteInUseAtLeast>
+
+
+    <ULS_Legacy_Letter_DriveRequired_Title>昇降コントローラーに駆動装置が必要</ULS_Legacy_Letter_DriveRequired_Title>
+    <ULS_Legacy_Letter_DriveRequired_Text>昇降コントローラーは駆動装置から動力を供給されるようになりました.駆動装置は範囲内のコントローラーに動力を供給し,動力は直接隣接するコントローラーと同グループの他のコントローラーへ伝達されます.\n駆動装置が接続されるまで,昇降コントローラーは動力不足とみなされます.</ULS_Legacy_Letter_DriveRequired_Text>
+
+
+    <ULS_Settings_Tab_Category>ユニバーサル昇降構造</ULS_Settings_Tab_Category>
+    <ULS_Settings_Tab_Settings>設定</ULS_Settings_Tab_Settings>
+    <ULS_Settings_Tab_PawnFilters>フィルター方針</ULS_Settings_Tab_PawnFilters>
+    <ULS_Settings_Tab_Category_Mechanics>メカニズム</ULS_Settings_Tab_Category_Mechanics>
+    <ULS_Settings_Tab_Category_Presentation>演出表現</ULS_Settings_Tab_Category_Presentation>
+    <ULS_Settings_Tab_Category_Other>その他</ULS_Settings_Tab_Category_Other>
+    <ULS_Settings_Tab_Controller>コントローラー</ULS_Settings_Tab_Controller>
+    <ULS_Settings_Tab_Controller_Subtitle>コントローラーに関する設定</ULS_Settings_Tab_Controller_Subtitle>
+    <ULS_Settings_Tab_Lowering>下降</ULS_Settings_Tab_Lowering>
+    <ULS_Settings_Tab_Lowering_Subtitle>昇降範囲と動作</ULS_Settings_Tab_Lowering_Subtitle>
+    <ULS_Settings_Tab_Presentation>昇降演出</ULS_Settings_Tab_Presentation>
+    <ULS_Settings_Tab_Presentation_Subtitle>コントローラーと昇降時の映像および音声表現</ULS_Settings_Tab_Presentation_Subtitle>
+    <ULS_Settings_Tab_Overlay>オーバーレイ</ULS_Settings_Tab_Overlay>
+    <ULS_Settings_Tab_Overlay_Subtitle>オーバーレイの表示項目</ULS_Settings_Tab_Overlay_Subtitle>
+    <ULS_Settings_Tab_Compat>互換</ULS_Settings_Tab_Compat>
+    <ULS_Settings_Tab_Compat_Subtitle>他Modとの連携設定</ULS_Settings_Tab_Compat_Subtitle>
+    <ULS_Settings_Tab_Diagnostics>診断</ULS_Settings_Tab_Diagnostics>
+    <ULS_Settings_Tab_Diagnostics_Subtitle>追加情報</ULS_Settings_Tab_Diagnostics_Subtitle>
+    <ULS_Settings_Tab_ResetToDefault>デフォルトに戻す</ULS_Settings_Tab_ResetToDefault>
+    <ULS_Settings_Tab_ResetToDefault_Confirm>リセット了承</ULS_Settings_Tab_ResetToDefault_Confirm>
+    <ULS_Settings_Tab_ResetToDefault_Desc>このページの項目をすべてデフォルトに戻します.</ULS_Settings_Tab_ResetToDefault_Desc>
+
+
+    <ULS_Settings_Controller_ControlMode>昇降制御モード</ULS_Settings_Controller_ControlMode>
+    <ULS_Settings_Controller_ControlMode_Remote>リモート</ULS_Settings_Controller_ControlMode_Remote>
+    <ULS_Settings_Controller_ControlMode_Remote_Desc>ボタンを押すと即座に昇降が開始されます.</ULS_Settings_Controller_ControlMode_Remote_Desc>
+    <ULS_Settings_Controller_ControlMode_Operator>手動操作</ULS_Settings_Controller_ControlMode_Operator>
+    <ULS_Settings_Controller_ControlMode_Operator_Desc>ボタンでは指示のみを行い,入植者がコントローラーまたはコンソールを操作する必要があります.</ULS_Settings_Controller_ControlMode_Operator_Desc>
+
+    <ULS_Settings_Controller_Section_LiftParameters>昇降パラメーター</ULS_Settings_Controller_Section_LiftParameters>
+    <ULS_Settings_Controller_LiftDurationScale>昇降所要時間倍率:{0}</ULS_Settings_Controller_LiftDurationScale>
+    <ULS_Settings_Controller_PassThroughHeight>通行可能になる高さ:{0}%</ULS_Settings_Controller_PassThroughHeight>
+    <ULS_Settings_Controller_PassThroughHeight_Desc>通行不可の構造物が昇降中にこの高さの割合に達すると通行可能になります(100%で完全下降が必要).\nこの設定はプラットフォーム上の物体の昇降判定にも使われます.</ULS_Settings_Controller_PassThroughHeight_Desc>
+    <ULS_Settings_Controller_AutoGroupCheckInterval>自動グループ接近モードの検知間隔:{0} tick</ULS_Settings_Controller_AutoGroupCheckInterval>
+    <ULS_Settings_Controller_AutoGroupCheckInterval_Desc>間隔が短いほど反応が速くなりますが,負荷も高くなります.</ULS_Settings_Controller_AutoGroupCheckInterval_Desc>
+
+    <ULS_Settings_Controller_Section_ConfirmDialog>確認ダイアログ</ULS_Settings_Controller_Section_ConfirmDialog>
+    <ULS_Settings_Controller_ConfirmLowerRoofCollapse>下降で屋根が崩落する場合に確認</ULS_Settings_Controller_ConfirmLowerRoofCollapse>
+    <ULS_Settings_Controller_ConfirmLowerRoofCollapse_Desc>手動グループに下降を指示した際,既存の屋根が崩落する場合は確認ダイアログを表示します.</ULS_Settings_Controller_ConfirmLowerRoofCollapse_Desc>
+
+    <ULS_Settings_Controller_Section_Damage>ダメージ</ULS_Settings_Controller_Section_Damage>
+    <ULS_Settings_Controller_DamageImmune>昇降コントローラーがダメージを受けない</ULS_Settings_Controller_DamageImmune>
+    <ULS_Settings_Controller_ConsoleDamageImmune>昇降コンソールがダメージを受けない</ULS_Settings_Controller_ConsoleDamageImmune>
+
+
+    <ULS_Settings_Lowering_Section_Scope>下降範囲</ULS_Settings_Lowering_Section_Scope>
+    <ULS_Settings_Lowering_Column_Lowerable>下降可</ULS_Settings_Lowering_Column_Lowerable>
+    <ULS_Settings_Lowering_Column_Lowerable_Desc>コントローラーで下降できる対象です.オフの場合は元のマスに残ります.</ULS_Settings_Lowering_Column_Lowerable_Desc>
+    <ULS_Settings_Lowering_Column_LiftButton>昇降ボタン表示</ULS_Settings_Lowering_Column_LiftButton>
+    <ULS_Settings_Lowering_Column_LiftButton_Desc>コントローラー上のこのカテゴリの対象を選択した際,所属グループの昇降ボタンを表示します.</ULS_Settings_Lowering_Column_LiftButton_Desc>
+    <ULS_Settings_Lowering_Column_LiftButtonDisabled_Desc>現在,下降が無効になっています.</ULS_Settings_Lowering_Column_LiftButtonDisabled_Desc>
+    <ULS_Settings_Lowering_Category_MainBuilding>本体建築</ULS_Settings_Lowering_Category_MainBuilding>
+    <ULS_Settings_Lowering_Category_MainBuilding_Desc>壁,ドア,ベッドなどの本体建築です.有効時,水耕栽培器や植木鉢に植えられた植物も一緒に下降します.</ULS_Settings_Lowering_Category_MainBuilding_Desc>
+    <ULS_Settings_Lowering_Category_AuxiliaryBuilding>装飾・付属物</ULS_Settings_Lowering_Category_AuxiliaryBuilding>
+    <ULS_Settings_Lowering_Category_AuxiliaryBuilding_Desc>壁掛け電灯,壁掛け松明,ラグ,床板などの装飾・付属物です.</ULS_Settings_Lowering_Category_AuxiliaryBuilding_Desc>
+    <ULS_Settings_Lowering_Category_CableAndPipe>電力線・パイプ</ULS_Settings_Lowering_Category_CableAndPipe>
+    <ULS_Settings_Lowering_Category_CableAndPipe_Desc>電力線や古代のパイプなどです.\n下降している間は接続が切断されます.</ULS_Settings_Lowering_Category_CableAndPipe_Desc>
+    <ULS_Settings_Lowering_Category_Creature>生物</ULS_Settings_Lowering_Category_Creature>
+    <ULS_Settings_Lowering_Category_Creature_Desc>入植者,動物,メカノイド,「存在」などの生物です.</ULS_Settings_Lowering_Category_Creature_Desc>
+    <ULS_Settings_Lowering_Category_Corpse>死骸</ULS_Settings_Lowering_Category_Corpse>
+    <ULS_Settings_Lowering_Category_Corpse_Desc>ヒト型,動物,メカノイドなどの死骸です.</ULS_Settings_Lowering_Category_Corpse_Desc>
+    <ULS_Settings_Lowering_Category_Item>アイテム</ULS_Settings_Lowering_Category_Item>
+    <ULS_Settings_Lowering_Category_Item_Desc>スチール,武器,岩塊,梱包された建物などのアイテムです.</ULS_Settings_Lowering_Category_Item_Desc>
+    <ULS_Settings_Lowering_Category_Plant>地面の植物</ULS_Settings_Lowering_Category_Plant>
+    <ULS_Settings_Lowering_Category_Plant_Desc>雑草,低木,オークなど地面に直接生える植物です.栽培設備上の作物は含みません.</ULS_Settings_Lowering_Category_Plant_Desc>
+    <ULS_Settings_Lowering_Category_Misc>その他</ULS_Settings_Lowering_Category_Misc>
+    <ULS_Settings_Lowering_Category_Misc_Desc>上記カテゴリに属さない物体です.泥汚れ,血のり,ゲロなどの汚物やソーラーピンホールなどが含まれます.</ULS_Settings_Lowering_Category_Misc_Desc>
+
+    <ULS_Settings_Lowering_Section_Lowerability>下降条件</ULS_Settings_Lowering_Section_Lowerability>
+    <ULS_Settings_Lowering_AllowLowerNonDestroyable>破壊不可の建物</ULS_Settings_Lowering_AllowLowerNonDestroyable>
+    <ULS_Settings_Lowering_AllowLowerNonDestroyable_Desc>ヴォイドモノリスや間欠泉などの破壊できない建物も下降できるようにします.</ULS_Settings_Lowering_AllowLowerNonDestroyable_Desc>
+    <ULS_Settings_Lowering_RequireWaterSupport>水上の支持地盤を要求</ULS_Settings_Lowering_RequireWaterSupport>
+    <ULS_Settings_Lowering_RequireWaterSupport_Desc>水上版コントローラー下の地形は,プラットフォームと一緒に下降せず残る建物やフレームの必要な地盤を満たす必要があります.\n必要な地盤を満たさない設計図は下降時にキャンセルされます.</ULS_Settings_Lowering_RequireWaterSupport_Desc>
+    <ULS_Settings_Lowering_RequireNoOverhang>本体建築のはみ出しを禁止</ULS_Settings_Lowering_RequireNoOverhang>
+    <ULS_Settings_Lowering_RequireNoOverhang_Desc>本体建築のサイズ全体が同グループ内のコントローラー範囲からはみ出さないようにします(高さは含みません).</ULS_Settings_Lowering_RequireNoOverhang_Desc>
+
+    <ULS_Settings_Lowering_Section_LoweredTargets>下降対象</ULS_Settings_Lowering_Section_LoweredTargets>
+    <ULS_Settings_Lowering_KeepLoweredActive>[実験的]一部の下降対象の稼働を維持</ULS_Settings_Lowering_KeepLoweredActive>
+    <ULS_Settings_Lowering_KeepLoweredActive_Desc>有効にすると,下降した生物,アイテム,下降した建物内部のアイテム,死骸が空腹や腐敗などの処理を継続します.\n無効にすると下降している間は凍結されます.</ULS_Settings_Lowering_KeepLoweredActive_Desc>
+
+
+    <ULS_Settings_Presentation_HideControllerWhenLowered>下降後にコントローラーを非表示</ULS_Settings_Presentation_HideControllerWhenLowered>
+    <ULS_Settings_Presentation_HideControllerWhenLowered_Desc>下降後にコントローラー本体の表示を隠します.</ULS_Settings_Presentation_HideControllerWhenLowered_Desc>
+    <ULS_Settings_Presentation_Section_LiftEffects>昇降エフェクト</ULS_Settings_Presentation_Section_LiftEffects>
+    <ULS_Settings_Presentation_LiftDust>昇降時の砂埃</ULS_Settings_Presentation_LiftDust>
+    <ULS_Settings_Presentation_LiftSound>昇降サウンド</ULS_Settings_Presentation_LiftSound>
+    <ULS_Settings_Presentation_LiftAnimation>昇降アニメーション</ULS_Settings_Presentation_LiftAnimation>
+    <ULS_Settings_Presentation_LiftAnimation_Desc>昇降アニメーションを有効にできません:描画パッチの適用に失敗しました.</ULS_Settings_Presentation_LiftAnimation_Desc>
+
+
+    <ULS_Settings_Overlay_Column_Overview>オーバービュー</ULS_Settings_Overlay_Column_Overview>
+    <ULS_Settings_Overlay_Column_Overview_Desc>マップ右下の昇降オーバービューボタンで切り替えます.\nすべてのグループの情報を表示します.</ULS_Settings_Overlay_Column_Overview_Desc>
+    <ULS_Settings_Overlay_Column_Selected>選択時</ULS_Settings_Overlay_Column_Selected>
+    <ULS_Settings_Overlay_Column_Selected_Desc>コントローラーまたはその上の建物を選択すると表示されます.\n選択グループの情報を表示し,駆動装置を選択した場合は所属する動力エリアの情報を表示します.</ULS_Settings_Overlay_Column_Selected_Desc>
+    <ULS_Settings_Overlay_Column_Placing>配置・解体時</ULS_Settings_Overlay_Column_Placing>
+    <ULS_Settings_Overlay_Column_Placing_Desc>建築,設置,ゾーン指定中などに表示します.</ULS_Settings_Overlay_Column_Placing_Desc>
+
+    <ULS_Settings_Overlay_Group_Identity>識別</ULS_Settings_Overlay_Group_Identity>
+    <ULS_Settings_Overlay_Group_Range>範囲</ULS_Settings_Overlay_Group_Range>
+    <ULS_Settings_Overlay_Group_Warning>警告</ULS_Settings_Overlay_Group_Warning>
+    <ULS_Settings_Overlay_Group_Power>動力</ULS_Settings_Overlay_Group_Power>
+
+    <ULS_Settings_Overlay_GroupLabel>グループIDラベル</ULS_Settings_Overlay_GroupLabel>
+    <ULS_Settings_Overlay_GroupLabel_Desc>グループIDを表示します.同じグループでは各列の中で最も詳細な表示形式が採用されます.</ULS_Settings_Overlay_GroupLabel_Desc>
+    <ULS_Settings_Overlay_GroupLabelStyle_None>非表示</ULS_Settings_Overlay_GroupLabelStyle_None>
+    <ULS_Settings_Overlay_GroupLabelStyle_Short>簡易</ULS_Settings_Overlay_GroupLabelStyle_Short>
+    <ULS_Settings_Overlay_GroupLabelStyle_Full>詳細</ULS_Settings_Overlay_GroupLabelStyle_Full>
+    <ULS_Settings_Overlay_ControllerMarker>コントローラーマーカー</ULS_Settings_Overlay_ControllerMarker>
+    <ULS_Settings_Overlay_ControllerMarker_Desc>隠れているコントローラーに内枠マーカーを表示します.</ULS_Settings_Overlay_ControllerMarker_Desc>
+    <ULS_Settings_Overlay_GroupOutline>グループ外枠</ULS_Settings_Overlay_GroupOutline>
+    <ULS_Settings_Overlay_GroupOutline_Desc>現在のグループの外周枠を表示します.</ULS_Settings_Overlay_GroupOutline_Desc>
+    <ULS_Settings_Overlay_MergePreview>統合プレビュー</ULS_Settings_Overlay_MergePreview>
+    <ULS_Settings_Overlay_MergePreview_Desc>建設後に同じグループへ統合されるコントローラーの外周枠を表示します.</ULS_Settings_Overlay_MergePreview_Desc>
+    <ULS_Settings_Overlay_DetectRange>検知範囲</ULS_Settings_Overlay_DetectRange>
+    <ULS_Settings_Overlay_DetectRange_Desc>「接近時に上昇」および「接近時に下降」モードの検知範囲を表示します.</ULS_Settings_Overlay_DetectRange_Desc>
+    <ULS_Settings_Overlay_DetectRangePreview>検知範囲プレビュー</ULS_Settings_Overlay_DetectRangePreview>
+    <ULS_Settings_Overlay_DetectRangePreview_Desc>自動コントローラーの配置時に検知範囲を表示します.</ULS_Settings_Overlay_DetectRangePreview_Desc>
+    <ULS_Settings_Overlay_LoweredGhosts>下降対象のゴースト</ULS_Settings_Overlay_LoweredGhosts>
+    <ULS_Settings_Overlay_LoweredGhosts_Desc>下降対象の半透明イメージを表示します.</ULS_Settings_Overlay_LoweredGhosts_Desc>
+    <ULS_Settings_Overlay_ProblemCells>昇降阻害マス</ULS_Settings_Overlay_ProblemCells>
+    <ULS_Settings_Overlay_ProblemCells_Desc>動力不足,必要な地盤の不足,上昇阻害,破壊不可対象,本体建築のはみ出しが発生しているマスを表示します.</ULS_Settings_Overlay_ProblemCells_Desc>
+    <ULS_Settings_Overlay_RaiseBlockedPreview>潜在的な上昇阻害</ULS_Settings_Overlay_RaiseBlockedPreview>
+    <ULS_Settings_Overlay_RaiseBlockedPreview_Desc>上昇時に阻害されるマスを表示します.</ULS_Settings_Overlay_RaiseBlockedPreview_Desc>
+    <ULS_Settings_Overlay_OverhangWarning>はみ出し警告</ULS_Settings_Overlay_OverhangWarning>
+    <ULS_Settings_Overlay_OverhangWarning_Desc>本体建築がグループ内コントローラーの範囲からはみ出している部分を点滅表示します.</ULS_Settings_Overlay_OverhangWarning_Desc>
+    <ULS_Settings_Overlay_LinkedRange>複数マス連動範囲</ULS_Settings_Overlay_LinkedRange>
+    <ULS_Settings_Overlay_LinkedRange_Desc>複数マスの下降対象の外縁を表示します.</ULS_Settings_Overlay_LinkedRange_Desc>
+    <ULS_Settings_Overlay_PowerRange>動力範囲</ULS_Settings_Overlay_PowerRange>
+    <ULS_Settings_Overlay_PowerRange_Desc>駆動装置の動力供給範囲を表示します.</ULS_Settings_Overlay_PowerRange_Desc>
+    <ULS_Settings_Overlay_PowerLink>動力接続線</ULS_Settings_Overlay_PowerLink>
+    <ULS_Settings_Overlay_PowerLink_Desc>建設後に接続されるコントローラーと駆動装置の接続線を表示します.</ULS_Settings_Overlay_PowerLink_Desc>
+    <ULS_Settings_Overlay_SupportWarning>支持地盤警告</ULS_Settings_Overlay_SupportWarning>
+    <ULS_Settings_Overlay_SupportWarning_Desc>コントローラーが下降した後に配置物の必要な地盤が満たされなくなるマスを表示します.</ULS_Settings_Overlay_SupportWarning_Desc>
+
+
+    <ULS_Settings_Diagnostics_Capture>[デバッグ]診断情報を記録</ULS_Settings_Diagnostics_Capture>
+    <ULS_Settings_Diagnostics_Capture_Desc>描画に関する情報をログに出力します.</ULS_Settings_Diagnostics_Capture_Desc>
+
+
+    <ULS_PawnFilter_Panel_Intro>自動グループ用のフィルター方針を作成・管理します.方針ライブラリはすべてのセーブデータ間で共有されます.</ULS_PawnFilter_Panel_Intro>
+    <ULS_PawnFilter_List_New>新規フィルター方針</ULS_PawnFilter_List_New>
+    <ULS_PawnFilter_List_NewName>フィルター方針{0}</ULS_PawnFilter_List_NewName>
+    <ULS_PawnFilter_Panel_NoneSelected>フィルター方針が選択されていない</ULS_PawnFilter_Panel_NoneSelected>
+    <ULS_PawnFilter_SaveOnly_Section>このセーブのみ</ULS_PawnFilter_SaveOnly_Section>
+    <ULS_PawnFilter_SaveOnly_Edit_Desc>このフィルター方針は現在のセーブデータでのみ利用可能です.変更すると方針ライブラリに追加されます.</ULS_PawnFilter_SaveOnly_Edit_Desc>
+    <ULS_PawnFilter_Preset_ReadOnly>プリセット方針は読み取り専用です.複製すると編集できます.</ULS_PawnFilter_Preset_ReadOnly>
+
+    <ULS_PawnFilter_Preset_PlayerFaction>プレイヤー派閥</ULS_PawnFilter_Preset_PlayerFaction>
+    <ULS_PawnFilter_Preset_NonHostile>非敵対</ULS_PawnFilter_Preset_NonHostile>
+    <ULS_PawnFilter_Preset_ThreatPawn>脅威対象</ULS_PawnFilter_Preset_ThreatPawn>
+    <ULS_PawnFilter_Preset_Unlimited>無制限</ULS_PawnFilter_Preset_Unlimited>
+
+    <ULS_PawnFilter_Editor_Color>色</ULS_PawnFilter_Editor_Color>
+    <ULS_PawnFilter_Faction_Player>プレイヤー派閥</ULS_PawnFilter_Faction_Player>
+    <ULS_PawnFilter_Faction_Player_Desc>プレイヤー派閥に属する生物です.奴隷と囚人は除きます.</ULS_PawnFilter_Faction_Player_Desc>
+    <ULS_PawnFilter_Faction_Other>その他の派閥</ULS_PawnFilter_Faction_Other>
+    <ULS_PawnFilter_Faction_Other_Desc>プレイヤー以外の派閥に属する生物です.</ULS_PawnFilter_Faction_Other_Desc>
+    <ULS_PawnFilter_Faction_None>無所属</ULS_PawnFilter_Faction_None>
+    <ULS_PawnFilter_Faction_None_Desc>野生動物など,どの派閥にも属さない生物です.</ULS_PawnFilter_Faction_None_Desc>
+    <ULS_PawnFilter_Section_Type>生物種別</ULS_PawnFilter_Section_Type>
+    <ULS_PawnFilter_Type_Humanlike>人型</ULS_PawnFilter_Type_Humanlike>
+    <ULS_PawnFilter_Type_Humanlike_Desc>人型の種族です.</ULS_PawnFilter_Type_Humanlike_Desc>
+    <ULS_PawnFilter_Type_Animal_Desc>動物と虫です.</ULS_PawnFilter_Type_Animal_Desc>
+    <ULS_PawnFilter_Type_Mechanoid>メカノイド</ULS_PawnFilter_Type_Mechanoid>
+    <ULS_PawnFilter_Type_Mechanoid_Desc>メカノイドです.</ULS_PawnFilter_Type_Mechanoid_Desc>
+    <ULS_PawnFilter_Type_Other>その他</ULS_PawnFilter_Type_Other>
+    <ULS_PawnFilter_Type_Other_Desc>人型,動物,メカノイド,「存在」以外の種族です.\nデフォルトで許可されます.</ULS_PawnFilter_Type_Other_Desc>
+    <ULS_PawnFilter_Type_RaceGroupLabel>{0}({1} / {2})</ULS_PawnFilter_Type_RaceGroupLabel>
+    <ULS_PawnFilter_Section_Threat>脅威種別</ULS_PawnFilter_Section_Threat>
+    <ULS_PawnFilter_Threat_Unrestricted>指定なし</ULS_PawnFilter_Threat_Unrestricted>
+    <ULS_PawnFilter_Threat_Unrestricted_Desc>脅威による絞り込みを行いません.</ULS_PawnFilter_Threat_Unrestricted_Desc>
+    <ULS_PawnFilter_Threat_Hostile_Desc>プレイヤーに敵対している生物です.</ULS_PawnFilter_Threat_Hostile_Desc>
+    <ULS_PawnFilter_Threat_ActiveThreat>アクティブな脅威</ULS_PawnFilter_Threat_ActiveThreat>
+    <ULS_PawnFilter_Threat_ActiveThreat_Desc>直接的な脅威となる敵対生物です.</ULS_PawnFilter_Threat_ActiveThreat_Desc>
+    <ULS_PawnFilter_Threat_NonHostile>非敵対</ULS_PawnFilter_Threat_NonHostile>
+    <ULS_PawnFilter_Threat_NonHostile_Desc>プレイヤーに敵対していない生物です.</ULS_PawnFilter_Threat_NonHostile_Desc>
+    <ULS_PawnFilter_Editor_NoMatchWarning>このフィルター方針が生物に一致するには,派閥と種別をそれぞれ1つ以上選択する必要があります.</ULS_PawnFilter_Editor_NoMatchWarning>
+
+    <ULS_PawnFilter_Header_SetDefault_Desc>このフィルター方針を自動グループのいずれかのモードのデフォルトのフィルター方針に設定します.</ULS_PawnFilter_Header_SetDefault_Desc>
+    <ULS_PawnFilter_SetDefault_Door>ドアモードのデフォルトに設定</ULS_PawnFilter_SetDefault_Door>
+    <ULS_PawnFilter_SetDefault_DetectRaise>接近時に上昇モードのデフォルトに設定</ULS_PawnFilter_SetDefault_DetectRaise>
+    <ULS_PawnFilter_SetDefault_DetectLower>接近時に下降モードのデフォルトに設定</ULS_PawnFilter_SetDefault_DetectLower>
+    <ULS_PawnFilter_DefaultMark_Door>ドアモードのデフォルト</ULS_PawnFilter_DefaultMark_Door>
+    <ULS_PawnFilter_DefaultMark_DetectRaise>接近時に上昇モードのデフォルト</ULS_PawnFilter_DefaultMark_DetectRaise>
+    <ULS_PawnFilter_DefaultMark_DetectLower>接近時に下降モードのデフォルト</ULS_PawnFilter_DefaultMark_DetectLower>
+
+    <ULS_PawnFilter_Header_Copy_Desc>選択した方針を複製します.</ULS_PawnFilter_Header_Copy_Desc>
+    <ULS_PawnFilter_Header_Rename_Desc>選択した方針の名前を変更します.</ULS_PawnFilter_Header_Rename_Desc>
+    <ULS_PawnFilter_Header_Delete_Desc>選択した方針を削除します.</ULS_PawnFilter_Header_Delete_Desc>
+
+    <ULS_PawnFilter_Reset_Library_Desc>カスタムフィルター方針を削除し,デフォルトのフィルター方針をプリセットにリセットします.\n使用中のフィルター方針は現在のセーブデータ内に保持されます.</ULS_PawnFilter_Reset_Library_Desc>
+
+
+    <ULS_Dev_Group_ForcePower>強制動力供給</ULS_Dev_Group_ForcePower>
+    <ULS_Dev_Group_Raise>グループ上昇</ULS_Dev_Group_Raise>
+    <ULS_Dev_Group_Lower>グループ下降</ULS_Dev_Group_Lower>
+
+    <ULS_Dev_AllControllers_ForcePower>全コントローラーへ強制動力供給({0})</ULS_Dev_AllControllers_ForcePower>
+    <ULS_Dev_Toggle_On>オン</ULS_Dev_Toggle_On>
+    <ULS_Dev_Toggle_Off>オフ</ULS_Dev_Toggle_Off>
+
+
+    <ULS_Legacy_PawnFilter_Name_Friendly>友好(旧版)</ULS_Legacy_PawnFilter_Name_Friendly>
+    <ULS_Legacy_PawnFilter_Name_Neutral>中立(旧版)</ULS_Legacy_PawnFilter_Name_Neutral>
+    <ULS_Legacy_PawnFilter_Name_Hostile>敵対(旧版)</ULS_Legacy_PawnFilter_Name_Hostile>
+
+</LanguageData>

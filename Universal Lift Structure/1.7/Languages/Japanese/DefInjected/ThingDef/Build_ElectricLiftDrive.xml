@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_ElectricLiftDriveSmall.label>小型昇降駆動装置(電力)</ULS_ElectricLiftDriveSmall.label>
+    <ULS_ElectricLiftDriveSmall.description>範囲内の最大15台の昇降コントローラーに動力を供給します.範囲内のコントローラーと同グループの他のコントローラーは1つの動力エリアとみなされます.\n同一エリアには複数台の駆動装置から動力を供給できます.電力線と直接接続する必要があります.</ULS_ElectricLiftDriveSmall.description>
+    <ULS_ElectricLiftDrive.label>昇降駆動装置(電力)</ULS_ElectricLiftDrive.label>
+    <ULS_ElectricLiftDrive.description>範囲内の最大80台の昇降コントローラーに動力を供給します.範囲内のコントローラーと同グループの他のコントローラーは1つの動力エリアとみなされます.\n同一エリアには複数台の駆動装置から動力を供給できます.電力線と直接接続する必要があります.</ULS_ElectricLiftDrive.description>
+</LanguageData>

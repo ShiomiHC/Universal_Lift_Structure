@@ -1,6 +1,6 @@
-# 行尾一律 LF，与 S:\works\CS\.editorconfig 同口径：索引与工作区都是 LF，检出时不改写行尾。
-# 只有 Windows 专用的几类文件留 CRLF
 * text=auto eol=lf
 *.sln text eol=crlf
 *.bat text eol=crlf
 *.cmd text eol=crlf
+
+*.rws binary

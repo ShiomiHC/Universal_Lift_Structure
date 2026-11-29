@@ -1,0 +1,10 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_LiftController.label>升降控制器</ULS_LiftController.label>
+    <ULS_LiftController.description>允许格上的建筑、物品、生物等随托盘降入地下的控制器。由驱动设备提供动力。</ULS_LiftController.description>
+    <ULS_LiftController_Auto.label>自动升降控制器</ULS_LiftController_Auto.label>
+    <ULS_LiftController_Auto.description>按过滤方案识别单位并自动升降的控制器，支持门与接近时升起或降下模式。门模式下，被允许穿行的殖民者或动物等会将其视为可通行的门。由驱动设备提供动力。</ULS_LiftController_Auto.description>
+    <ULS_ShaftRuin.label>井内废墟</ULS_ShaftRuin.label>
+    <ULS_ShaftRuin.description>升降控制器被摧毁后留下的废墟，内含受损的建筑与物品。拆除后，其中的建筑根据是否被阻碍进行重建或被拆除。</ULS_ShaftRuin.description>
+    <ULS_ControllerContainer.label>控制器容器</ULS_ControllerContainer.label>
+</LanguageData>

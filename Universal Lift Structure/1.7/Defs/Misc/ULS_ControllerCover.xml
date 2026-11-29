@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <ShaderDef>
+    <defName>ULS_ControllerCover</defName>
+    <shaderProgram>
+      <vertexShaderFileName>ULS_ControllerCover.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>ULS_ControllerCover.frag.glsl</fragmentShaderFileName>
+      <flipTextureST>false</flipTextureST>
+      <transparent>true</transparent>
+      <depthWrite>false</depthWrite>
+      <renderQueue>2903</renderQueue>
+      <textureWrapOverrides>
+        <li>
+          <key>_MainTex</key>
+          <value>Repeat</value>
+        </li>
+        <li>
+          <key>_PollutedTex</key>
+          <value>Repeat</value>
+        </li>
+        <li>
+          <key>_MacroTex</key>
+          <value>Repeat</value>
+        </li>
+        <li>
+          <key>_AlphaAddTex</key>
+          <value>Repeat</value>
+        </li>
+      </textureWrapOverrides>
+    </shaderProgram>
+  </ShaderDef>
+
+  <MaterialDef>
+    <defName>ULS_ControllerSnow</defName>
+    <resourcePath>ULS/ControllerSnow</resourcePath>
+    <shader>ULS_ControllerCover</shader>
+    <textures>
+      <li>
+        <name>_AlphaAddTex</name>
+        <path>Other/RoughAlphaAdd</path>
+      </li>
+      <li>
+        <name>_MacroTex</name>
+        <path>Other/SnowMacro</path>
+      </li>
+      <li>
+        <name>_MainTex</name>
+        <path>Other/Snow</path>
+      </li>
+    </textures>
+  </MaterialDef>
+
+  <MaterialDef>
+    <defName>ULS_ControllerSand</defName>
+    <resourcePath>ULS/ControllerSand</resourcePath>
+    <shader>ULS_ControllerCover</shader>
+    <textures>
+      <li>
+        <name>_AlphaAddTex</name>
+        <path>Other/RoughAlphaAdd</path>
+      </li>
+      <li>
+        <name>_MacroTex</name>
+        <path>Other/SnowMacro</path>
+      </li>
+      <li>
+        <name>_MainTex</name>
+        <path>Other/Sand</path>
+      </li>
+    </textures>
+  </MaterialDef>
+
+</Defs>
