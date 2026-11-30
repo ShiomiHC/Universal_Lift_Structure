@@ -41,7 +41,7 @@ public partial class Building_LiftController
     public bool LiftPowerAvailable => LiftPowerSupplied;
 
     internal bool LiftPowerSupplied =>
-        ULS_PowerSupplyMapComponent.DevPowerAll || powerSupplyState == ULS_PowerSupplyState.Supplied;
+        ULS_PowerSupplyMapComponent.AllControllersPowered || powerSupplyState == ULS_PowerSupplyState.Supplied;
 
     internal void SyncPowerOverlay()
     {

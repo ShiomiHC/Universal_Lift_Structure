@@ -183,6 +183,9 @@ public class ULS_PowerSupplyMapComponent : MapComponent
 
     internal static bool DevPowerAll => devPowerAll;
 
+    internal static bool AllControllersPowered =>
+        devPowerAll || UniversalLiftStructureMod.Settings.liftPowerWithoutDrive;
+
     internal static void SetDevPowerAll(bool powered)
     {
         if (devPowerAll == powered)
@@ -191,6 +194,16 @@ public class ULS_PowerSupplyMapComponent : MapComponent
         }
 
         devPowerAll = powered;
+        MarkTopologyDirtyOnAllMaps();
+    }
+
+    internal static void MarkTopologyDirtyOnAllMaps()
+    {
+        if (Find.Maps == null)
+        {
+            return;
+        }
+
         foreach (Map map in Find.Maps)
         {
             map.GetComponent<ULS_PowerSupplyMapComponent>()?.MarkTopologyDirty();
@@ -442,7 +455,7 @@ public class ULS_PowerSupplyMapComponent : MapComponent
         ULS_PowerSupplyState state = block.State;
         foreach (Building_LiftController controller in block.controllers)
         {
-            ULS_PowerSupplyState controllerState = devPowerAll || devPoweredGroupIds.Contains(controller.ControllerGroupId)
+            ULS_PowerSupplyState controllerState = AllControllersPowered || devPoweredGroupIds.Contains(controller.ControllerGroupId)
                 ? ULS_PowerSupplyState.Supplied
                 : state;
             bool flipped = controller.powerSupplyState != controllerState;

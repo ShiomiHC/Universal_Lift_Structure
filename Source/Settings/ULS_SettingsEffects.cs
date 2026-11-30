@@ -11,7 +11,8 @@ internal enum ULS_SettingsEffect
     AuthorizePendingIntents = 16,
     RefreshLiftPresentation = 32,
     RebuildLoweredTickRosters = 64,
-    RefreshPawnFilters = 128
+    RefreshPawnFilters = 128,
+    RecomputePower = 256
 }
 
 internal static class ULS_SettingsEffects
@@ -50,6 +51,7 @@ internal static class ULS_SettingsEffects
         public readonly float liftDurationScale;
         public readonly int detectCheckIntervalTicks;
         public readonly bool captureDiagnostics;
+        public readonly bool liftPowerWithoutDrive;
         public readonly ULS_GroupLabelStyle overlayLabelOverview;
         public readonly ULS_GroupLabelStyle overlayLabelSelected;
         public readonly ULS_GroupLabelStyle overlayLabelPlacing;
@@ -105,6 +107,7 @@ internal static class ULS_SettingsEffects
             liftDurationScale = settings.liftDurationScale;
             detectCheckIntervalTicks = settings.detectCheckIntervalTicks;
             captureDiagnostics = settings.captureDiagnostics;
+            liftPowerWithoutDrive = settings.liftPowerWithoutDrive;
             overlayLabelOverview = settings.overlayLabelOverview;
             overlayLabelSelected = settings.overlayLabelSelected;
             overlayLabelPlacing = settings.overlayLabelPlacing;
@@ -178,6 +181,7 @@ internal static class ULS_SettingsEffects
         ("liftDurationScale", s => s.liftDurationScale, ULS_SettingsEffect.DirtyPathing),
         ("detectCheckIntervalTicks", s => s.detectCheckIntervalTicks, ULS_SettingsEffect.None),
         ("captureDiagnostics", s => s.captureDiagnostics, ULS_SettingsEffect.None),
+        ("liftPowerWithoutDrive", s => s.liftPowerWithoutDrive, ULS_SettingsEffect.RecomputePower),
         ("overlayLabelOverview", s => s.overlayLabelOverview, ULS_SettingsEffect.None),
         ("overlayLabelSelected", s => s.overlayLabelSelected, ULS_SettingsEffect.None),
         ("overlayLabelPlacing", s => s.overlayLabelPlacing, ULS_SettingsEffect.None),
@@ -255,6 +259,11 @@ internal static class ULS_SettingsEffects
         if ((combined & ULS_SettingsEffect.RebuildLoweredTickRosters) != 0)
         {
             RebuildLoweredTickRosters();
+        }
+
+        if ((combined & ULS_SettingsEffect.RecomputePower) != 0)
+        {
+            ULS_PowerSupplyMapComponent.MarkTopologyDirtyOnAllMaps();
         }
 
         if ((combined & ULS_SettingsEffect.RefreshPawnFilters) != 0)

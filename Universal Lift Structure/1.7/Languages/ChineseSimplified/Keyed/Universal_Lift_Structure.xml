@@ -180,8 +180,8 @@
     <ULS_Settings_Tab_Overlay_Subtitle>覆盖层的显示种类</ULS_Settings_Tab_Overlay_Subtitle>
     <ULS_Settings_Tab_Compat>兼容</ULS_Settings_Tab_Compat>
     <ULS_Settings_Tab_Compat_Subtitle>与其他Mod的联动配置</ULS_Settings_Tab_Compat_Subtitle>
-    <ULS_Settings_Tab_Diagnostics>诊断</ULS_Settings_Tab_Diagnostics>
-    <ULS_Settings_Tab_Diagnostics_Subtitle>额外信息</ULS_Settings_Tab_Diagnostics_Subtitle>
+    <ULS_Settings_Tab_Debug>调试</ULS_Settings_Tab_Debug>
+    <ULS_Settings_Tab_Debug_Subtitle>诊断与行为开关</ULS_Settings_Tab_Debug_Subtitle>
     <ULS_Settings_Tab_ResetToDefault>重置为默认值</ULS_Settings_Tab_ResetToDefault>
     <ULS_Settings_Tab_ResetToDefault_Confirm>确定重置</ULS_Settings_Tab_ResetToDefault_Confirm>
     <ULS_Settings_Tab_ResetToDefault_Desc>页面内容全部重置为默认值</ULS_Settings_Tab_ResetToDefault_Desc>
@@ -299,6 +299,8 @@
     <ULS_Settings_Overlay_SupportWarning_Desc>显示在控制器降下后放置物的地形需求不满足的格。</ULS_Settings_Overlay_SupportWarning_Desc>
 
 
+    <ULS_Settings_Debug_PowerWithoutDrive>控制器无需动力</ULS_Settings_Debug_PowerWithoutDrive>
+    <ULS_Settings_Debug_PowerWithoutDrive_Desc>开启后全部控制器无需动力。关闭后控制器满足动力需求后可用。</ULS_Settings_Debug_PowerWithoutDrive_Desc>
     <ULS_Settings_Diagnostics_Capture>[调试]捕获诊断信息</ULS_Settings_Diagnostics_Capture>
     <ULS_Settings_Diagnostics_Capture_Desc>将渲染信息写入日志</ULS_Settings_Diagnostics_Capture_Desc>
 

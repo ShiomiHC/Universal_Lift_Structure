@@ -104,7 +104,7 @@ public partial class UniversalLiftStructureMod : Mod
             case ULS_SettingsGroup.Presentation: DrawPresentationGroup(listing); break;
             case ULS_SettingsGroup.Overlay: DrawOverlayGroup(listing); break;
             case ULS_SettingsGroup.Compat: ULS_CompatSettings.DrawCompatGroup(listing); break;
-            case ULS_SettingsGroup.Diagnostics: DrawDiagnosticsGroup(listing); break;
+            case ULS_SettingsGroup.Debug: DrawDebugGroup(listing); break;
             default: throw new ArgumentOutOfRangeException();
         }
 
@@ -140,7 +140,7 @@ public partial class UniversalLiftStructureMod : Mod
             DrawNavButton(nav, ULS_SettingsGroup.Compat);
         }
 
-        DrawNavButton(nav, ULS_SettingsGroup.Diagnostics);
+        DrawNavButton(nav, ULS_SettingsGroup.Debug);
         nav.End();
 
         if (settingsResetButton.Draw(ResetButtonRect(rect), "ULS_Settings_Tab_ResetToDefault".Translate(),

@@ -181,8 +181,8 @@
     <ULS_Settings_Tab_Overlay_Subtitle>Overlay visibility categories</ULS_Settings_Tab_Overlay_Subtitle>
     <ULS_Settings_Tab_Compat>Compatibility</ULS_Settings_Tab_Compat>
     <ULS_Settings_Tab_Compat_Subtitle>Integration options with other mods</ULS_Settings_Tab_Compat_Subtitle>
-    <ULS_Settings_Tab_Diagnostics>Diagnostics</ULS_Settings_Tab_Diagnostics>
-    <ULS_Settings_Tab_Diagnostics_Subtitle>Additional diagnostic information</ULS_Settings_Tab_Diagnostics_Subtitle>
+    <ULS_Settings_Tab_Debug>Debug</ULS_Settings_Tab_Debug>
+    <ULS_Settings_Tab_Debug_Subtitle>Diagnostics and behavior switches</ULS_Settings_Tab_Debug_Subtitle>
     <ULS_Settings_Tab_ResetToDefault>Reset to default</ULS_Settings_Tab_ResetToDefault>
     <ULS_Settings_Tab_ResetToDefault_Confirm>Confirm reset</ULS_Settings_Tab_ResetToDefault_Confirm>
     <ULS_Settings_Tab_ResetToDefault_Desc>Reset all items on this page to their default values.</ULS_Settings_Tab_ResetToDefault_Desc>
@@ -300,6 +300,8 @@
     <ULS_Settings_Overlay_SupportWarning_Desc>Highlight cells where a placed object's terrain requirements will not be met after the controller lowers.</ULS_Settings_Overlay_SupportWarning_Desc>
 
 
+    <ULS_Settings_Debug_PowerWithoutDrive>Controllers need no power</ULS_Settings_Debug_PowerWithoutDrive>
+    <ULS_Settings_Debug_PowerWithoutDrive_Desc>When enabled, all controllers work without power. When disabled, controllers become usable once their power requirement is met.</ULS_Settings_Debug_PowerWithoutDrive_Desc>
     <ULS_Settings_Diagnostics_Capture>[Debug] Capture diagnostics</ULS_Settings_Diagnostics_Capture>
     <ULS_Settings_Diagnostics_Capture_Desc>Write rendering diagnostics to the log.</ULS_Settings_Diagnostics_Capture_Desc>
 

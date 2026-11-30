@@ -7,5 +7,5 @@ internal enum ULS_SettingsGroup
     Presentation,
     Overlay,
     Compat,
-    Diagnostics
+    Debug
 }
