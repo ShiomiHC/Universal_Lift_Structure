@@ -15,6 +15,27 @@ internal static class ULS_GroupLiftDraw
             return;
         }
 
+        if (ULS_LiftShadowBatch.IsOpen)
+        {
+            DrawCore(context, viewRect);
+            return;
+        }
+
+        ULS_LiftShadowBatch.Begin();
+        try
+        {
+            DrawCore(context, viewRect);
+            ULS_LiftShadowBatch.Flush();
+        }
+        finally
+        {
+            ULS_LiftShadowBatch.End();
+        }
+    }
+
+    private static void DrawCore(ULS_GroupDrawContext context, CellRect viewRect)
+    {
+
         using var anchor = new ULS_DrawAnchorScope(context.members.Count > 0
             ? context.members[0].Position
             : IntVec3.Invalid);

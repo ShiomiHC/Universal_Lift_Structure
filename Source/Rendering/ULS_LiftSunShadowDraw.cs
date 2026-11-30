@@ -6,7 +6,7 @@ internal static class ULS_LiftSunShadowDraw
 
     private readonly record struct MeshKey(ULS_GroupLiftRun run, int epoch, int version);
 
-    private static readonly ULS_FrameMeshCache<MeshKey> meshes = new ULS_FrameMeshCache<MeshKey>();
+    private static readonly ULS_FrameFragmentCache<MeshKey> fragments = new ULS_FrameFragmentCache<MeshKey>();
 
     private readonly struct ShadowPoint : IULS_ClipVertex<ShadowPoint>
     {
@@ -49,11 +49,11 @@ internal static class ULS_LiftSunShadowDraw
     [ULS_ScratchBuffer]
     private static readonly List<ShadowPoint> clipScratchB = new List<ShadowPoint>(8);
 
-    internal static bool IsEmpty => meshes.IsEmpty;
+    internal static bool IsEmpty => fragments.IsEmpty;
 
-    internal static void ClearMeshCache()
+    internal static void ClearCache()
     {
-        meshes.Clear();
+        fragments.Clear();
     }
 
     internal static void Draw(ULS_GroupDrawContext context)
@@ -63,11 +63,12 @@ internal static class ULS_LiftSunShadowDraw
             return;
         }
 
-        Mesh mesh = MeshFor(context.map, context.run, context.presenter.ShadowParts(context.run));
-        if (mesh != null)
+        ULS_ShadowFragment fragment = FragmentFor(context.map, context.run, context.presenter.ShadowParts(context.run));
+        if (fragment != null)
         {
-            ULS_MeshDraw.Draw(mesh, Matrix4x4.Translate(new Vector3(0f, AltitudeLayer.Shadows.AltitudeFor(), 0f)),
-                MatBases.SunShadow);
+            ULS_LiftShadowBatch.Add(ULS_LiftShadowBatch.Layer.SunShadow, fragment,
+                Matrix4x4.Translate(new Vector3(0f, AltitudeLayer.Shadows.AltitudeFor(), 0f)), MatBases.SunShadow,
+                "uls_lift_sun_shadow");
         }
     }
 
@@ -77,7 +78,7 @@ internal static class ULS_LiftSunShadowDraw
                ULS_DrawCompatHooks.SunShadowMeshReplaced?.Invoke() != true;
     }
 
-    internal static Mesh MeshFor(Map map, ULS_GroupLiftRun run, ULS_LiftShadowParts parts)
+    internal static ULS_ShadowFragment FragmentFor(Map map, ULS_GroupLiftRun run, ULS_LiftShadowParts parts)
     {
         ULS_ControllerGroupMapComponent groupComp = map.GetComponent<ULS_ControllerGroupMapComponent>();
         if (groupComp == null)
@@ -87,24 +88,24 @@ internal static class ULS_LiftSunShadowDraw
 
         groupComp.SettleSunShadowFanout();
         MeshKey key = new MeshKey(run, groupComp.LiftSunShadowEpoch, run.sunShadowVersion);
-        if (meshes.TryGet(key, out Mesh mesh))
+        if (fragments.TryGet(key, out ULS_ShadowFragment fragment))
         {
-            return mesh;
+            return fragment;
         }
 
         output.Clear();
         Build(groupComp, run, parts, output);
         if (output.tris.Count == 0)
         {
-            meshes.Add(key, null);
+            fragments.Add(key, null);
             return null;
         }
 
-        mesh = meshes.Rent("uls_lift_sun_shadow");
-        ULS_EngineMeshWriter.Write(mesh, output.verts, output.tris, colors: output.colors);
-        meshes.Add(key, mesh);
+        fragment = fragments.Rent();
+        fragment.Fill(output.verts, output.colors, output.tris);
+        fragments.Add(key, fragment);
         output.Clear();
-        return mesh;
+        return fragment;
     }
 
     internal static void CollectCurrentGeometry(Map map, List<Vector3> verts, List<Color32> colors, List<int> tris)
@@ -116,30 +117,25 @@ internal static class ULS_LiftSunShadowDraw
         }
 
         float y = AltitudeLayer.Shadows.AltitudeFor();
-        List<Vector3> meshVerts = new List<Vector3>();
-        List<Color32> meshColors = new List<Color32>();
-        List<int> meshTris = new List<int>();
         foreach (ULS_GroupLiftRun run in groupComp.InFlightLiftRuns)
         {
-            Mesh mesh = run.settled ? null : MeshFor(map, run, ULS_LiftPresenter.For(run).ShadowParts(run));
-            if (mesh == null)
+            ULS_ShadowFragment fragment =
+                run.settled ? null : FragmentFor(map, run, ULS_LiftPresenter.For(run).ShadowParts(run));
+            if (fragment == null)
             {
                 continue;
             }
 
-            ULS_EngineMeshReader.Positions(mesh, meshVerts);
-            ULS_EngineMeshReader.Colors(mesh, meshColors);
-            ULS_EngineMeshReader.Triangles(mesh, meshTris);
             int start = verts.Count;
-            for (int i = 0; i < meshVerts.Count; i++)
+            for (int i = 0; i < fragment.verts.Count; i++)
             {
-                verts.Add(meshVerts[i] + new Vector3(0f, y, 0f));
-                colors.Add(meshColors[i]);
+                verts.Add(fragment.verts[i] + new Vector3(0f, y, 0f));
+                colors.Add(fragment.colors[i]);
             }
 
-            for (int i = 0; i < meshTris.Count; i++)
+            for (int i = 0; i < fragment.tris.Count; i++)
             {
-                tris.Add(start + meshTris[i]);
+                tris.Add(start + fragment.tris[i]);
             }
         }
     }
@@ -347,7 +343,7 @@ internal static class ULS_LiftSunShadowDraw
                     }
 
                     sources.Add((section, groupComp.SunShadowLayerRevision(section)));
-                    SectionCastTriangles cached = groupComp.SectionCastTrianglesFor(section, layer, newCast);
+                    ULS_SectionShadowTriangles cached = groupComp.SectionCastTrianglesFor(section, layer, newCast);
                     cached.Collect(lowX, highX, lowZ, highZ, selectedScratch);
                     for (int i = 0; i < selectedScratch.Count; i++)
                     {
@@ -366,118 +362,6 @@ internal static class ULS_LiftSunShadowDraw
 
     [ULS_ScratchBuffer]
     private static readonly List<int> selectedScratch = new List<int>();
-
-    internal sealed class SectionCastTriangles
-    {
-        internal readonly List<Vector2> points = new List<Vector2>();
-        private readonly List<float> minX = new List<float>();
-        private readonly List<float> maxX = new List<float>();
-        private readonly List<float> minZ = new List<float>();
-        private readonly List<float> maxZ = new List<float>();
-        private readonly List<List<int>> rows = new List<List<int>>();
-        private int rowCount;
-        private int baseRow;
-        private float maxSpanZ;
-        private int revision = -1;
-        private Vector2 cast;
-
-        internal bool Matches(int currentRevision, Vector2 currentCast) =>
-            revision == currentRevision && cast == currentCast;
-
-        internal void Fill(SectionLayer layer, Vector2 newCast, int newRevision)
-        {
-            revision = newRevision;
-            cast = newCast;
-            points.Clear();
-            minX.Clear();
-            maxX.Clear();
-            minZ.Clear();
-            maxZ.Clear();
-            maxSpanZ = 0f;
-            int lowRow = int.MaxValue, highRow = int.MinValue;
-            foreach (LayerSubMesh subMesh in layer.subMeshes)
-            {
-                if (subMesh.material != MatBases.SunShadow || subMesh.disabled)
-                {
-                    continue;
-                }
-
-                List<Vector3> verts = subMesh.verts;
-                List<Color32> colors = subMesh.colors;
-                List<int> tris = subMesh.tris;
-                for (int t = 0; t + 2 < tris.Count; t += 3)
-                {
-                    float pMinX = float.PositiveInfinity, pMaxX = float.NegativeInfinity;
-                    float pMinZ = float.PositiveInfinity, pMaxZ = float.NegativeInfinity;
-                    for (int k = 0; k < 3; k++)
-                    {
-                        int index = tris[t + k];
-                        Vector3 vertex = verts[index];
-                        Vector2 point = new Vector2(vertex.x, vertex.z) + newCast * (colors[index].a / 255f);
-                        points.Add(point);
-                        pMinX = Math.Min(pMinX, point.x);
-                        pMaxX = Math.Max(pMaxX, point.x);
-                        pMinZ = Math.Min(pMinZ, point.y);
-                        pMaxZ = Math.Max(pMaxZ, point.y);
-                    }
-
-                    minX.Add(pMinX);
-                    maxX.Add(pMaxX);
-                    minZ.Add(pMinZ);
-                    maxZ.Add(pMaxZ);
-                    maxSpanZ = Math.Max(maxSpanZ, pMaxZ - pMinZ);
-                    int row = (int)MathF.Floor(pMinZ);
-                    lowRow = Math.Min(lowRow, row);
-                    highRow = Math.Max(highRow, row);
-                }
-            }
-
-            for (int i = 0; i < rowCount; i++)
-            {
-                rows[i].Clear();
-            }
-
-            rowCount = minZ.Count == 0 ? 0 : highRow - lowRow + 1;
-            baseRow = lowRow;
-            while (rows.Count < rowCount)
-            {
-                rows.Add(new List<int>());
-            }
-
-            for (int i = 0; i < minZ.Count; i++)
-            {
-                rows[(int)MathF.Floor(minZ[i]) - baseRow].Add(i);
-            }
-        }
-
-        internal void Collect(float lowX, float highX, float lowZ, float highZ, List<int> selected)
-        {
-            selected.Clear();
-            if (rowCount == 0)
-            {
-                return;
-            }
-
-            int first = Math.Max(0, (int)MathF.Floor(lowZ - maxSpanZ) - baseRow);
-            int last = Math.Min(rowCount - 1, (int)MathF.Floor(highZ) - baseRow);
-            for (int r = first; r <= last; r++)
-            {
-                List<int> row = rows[r];
-                for (int j = 0; j < row.Count; j++)
-                {
-                    int i = row[j];
-                    if (maxX[i] < lowX || minX[i] > highX || maxZ[i] < lowZ || minZ[i] > highZ)
-                    {
-                        continue;
-                    }
-
-                    selected.Add(i);
-                }
-            }
-
-            selected.Sort();
-        }
-    }
 
     private static void AddCell(Output into, ULS_ControllerGroupMapComponent groupComp,
         IReadOnlyDictionary<IntVec3, ULS_LiftFootprintEntry> liftCells, IntVec3 cell, ULS_LiftFootprintEntry entry,

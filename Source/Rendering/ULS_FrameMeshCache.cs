@@ -18,86 +18,118 @@ internal abstract class ULS_FrameMeshCache
 
 internal sealed class ULS_FrameMeshCache<TKey> : ULS_FrameMeshCache where TKey : IEquatable<TKey>
 {
+    private readonly ULS_FrameAging<TKey, Mesh> aging = new ULS_FrameAging<TKey, Mesh>();
+
+    internal override int Count => aging.Count;
+
+    internal override int FreeCount => aging.FreeCount;
+
+    internal bool TryGet(in TKey key, out Mesh mesh)
+    {
+        return aging.TryGet(key, out mesh);
+    }
+
+    internal Mesh Rent(string name)
+    {
+        if (!aging.TryPopFree(out Mesh mesh))
+        {
+            return ULS_EngineMeshWriter.NewMesh(name);
+        }
+
+        mesh.name = name;
+        return mesh;
+    }
+
+    internal void Add(in TKey key, Mesh mesh)
+    {
+        aging.Add(key, mesh);
+    }
+
+    internal override void CollectMeshes(List<Mesh> into)
+    {
+        aging.CollectValues(into);
+    }
+
+    internal void Clear()
+    {
+        aging.Clear(static mesh => mesh.Dispose());
+    }
+}
+
+internal sealed class ULS_FrameAging<TKey, TValue> where TKey : IEquatable<TKey> where TValue : class
+{
     private struct Entry
     {
-        internal Mesh Mesh;
+        internal TValue Value;
         internal int LastFrame;
     }
 
     private readonly Dictionary<TKey, Entry> entries = new Dictionary<TKey, Entry>();
-    private readonly Stack<Mesh> free = new Stack<Mesh>();
+    private readonly Stack<TValue> free = new Stack<TValue>();
     private readonly List<TKey> staleScratch = new List<TKey>();
     private int sweptFrame = int.MinValue;
 
-    internal override int Count => entries.Count;
+    internal int Count => entries.Count;
 
-    internal override int FreeCount => free.Count;
+    internal int FreeCount => free.Count;
 
-    internal bool TryGet(in TKey key, out Mesh mesh)
+    internal bool TryGet(in TKey key, out TValue value)
     {
         int frame = SweepIfNewFrame();
         ref Entry entry = ref CollectionsMarshal.GetValueRefOrNullRef(entries, key);
         if (Unsafe.IsNullRef(ref entry))
         {
-            mesh = null;
+            value = null;
             return false;
         }
 
         entry.LastFrame = frame;
-        mesh = entry.Mesh;
+        value = entry.Value;
         return true;
     }
 
-    internal Mesh Rent(string name)
+    internal bool TryPopFree(out TValue value)
     {
-        if (free.Count == 0)
-        {
-            return ULS_EngineMeshWriter.NewMesh(name);
-        }
-
-        Mesh mesh = free.Pop();
-        mesh.name = name;
-        return mesh;
+        return free.TryPop(out value);
     }
 
-    private void Return(Mesh mesh)
+    internal void Add(in TKey key, TValue value)
     {
-        if (mesh != null)
-        {
-            free.Push(mesh);
-        }
+        entries.Add(key, new Entry { Value = value, LastFrame = SweepIfNewFrame() });
     }
 
-    internal void Add(in TKey key, Mesh mesh)
-    {
-        entries.Add(key, new Entry { Mesh = mesh, LastFrame = SweepIfNewFrame() });
-    }
-
-    internal override void CollectMeshes(List<Mesh> into)
+    internal void CollectValues(List<TValue> into)
     {
         foreach (Entry entry in entries.Values)
         {
-            if (entry.Mesh != null)
+            if (entry.Value != null)
             {
-                into.Add(entry.Mesh);
+                into.Add(entry.Value);
             }
         }
 
         into.AddRange(free);
     }
 
-    internal void Clear()
+    internal void Clear(Action<TValue> dispose)
     {
-        foreach (Entry entry in entries.Values)
+        if (dispose != null)
         {
-            entry.Mesh?.Dispose();
+            foreach (Entry entry in entries.Values)
+            {
+                if (entry.Value != null)
+                {
+                    dispose(entry.Value);
+                }
+            }
+
+            foreach (TValue value in free)
+            {
+                dispose(value);
+            }
         }
 
-        while (free.Count > 0)
-        {
-            free.Pop().Dispose();
-        }
-
+        free.Clear();
         entries.Clear();
         sweptFrame = int.MinValue;
     }
@@ -114,7 +146,7 @@ internal sealed class ULS_FrameMeshCache<TKey> : ULS_FrameMeshCache where TKey :
         staleScratch.Clear();
         foreach (KeyValuePair<TKey, Entry> pair in entries)
         {
-            if (frame - pair.Value.LastFrame > MaxIdleFrames)
+            if (frame - pair.Value.LastFrame > ULS_FrameMeshCache.MaxIdleFrames)
             {
                 staleScratch.Add(pair.Key);
             }
@@ -123,7 +155,10 @@ internal sealed class ULS_FrameMeshCache<TKey> : ULS_FrameMeshCache where TKey :
         foreach (TKey key in staleScratch)
         {
             entries.Remove(key, out Entry entry);
-            Return(entry.Mesh);
+            if (entry.Value != null)
+            {
+                free.Push(entry.Value);
+            }
         }
 
         return frame;

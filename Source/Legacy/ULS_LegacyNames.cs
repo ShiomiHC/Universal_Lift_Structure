@@ -31,12 +31,13 @@ public static class ULS_LegacyNames
         [typeof(ThingDef)] = ThingDefByLegacyName,
         [typeof(JobDef)] = new() { ["ULS_FlickLiftStructure"] = "ULS_OperateLiftController" },
         [typeof(WorkGiverDef)] = new() { ["ULS_FlickLiftStructure"] = "ULS_OperateLiftController" },
-        [typeof(TerrainDef)] = new() { ["ULS_LiftBridge"] = "ULS_LiftBase" },
+        [typeof(TerrainDef)] = new() { ["ULS_LiftBridge"] = "ULS_LiftBase", ["ULS_ControllerDeck"] = "ULS_LiftBase" },
     };
 
     private static readonly Dictionary<ushort, string> TerrainByLegacyShortHash = new()
     {
         [ComputeShortHash("ULS_LiftBridge")] = "ULS_LiftBase",
+        [ComputeShortHash("ULS_ControllerDeck")] = "ULS_LiftBase",
     };
 
 

@@ -196,15 +196,15 @@ public partial class ULS_ControllerGroupMapComponent
         return candidates;
     }
 
-    private readonly Dictionary<IntVec3, ULS_LiftSunShadowDraw.SectionCastTriangles> sectionCastTriangles =
-        new Dictionary<IntVec3, ULS_LiftSunShadowDraw.SectionCastTriangles>();
+    private readonly Dictionary<IntVec3, ULS_SectionShadowTriangles> sectionCastTriangles =
+        new Dictionary<IntVec3, ULS_SectionShadowTriangles>();
 
-    internal ULS_LiftSunShadowDraw.SectionCastTriangles SectionCastTrianglesFor(Section section, SectionLayer layer,
+    internal ULS_SectionShadowTriangles SectionCastTrianglesFor(Section section, SectionLayer layer,
         Vector2 cast)
     {
-        if (!sectionCastTriangles.TryGetValue(section.botLeft, out ULS_LiftSunShadowDraw.SectionCastTriangles cached))
+        if (!sectionCastTriangles.TryGetValue(section.botLeft, out ULS_SectionShadowTriangles cached))
         {
-            cached = new ULS_LiftSunShadowDraw.SectionCastTriangles();
+            cached = new ULS_SectionShadowTriangles(ULS_SectionShadowTriangles.Kind.SunShadow);
             sectionCastTriangles[section.botLeft] = cached;
         }
 
@@ -220,6 +220,20 @@ public partial class ULS_ControllerGroupMapComponent
     internal int SunShadowLayerRevision(Section section)
     {
         sunShadowLayerRevisions.TryGetValue(section.botLeft, out int revision);
+        return revision;
+    }
+
+    private readonly Dictionary<IntVec3, int> thingsLayerRevisions = new Dictionary<IntVec3, int>();
+
+    internal void NoteThingsLayerRegenerated(Section section)
+    {
+        thingsLayerRevisions.TryGetValue(section.botLeft, out int revision);
+        thingsLayerRevisions[section.botLeft] = revision + 1;
+    }
+
+    internal int ThingsLayerRevision(Section section)
+    {
+        thingsLayerRevisions.TryGetValue(section.botLeft, out int revision);
         return revision;
     }
 

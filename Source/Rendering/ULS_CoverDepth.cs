@@ -10,8 +10,11 @@ internal static class ULS_CoverDepth
 
     private static bool active;
     private static float scale;
+    private static float bottom;
 
     internal static bool Active => active;
+
+    internal static float Bottom => bottom;
 
     internal static void Begin(float coverBottom)
     {
@@ -22,6 +25,7 @@ internal static class ULS_CoverDepth
 
         float anchor = Anchor;
         scale = (coverBottom - CeilingGap - anchor) / (SourceTop - anchor);
+        bottom = coverBottom;
         active = true;
     }
 

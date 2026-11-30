@@ -248,6 +248,9 @@
 
     <ULS_Log_Throw_Visual_CoverDepth_WindowReentry>Cover-depth rendering window was opened again before the previous window closed; group rendering for this call was aborted.</ULS_Log_Throw_Visual_CoverDepth_WindowReentry>
 
+    <ULS_Log_Throw_Visual_ShadowBatch_WindowReentry>In-transit shadow batch window was opened again before the previous window closed; group rendering for this call was aborted.</ULS_Log_Throw_Visual_ShadowBatch_WindowReentry>
+    <ULS_Log_Throw_Visual_ShadowBatch_AddOutsideWindow>In-transit shadow fragment was handed to the batch outside a batch window or during print capture; group rendering for this call was aborted.</ULS_Log_Throw_Visual_ShadowBatch_AddOutsideWindow>
+
     <ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>Vertex channel {0} uses format {1}, which is outside the readable set; reading mesh vertices was aborted.</ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>
 
     <ULS_Log_Error_Visual_EngineMeshWriter_WriteAfterSubmit>Mesh {0} was modified after being submitted for rendering in this frame; queued draws for this frame will use the modified mesh.</ULS_Log_Error_Visual_EngineMeshWriter_WriteAfterSubmit>

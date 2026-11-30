@@ -20,7 +20,6 @@ internal static class Patch_Printer_Shadow_NearController
             return;
         }
 
-        ULS_LiftClipRenderer.NotifySoftShadowPrinted();
         Map map = SectionRef(layer)?.map;
         ULS_ControllerGroupMapComponent groupComp = map?.GetComponent<ULS_ControllerGroupMapComponent>();
         if (groupComp == null || groupComp.GetAllControllers().Count == 0 ||

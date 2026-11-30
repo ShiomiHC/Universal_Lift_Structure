@@ -156,6 +156,13 @@ public static class Patch_AutoGroupPathing
     [HarmonyPostfix]
     public static void RegionAllows_Postfix(Region __instance, TraverseParms tp, ref bool __result)
     {
+        if (__instance.type != RegionType.Portal ||
+            !ULS_MapComps.TryGet(__instance.Map, out ULS_ControllerGroupMapComponent groupComp, out _) ||
+            !groupComp.HasPassageCells)
+        {
+            return;
+        }
+
         if (!ULS_PassageRules.TryGetPortalCell(__instance, out IntVec3 cell))
         {
             return;

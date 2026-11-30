@@ -990,7 +990,13 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
                 continue;
             }
 
-            controllerByCellIndex[map.cellIndices.CellToIndex(covered)] = controller;
+            ref Building_LiftController slot = ref controllerByCellIndex[map.cellIndices.CellToIndex(covered)];
+            if (slot == null)
+            {
+                passageCellCount++;
+            }
+
+            slot = controller;
             if (groupIdByControllerCell.TryGetValue(covered, out int previousGroupId) &&
                 previousGroupId == groupId)
             {
@@ -1067,6 +1073,7 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
             if (controllerByCellIndex[index] == controller)
             {
                 controllerByCellIndex[index] = null;
+                passageCellCount--;
             }
         }
 
@@ -1104,6 +1111,10 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
             return membershipClock;
         }
     }
+
+    private int passageCellCount;
+
+    internal bool HasPassageCells => passageCellCount > 0;
 
     internal Building_LiftController PassageControllerAt(IntVec3 cell)
     {
@@ -2023,6 +2034,7 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
     {
         ULS_PlatformContentDraw.ForgetMap(map);
         ULS_LiftPresenter.ForgetMapAll(map);
+        ULS_MapComps.ForgetMap(map);
         if (Find.Maps == null || Find.Maps.Count == 0)
         {
             ULS_StaticCaches.Clear(ULS_StaticCacheScope.GameTornDown);

@@ -230,21 +230,51 @@ public partial class ULS_ControllerGroupMapComponent
             }
         }
 
+        using var _lo = new PooledList<(IntVec3 cell, int index)>(out var occupied);
         for (int i = 0; i < structures.Count; i++)
         {
-            Thing a = structures[i];
-            CellRect rectA = a.OccupiedRect();
-            for (int j = i + 1; j < structures.Count; j++)
+            foreach (IntVec3 cell in structures[i].OccupiedRect())
             {
-                Thing b = structures[j];
-                if (rectA.Overlaps(b.OccupiedRect()) &&
-                    (GenSpawn.SpawningWipes(a.def, b.def) || GenSpawn.SpawningWipes(b.def, a.def)))
-                {
-                    ULS_LogText.Report("ULS_Log_Error_Gameplay_LiftCommand_StackConflict", groupId, a.LabelCap, b.LabelCap);
-                    return;
-                }
+                occupied.Add((cell, i));
             }
         }
+
+        occupied.Sort(static (a, b) => a.cell.x != b.cell.x ? a.cell.x.CompareTo(b.cell.x)
+            : a.cell.z != b.cell.z ? a.cell.z.CompareTo(b.cell.z)
+            : a.index.CompareTo(b.index));
+        int firstA = int.MaxValue, firstB = int.MaxValue;
+        for (int start = 0; start < occupied.Count;)
+        {
+            int end = start + 1;
+            while (end < occupied.Count && occupied[end].cell == occupied[start].cell)
+            {
+                end++;
+            }
+
+            for (int p = start; p < end; p++)
+            {
+                int i = occupied[p].index;
+                for (int q = p + 1; q < end; q++)
+                {
+                    int j = occupied[q].index;
+                    if ((i < firstA || i == firstA && j < firstB) && Wipes(structures[i], structures[j]))
+                    {
+                        firstA = i;
+                        firstB = j;
+                    }
+                }
+            }
+
+            start = end;
+        }
+
+        if (firstA != int.MaxValue)
+        {
+            ULS_LogText.Report("ULS_Log_Error_Gameplay_LiftCommand_StackConflict", groupId, structures[firstA].LabelCap,
+                structures[firstB].LabelCap);
+        }
+
+        static bool Wipes(Thing a, Thing b) => GenSpawn.SpawningWipes(a.def, b.def) || GenSpawn.SpawningWipes(b.def, a.def);
     }
 
     private ULS_GroupLiftVerdict EvaluateLowerTargets(ULS_ReadOnlyListView<IntVec3> cells, List<IntVec3> rootCells, int groupId,

@@ -166,6 +166,8 @@ public readonly struct ULS_CellPassage
 
     public readonly float pillarSink01;
 
+    private readonly ULS_AutoGroupMapComponent autoComp;
+
     public const int HoldPawnPremium = 2000;
 
     public ULS_CellPassage(
@@ -184,7 +186,8 @@ public readonly struct ULS_CellPassage
         float structureHeight,
         float wallRemaining01,
         bool inPillarSegment,
-        float pillarSink01)
+        float pillarSink01,
+        ULS_AutoGroupMapComponent autoComp)
     {
         this.controller = controller;
         this.phase = phase;
@@ -202,6 +205,7 @@ public readonly struct ULS_CellPassage
         this.wallRemaining01 = wallRemaining01;
         this.inPillarSegment = inPillarSegment;
         this.pillarSink01 = pillarSink01;
+        this.autoComp = autoComp;
     }
 
     public bool PhysicallyOpen
@@ -371,7 +375,7 @@ public readonly struct ULS_CellPassage
         }
 
         return groupKind != ULS_PassageGroupKind.Door ||
-               !ULS_PassageRules.TryPawnMatchesGroupFilter(controller, pawn);
+               !ULS_PassageRules.TryPawnMatchesGroupFilter(autoComp, controller, pawn);
     }
 
     private bool ShutOutOfTemporaryOpening(Pawn pawn, bool match)
@@ -446,7 +450,7 @@ public readonly struct ULS_CellPassage
 
         bool match = pawn is { Spawned: true } &&
                      groupKind != ULS_PassageGroupKind.Manual &&
-                     ULS_PassageRules.TryPawnMatchesGroupFilter(controller, pawn);
+                     ULS_PassageRules.TryPawnMatchesGroupFilter(autoComp, controller, pawn);
 
         if (phase == ULS_PassagePhase.Closed)
         {
@@ -577,7 +581,7 @@ public static class ULS_PassageRules
         return new ULS_CellPassage(
             controller, phase, raising, halfOpen, groupKind, structureClass, ownPathCost, closedPortal,
             group.doorOperable, inTransitDoor, openDoorInTransit, held, structureHeight, wallRemaining01, inPillarSegment,
-            pillarSink01);
+            pillarSink01, autoComp);
     }
 
     public static bool TryGetPortalCell(Region region, out IntVec3 cell)
@@ -594,16 +598,14 @@ public static class ULS_PassageRules
             return false;
         }
 
-        foreach (IntVec3 candidate in region.extentsClose)
+        IntVec3 candidate = region.extentsClose.Min;
+        if (regions.GetRegionAt_NoRebuild_InvalidAllowed(candidate) != region)
         {
-            if (regions.GetRegionAt_NoRebuild_InvalidAllowed(candidate) == region)
-            {
-                cell = candidate;
-                return true;
-            }
+            return false;
         }
 
-        return false;
+        cell = candidate;
+        return true;
     }
 
     public static bool TryGetPortalPassage(Region region, out ULS_CellPassage passage)
@@ -669,18 +671,20 @@ public static class ULS_PassageRules
             return false;
         }
 
-        Map map = controller.Map;
-        if (!ULS_MapComps.TryGet(map, out _, out ULS_AutoGroupMapComponent autoComp) || autoComp == null)
+        return ULS_MapComps.TryGet(controller.Map, out _, out ULS_AutoGroupMapComponent autoComp) &&
+               TryPawnMatchesGroupFilter(autoComp, controller, pawn);
+    }
+
+    internal static bool TryPawnMatchesGroupFilter(ULS_AutoGroupMapComponent autoComp, Building_LiftController controller,
+        Pawn pawn)
+    {
+        if (autoComp == null || controller == null || pawn == null)
         {
             return false;
         }
 
-        if (!autoComp.TryGetPassageRule(controller.ControllerGroupId, out ULS_PawnFilterRule rule))
-        {
-            return false;
-        }
-
-        return rule.Matches(pawn);
+        return autoComp.TryGetPassageRule(controller.ControllerGroupId, out ULS_PawnFilterRule rule) &&
+               rule.Matches(pawn);
     }
 
     private static ThingDef SubjectDef(Map map, IntVec3 cell, Building_LiftController controller,

@@ -248,6 +248,9 @@
 
     <ULS_Log_Throw_Visual_CoverDepth_WindowReentry>カバー深度の描画ウィンドウが閉じる前に再び開かれたため,今回のグループ描画を中止しました.</ULS_Log_Throw_Visual_CoverDepth_WindowReentry>
 
+    <ULS_Log_Throw_Visual_ShadowBatch_WindowReentry>移動中の影のバッチウィンドウが閉じる前に再び開かれたため,今回のグループ描画を中止しました.</ULS_Log_Throw_Visual_ShadowBatch_WindowReentry>
+    <ULS_Log_Throw_Visual_ShadowBatch_AddOutsideWindow>移動中の影の断片がバッチウィンドウ外または印刷キャプチャ中に渡されたため,今回のグループ描画を中止しました.</ULS_Log_Throw_Visual_ShadowBatch_AddOutsideWindow>
+
     <ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>メッシュ頂点チャンネル {0} のフォーマット {1} が読み取り可能範囲外のため,このメッシュの頂点読み取りを中断しました.</ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>
 
     <ULS_Log_Error_Visual_EngineMeshWriter_WriteAfterSubmit>メッシュ {0} がこのフレームで描画提出された後に再び書き換えられました.このフレームでキュー済みの描画には書き換え後の内容が使用されます.</ULS_Log_Error_Visual_EngineMeshWriter_WriteAfterSubmit>

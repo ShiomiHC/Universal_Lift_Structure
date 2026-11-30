@@ -9,14 +9,42 @@ public static class ULS_MapComps
         public ULS_ControllerGroupMapComponent groupComp;
 
         public ULS_AutoGroupMapComponent autoComp;
+
+        public Hot hot;
+    }
+
+    private sealed class Hot
+    {
+        public readonly Map map;
+
+        public readonly ULS_ControllerGroupMapComponent groupComp;
+
+        public readonly ULS_AutoGroupMapComponent autoComp;
+
+        public Hot(Map map, ULS_ControllerGroupMapComponent groupComp, ULS_AutoGroupMapComponent autoComp)
+        {
+            this.map = map;
+            this.groupComp = groupComp;
+            this.autoComp = autoComp;
+        }
     }
 
     private static readonly ConditionalWeakTable<Map, Entry> Table = new();
+
+    private static volatile Hot hot;
 
     public static bool TryGet(Map map,
         out ULS_ControllerGroupMapComponent groupComp,
         out ULS_AutoGroupMapComponent autoComp)
     {
+        Hot current = hot;
+        if (current != null && current.map == map)
+        {
+            groupComp = current.groupComp;
+            autoComp = current.autoComp;
+            return true;
+        }
+
         groupComp = null;
         autoComp = null;
         if (map == null)
@@ -37,8 +65,23 @@ public static class ULS_MapComps
 
         groupComp = entry.groupComp;
         autoComp = entry.autoComp;
+        if (groupComp != null && autoComp != null)
+        {
+            hot = entry.hot ??= new Hot(map, groupComp, autoComp);
+        }
+
         return groupComp != null;
     }
+
+    internal static void ForgetMap(Map map)
+    {
+        if (hot?.map == map)
+        {
+            hot = null;
+        }
+    }
+
+    internal static bool HotHolds(Map map) => map != null && hot?.map == map;
 
     private static Entry Create(Map _)
     {

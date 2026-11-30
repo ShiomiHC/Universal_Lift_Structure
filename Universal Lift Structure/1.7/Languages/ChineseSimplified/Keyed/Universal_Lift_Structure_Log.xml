@@ -249,6 +249,9 @@
 
     <ULS_Log_Throw_Visual_CoverDepth_WindowReentry>合盖压深的绘制窗口尚未关闭又被打开，本次组绘制已中止。</ULS_Log_Throw_Visual_CoverDepth_WindowReentry>
 
+    <ULS_Log_Throw_Visual_ShadowBatch_WindowReentry>在途阴影的合批窗口尚未关闭又被打开，本次组绘制已中止。</ULS_Log_Throw_Visual_ShadowBatch_WindowReentry>
+    <ULS_Log_Throw_Visual_ShadowBatch_AddOutsideWindow>在途阴影片段在合批窗口之外或截获打印期间交给合批，本次组绘制已中止。</ULS_Log_Throw_Visual_ShadowBatch_AddOutsideWindow>
+
     <ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>网格顶点通道 {0} 的格式 {1} 不在可读范围内，该网格的顶点读取中断。</ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>
 
     <ULS_Log_Error_Visual_EngineMeshWriter_WriteAfterSubmit>网格 {0} 在本帧提交绘制之后又被改写，本帧已入队的绘制改用改写后的内容。</ULS_Log_Error_Visual_EngineMeshWriter_WriteAfterSubmit>
