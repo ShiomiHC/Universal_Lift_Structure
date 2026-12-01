@@ -6,14 +6,14 @@
         <match Class="Verse.PatchOperationAdd">
             <xpath>/Defs/StatDef[defName="MarketValueIgnoreHp"]/parts</xpath>
             <value>
-                <li Class="Universal_Lift_Structure.StatPart_ULS_LoweredMarketValue"/>
+                <li Class="Universal_Lift_Structure.StatPart_ULS_StoredMarketValue"/>
             </value>
         </match>
         <nomatch Class="Verse.PatchOperationAdd">
             <xpath>/Defs/StatDef[defName="MarketValueIgnoreHp"]</xpath>
             <value>
                 <parts>
-                    <li Class="Universal_Lift_Structure.StatPart_ULS_LoweredMarketValue"/>
+                    <li Class="Universal_Lift_Structure.StatPart_ULS_StoredMarketValue"/>
                 </parts>
             </value>
         </nomatch>
