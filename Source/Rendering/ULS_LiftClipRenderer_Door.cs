@@ -4,7 +4,7 @@ public static partial class ULS_LiftClipRenderer
 {
     private static readonly Vector3 MultiTileMoverDrawScale = new Vector3(0.5f, 1f, 1f);
 
-    private static float DoorPartAltitudeStep(Map map)
+    internal static float DoorPartAltitudeStep(Map map)
     {
         return LiftingRowAltitudeStep(map) * 0.2f;
     }

@@ -44,6 +44,17 @@ internal static class ULS_LoweredDisposal
 
     internal static void DestroyUnspawnedRefunded(Thing building, Map map, IntVec3 cell, Rot4 rotation)
     {
+        if (Current.ProgramState != ProgramState.Playing)
+        {
+            LongEventHandler.ExecuteWhenFinished(() => DestroyUnspawnedRefundedNow(building, map, cell, rotation));
+            return;
+        }
+
+        DestroyUnspawnedRefundedNow(building, map, cell, rotation);
+    }
+
+    private static void DestroyUnspawnedRefundedNow(Thing building, Map map, IntVec3 cell, Rot4 rotation)
+    {
         building.Position = cell;
         building.Rotation = rotation;
         EjectHeldThings(building, map, cell);

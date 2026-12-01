@@ -25,6 +25,9 @@
         <rotatable>false</rotatable>
         <useHitPoints>false</useHitPoints>
         <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+        <inspectorTabs>
+            <li>Universal_Lift_Structure.ITab_ULS_LoweredContents</li>
+        </inspectorTabs>
         <statBases>
             <WorkToBuild>400</WorkToBuild>
         </statBases>

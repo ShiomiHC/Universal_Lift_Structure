@@ -537,6 +537,15 @@ public partial class ULS_AutoGroupMapComponent : MapComponent
     {
         for (int i = 0; i < from.Count; i++)
         {
+            if (open)
+            {
+                Building_LiftController controller = GroupComp.PassageControllerAt(from[i]);
+                if (controller == null || (!controller.InLiftProcess && !controller.PassageHasLowered))
+                {
+                    continue;
+                }
+            }
+
             ULS_CellPassage passage = ULS_PassageRules.Evaluate(map, from[i]);
             if (passage.Portal && passage.PhysicallyOpen == open && !ULS_PassageRules.VanillaDoorOwnsCell(map, from[i]))
             {

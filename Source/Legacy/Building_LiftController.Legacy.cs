@@ -29,8 +29,13 @@ public partial class Building_LiftController
 
     private ThingOwner<Thing> legacyContainer;
     private List<ULS_LoweredRecord> legacyRecords;
+    private ULS_LegacyControllerHolder legacyHolder;
 
     internal bool HasLegacyLowered => legacyContainer is { Count: > 0 };
+
+    internal ThingOwner<Thing> LegacyContainer => legacyContainer;
+
+    private ULS_LegacyControllerHolder LegacyHolder => legacyHolder ??= new ULS_LegacyControllerHolder(this);
 
     internal ULS_LoweredRecord LegacyMultiCellRecord
     {
@@ -54,10 +59,19 @@ public partial class Building_LiftController
         }
     }
 
+    private void ExposeLegacyContents()
+    {
+        if (Scribe.mode == LoadSaveMode.Saving && !HasLegacyLowered)
+        {
+            return;
+        }
+
+        Scribe_Deep.Look(ref legacyContainer, "innerContainer", LegacyHolder);
+        Scribe_Collections.Look(ref legacyRecords, "loweredRecords", LookMode.Deep, LegacyHolder);
+    }
+
     private void LoadLegacyKeys()
     {
-        Scribe_Deep.Look(ref legacyContainer, "innerContainer", this);
-        Scribe_Collections.Look(ref legacyRecords, "loweredRecords", LookMode.Deep, this);
         Scribe_Values.Look(ref wantedLiftAction, "wantedLiftAction");
         Scribe_Values.Look(ref loadedLoweredRotation, "storedRotation", Rot4.North);
         Scribe_Values.Look(ref loadedLoweredCell, "storedCell", IntVec3.Invalid);
@@ -101,6 +115,11 @@ public partial class Building_LiftController
         }
 
         legacyLinkMaskCells = null;
+        if (!HasLegacyLowered)
+        {
+            legacyContainer = null;
+            legacyHolder = null;
+        }
     }
 
     private bool MigrateUnrecordedLowered()
@@ -145,7 +164,7 @@ public partial class Building_LiftController
 
     private ULS_LoweredRecord MigratedRecord(Thing thing, Rot4 rotation, float marketValue)
     {
-        return new ULS_LoweredRecord(this)
+        return new ULS_LoweredRecord(LegacyHolder)
         {
             thing = thing,
             rotation = rotation,
@@ -201,20 +220,7 @@ public partial class Building_LiftController
         }
 
         using var _ = new PooledList<ULS_LoweredRecord>(out var records);
-        if (legacyRecords != null)
-        {
-            records.AddRange(legacyRecords);
-        }
-
-        for (int i = 0; i < legacyContainer.Count; i++)
-        {
-            Thing held = legacyContainer[i];
-            if (!records.Any(record => record.thing == held))
-            {
-                records.Add(MigratedRecord(held, held.Rotation, 0f));
-            }
-        }
-
+        CollectLegacyRecords(records);
         ULS_ControllerContainerMapComponent containers = ULS_ControllerContainerMapComponent.For(map);
         for (int i = 0; i < records.Count; i++)
         {
@@ -260,6 +266,65 @@ public partial class Building_LiftController
         InvalidateGizmoCache();
     }
 
+    private void CollectLegacyRecords(List<ULS_LoweredRecord> records)
+    {
+        if (legacyRecords != null)
+        {
+            records.AddRange(legacyRecords);
+        }
+
+        for (int i = 0; i < legacyContainer.Count; i++)
+        {
+            Thing held = legacyContainer[i];
+            if (!records.Any(record => record.thing == held))
+            {
+                records.Add(MigratedRecord(held, held.Rotation, 0f));
+            }
+        }
+    }
+
+    internal void DropLegacyContents(Map map, IntVec3 cell)
+    {
+        if (!HasLegacyLowered)
+        {
+            return;
+        }
+
+        using var _ = new PooledList<ULS_LoweredRecord>(out var records);
+        CollectLegacyRecords(records);
+        for (int i = 0; i < records.Count; i++)
+        {
+            ULS_LoweredRecord record = records[i];
+            Thing thing = record.thing;
+            if (thing == null || !legacyContainer.Contains(thing))
+            {
+                continue;
+            }
+
+            legacyContainer.Remove(thing);
+            ULS_LogText.Report("ULS_Log_Warning_Save_LiftController_LegacyDroppedFromMinified", map, this, thing.LabelCap, cell);
+            if (ULS_LoweredContents.IsStructure(thing) && thing.def.Minifiable)
+            {
+                thing.Rotation = record.rotation;
+                ULS_StructureTransit.RaiseOutMinified(thing, record, cell, map);
+                continue;
+            }
+
+            if (!ULS_LoweredDisposal.DisposeThing(thing, record, map, cell, record.rotation, ULS_LoweredDisposition.RefundInPlace))
+            {
+                ULS_LogText.Report("ULS_Log_Error_Loss_LiftController_DisposedThingNoSpace", cell, thing.LabelCap, this, map);
+            }
+        }
+
+        legacyRecords = null;
+        legacyContainer = null;
+        legacyHolder = null;
+        restPosition = ULS_RestPosition.Raised;
+        restPlatformDepth = -1f;
+        loweredLinkMaskOffsets?.Clear();
+        loweredLinkMaskValues?.Clear();
+    }
+
     internal void ConvertLegacyHere(Map map)
     {
         using var _ = new PooledList<ULS_LoweredRecord>(out var multiCell);
@@ -286,7 +351,7 @@ public partial class Building_LiftController
 
     internal bool AdoptLegacyLoweredForGuard(Thing thing, Rot4? rotation = null)
     {
-        legacyContainer ??= new ThingOwner<Thing>(this);
+        legacyContainer ??= new ThingOwner<Thing>(LegacyHolder);
         if (thing == null || !legacyContainer.TryAdd(thing, canMergeWithExistingStacks: false))
         {
             return false;

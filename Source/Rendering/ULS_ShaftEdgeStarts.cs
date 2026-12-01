@@ -123,6 +123,33 @@ internal sealed class ULS_ShaftEdgeStarts
         }
     }
 
+    internal ulong Fingerprint()
+    {
+        ulong hash = 14695981039346656037UL;
+        foreach (KeyValuePair<IntVec3, float> pair in offsets)
+        {
+            hash = Mix(hash, pair.Key.x);
+            hash = Mix(hash, pair.Key.z);
+            hash = Mix(hash, BitConverter.SingleToInt32Bits(pair.Value));
+        }
+
+        foreach (IntVec3 cell in pinned)
+        {
+            hash = Mix(hash, cell.x);
+            hash = Mix(hash, cell.z);
+        }
+
+        return Mix(hash, offsets.Count * 31 + pinned.Count);
+    }
+
+    private static ulong Mix(ulong hash, int value)
+    {
+        unchecked
+        {
+            return (hash ^ (uint)value) * 1099511628211UL;
+        }
+    }
+
     internal float StartOffset(CellRect rect, ULS_ShaftBounds bounds, float ownOffset, bool ownPinned)
     {
         if (!built)

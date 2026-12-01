@@ -40,25 +40,7 @@ internal static class Patch_DynamicDrawManager_DrawLiftGroups
         CellRect viewRect = ULS_GroupLiftDraw.CurrentViewRect(map);
         if (ULS_LiftPresentation.AnimationActive)
         {
-            ULS_LiftShadowBatch.Begin();
-            try
-            {
-                foreach (ULS_GroupLiftRun run in groupComp.InFlightLiftRuns)
-                {
-                    if (run.settled)
-                    {
-                        continue;
-                    }
-
-                    ULS_GroupLiftDraw.Draw(ULS_GroupDrawContext.For(map, run), viewRect);
-                }
-
-                ULS_LiftShadowBatch.Flush();
-            }
-            finally
-            {
-                ULS_LiftShadowBatch.End();
-            }
+            ULS_GroupLiftDraw.DrawRuns(map, groupComp.InFlightLiftRuns, viewRect);
         }
 
         ULS_LiftPresenter.ForView(map).DrawSettled(map, groupComp, viewRect);

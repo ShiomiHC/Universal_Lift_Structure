@@ -72,7 +72,6 @@
     <ULS_Inspect_Position_Raised>Raised</ULS_Inspect_Position_Raised>
     <ULS_Inspect_Position_Lowered>Lowered</ULS_Inspect_Position_Lowered>
     <ULS_Inspect_Position_LoweredWith>Lowered: {0}</ULS_Inspect_Position_LoweredWith>
-    <ULS_Inspect_Position_LoweredMore> (+{0} more)</ULS_Inspect_Position_LoweredMore>
     <ULS_Inspect_Position_Lowering>Lowering (height {0})</ULS_Inspect_Position_Lowering>
     <ULS_Inspect_Position_Raising>Raising (height {0})</ULS_Inspect_Position_Raising>
     <ULS_Inspect_Position_LoweringPaused>Lowering paused (height {0})</ULS_Inspect_Position_LoweringPaused>
@@ -363,10 +362,6 @@
     <ULS_Dev_Group_ForcePower>Force power</ULS_Dev_Group_ForcePower>
     <ULS_Dev_Group_Raise>Raise group</ULS_Dev_Group_Raise>
     <ULS_Dev_Group_Lower>Lower group</ULS_Dev_Group_Lower>
-
-    <ULS_Dev_AllControllers_ForcePower>Force power for all controllers ({0})</ULS_Dev_AllControllers_ForcePower>
-    <ULS_Dev_Toggle_On>On</ULS_Dev_Toggle_On>
-    <ULS_Dev_Toggle_Off>Off</ULS_Dev_Toggle_Off>
 
 
     <ULS_Legacy_PawnFilter_Name_Friendly>Friendly (Legacy)</ULS_Legacy_PawnFilter_Name_Friendly>

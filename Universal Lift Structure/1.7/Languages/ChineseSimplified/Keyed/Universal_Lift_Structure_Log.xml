@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 
     <ULS_Log_Frag_Impact_Loss>丢失</ULS_Log_Frag_Impact_Loss>
@@ -79,6 +79,7 @@
     <ULS_Log_Throw_Visual_LiftRun_RaiseLinkNoHolder>组 {0} 升起发令时，容器侧结构 {1} 找不到持有者，连接形态的预计算已中止。</ULS_Log_Throw_Visual_LiftRun_RaiseLinkNoHolder>
 
     <ULS_Log_Warning_Save_LiftController_GroupIdDeferredOnLoad>读档发现控制器 {0}（格 {1}）的组号为 {2}，补号已推迟到全图控制器落格后统一进行（{3}）。</ULS_Log_Warning_Save_LiftController_GroupIdDeferredOnLoad>
+    <ULS_Log_Warning_Save_LiftController_LegacyDroppedFromMinified>地图 {0} 的打包状态的控制器 {1} 持有降下物 {2}，已取出并尝试放置于格 {3}；无法打包的建筑已拆除。</ULS_Log_Warning_Save_LiftController_LegacyDroppedFromMinified>
     <ULS_Log_Error_Loss_LiftController_DisposeOffMapContainer>控制器 {0} 结算时，控制器容器 {1} 不在任何地图上，取回失败。</ULS_Log_Error_Loss_LiftController_DisposeOffMapContainer>
     <ULS_Log_Error_Loss_LiftController_DisposeOffMapThing>控制器 {0} 不在地图上即被清算，降下的 {1} 取回失败。</ULS_Log_Error_Loss_LiftController_DisposeOffMapThing>
     <ULS_Log_Error_Internal_LiftController_RecordWithoutContainer>（{0}）的控制器 {1} 被传入不在任何控制器容器里的降下记录（{2}），已跳过。</ULS_Log_Error_Internal_LiftController_RecordWithoutContainer>
@@ -252,6 +253,10 @@
     <ULS_Log_Throw_Visual_ShadowBatch_WindowReentry>在途阴影的合批窗口尚未关闭又被打开，本次组绘制已中止。</ULS_Log_Throw_Visual_ShadowBatch_WindowReentry>
     <ULS_Log_Throw_Visual_ShadowBatch_AddOutsideWindow>在途阴影片段在合批窗口之外或截获打印期间交给合批，本次组绘制已中止。</ULS_Log_Throw_Visual_ShadowBatch_AddOutsideWindow>
 
+    <ULS_Log_Throw_Visual_PartBatch_WindowReentry>在途托盘与结构的合批窗口尚未关闭又被打开，本次组绘制已中止。</ULS_Log_Throw_Visual_PartBatch_WindowReentry>
+    <ULS_Log_Throw_Visual_PartBatch_AddOutsideWindow>在途托盘件或结构本体在合批窗口之外或截获打印期间交给合批，本次组绘制已中止。</ULS_Log_Throw_Visual_PartBatch_AddOutsideWindow>
+    <ULS_Log_Throw_Visual_MergedMesh_ChannelMismatch>在途合成网格的源网格顶点通道不一致（{0}），本次组绘制已中止。</ULS_Log_Throw_Visual_MergedMesh_ChannelMismatch>
+
     <ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>网格顶点通道 {0} 的格式 {1} 不在可读范围内，该网格的顶点读取中断。</ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>
 
     <ULS_Log_Error_Visual_EngineMeshWriter_WriteAfterSubmit>网格 {0} 在本帧提交绘制之后又被改写，本帧已入队的绘制改用改写后的内容。</ULS_Log_Error_Visual_EngineMeshWriter_WriteAfterSubmit>
@@ -261,6 +266,8 @@
     <ULS_Log_Frag_PowerOverCapacity_OverlaySite>逐物体循环的注入点</ULS_Log_Frag_PowerOverCapacity_OverlaySite>
 
     <ULS_Log_Warning_Internal_LiftPresenter_DuplicateRegistration>在途呈现的绘制器重复登记（{0}），重复登记已忽略。</ULS_Log_Warning_Internal_LiftPresenter_DuplicateRegistration>
+
+    <ULS_Log_Error_Visual_LiftDrawPlan_CoverMissing>在途组 {0} 的托盘积雪 / 积沙网格在绘制计划重建后仍无法取得，该组托盘绘制跳过积雪与积沙。</ULS_Log_Error_Visual_LiftDrawPlan_CoverMissing>
 
     <ULS_Log_Throw_Visual_Materials_MissingMaterialPoolRequest>控制器格内板用的材质 {0} 不在材质池里，该控制器格的打印中断。</ULS_Log_Throw_Visual_Materials_MissingMaterialPoolRequest>
 

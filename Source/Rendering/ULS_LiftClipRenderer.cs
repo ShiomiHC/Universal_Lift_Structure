@@ -202,7 +202,7 @@ public static partial class ULS_LiftClipRenderer
         return FootprintSideClip(rootCell, rot, loweredBuilding.def.Size, bounds).Lines(south, visible01);
     }
 
-    private static ULS_SideClipFrame FootprintSideClip(IntVec3 rootCell, Rot4 rot, IntVec2 size,
+    internal static ULS_SideClipFrame FootprintSideClip(IntVec3 rootCell, Rot4 rot, IntVec2 size,
         ULS_ShaftBounds bounds)
     {
         CellRect rect = GenAdj.OccupiedRect(rootCell, rot, size);
@@ -229,13 +229,21 @@ public static partial class ULS_LiftClipRenderer
         CellRect rect = GenAdj.OccupiedRect(rootCell, rot, lowered.def.Size);
         Vector3 center = GenThing.TrueCenter(rootCell, rot, lowered.def.Size, 0f);
         float altitudeStep = lowered is Building_Door ? DoorPartAltitudeStep(bounds.Map) : 0f;
-        ULS_LiftOverhang.OverhangSides overhang = ULS_LiftOverhang.MeasureParts(bodyPartsScratch, rot, rootCell,
+        float startOffset = StructureStartOffset(lowered, rot, rootCell, bounds, bodyPartsScratch, edgeStarts);
+        DrawKernelParts(bodyPartsScratch, center, LiftingBodyAltitude(bounds.Map, rect.minZ), altitudeStep,
+            visible, sink, rootCell, rot, lowered.def.Size, bounds, startOffset, motion);
+    }
+
+    internal static float StructureStartOffset(Building lowered, Rot4 rot, IntVec3 rootCell, ULS_ShaftBounds bounds,
+        List<ULS_LiftPart> parts, ULS_ShaftEdgeStarts edgeStarts)
+    {
+        CellRect rect = GenAdj.OccupiedRect(rootCell, rot, lowered.def.Size);
+        Vector3 center = GenThing.TrueCenter(rootCell, rot, lowered.def.Size, 0f);
+        ULS_LiftOverhang.OverhangSides overhang = ULS_LiftOverhang.MeasureParts(parts, rot, rootCell,
             lowered.def.Size, bounds, out Rect opaqueUnion);
         float southLineRel = ULS_LiftOverhang.SouthBoundary(rect, bounds) - center.z;
         float ownOffset = SouthStartOffset(southLineRel, opaqueUnion.yMin, overhang.south);
-        float startOffset = edgeStarts?.StartOffset(rect, bounds, ownOffset, SouthPinned(overhang.south)) ?? ownOffset;
-        DrawKernelParts(bodyPartsScratch, center, LiftingBodyAltitude(bounds.Map, rect.minZ), altitudeStep,
-            visible, sink, rootCell, rot, lowered.def.Size, bounds, startOffset, motion);
+        return edgeStarts?.StartOffset(rect, bounds, ownOffset, SouthPinned(overhang.south)) ?? ownOffset;
     }
 
     internal static void DrawLiftingLoweredBuildingShadow(Map map, Thing loweredBuilding, Rot4 rot, IntVec3 rootCell,
@@ -844,7 +852,7 @@ public static partial class ULS_LiftClipRenderer
         }
     }
 
-    private static float LiftingBodyAltitude(Map map, int z)
+    internal static float LiftingBodyAltitude(Map map, int z)
     {
         return AltitudeLayer.Building.AltitudeFor() - (z + 1) * LiftingRowAltitudeStep(map);
     }

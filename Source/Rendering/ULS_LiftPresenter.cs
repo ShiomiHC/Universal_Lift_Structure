@@ -162,11 +162,17 @@ internal class ULS_LiftPresenter
 
     internal virtual void DrawPlatformPlates(ULS_GroupDrawContext context, CellRect viewRect)
     {
+        context.run.drawPlan.DrawPlatform(context, viewRect);
     }
 
     internal virtual void DrawMember(ULS_GroupDrawContext context, Building_LiftController member,
         ULS_ShaftBounds bounds, CellRect viewRect)
     {
+        if (context.run.drawPlan.TakesMember(member))
+        {
+            return;
+        }
+
         ULS_GroupLiftDraw.DrawPlatform(context, member, bounds, viewRect);
         ULS_GroupLiftDraw.DrawShaftWallShade(context, member, bounds, viewRect);
     }
@@ -178,6 +184,12 @@ internal class ULS_LiftPresenter
 
     internal virtual void DrawStructureBatch(ULS_GroupDrawContext context, CellRect viewRect)
     {
+        context.run.drawPlan.DrawStructures(context, viewRect);
+    }
+
+    internal virtual void DrawStructureBatchAfter(ULS_GroupDrawContext context, int structureIndex)
+    {
+        context.run.drawPlan.DrawStructuresAfter(context, structureIndex);
     }
 
     internal virtual bool TryDrawPlatformContent(ULS_GroupDrawContext context, Thing thing, IntVec3 rootCell, Rot4 rot)
@@ -220,8 +232,12 @@ internal class ULS_LiftPresenter
     internal virtual void DrawStructureBody(ULS_GroupDrawContext context, ULS_GroupDrawStructure item,
         ULS_ShaftBounds bounds)
     {
-        ULS_LiftClipRenderer.DrawStructureBody(item.structure, item.drawRot, item.drawCell, context.visible01,
-            context.sinkPerHiddenUnit, item.doorOpen01, bounds, item.holder, context.motion, context.EdgeStarts);
+        if (!context.run.drawPlan.TakesStructure(item.structure))
+        {
+            ULS_LiftClipRenderer.DrawStructureBody(item.structure, item.drawRot, item.drawCell, context.visible01,
+                context.sinkPerHiddenUnit, item.doorOpen01, bounds, item.holder, context.motion, context.EdgeStarts);
+        }
+
         if (ULS_PlatformContentDraw.DrawsMapSideFlames(item.structure))
         {
             ULS_PlatformContentDraw.DrawStructureFlames(item.structure, ULS_PlatformContentDraw.ContentEntry(item.structure,
@@ -232,12 +248,18 @@ internal class ULS_LiftPresenter
     internal virtual void DrawContactShadow(ULS_GroupDrawContext context, ULS_GroupDrawStructure item,
         ULS_ShaftBounds bounds)
     {
+        if (context.run.drawPlan.TakesStructure(item.structure))
+        {
+            return;
+        }
+
         ULS_LiftClipRenderer.DrawLiftingContactShadow(item.structure, item.drawRot, item.drawCell,
             context.visible01, context.sinkPerHiddenUnit, item.sunShadow01, bounds, context.motion);
     }
 
     internal virtual void DrawContactShadowBatch(ULS_GroupDrawContext context, CellRect viewRect)
     {
+        context.run.drawPlan.DrawContactShadows(context, viewRect);
     }
 
     internal virtual void DrawLoweredPawns(ULS_GroupDrawContext context, CellRect viewRect)
@@ -353,6 +375,7 @@ internal class ULS_LiftPresenter
 
     internal static void NotifyShaftFixturesChanged(ULS_GroupLiftRun run)
     {
+        run.drawPlan.Invalidate();
         for (int i = 0; i < registered.Count; i++)
         {
             registered[i].DirtyShaftFixtures(run);

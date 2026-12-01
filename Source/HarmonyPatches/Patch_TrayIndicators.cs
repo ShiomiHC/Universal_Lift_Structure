@@ -137,7 +137,7 @@ internal static class Patch_PlatformIndicators_LoweredPawnMote
 
     private static bool Prefix(Thing __instance)
     {
-        return __instance is not Mote { link1.Target.Thing: Pawn { ParentHolder: Building_LiftController or Thing_ULS_ControllerContainer } };
+        return __instance is not Mote { link1.Target.Thing: Pawn { ParentHolder: ULS_LegacyControllerHolder or Thing_ULS_ControllerContainer } };
     }
 }
 

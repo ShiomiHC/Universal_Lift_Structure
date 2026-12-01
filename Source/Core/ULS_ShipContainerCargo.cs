@@ -14,13 +14,15 @@ public sealed class ULS_ShipContainerCargo : IThingHolder, IExposable
         containers = new ThingOwner<Thing_ULS_ControllerContainer>(this);
     }
 
+    internal Building_LiftController Carrier => carrier;
+
     internal IntVec3 TakeoffOrigin => takeoffOrigin;
 
     internal bool IsEmpty => containers.Count == 0;
 
     internal IReadOnlyList<Thing_ULS_ControllerContainer> Containers => containers.InnerListForReading;
 
-    public IThingHolder ParentHolder => carrier;
+    public IThingHolder ParentHolder => carrier.ParentHolder;
 
     public ThingOwner GetDirectlyHeldThings() => containers;
 

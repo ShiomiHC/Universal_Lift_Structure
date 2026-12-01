@@ -72,7 +72,6 @@
     <ULS_Inspect_Position_Raised>上昇済み</ULS_Inspect_Position_Raised>
     <ULS_Inspect_Position_Lowered>下降済み</ULS_Inspect_Position_Lowered>
     <ULS_Inspect_Position_LoweredWith>下降済み:{0}</ULS_Inspect_Position_LoweredWith>
-    <ULS_Inspect_Position_LoweredMore>(ほか{0}件)</ULS_Inspect_Position_LoweredMore>
     <ULS_Inspect_Position_Lowering>下降中(高さ{0})</ULS_Inspect_Position_Lowering>
     <ULS_Inspect_Position_Raising>上昇中(高さ{0})</ULS_Inspect_Position_Raising>
     <ULS_Inspect_Position_LoweringPaused>下降一時停止(高さ{0})</ULS_Inspect_Position_LoweringPaused>
@@ -363,10 +362,6 @@
     <ULS_Dev_Group_ForcePower>強制動力供給</ULS_Dev_Group_ForcePower>
     <ULS_Dev_Group_Raise>グループ上昇</ULS_Dev_Group_Raise>
     <ULS_Dev_Group_Lower>グループ下降</ULS_Dev_Group_Lower>
-
-    <ULS_Dev_AllControllers_ForcePower>全コントローラーへ強制動力供給({0})</ULS_Dev_AllControllers_ForcePower>
-    <ULS_Dev_Toggle_On>オン</ULS_Dev_Toggle_On>
-    <ULS_Dev_Toggle_Off>オフ</ULS_Dev_Toggle_Off>
 
 
     <ULS_Legacy_PawnFilter_Name_Friendly>友好(旧版)</ULS_Legacy_PawnFilter_Name_Friendly>

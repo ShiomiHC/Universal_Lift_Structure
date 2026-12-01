@@ -8,6 +8,29 @@ internal static class ULS_GroupLiftDraw
     [ULS_ScratchBuffer]
     private static readonly List<ULS_PlatformPawnDraw.LoweredDraw> loweredDrawsScratch = new List<ULS_PlatformPawnDraw.LoweredDraw>();
 
+    internal static void DrawRuns(Map map, IEnumerable<ULS_GroupLiftRun> runs, CellRect viewRect)
+    {
+        BeginBatches();
+        try
+        {
+            foreach (ULS_GroupLiftRun run in runs)
+            {
+                if (run.settled)
+                {
+                    continue;
+                }
+
+                Draw(ULS_GroupDrawContext.For(map, run), viewRect);
+            }
+
+            FlushBatches();
+        }
+        finally
+        {
+            EndBatches();
+        }
+    }
+
     internal static void Draw(ULS_GroupDrawContext context, CellRect viewRect)
     {
         if (context == null || context.run == null || context.map == null)
@@ -15,23 +38,65 @@ internal static class ULS_GroupLiftDraw
             return;
         }
 
-        if (ULS_LiftShadowBatch.IsOpen)
-        {
-            DrawCore(context, viewRect);
-            return;
-        }
-
-        ULS_LiftShadowBatch.Begin();
+        PassSerial++;
         try
         {
-            DrawCore(context, viewRect);
-            ULS_LiftShadowBatch.Flush();
+            if (ULS_LiftShadowBatch.IsOpen)
+            {
+                if (!ULS_LiftPartBatch.IsOpen)
+                {
+                    throw new InvalidOperationException(
+                        ULS_LogText.ThrowText("ULS_Log_Throw_Visual_PartBatch_WindowReentry"));
+                }
+
+                DrawCore(context, viewRect);
+                return;
+            }
+
+            BeginBatches();
+            try
+            {
+                DrawCore(context, viewRect);
+                FlushBatches();
+            }
+            finally
+            {
+                EndBatches();
+            }
         }
         finally
         {
-            ULS_LiftShadowBatch.End();
+            PassSerial++;
         }
     }
+
+    private static void BeginBatches()
+    {
+        ULS_LiftShadowBatch.Begin();
+        try
+        {
+            ULS_LiftPartBatch.Begin();
+        }
+        catch
+        {
+            ULS_LiftShadowBatch.End();
+            throw;
+        }
+    }
+
+    private static void FlushBatches()
+    {
+        ULS_LiftPartBatch.Flush();
+        ULS_LiftShadowBatch.Flush();
+    }
+
+    private static void EndBatches()
+    {
+        ULS_LiftPartBatch.End();
+        ULS_LiftShadowBatch.End();
+    }
+
+    internal static int PassSerial;
 
     private static void DrawCore(ULS_GroupDrawContext context, CellRect viewRect)
     {
@@ -80,6 +145,8 @@ internal static class ULS_GroupLiftDraw
                 {
                     presenter.DrawStructure(context, item, bounds);
                 }
+
+                presenter.DrawStructureBatchAfter(context, i);
             }
 
             presenter.DrawContactShadowBatch(context, viewRect);
@@ -222,7 +289,7 @@ internal static class ULS_GroupLiftDraw
             context.motion);
     }
 
-    private const float ShaftWallShadeLift = 0.002f;
+    internal const float ShaftWallShadeLift = 0.002f;
 
     internal static void DrawShaftWallShade(ULS_GroupDrawContext context, Building_LiftController member,
         ULS_ShaftBounds bounds, CellRect viewRect)

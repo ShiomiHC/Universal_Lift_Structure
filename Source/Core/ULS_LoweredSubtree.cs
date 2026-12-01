@@ -8,7 +8,13 @@ internal static class ULS_LoweredSubtree
         IThingHolder holder = thing?.ParentHolder;
         while (holder != null)
         {
-            if (holder is Thing parent && parent is Building_LiftController or IULS_LoweredRecordHost)
+            if (holder is ULS_LegacyControllerHolder legacy)
+            {
+                host = legacy.Controller;
+                return true;
+            }
+
+            if (holder is Thing parent && parent is IULS_LoweredRecordHost)
             {
                 host = parent;
                 return true;

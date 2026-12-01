@@ -683,6 +683,22 @@ public partial class ULS_ControllerGroupMapComponent
         }
     }
 
+    private bool minifiedLegacyDropDone;
+
+    private void DropMinifiedLegacyContentsOnLoad()
+    {
+        using var _ = new PooledList<MinifiedThing>(out var minifiedThings);
+        ThingOwnerUtility.GetAllThingsRecursively(map, ThingRequest.ForGroup(ThingRequestGroup.MinifiedThing), minifiedThings);
+        for (int i = 0; i < minifiedThings.Count; i++)
+        {
+            MinifiedThing minified = minifiedThings[i];
+            if (minified.InnerThing is Building_LiftController { HasLegacyLowered: true } controller)
+            {
+                controller.DropLegacyContents(map, minified.PositionHeld);
+            }
+        }
+    }
+
     internal void RequestLegacyFootprintCheck(ULS_LoweredRecord record)
     {
         if (record?.thing != null && ULS_LoweredContents.IsMultiCell(record.thing.def))
@@ -693,6 +709,12 @@ public partial class ULS_ControllerGroupMapComponent
 
     private void TickLegacyConversions()
     {
+        if (!minifiedLegacyDropDone)
+        {
+            minifiedLegacyDropDone = true;
+            DropMinifiedLegacyContentsOnLoad();
+        }
+
         if (pendingLegacyFootprintChecks.Count == 0)
         {
             return;

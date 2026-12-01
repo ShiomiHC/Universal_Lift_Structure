@@ -22,12 +22,13 @@ internal static class ULS_LiftMeshKernel
     private const float MatrixQuantization = 256f;
     private const float LineQuantization = 4096f;
 
-    internal static bool IsEmpty => kernelMeshCache.IsEmpty && !uvFitMemo.Any();
+    internal static bool IsEmpty => kernelMeshCache.IsEmpty && !uvFitMemo.Any() && !facingMemo.Any();
 
     internal static void Clear()
     {
         kernelMeshCache.Clear();
         uvFitMemo.Clear();
+        facingMemo.Clear();
     }
 
     internal static Mesh Build(in ULS_LiftPart part, float sink, in ULS_LiftClipLines lines)
@@ -84,18 +85,29 @@ internal static class ULS_LiftMeshKernel
             maxZ = Math.Max(maxZ, point.z - sink);
         }
 
-        const float margin = 1f / LineQuantization;
-        float south = lines.south < minZ - margin ? float.NegativeInfinity : lines.south;
-        if ((lines.west < minX - margin && lines.east > maxX + margin) || lines.bandTop < minZ - margin)
+        float south = lines.south <= minZ ? float.NegativeInfinity : lines.south;
+        if ((lines.west <= minX && lines.east >= maxX) || lines.bandTop <= minZ)
         {
             return new ULS_LiftClipLines(south, float.NegativeInfinity, float.PositiveInfinity,
                 float.NegativeInfinity);
         }
 
         return new ULS_LiftClipLines(south,
-            lines.west < minX - margin ? float.NegativeInfinity : lines.west,
-            lines.east > maxX + margin ? float.PositiveInfinity : lines.east,
-            lines.bandTop > maxZ + margin ? float.PositiveInfinity : lines.bandTop);
+            lines.west <= minX ? float.NegativeInfinity : lines.west,
+            lines.east >= maxX ? float.PositiveInfinity : lines.east,
+            lines.bandTop >= maxZ ? float.PositiveInfinity : lines.bandTop);
+    }
+
+    internal static bool Unclipped(Mesh source, Matrix4x4 localToCenter, float sink, in ULS_LiftClipLines lines)
+    {
+        if (source == null)
+        {
+            return false;
+        }
+
+        ULS_LiftClipLines clip = NormalizeLines(source, localToCenter, sink, lines);
+        return float.IsNegativeInfinity(clip.south) && float.IsNegativeInfinity(clip.west) &&
+               float.IsPositiveInfinity(clip.east);
     }
 
     internal static Mesh BuildRect(in ULS_LiftPart part, Rect keep, string meshName)
@@ -201,8 +213,41 @@ internal static class ULS_LiftMeshKernel
         outTangents.Clear();
         outTriangles.Clear();
 
+        bool share = keep == null && sunCast == null && (hasNormals || FacesAligned(source));
+        if (share)
+        {
+            sharedIndex.Clear();
+            for (int i = 0; i < vertexCount; i++)
+            {
+                sharedIndex.Add(-1);
+            }
+        }
+
         for (int i = 0; i + 2 < sourceTriangles.Count; i += 3)
         {
+            if (share && Untouched(placed[sourceTriangles[i]], placed[sourceTriangles[i + 1]],
+                    placed[sourceTriangles[i + 2]], lines))
+            {
+                for (int k = 0; k < 3; k++)
+                {
+                    int index = sourceTriangles[i + k];
+                    if (sharedIndex[index] < 0)
+                    {
+                        sharedIndex[index] = outVertices.Count;
+                        AppendVertex(new KernelVertex(
+                            placed[index],
+                            hasUv ? sourceUv[index] : default,
+                            hasColors ? CastBaked(sourceColors[index], false) : default,
+                            hasNormals ? sourceNormals[index] : default,
+                            hasTangents ? sourceTangents[index] : default));
+                    }
+
+                    outTriangles.Add(sharedIndex[index]);
+                }
+
+                continue;
+            }
+
             triangle.Clear();
             for (int k = 0; k < 3; k++)
             {
@@ -238,6 +283,23 @@ internal static class ULS_LiftMeshKernel
         ULS_EngineMeshWriter.Write(mesh, outVertices, outTriangles, hasNormals ? outNormals : null,
             recalculateNormals: true, hasTangents ? outTangents : null, hasColors ? outColors : null,
             hasUv ? outUv : null);
+    }
+
+    private static bool Untouched(Vector3 a, Vector3 b, Vector3 c, in ULS_LiftClipLines lines)
+    {
+        if (a.z < lines.south || b.z < lines.south || c.z < lines.south)
+        {
+            return false;
+        }
+
+        if (a.z > lines.bandTop && b.z > lines.bandTop && c.z > lines.bandTop)
+        {
+            return true;
+        }
+
+        return a.z < lines.bandTop && b.z < lines.bandTop && c.z < lines.bandTop &&
+               a.x >= lines.west && b.x >= lines.west && c.x >= lines.west &&
+               a.x <= lines.east && b.x <= lines.east && c.x <= lines.east;
     }
 
     private static Color CastBaked(Color color, bool baked)
@@ -280,14 +342,77 @@ internal static class ULS_LiftMeshKernel
         int start = outVertices.Count;
         for (int i = 0; i < polygon.Count; i++)
         {
-            outVertices.Add(polygon[i].Position);
-            outUv.Add(polygon[i].Uv);
-            outColors.Add(polygon[i].Color);
-            outNormals.Add(polygon[i].Normal);
-            outTangents.Add(polygon[i].Tangent);
+            AppendVertex(polygon[i]);
         }
 
         ULS_HalfPlaneClip.AppendFanTriangles(outTriangles, start, polygon.Count);
+    }
+
+    private static void AppendVertex(in KernelVertex vertex)
+    {
+        outVertices.Add(vertex.Position);
+        outUv.Add(vertex.Uv);
+        outColors.Add(vertex.Color);
+        outNormals.Add(vertex.Normal);
+        outTangents.Add(vertex.Tangent);
+    }
+
+    private sealed class FacingMemo
+    {
+        internal long version;
+        internal bool aligned;
+    }
+
+    private static readonly ConditionalWeakTable<Mesh, FacingMemo> facingMemo =
+        new ConditionalWeakTable<Mesh, FacingMemo>();
+
+    private static bool FacesAligned(Mesh mesh)
+    {
+        long version = mesh.EngineMesh.Version;
+        if (facingMemo.TryGetValue(mesh, out FacingMemo memo) && memo.version == version)
+        {
+            return memo.aligned;
+        }
+
+        bool aligned = SolveFacesAligned();
+        if (memo == null)
+        {
+            facingMemo.AddOrUpdate(mesh, new FacingMemo { version = version, aligned = aligned });
+        }
+        else
+        {
+            memo.version = version;
+            memo.aligned = aligned;
+        }
+
+        return aligned;
+    }
+
+    private static bool SolveFacesAligned()
+    {
+        Vector3 first = Vector3.zero;
+        for (int i = 0; i + 2 < sourceTriangles.Count; i += 3)
+        {
+            Vector3 a = sourceVertices[sourceTriangles[i]];
+            Vector3 normal = Vector3.Cross(sourceVertices[sourceTriangles[i + 1]] - a,
+                sourceVertices[sourceTriangles[i + 2]] - a);
+            if (normal.sqrMagnitude < 1e-12f)
+            {
+                continue;
+            }
+
+            normal.Normalize();
+            if (first == Vector3.zero)
+            {
+                first = normal;
+            }
+            else if (Vector3.Dot(first, normal) < 1f - 1e-5f)
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private static QuantizedMatrix QuantizeMatrix(Matrix4x4 matrix)
@@ -470,6 +595,8 @@ internal static class ULS_LiftMeshKernel
     private static readonly List<Vector4> outTangents = new List<Vector4>();
     [ULS_ScratchBuffer]
     private static readonly List<int> outTriangles = new List<int>();
+    [ULS_ScratchBuffer]
+    private static readonly List<int> sharedIndex = new List<int>();
     [ULS_ScratchBuffer]
     private static readonly List<KernelVertex> triangle = new List<KernelVertex>(3);
     [ULS_ScratchBuffer]

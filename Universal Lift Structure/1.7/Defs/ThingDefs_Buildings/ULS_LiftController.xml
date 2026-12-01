@@ -57,6 +57,9 @@
             <li>Universal_Lift_Structure.PlaceWorker_ULS_LiftController</li>
         </placeWorkers>
         <drawerType>MapMeshOnly</drawerType>
+        <inspectorTabs>
+            <li>Universal_Lift_Structure.ITab_ULS_LoweredContents</li>
+        </inspectorTabs>
     </ThingDef>
 
     <ThingDef ParentName="ULS_LiftControllerBase">

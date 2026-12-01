@@ -24,6 +24,28 @@ public static partial class ULS_LiftClipRenderer
         }
     }
 
+    internal static void DrawLiftPartsMerged(ULS_LiftPartBatch.Slot slot, Mesh mesh, Material material,
+        Material companion, List<Matrix4x4> matrices, float sink, ULS_LiftPartBatch immediate)
+    {
+        if (probeSink != null)
+        {
+            foreach (Matrix4x4 matrix in matrices)
+            {
+                probeSink.Add((mesh, ULS_MeshDraw.Sunk(matrix, sink)));
+            }
+
+            return;
+        }
+
+        if (immediate != null)
+        {
+            immediate.Add(slot, mesh, material, companion, matrices, sink);
+            return;
+        }
+
+        ULS_LiftPartBatch.Defer(slot, mesh, material, companion, matrices, sink);
+    }
+
     internal static void BeginProbe(List<(Mesh mesh, Matrix4x4 toWorld)> outMeshes)
     {
         probeSink = outMeshes;

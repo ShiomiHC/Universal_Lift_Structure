@@ -11,7 +11,7 @@ public partial class ULS_AutoGroupMapComponent
             EqualizePortals(open: true, vanillaDoor.doorTempEqualizeRate);
         }
 
-        if (tick % GenTicks.TickRareInterval == 0)
+        if (tick % vanillaDoor.doorTempEqualizeIntervalClosed == 0)
         {
             EqualizePortals(open: false, 0f);
         }

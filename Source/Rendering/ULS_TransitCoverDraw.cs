@@ -23,6 +23,9 @@ internal static class ULS_TransitCoverDraw
     private const int WallShadeLevels = 32;
     private const int WallShadeSubdiv = 8;
 
+    private const int WallBitsNorthSouth = (1 << 0) | (1 << 2);
+    private const int WallBitsEastWest = (1 << 1) | (1 << 3);
+
     private const float WallShadeHalfSpan = 0.5f;
 
     private const float PlatformHeatReach = 0.5f;
@@ -35,7 +38,7 @@ internal static class ULS_TransitCoverDraw
 
     internal const int KeepSteps = ULS_ControllerFrame.CoverCloseSteps;
 
-    private readonly record struct MeshKey(int map, IntVec3 cell, Part part, int kind, UInt128 depth, int shape,
+    internal readonly record struct MeshKey(int map, IntVec3 cell, Part part, int kind, UInt128 depth, int shape,
         int keep, UInt128 ring);
 
     internal static bool IsEmpty => meshes.IsEmpty;
@@ -72,10 +75,32 @@ internal static class ULS_TransitCoverDraw
     internal static readonly (Mesh mesh, Material material)[] Results =
         new (Mesh, Material)[ULS_ControllerCover.Kinds.Length];
 
+    internal static readonly CoverHandle[] ResultHandles = new CoverHandle[ULS_ControllerCover.Kinds.Length];
+
+    internal readonly struct CoverHandle
+    {
+        internal readonly MeshKey key;
+
+        internal CoverHandle(MeshKey key)
+        {
+            this.key = key;
+        }
+    }
+
+    internal static Mesh Refetch(in CoverHandle handle)
+    {
+        return meshes.TryGet(handle.key, out Mesh mesh) ? mesh : null;
+    }
+
+    internal static int HeatLevel(float heatKeep)
+    {
+        return (int)MathF.Round(Math.Clamp(heatKeep, 0f, 1f) * PlatformHeatLevels);
+    }
+
     internal static int Collect(Map map, Building_LiftController controller, IntVec3 cell, Part part,
         float heatKeep = 1f, int keepSouth = KeepSteps)
     {
-        int heatLevel = (int)MathF.Round(Math.Clamp(heatKeep, 0f, 1f) * PlatformHeatLevels);
+        int heatLevel = HeatLevel(heatKeep);
         Span<EdgeKind> edges = stackalloc EdgeKind[4];
         Span<CornerKind> corners = stackalloc CornerKind[4];
         Span<float> outerStart = stackalloc float[4];
@@ -124,6 +149,7 @@ internal static class ULS_TransitCoverDraw
                 meshes.Add(key, mesh);
             }
 
+            ResultHandles[count] = new CoverHandle(key);
             Results[count++] = (mesh, kind.material);
         }
 
@@ -181,11 +207,11 @@ internal static class ULS_TransitCoverDraw
         }
 
         int walls = WallShadeMask(map, controller, cell);
-        if (walls == 0)
-        {
-            return null;
-        }
+        return walls == 0 ? null : WallShadeMesh(map, walls, level);
+    }
 
+    internal static Mesh WallShadeMesh(Map map, int walls, int level)
+    {
         var key = new MeshKey(map.uniqueID, IntVec3.Invalid, Part.WallShade, level, UInt128.Zero, walls, KeepSteps,
             UInt128.Zero);
         if (meshes.TryGet(key, out Mesh mesh))
@@ -300,22 +326,24 @@ internal static class ULS_TransitCoverDraw
         var dark = (byte)MathF.Round(byte.MaxValue * WallShadeFoot(level));
         var shaded = new Color32(dark, dark, dark, byte.MaxValue);
         int start = verts.Count;
-        const int side = WallShadeSubdiv + 1;
-        for (int iz = 0; iz < side; iz++)
+        int columns = (walls & ~WallBitsNorthSouth) == 0 ? 1 : WallShadeSubdiv;
+        int rows = (walls & ~WallBitsEastWest) == 0 ? 1 : WallShadeSubdiv;
+        int side = columns + 1;
+        for (int iz = 0; iz <= rows; iz++)
         {
-            for (int ix = 0; ix < side; ix++)
+            for (int ix = 0; ix <= columns; ix++)
             {
-                float u = ix / (float)WallShadeSubdiv;
-                float v = iz / (float)WallShadeSubdiv;
+                float u = ix / (float)columns;
+                float v = iz / (float)rows;
                 float t = Math.Max(0f, 1f - WallDistance(u, v, walls) / WallShadeWidth);
                 verts.Add(origin + new Vector3(u - 0.5f, WallShadeLift, v - 0.5f));
                 colors.Add(Color32.Lerp(ShadeLit, shaded, t * t));
             }
         }
 
-        for (int iz = 0; iz < WallShadeSubdiv; iz++)
+        for (int iz = 0; iz < rows; iz++)
         {
-            for (int ix = 0; ix < WallShadeSubdiv; ix++)
+            for (int ix = 0; ix < columns; ix++)
             {
                 int a = start + iz * side + ix;
                 int b = a + side;

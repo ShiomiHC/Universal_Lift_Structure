@@ -58,6 +58,16 @@ internal static class ULS_MeshDraw
 
     internal static void Draw(Mesh mesh, Matrix4x4 matrix, Material material)
     {
+        Submit(mesh, matrix, material, 0f);
+    }
+
+    internal static void DrawSunk(Mesh mesh, Matrix4x4 matrix, Material material, float sink)
+    {
+        Submit(mesh, matrix, material, sink);
+    }
+
+    private static void Submit(Mesh mesh, Matrix4x4 matrix, Material material, float sink)
+    {
         if (mesh == null || material == null)
         {
             return;
@@ -65,7 +75,7 @@ internal static class ULS_MeshDraw
 
         if (printInto != null)
         {
-            ULS_LayerPrint.PrintMesh(printInto, material, mesh, matrix);
+            ULS_LayerPrint.PrintMesh(printInto, material, mesh, Sunk(matrix, sink));
             return;
         }
 
@@ -74,6 +84,8 @@ internal static class ULS_MeshDraw
         {
             return;
         }
+
+        matrix = Sunk(matrix, sink);
 
         MarkSubmitted(mesh);
         EngineMesh engineMesh = mesh.EngineMesh;
@@ -111,6 +123,11 @@ internal static class ULS_MeshDraw
             MeshDrawSubmission.Enqueue(new MeshDrawCommand(engineMesh, extraPassMaterial, propertyRange, numericsMatrix,
                 submeshIndex, passId, null, renderQueue, layer, storage));
         }
+    }
+
+    internal static Matrix4x4 Sunk(Matrix4x4 matrix, float sink)
+    {
+        return sink == 0f ? matrix : matrix * Matrix4x4.Translate(new Vector3(0f, 0f, -sink));
     }
 
     internal static void Draw(Mesh mesh, Vector3 position, Quaternion rotation, Material material)

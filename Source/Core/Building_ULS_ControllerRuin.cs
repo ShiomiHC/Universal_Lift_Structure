@@ -12,7 +12,7 @@ internal enum ULS_RuinClearBlock
 }
 
 public class Building_ULS_ControllerRuin : Building, IThingHolder, IThingHolderTickable, ISearchableContents,
-    IULS_LoweredRecordHost
+    IULS_LoweredRecordHost, IULS_ListedContentsHost
 {
     private ThingOwner<Thing> innerContainer;
 
@@ -59,6 +59,11 @@ public class Building_ULS_ControllerRuin : Building, IThingHolder, IThingHolderT
     }
 
     public ThingOwner SearchableContents => innerContainer;
+
+    void IULS_ListedContentsHost.CollectListedContents(List<Thing> outThings)
+    {
+        ULS_ListedContents.AppendEdificeFirst(records, outThings);
+    }
 
     public bool ShouldTickContents => false;
 
@@ -337,23 +342,14 @@ public class Building_ULS_ControllerRuin : Building, IThingHolder, IThingHolderT
             sb.Append(baseText);
         }
 
-        List<string> labels = new List<string>();
-        for (int i = 0; i < records.Count; i++)
-        {
-            if (records[i].thing != null)
-            {
-                labels.Add(records[i].thing.LabelCap);
-            }
-        }
-
-        if (labels.Count > 0)
+        if (ULS_ListedContents.InspectSummary(this) is { } buried)
         {
             if (sb.Length > 0)
             {
                 sb.AppendLine();
             }
 
-            sb.Append("ULS_Inspect_Ruin_Contents".Translate(GenText.ToCommaList(labels)));
+            sb.Append("ULS_Inspect_Ruin_Contents".Translate(buried));
         }
 
         return sb.ToString();

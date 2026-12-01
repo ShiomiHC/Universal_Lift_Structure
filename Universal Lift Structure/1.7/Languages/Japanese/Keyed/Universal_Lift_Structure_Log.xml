@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 
     <ULS_Log_Frag_Impact_Loss>消失</ULS_Log_Frag_Impact_Loss>
@@ -79,6 +79,7 @@
     <ULS_Log_Throw_Visual_LiftRun_RaiseLinkNoHolder>グループ {0} の上昇指示時に,コンテナ側の構造物 {1} の保持者が見つからないため,接続形状の事前計算を中止しました.</ULS_Log_Throw_Visual_LiftRun_RaiseLinkNoHolder>
 
     <ULS_Log_Warning_Save_LiftController_GroupIdDeferredOnLoad>ロード時にコントローラー {0}(マス {1})のグループID が {2} だったため,全マップコントローラーの配置完了後までID 補完を延期しました.({3})</ULS_Log_Warning_Save_LiftController_GroupIdDeferredOnLoad>
+    <ULS_Log_Warning_Save_LiftController_LegacyDroppedFromMinified>マップ {0} の梱包状態のコントローラー {1} が下降物 {2} を保持していたため,取り出してマス {3} への配置を試みました.梱包できない建物は解体しました.</ULS_Log_Warning_Save_LiftController_LegacyDroppedFromMinified>
     <ULS_Log_Error_Loss_LiftController_DisposeOffMapContainer>コントローラー {0} の精算時にコントローラーコンテナ {1} がどのマップにも存在しなかったため,回収に失敗しました.</ULS_Log_Error_Loss_LiftController_DisposeOffMapContainer>
     <ULS_Log_Error_Loss_LiftController_DisposeOffMapThing>コントローラー {0} がマップ外にある状態で精算されたため,下降対象 {1} の回収に失敗しました.</ULS_Log_Error_Loss_LiftController_DisposeOffMapThing>
     <ULS_Log_Error_Internal_LiftController_RecordWithoutContainer>({0}) のコントローラー {1} に,どのコントローラーコンテナにも入っていない下降記録({2})が渡されたため,スキップしました.</ULS_Log_Error_Internal_LiftController_RecordWithoutContainer>
@@ -251,6 +252,10 @@
     <ULS_Log_Throw_Visual_ShadowBatch_WindowReentry>移動中の影のバッチウィンドウが閉じる前に再び開かれたため,今回のグループ描画を中止しました.</ULS_Log_Throw_Visual_ShadowBatch_WindowReentry>
     <ULS_Log_Throw_Visual_ShadowBatch_AddOutsideWindow>移動中の影の断片がバッチウィンドウ外または印刷キャプチャ中に渡されたため,今回のグループ描画を中止しました.</ULS_Log_Throw_Visual_ShadowBatch_AddOutsideWindow>
 
+    <ULS_Log_Throw_Visual_PartBatch_WindowReentry>移動中のトレイと構造物のバッチウィンドウが閉じる前に再び開かれたため,今回のグループ描画を中止しました.</ULS_Log_Throw_Visual_PartBatch_WindowReentry>
+    <ULS_Log_Throw_Visual_PartBatch_AddOutsideWindow>移動中のトレイ部品または構造物本体がバッチウィンドウ外または印刷キャプチャ中に渡されたため,今回のグループ描画を中止しました.</ULS_Log_Throw_Visual_PartBatch_AddOutsideWindow>
+    <ULS_Log_Throw_Visual_MergedMesh_ChannelMismatch>移動中の合成メッシュの元メッシュの頂点チャンネルが一致しないため({0}),今回のグループ描画を中止しました.</ULS_Log_Throw_Visual_MergedMesh_ChannelMismatch>
+
     <ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>メッシュ頂点チャンネル {0} のフォーマット {1} が読み取り可能範囲外のため,このメッシュの頂点読み取りを中断しました.</ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>
 
     <ULS_Log_Error_Visual_EngineMeshWriter_WriteAfterSubmit>メッシュ {0} がこのフレームで描画提出された後に再び書き換えられました.このフレームでキュー済みの描画には書き換え後の内容が使用されます.</ULS_Log_Error_Visual_EngineMeshWriter_WriteAfterSubmit>
@@ -260,6 +265,8 @@
     <ULS_Log_Frag_PowerOverCapacity_OverlaySite>オブジェクト別ループの注入箇所</ULS_Log_Frag_PowerOverCapacity_OverlaySite>
 
     <ULS_Log_Warning_Internal_LiftPresenter_DuplicateRegistration>昇降中プレゼンターの描画クラスが重複登録されました({0}).重複登録は無視されます.</ULS_Log_Warning_Internal_LiftPresenter_DuplicateRegistration>
+
+    <ULS_Log_Error_Visual_LiftDrawPlan_CoverMissing>昇降中グループ {0} のトレイ上の積雪 / 積砂メッシュが描画プランの再構築後も取得できません.このグループのトレイは積雪と積砂を描画せずに描画されます.</ULS_Log_Error_Visual_LiftDrawPlan_CoverMissing>
 
     <ULS_Log_Throw_Visual_Materials_MissingMaterialPoolRequest>コントローラーマスの内板用マテリアル {0} がマテリアルプールに存在しないため,該当コントローラーマスのプリントを中断しました.</ULS_Log_Throw_Visual_Materials_MissingMaterialPoolRequest>
 

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <LanguageData>
 
     <ULS_Log_Frag_Impact_Loss>Loss</ULS_Log_Frag_Impact_Loss>
@@ -79,6 +79,7 @@
     <ULS_Log_Throw_Visual_LiftRun_RaiseLinkNoHolder>When group {0} was ordered to raise, container-side structure {1} had no holder. Link shape precomputation was aborted.</ULS_Log_Throw_Visual_LiftRun_RaiseLinkNoHolder>
 
     <ULS_Log_Warning_Save_LiftController_GroupIdDeferredOnLoad>Loaded controller {0} (cell {1}) with group ID {2}; ID assignment was deferred until all map controllers finish spawning ({3}).</ULS_Log_Warning_Save_LiftController_GroupIdDeferredOnLoad>
+    <ULS_Log_Warning_Save_LiftController_LegacyDroppedFromMinified>Packed controller {1} on map {0} held lowered item {2}; it was taken out and placed near cell {3}. Buildings that cannot be minified were deconstructed.</ULS_Log_Warning_Save_LiftController_LegacyDroppedFromMinified>
     <ULS_Log_Error_Loss_LiftController_DisposeOffMapContainer>While disposing controller {0}, controller container {1} was not on any map; retrieval failed.</ULS_Log_Error_Loss_LiftController_DisposeOffMapContainer>
     <ULS_Log_Error_Loss_LiftController_DisposeOffMapThing>Controller {0} was disposed while off-map; retrieving lowered {1} failed.</ULS_Log_Error_Loss_LiftController_DisposeOffMapThing>
     <ULS_Log_Error_Internal_LiftController_RecordWithoutContainer>Controller {1} ({0}) was given a lowered record that is not in any controller container ({2}); it was skipped.</ULS_Log_Error_Internal_LiftController_RecordWithoutContainer>
@@ -251,6 +252,10 @@
     <ULS_Log_Throw_Visual_ShadowBatch_WindowReentry>In-transit shadow batch window was opened again before the previous window closed; group rendering for this call was aborted.</ULS_Log_Throw_Visual_ShadowBatch_WindowReentry>
     <ULS_Log_Throw_Visual_ShadowBatch_AddOutsideWindow>In-transit shadow fragment was handed to the batch outside a batch window or during print capture; group rendering for this call was aborted.</ULS_Log_Throw_Visual_ShadowBatch_AddOutsideWindow>
 
+    <ULS_Log_Throw_Visual_PartBatch_WindowReentry>In-transit tray and structure batch window was opened again before the previous window closed; group rendering for this call was aborted.</ULS_Log_Throw_Visual_PartBatch_WindowReentry>
+    <ULS_Log_Throw_Visual_PartBatch_AddOutsideWindow>In-transit tray part or structure body was handed to the batch outside a batch window or during print capture; group rendering for this call was aborted.</ULS_Log_Throw_Visual_PartBatch_AddOutsideWindow>
+    <ULS_Log_Throw_Visual_MergedMesh_ChannelMismatch>Source meshes of an in-transit merged mesh have different vertex channels ({0}); group rendering for this call was aborted.</ULS_Log_Throw_Visual_MergedMesh_ChannelMismatch>
+
     <ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>Vertex channel {0} uses format {1}, which is outside the readable set; reading mesh vertices was aborted.</ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>
 
     <ULS_Log_Error_Visual_EngineMeshWriter_WriteAfterSubmit>Mesh {0} was modified after being submitted for rendering in this frame; queued draws for this frame will use the modified mesh.</ULS_Log_Error_Visual_EngineMeshWriter_WriteAfterSubmit>
@@ -260,6 +265,8 @@
     <ULS_Log_Frag_PowerOverCapacity_OverlaySite>the per-thing loop injection point</ULS_Log_Frag_PowerOverCapacity_OverlaySite>
 
     <ULS_Log_Warning_Internal_LiftPresenter_DuplicateRegistration>Duplicate registration of in-transit presenter renderer ({0}); duplicate ignored.</ULS_Log_Warning_Internal_LiftPresenter_DuplicateRegistration>
+
+    <ULS_Log_Error_Visual_LiftDrawPlan_CoverMissing>Snow / sand meshes on the platform of in-transit group {0} could not be obtained even after the draw plan was rebuilt; the group's platform is drawn without snow and sand.</ULS_Log_Error_Visual_LiftDrawPlan_CoverMissing>
 
     <ULS_Log_Throw_Visual_Materials_MissingMaterialPoolRequest>Material {0} used by the controller cell's inner plate is not in the material pool; printing this controller cell was aborted.</ULS_Log_Throw_Visual_Materials_MissingMaterialPoolRequest>
 

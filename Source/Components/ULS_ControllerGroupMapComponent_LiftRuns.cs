@@ -127,6 +127,8 @@ internal sealed class ULS_GroupLiftRun
 
     internal readonly ULS_GroupDrawContext drawContext = new ULS_GroupDrawContext();
 
+    internal readonly ULS_LiftDrawPlan drawPlan = new ULS_LiftDrawPlan();
+
     internal bool ownsGround;
 
     internal void CollectHeldStructures(List<Building> structures)

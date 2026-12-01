@@ -12,6 +12,38 @@ internal static class ULS_EngineMeshReader
 {
     internal static int VertexCount(Mesh mesh) => mesh.EngineMesh.CpuStorage.VertexCount;
 
+    internal static int ChannelMask(Mesh mesh)
+    {
+        VertexLayout layout = mesh.EngineMesh.CpuStorage.Layout;
+        int mask = 0;
+        if (layout.TryGetAttribute(EngineSemantic.Normal, out _))
+        {
+            mask |= 1;
+        }
+
+        if (layout.TryGetAttribute(EngineSemantic.Tangent, out _))
+        {
+            mask |= 2;
+        }
+
+        if (layout.TryGetAttribute(EngineSemantic.Color, out _))
+        {
+            mask |= 4;
+        }
+
+        if (layout.TryGetAttribute(EngineSemantic.TexCoord0, out _))
+        {
+            mask |= 8;
+        }
+
+        if (layout.TryGetAttribute(EngineSemantic.TexCoord1, out _))
+        {
+            mask |= 16;
+        }
+
+        return mask;
+    }
+
     internal static void Positions(Mesh mesh, List<Vector3> into)
     {
         into.Clear();

@@ -23,7 +23,7 @@ internal enum ULS_LiftPhase
     Lowering
 }
 
-public partial class Building_LiftController : Building, IThingHolderTickable, IPathFindCostProvider
+public partial class Building_LiftController : Building, IPathFindCostProvider, IULS_ListedContentsHost
 {
     private ULS_RefreshGate loweredSettleGate;
 
@@ -332,7 +332,7 @@ public partial class Building_LiftController : Building, IThingHolderTickable, I
         {
             if (restPosition == ULS_RestPosition.Lowered)
             {
-                AppendInspectLine(sb, LoweredLabelList() is { } lowered
+                AppendInspectLine(sb, ULS_ListedContents.InspectSummary(this) is { } lowered
                     ? "ULS_Inspect_Position_LoweredWith".Translate(lowered)
                     : "ULS_Inspect_Position_Lowered".Translate());
             }
@@ -369,22 +369,6 @@ public partial class Building_LiftController : Building, IThingHolderTickable, I
             ? paused ? "ULS_Inspect_Position_RaisingPaused" : "ULS_Inspect_Position_Raising"
             : paused ? "ULS_Inspect_Position_LoweringPaused" : "ULS_Inspect_Position_Lowering";
         AppendInspectLine(sb, key.Translate(run.StructureHeight01(now).ToStringPercent()));
-    }
-
-    private string LoweredLabelList()
-    {
-        CollectLoweredLabels(TmpLoweredLabels);
-        if (TmpLoweredLabels.Count == 0)
-        {
-            return null;
-        }
-
-        string list = TmpLoweredLabels.Count <= InspectLoweredLabelLimit
-            ? GenText.ToCommaList(TmpLoweredLabels)
-            : GenText.ToCommaList(TmpLoweredLabels.Take(InspectLoweredLabelLimit)) +
-              "ULS_Inspect_Position_LoweredMore".Translate(TmpLoweredLabels.Count - InspectLoweredLabelLimit);
-        TmpLoweredLabels.Clear();
-        return list;
     }
 
     private static void AppendInspectLine(StringBuilder sb, TaggedString line)
@@ -578,6 +562,11 @@ public partial class Building_LiftController : Building, IThingHolderTickable, I
         Scribe_Collections.Look(ref loweredLinkMaskOffsets, "loweredLinkMaskOffsets", LookMode.Value);
         Scribe_Collections.Look(ref loweredLinkMaskValues, "storedLinkMaskValues", LookMode.Value);
 
+        if (Scribe.mode is LoadSaveMode.LoadingVars or LoadSaveMode.Saving)
+        {
+            ExposeLegacyContents();
+        }
+
         if (Scribe.mode == LoadSaveMode.LoadingVars)
         {
             LoadLegacyKeys();
@@ -729,28 +718,6 @@ public partial class Building_LiftController : Building, IThingHolderTickable, I
         }
 
         base.Destroy(mode);
-    }
-
-
-    public ThingOwner GetDirectlyHeldThings()
-    {
-        return legacyContainer ??= new ThingOwner<Thing>(this);
-    }
-
-    public bool ShouldTickContents => false;
-
-
-    public void GetChildHolders(List<IThingHolder> outChildren)
-    {
-        if (legacyContainer is not null)
-        {
-            ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, legacyContainer);
-        }
-
-        if (shipContainerCargo is not null)
-        {
-            outChildren.Add(shipContainerCargo);
-        }
     }
 
     public ushort PathFindCostFor(Pawn pawn)

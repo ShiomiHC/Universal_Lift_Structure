@@ -134,6 +134,7 @@ internal static class ULS_RuinDefs
                 }
             },
             building = new BuildingProperties { isEdifice = false, isInert = true },
+            inspectorTabs = new List<Type>(fixedDef.inspectorTabs),
             generated = true,
         };
     }

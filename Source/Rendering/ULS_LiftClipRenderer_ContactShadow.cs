@@ -72,24 +72,31 @@ public static partial class ULS_LiftClipRenderer
         {
             int open = ContactShadowOpen(map, groupComp, bounds, cell);
             short clipZ = ContactShadowClipZ(bounds, cell, motion);
-            ContactShadowKey key = new ContactShadowKey((ushort)open, visibleStep, QuantizeToShort(sinkPerHiddenUnit),
-                clipZ, fadeQ, pieces);
-            if (!contactShadowCache.TryGet(key, out Mesh mesh))
-            {
-                mesh = contactShadowCache.Rent("uls_lift_contact_shadow");
-                contactVerts.Clear();
-                contactColors.Clear();
-                contactTris.Clear();
-                AppendContactShadow(contactVerts, contactColors, contactTris, Vector3.zero, open,
-                    (1f - Visible01ForStep(visibleStep)) * sinkPerHiddenUnit, clipZ, fadeQ / 64f, pieces);
-                ULS_EngineMeshWriter.Write(mesh, contactVerts, contactTris, colors: contactColors);
-                contactShadowCache.Add(key, mesh);
-            }
-
+            Mesh mesh = ContactShadowMesh(open, visibleStep, sinkPerHiddenUnit, clipZ, fadeQ, pieces);
             DrawLiftPart(mesh,
                 Matrix4x4.TRS(new Vector3(cell.x, y, cell.z) + motion.offset, Quaternion.identity, Vector3.one),
                 MatBases.EdgeShadow);
         }
+    }
+
+    internal static Mesh ContactShadowMesh(int open, int visibleStep, float sinkPerHiddenUnit, short clipZ, byte fadeQ,
+        ULS_ContactShadowPieces pieces)
+    {
+        ContactShadowKey key = new ContactShadowKey((ushort)open, visibleStep, QuantizeToShort(sinkPerHiddenUnit),
+            clipZ, fadeQ, pieces);
+        if (!contactShadowCache.TryGet(key, out Mesh mesh))
+        {
+            mesh = contactShadowCache.Rent("uls_lift_contact_shadow");
+            contactVerts.Clear();
+            contactColors.Clear();
+            contactTris.Clear();
+            AppendContactShadow(contactVerts, contactColors, contactTris, Vector3.zero, open,
+                (1f - Visible01ForStep(visibleStep)) * sinkPerHiddenUnit, clipZ, fadeQ / 64f, pieces);
+            ULS_EngineMeshWriter.Write(mesh, contactVerts, contactTris, colors: contactColors);
+            contactShadowCache.Add(key, mesh);
+        }
+
+        return mesh;
     }
 
     internal static bool ContactShadowEnabled(Map map, Building loweredBuilding)

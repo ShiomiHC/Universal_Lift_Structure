@@ -2,11 +2,6 @@
 
 public partial class Building_LiftController
 {
-    [ULS_ScratchBuffer]
-    private static readonly List<string> TmpLoweredLabels = new();
-
-    private const int InspectLoweredLabelLimit = 6;
-
     internal bool RaiseOutRecord(ULS_LoweredRecord record, Map map)
     {
         if (ULS_ControllerContainers.ContainerOf(record) is { } container)
@@ -129,7 +124,7 @@ public partial class Building_LiftController
         }
     }
 
-    private void CollectLoweredLabels(List<string> outLabels)
+    void IULS_ListedContentsHost.CollectListedContents(List<Thing> outThings)
     {
         if (!Spawned || Map == null)
         {
@@ -138,20 +133,6 @@ public partial class Building_LiftController
 
         using var _ = new PooledList<ULS_LoweredRecord>(out var covering);
         ULS_ControllerContainers.RecordsCovering(Map, Position, covering);
-        for (int i = 0; i < covering.Count; i++)
-        {
-            if (covering[i].thing is { } content && ULS_LoweredContents.IsEdificeThing(content))
-            {
-                outLabels.Add(content.LabelCap);
-            }
-        }
-
-        for (int i = 0; i < covering.Count; i++)
-        {
-            if (covering[i].thing is { } content && !ULS_LoweredContents.IsEdificeThing(content))
-            {
-                outLabels.Add(content.LabelCap);
-            }
-        }
+        ULS_ListedContents.AppendEdificeFirst(covering, outThings);
     }
 }

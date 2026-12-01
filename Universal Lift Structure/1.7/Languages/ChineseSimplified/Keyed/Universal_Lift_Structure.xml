@@ -71,7 +71,6 @@
     <ULS_Inspect_Position_Raised>已升起</ULS_Inspect_Position_Raised>
     <ULS_Inspect_Position_Lowered>已降下</ULS_Inspect_Position_Lowered>
     <ULS_Inspect_Position_LoweredWith>已降下：{0}</ULS_Inspect_Position_LoweredWith>
-    <ULS_Inspect_Position_LoweredMore>（以及{0}件）</ULS_Inspect_Position_LoweredMore>
     <ULS_Inspect_Position_Lowering>降下中（高度{0}）</ULS_Inspect_Position_Lowering>
     <ULS_Inspect_Position_Raising>升起中（高度{0}）</ULS_Inspect_Position_Raising>
     <ULS_Inspect_Position_LoweringPaused>降下暂停（高度{0}）</ULS_Inspect_Position_LoweringPaused>
@@ -362,10 +361,6 @@
     <ULS_Dev_Group_ForcePower>强制提供动力</ULS_Dev_Group_ForcePower>
     <ULS_Dev_Group_Raise>整组升起</ULS_Dev_Group_Raise>
     <ULS_Dev_Group_Lower>整组降下</ULS_Dev_Group_Lower>
-
-    <ULS_Dev_AllControllers_ForcePower>强制为全部控制器提供动力（{0}）</ULS_Dev_AllControllers_ForcePower>
-    <ULS_Dev_Toggle_On>开</ULS_Dev_Toggle_On>
-    <ULS_Dev_Toggle_Off>关</ULS_Dev_Toggle_Off>
 
 
     <ULS_Legacy_PawnFilter_Name_Friendly>友方（旧版）</ULS_Legacy_PawnFilter_Name_Friendly>
