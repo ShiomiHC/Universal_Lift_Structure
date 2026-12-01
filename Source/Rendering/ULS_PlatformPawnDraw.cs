@@ -135,6 +135,9 @@ internal static partial class ULS_PlatformPawnDraw
     private static readonly Dictionary<IntVec3, ULS_GroupLiftRun> cellRuns = new Dictionary<IntVec3, ULS_GroupLiftRun>();
 
     [ULS_ScratchBuffer]
+    private static readonly HashSet<ULS_GroupLiftRun> runsWithCells = new HashSet<ULS_GroupLiftRun>();
+
+    [ULS_ScratchBuffer]
     private static readonly HashSet<ULS_GroupLiftRun> newRuns = new HashSet<ULS_GroupLiftRun>();
 
     [ULS_ScratchBuffer]
@@ -156,6 +159,16 @@ internal static partial class ULS_PlatformPawnDraw
 
     private static readonly List<(ULS_GroupLiftRun run, CellRect rect, float southZ)> edgeSouths =
         new List<(ULS_GroupLiftRun run, CellRect rect, float southZ)>();
+
+    private static readonly Dictionary<ULS_GroupLiftRun, (int first, int last)> loweredChains =
+        new Dictionary<ULS_GroupLiftRun, (int first, int last)>();
+
+    private static readonly List<int> loweredNext = new List<int>();
+
+    private static readonly Dictionary<ULS_GroupLiftRun, (int first, int last)> edgeSouthChains =
+        new Dictionary<ULS_GroupLiftRun, (int first, int last)>();
+
+    private static readonly List<int> edgeSouthNext = new List<int>();
 
     private readonly record struct PendingSouth(ULS_GroupLiftRun run, Thing thing, Pawn drawPawn, CellRect rect,
         Entry target, float ownOffset);
@@ -181,7 +194,8 @@ internal static partial class ULS_PlatformPawnDraw
     internal static bool HasShownPawns => shownByThing.Count > 0;
 
     internal static bool IsEmpty =>
-        table.Count == 0 && loweredDraws.Count == 0 && edgeSouths.Count == 0 && scopes.Count == 0 && freeMeshes.Count == 0 && borrowedByFrame[0].Count == 0 &&
+        table.Count == 0 && loweredDraws.Count == 0 && edgeSouths.Count == 0 && loweredChains.Count == 0 &&
+        loweredNext.Count == 0 && edgeSouthChains.Count == 0 && edgeSouthNext.Count == 0 && scopes.Count == 0 && freeMeshes.Count == 0 && borrowedByFrame[0].Count == 0 &&
         borrowedByFrame[1].Count == 0 && probeRecords.Count == 0 && probeContactShadows.Count == 0 &&
         ridersByRun.Count == 0 &&
         shownByThing.Count == 0 && bodyZByPawn.Count == 0 && southBelowFrame.Count == 0 &&
@@ -195,6 +209,7 @@ internal static partial class ULS_PlatformPawnDraw
         cellEntries.Clear();
         clipByRun.Clear();
         cellRuns.Clear();
+        runsWithCells.Clear();
         newRuns.Clear();
         runScratch.Clear();
         thingScratch.Clear();
@@ -202,7 +217,11 @@ internal static partial class ULS_PlatformPawnDraw
         multiCellPawns.Clear();
         recordScratch.Clear();
         loweredDraws.Clear();
+        loweredChains.Clear();
+        loweredNext.Clear();
         edgeSouths.Clear();
+        edgeSouthChains.Clear();
+        edgeSouthNext.Clear();
         pendingSouths.Clear();
         ridersByRun.Clear();
         shownByThing.Clear();
@@ -236,8 +255,7 @@ internal static partial class ULS_PlatformPawnDraw
     {
         ReturnBorrowedTwoFramesAgo();
         table.Clear();
-        loweredDraws.Clear();
-        edgeSouths.Clear();
+        ClearChainedLists();
         pendingSouths.Clear();
         filledMap = null;
         if (probeRecords.Count != 0)
@@ -284,7 +302,14 @@ internal static partial class ULS_PlatformPawnDraw
             CollectRuns(map, groupComp);
         }
 
+        runsWithCells.Clear();
+        foreach (ULS_GroupLiftRun run in cellRuns.Values)
+        {
+            runsWithCells.Add(run);
+        }
+
         PruneRiders();
+        runsWithCells.Clear();
         if (cellRuns.Count > 0)
         {
             VisitSpawned(map, now);
@@ -561,12 +586,40 @@ internal static partial class ULS_PlatformPawnDraw
             (record is { drawPoseCaptured: true } ? record.drawBodyOffset.z : 0f);
         table[pawn] = DeferSouthStart(run, null, pawn, rect, entry, PawnSouthZ(pawn, bodyZ));
         loweredDraws.Add(new LoweredDraw(run, thing, pawn, record, cell, lunge));
+        Link(loweredChains, loweredNext, run);
+    }
+
+    private static void ClearChainedLists()
+    {
+        loweredDraws.Clear();
+        loweredChains.Clear();
+        loweredNext.Clear();
+        edgeSouths.Clear();
+        edgeSouthChains.Clear();
+        edgeSouthNext.Clear();
+    }
+
+    private static void Link(Dictionary<ULS_GroupLiftRun, (int first, int last)> chains, List<int> next,
+        ULS_GroupLiftRun run)
+    {
+        int index = next.Count;
+        next.Add(-1);
+        if (chains.TryGetValue(run, out (int first, int last) chain))
+        {
+            next[chain.last] = index;
+            chains[run] = (chain.first, index);
+        }
+        else
+        {
+            chains.Add(run, (index, index));
+        }
     }
 
     private static Entry DeferSouthStart(ULS_GroupLiftRun run, Thing thing, Pawn drawPawn, CellRect rect,
         in Entry target, float southZ)
     {
         edgeSouths.Add((run, rect, southZ));
+        Link(edgeSouthChains, edgeSouthNext, run);
         pendingSouths.Add(new PendingSouth(run, thing, drawPawn, rect, target,
             ULS_LiftClipRenderer.SouthStartOffset(target.lines.south, southZ, 0f)));
         return target;
@@ -608,23 +661,27 @@ internal static partial class ULS_PlatformPawnDraw
 
     internal static void AddEdgeSouths(ULS_GroupLiftRun run, ULS_ShaftBounds bounds, ULS_ShaftEdgeStarts into)
     {
-        for (int i = 0; i < edgeSouths.Count; i++)
+        if (!edgeSouthChains.TryGetValue(run, out (int first, int last) chain))
         {
-            if (edgeSouths[i].run == run)
-            {
-                into.Add(edgeSouths[i].rect, bounds, edgeSouths[i].southZ, structure: false);
-            }
+            return;
+        }
+
+        for (int i = chain.first; i >= 0; i = edgeSouthNext[i])
+        {
+            into.Add(edgeSouths[i].rect, bounds, edgeSouths[i].southZ, structure: false);
         }
     }
 
     internal static void LoweredDrawsOf(ULS_GroupLiftRun run, List<LoweredDraw> outDraws)
     {
-        for (int i = 0; i < loweredDraws.Count; i++)
+        if (!loweredChains.TryGetValue(run, out (int first, int last) chain))
         {
-            if (loweredDraws[i].run == run)
-            {
-                outDraws.Add(loweredDraws[i]);
-            }
+            return;
+        }
+
+        for (int i = chain.first; i >= 0; i = loweredNext[i])
+        {
+            outDraws.Add(loweredDraws[i]);
         }
     }
 
@@ -642,7 +699,7 @@ internal static partial class ULS_PlatformPawnDraw
         foreach (KeyValuePair<ULS_GroupLiftRun, Dictionary<Thing, int>> pair in ridersByRun)
         {
             ULS_GroupLiftRun run = pair.Key;
-            if (run.settled || !cellRuns.ContainsValue(run))
+            if (run.settled || !runsWithCells.Contains(run))
             {
                 runScratch.Add(run);
                 continue;

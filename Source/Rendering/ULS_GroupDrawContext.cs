@@ -15,12 +15,17 @@ internal sealed class ULS_GroupDrawContext
 {
     private static readonly ULS_GroupDrawContext probe = new();
 
+    private static int fillSerialSource;
+
     private int filledFrame = -1;
     private int filledTick = int.MinValue;
     private ULS_GroupSinkCurve filledSinkCurve;
 
     internal ULS_GroupLiftRun run;
     internal Map map;
+    internal ULS_ControllerGroupMapComponent groupComp;
+
+    internal int FillSerial { get; private set; }
     internal int groupId;
     internal float visible01;
     internal bool inPillarSegment;
@@ -106,12 +111,15 @@ internal sealed class ULS_GroupDrawContext
     private void Fill(Map map, ULS_GroupLiftRun run, float? visibleOverride)
     {
         Clear();
+        FillSerial = ++fillSerialSource;
         this.map = map;
         this.run = run;
         if (map == null || run == null)
         {
             return;
         }
+
+        groupComp = map.GetComponent<ULS_ControllerGroupMapComponent>();
 
         groupId = run.groupId;
         int now = Find.TickManager.TicksGame;
@@ -196,7 +204,7 @@ internal sealed class ULS_GroupDrawContext
     }
 
     internal static bool IsSharedEmpty =>
-        probe.map == null && probe.run == null && probe.members.Count == 0 && probe.memberCells.Count == 0 && probe.rowRuns.IsEmpty &&
+        probe.map == null && probe.run == null && probe.groupComp == null && probe.members.Count == 0 && probe.memberCells.Count == 0 && probe.rowRuns.IsEmpty &&
         probe.structures.TrueForAll(item => item.structure == null && item.holder == null) &&
         probe.edgeStarts.IsEmpty && probe.platformContent.Count == 0;
 
@@ -217,6 +225,7 @@ internal sealed class ULS_GroupDrawContext
         filledSinkCurve = default;
         run = null;
         map = null;
+        groupComp = null;
         groupId = 0;
         visible01 = 0f;
         inPillarSegment = false;

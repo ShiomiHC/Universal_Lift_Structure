@@ -26,6 +26,14 @@ internal sealed class ULS_LiftDrawPlan
         internal int frameSerial = int.MinValue;
         internal Mesh frameMesh;
         internal bool frameSunk;
+
+        internal int memoFrame = int.MinValue;
+        internal int memoGeneration;
+        internal int memoMapId;
+        internal float memoVisible;
+        internal float memoSink;
+        internal int memoWallShadeLevel;
+        internal bool memoShaftClip;
     }
 
     private readonly record struct ShapeKey(int meshId, string meshName, Matrix4x4 localToCenter, float southLineRel,
@@ -70,6 +78,18 @@ internal sealed class ULS_LiftDrawPlan
         internal readonly List<(int contactClass, Matrix4x4 matrix)> contacts = new();
     }
 
+    private static readonly Dictionary<ShapeKey, Shape> sharedShapes = new();
+
+    private static int sharedShapeGeneration;
+
+    internal static void ClearSharedShapes()
+    {
+        sharedShapes.Clear();
+        sharedShapeGeneration++;
+    }
+
+    internal static bool IsSharedShapesEmpty => sharedShapes.Count == 0;
+
     private readonly List<Shape> shapes = new();
     private readonly Dictionary<ShapeKey, int> shapeIndex = new();
     private readonly Dictionary<(int shape, Material material, int segment), int> bucketIndex = new();
@@ -104,9 +124,13 @@ internal sealed class ULS_LiftDrawPlan
     private float structureVisible;
     private float structureSink;
 
+    private ULS_GroupDrawContext signedContext;
+    private int signedFillSerial;
+
     internal void Invalidate()
     {
         version++;
+        signedContext = null;
     }
 
     internal void NoteMapMeshDirty(IntVec3 cell, bool adjacent)
@@ -373,14 +397,39 @@ internal sealed class ULS_LiftDrawPlan
         out bool sunk)
     {
         Shape shape = shapes[index];
-        if (shape.frameSerial == frameSerial)
+        int mapId = context.map.uniqueID;
+        bool shaftClip = context.motion.shaftClip;
+        if (shape.source == ShapeSource.Cover)
         {
-            sunk = shape.frameSunk;
-            return shape.frameMesh;
+            if (shape.frameSerial == frameSerial)
+            {
+                sunk = shape.frameSunk;
+                return shape.frameMesh;
+            }
+
+            shape.frameSerial = frameSerial;
+        }
+        else
+        {
+            int frame = RealTime.frameCount;
+            if (shape.memoFrame == frame && shape.memoGeneration == sharedShapeGeneration &&
+                shape.memoMapId == mapId && shape.memoVisible == visible && shape.memoSink == sink &&
+                shape.memoWallShadeLevel == wallShadeLevel && shape.memoShaftClip == shaftClip)
+            {
+                sunk = shape.frameSunk;
+                return shape.frameMesh;
+            }
+
+            shape.memoFrame = frame;
+            shape.memoGeneration = sharedShapeGeneration;
+            shape.memoMapId = mapId;
+            shape.memoVisible = visible;
+            shape.memoSink = sink;
+            shape.memoWallShadeLevel = wallShadeLevel;
+            shape.memoShaftClip = shaftClip;
         }
 
         sunk = false;
-        shape.frameSerial = frameSerial;
         shape.frameMesh = null;
         shape.frameSunk = false;
         ULS_LiftPart part = shape.part;
@@ -405,7 +454,7 @@ internal sealed class ULS_LiftDrawPlan
         }
 
         float south = ULS_LiftClipRenderer.SouthClipLineRel(part.southLineRel, shape.startOffset, sink);
-        ULS_LiftClipLines lines = context.motion.shaftClip ? shape.side.Lines(south, visible) : ULS_LiftClipLines.Unbounded;
+        ULS_LiftClipLines lines = shaftClip ? shape.side.Lines(south, visible) : ULS_LiftClipLines.Unbounded;
         bool translate = sink != 0f && ULS_LiftMeshKernel.Unclipped(part.mesh, part.localToCenter, sink, lines);
         Mesh mesh = translate
             ? ULS_LiftMeshKernel.Build(part, 0f, ULS_LiftClipLines.Unbounded)
@@ -449,19 +498,26 @@ internal sealed class ULS_LiftDrawPlan
 
     private void EnsureCurrent(ULS_GroupDrawContext context)
     {
-        ulong signature = Signature(context);
-        int heatLevel = ULS_TransitCoverDraw.HeatLevel(ULS_TransitCoverDraw.PlatformHeatKeep(context.platformWellDepth));
-        if (builtVersion == version && builtSignature == signature &&
-            (coverShapes.Count == 0 || builtHeatLevel == heatLevel))
+        if (builtVersion == version && ReferenceEquals(signedContext, context) &&
+            signedFillSerial == context.FillSerial)
         {
             return;
         }
 
-        Rebuild(context);
-        builtVersion = version;
-        builtSignature = signature;
-        builtHeatLevel = heatLevel;
-        RebuildCount++;
+        ulong signature = Signature(context);
+        int heatLevel = ULS_TransitCoverDraw.HeatLevel(ULS_TransitCoverDraw.PlatformHeatKeep(context.platformWellDepth));
+        if (!(builtVersion == version && builtSignature == signature &&
+              (coverShapes.Count == 0 || builtHeatLevel == heatLevel)))
+        {
+            Rebuild(context);
+            builtVersion = version;
+            builtSignature = signature;
+            builtHeatLevel = heatLevel;
+            RebuildCount++;
+        }
+
+        signedContext = context;
+        signedFillSerial = context.FillSerial;
     }
 
     private static ulong Signature(ULS_GroupDrawContext context)
@@ -722,7 +778,14 @@ internal sealed class ULS_LiftDrawPlan
             return index;
         }
 
-        index = AddShape(part, side, startOffset, source, walls, cover);
+        if (!sharedShapes.TryGetValue(key, out Shape shared))
+        {
+            shared = NewShape(part, side, startOffset, source, walls, cover);
+            sharedShapes.Add(key, shared);
+        }
+
+        index = shapes.Count;
+        shapes.Add(shared);
         shapeIndex.Add(key, index);
         return index;
     }
@@ -730,7 +793,14 @@ internal sealed class ULS_LiftDrawPlan
     private int AddShape(in ULS_LiftPart part, in ULS_SideClipFrame side, float startOffset, ShapeSource source,
         int walls, ULS_TransitCoverDraw.CoverHandle cover)
     {
-        shapes.Add(new Shape
+        shapes.Add(NewShape(part, side, startOffset, source, walls, cover));
+        return shapes.Count - 1;
+    }
+
+    private static Shape NewShape(in ULS_LiftPart part, in ULS_SideClipFrame side, float startOffset,
+        ShapeSource source, int walls, ULS_TransitCoverDraw.CoverHandle cover)
+    {
+        return new Shape
         {
             part = part with { material = null, companion = null },
             side = side,
@@ -738,8 +808,7 @@ internal sealed class ULS_LiftDrawPlan
             source = source,
             walls = walls,
             cover = cover
-        });
-        return shapes.Count - 1;
+        };
     }
 
     private List<int> SegmentBuckets(int segment)

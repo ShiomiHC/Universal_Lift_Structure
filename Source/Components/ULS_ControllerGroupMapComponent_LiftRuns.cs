@@ -129,6 +129,9 @@ internal sealed class ULS_GroupLiftRun
 
     internal readonly ULS_LiftDrawPlan drawPlan = new ULS_LiftDrawPlan();
 
+    internal readonly ULS_LiftClipRenderer.NeighborSourceMemo neighborSourceMemo =
+        new ULS_LiftClipRenderer.NeighborSourceMemo();
+
     internal bool ownsGround;
 
     internal void CollectHeldStructures(List<Building> structures)

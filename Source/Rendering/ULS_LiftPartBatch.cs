@@ -70,13 +70,13 @@ internal sealed class ULS_LiftPartBatch
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void FlushPlatform()
     {
-        window.SubmitSlots(Slot.Plate, Slot.ShaftWallShade);
+        window.SubmitSlots(Slot.Plate, Slot.ShaftWallShade, true);
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void FlushStructure()
     {
-        window.SubmitSlots(Slot.Body, Slot.Contact);
+        window.SubmitSlots(Slot.Body, Slot.Contact, true);
     }
 
     internal static void Defer(Slot slot, Mesh source, Material material, Material companion, List<Matrix4x4> matrices,
@@ -144,7 +144,7 @@ internal sealed class ULS_LiftPartBatch
     {
         try
         {
-            SubmitSlots(Slot.Plate, Slot.Contact);
+            SubmitSlots(Slot.Plate, Slot.Contact, false);
         }
         finally
         {
@@ -152,7 +152,7 @@ internal sealed class ULS_LiftPartBatch
         }
     }
 
-    private void SubmitSlots(Slot first, Slot last)
+    private void SubmitSlots(Slot first, Slot last, bool restore)
     {
         for (Slot slot = first; slot <= last; slot++)
         {
@@ -160,7 +160,16 @@ internal sealed class ULS_LiftPartBatch
             {
                 if (buckets[i].key.slot == slot)
                 {
-                    SubmitBucket(buckets[i]);
+                    Bucket bucket = buckets[i];
+                    if (restore)
+                    {
+                        SubmitBucket(bucket);
+                    }
+                    else
+                    {
+                        ULS_LiftMergedMesh.Draw(bucket.sources, bucket.matrices, bucket.key.material,
+                            bucket.key.companion, bucket.key.sink);
+                    }
                 }
             }
         }

@@ -63,7 +63,9 @@ internal static class ULS_LiftSunShadowDraw
             return;
         }
 
-        ULS_ShadowFragment fragment = FragmentFor(context.map, context.run, context.presenter.ShadowParts(context.run));
+        ULS_ShadowFragment fragment = context.groupComp == null
+            ? null
+            : FragmentFor(context.groupComp, context.run, context.presenter.ShadowParts(context.run));
         if (fragment != null)
         {
             ULS_LiftShadowBatch.Add(ULS_LiftShadowBatch.Layer.SunShadow, fragment,
@@ -78,14 +80,9 @@ internal static class ULS_LiftSunShadowDraw
                ULS_DrawCompatHooks.SunShadowMeshReplaced?.Invoke() != true;
     }
 
-    internal static ULS_ShadowFragment FragmentFor(Map map, ULS_GroupLiftRun run, ULS_LiftShadowParts parts)
+    internal static ULS_ShadowFragment FragmentFor(ULS_ControllerGroupMapComponent groupComp, ULS_GroupLiftRun run,
+        ULS_LiftShadowParts parts)
     {
-        ULS_ControllerGroupMapComponent groupComp = map.GetComponent<ULS_ControllerGroupMapComponent>();
-        if (groupComp == null)
-        {
-            return null;
-        }
-
         groupComp.SettleSunShadowFanout();
         MeshKey key = new MeshKey(run, groupComp.LiftSunShadowEpoch, run.sunShadowVersion);
         if (fragments.TryGet(key, out ULS_ShadowFragment fragment))
@@ -120,7 +117,7 @@ internal static class ULS_LiftSunShadowDraw
         foreach (ULS_GroupLiftRun run in groupComp.InFlightLiftRuns)
         {
             ULS_ShadowFragment fragment =
-                run.settled ? null : FragmentFor(map, run, ULS_LiftPresenter.For(run).ShadowParts(run));
+                run.settled ? null : FragmentFor(groupComp, run, ULS_LiftPresenter.For(run).ShadowParts(run));
             if (fragment == null)
             {
                 continue;

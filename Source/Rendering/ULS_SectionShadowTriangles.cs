@@ -11,6 +11,8 @@ internal sealed class ULS_SectionShadowTriangles
 
     private const float SoftShadowAltitudeTolerance = 1e-3f;
 
+    private const float RowStartMargin = 1e-3f;
+
     private readonly Kind kind;
     internal readonly List<Vector2> points = new List<Vector2>();
     internal readonly List<byte> reds = new List<byte>();
@@ -18,7 +20,9 @@ internal sealed class ULS_SectionShadowTriangles
     private readonly List<float> maxX = new List<float>();
     private readonly List<float> minZ = new List<float>();
     private readonly List<float> maxZ = new List<float>();
-    private readonly List<List<int>> rows = new List<List<int>>();
+    private readonly List<List<(float minX, int index)>> rows = new List<List<(float minX, int index)>>();
+
+    private readonly List<float> rowMaxSpanX = new List<float>();
     private int rowCount;
     private int baseRow;
     private float maxSpanZ;
@@ -108,12 +112,30 @@ internal sealed class ULS_SectionShadowTriangles
         baseRow = lowRow;
         while (rows.Count < rowCount)
         {
-            rows.Add(new List<int>());
+            rows.Add(new List<(float minX, int index)>());
+        }
+
+        while (rowMaxSpanX.Count < rowCount)
+        {
+            rowMaxSpanX.Add(0f);
         }
 
         for (int i = 0; i < minZ.Count; i++)
         {
-            rows[(int)MathF.Floor(minZ[i]) - baseRow].Add(i);
+            rows[(int)MathF.Floor(minZ[i]) - baseRow].Add((minX[i], i));
+        }
+
+        for (int r = 0; r < rowCount; r++)
+        {
+            List<(float minX, int index)> row = rows[r];
+            row.Sort();
+            float span = 0f;
+            foreach ((float _, int index) in row)
+            {
+                span = Math.Max(span, maxX[index] - minX[index]);
+            }
+
+            rowMaxSpanX[r] = span;
         }
     }
 
@@ -129,11 +151,31 @@ internal sealed class ULS_SectionShadowTriangles
         int last = Math.Min(rowCount - 1, (int)MathF.Floor(highZ) - baseRow);
         for (int r = first; r <= last; r++)
         {
-            List<int> row = rows[r];
-            for (int j = 0; j < row.Count; j++)
+            List<(float minX, int index)> row = rows[r];
+            float from = lowX - rowMaxSpanX[r] - RowStartMargin;
+            int lo = 0, hi = row.Count;
+            while (lo < hi)
             {
-                int i = row[j];
-                if (maxX[i] < lowX || minX[i] > highX || maxZ[i] < lowZ || minZ[i] > highZ)
+                int mid = (lo + hi) >> 1;
+                if (row[mid].minX < from)
+                {
+                    lo = mid + 1;
+                }
+                else
+                {
+                    hi = mid;
+                }
+            }
+
+            for (int j = lo; j < row.Count; j++)
+            {
+                int i = row[j].index;
+                if (minX[i] > highX)
+                {
+                    break;
+                }
+
+                if (maxX[i] < lowX || maxZ[i] < lowZ || minZ[i] > highZ)
                 {
                     continue;
                 }

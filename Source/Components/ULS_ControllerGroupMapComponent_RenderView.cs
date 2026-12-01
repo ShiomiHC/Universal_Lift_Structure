@@ -225,10 +225,13 @@ public partial class ULS_ControllerGroupMapComponent
 
     private readonly Dictionary<IntVec3, int> thingsLayerRevisions = new Dictionary<IntVec3, int>();
 
+    internal int ThingsLayerEpoch { get; private set; }
+
     internal void NoteThingsLayerRegenerated(Section section)
     {
         thingsLayerRevisions.TryGetValue(section.botLeft, out int revision);
         thingsLayerRevisions[section.botLeft] = revision + 1;
+        ThingsLayerEpoch++;
     }
 
     internal int ThingsLayerRevision(Section section)

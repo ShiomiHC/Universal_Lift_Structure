@@ -38,10 +38,27 @@ public static partial class ULS_LiftClipRenderer
     [ULS_ScratchBuffer]
     private static readonly List<int> neighborTriangles = new List<int>();
 
+    private static int softShadowSourceStamp;
+
+    internal sealed class NeighborSourceMemo
+    {
+        internal bool valid;
+        internal int mapId;
+        internal CellRect memberBounds;
+        internal short castXQ;
+        internal short castZQ;
+        internal int epoch;
+        internal int stamp;
+        internal ulong hash;
+        internal int triangleCount;
+        internal readonly List<ULS_SectionShadowTriangles> sources = new List<ULS_SectionShadowTriangles>();
+    }
+
     internal static void ClearNeighborShadowCache()
     {
         neighborShadowCache.Clear();
         softShadowSources.Clear();
+        softShadowSourceStamp++;
     }
 
     internal static bool IsNeighborShadowCacheEmpty => neighborShadowCache.IsEmpty && softShadowSources.Count == 0;
@@ -94,7 +111,8 @@ public static partial class ULS_LiftClipRenderer
         }
 
         Vector3 shift = new Vector3(shiftXQ / ShadowSinkQuantization, 0f, shiftZQ / ShadowSinkQuantization);
-        ulong source = CollectNeighborSources(map, memberBounds, new Vector2(castQ.x, castQ.z), out int triangleCount);
+        ulong source = NeighborSources(context, memberBounds, castXQ, castZQ, new Vector2(castQ.x, castQ.z),
+            out int triangleCount);
         if (triangleCount == 0)
         {
             neighborSources.Clear();
@@ -246,7 +264,39 @@ public static partial class ULS_LiftClipRenderer
         return fragment;
     }
 
-    private static ulong CollectNeighborSources(Map map, CellRect memberBounds, Vector2 cast, out int triangleCount)
+    private static ulong NeighborSources(ULS_GroupDrawContext context, CellRect memberBounds, short castXQ,
+        short castZQ, Vector2 cast, out int triangleCount)
+    {
+        Map map = context.map;
+        NeighborSourceMemo memo = context.run.neighborSourceMemo;
+        int epoch = context.groupComp.ThingsLayerEpoch;
+        if (memo.valid && memo.mapId == map.uniqueID && memo.memberBounds == memberBounds &&
+            memo.castXQ == castXQ && memo.castZQ == castZQ && memo.epoch == epoch &&
+            memo.stamp == softShadowSourceStamp)
+        {
+            neighborSources.Clear();
+            neighborSources.AddRange(memo.sources);
+            triangleCount = memo.triangleCount;
+            return memo.hash;
+        }
+
+        ulong hash = CollectNeighborSources(map, context.groupComp, memberBounds, cast, out triangleCount);
+        memo.valid = true;
+        memo.mapId = map.uniqueID;
+        memo.memberBounds = memberBounds;
+        memo.castXQ = castXQ;
+        memo.castZQ = castZQ;
+        memo.epoch = epoch;
+        memo.stamp = softShadowSourceStamp;
+        memo.hash = hash;
+        memo.triangleCount = triangleCount;
+        memo.sources.Clear();
+        memo.sources.AddRange(neighborSources);
+        return hash;
+    }
+
+    private static ulong CollectNeighborSources(Map map, ULS_ControllerGroupMapComponent groupComp,
+        CellRect memberBounds, Vector2 cast, out int triangleCount)
     {
         const int margin = 3;
         int reachX = (int)MathF.Ceiling(ULS_SoftShadowReach.CastMaxX) + margin;
@@ -254,7 +304,6 @@ public static partial class ULS_LiftClipRenderer
         CellRect casters = CellRect.FromLimits(memberBounds.minX - reachX, memberBounds.minZ - margin,
             memberBounds.maxX + reachX, memberBounds.maxZ + reachNorth).ClipInsideMap(map);
 
-        ULS_ControllerGroupMapComponent groupComp = map.GetComponent<ULS_ControllerGroupMapComponent>();
         neighborSources.Clear();
         triangleCount = 0;
         ulong hash = MixShadowLayout(14695981039346656037UL, map.uniqueID);
@@ -280,6 +329,7 @@ public static partial class ULS_LiftClipRenderer
                 if (!sectionSource.Matches(revision, cast))
                 {
                     sectionSource.Fill(layer, cast, revision);
+                    softShadowSourceStamp++;
                 }
 
                 neighborSources.Add(sectionSource);
