@@ -17,17 +17,21 @@ internal static class ULS_IsoRimCompat
     static ULS_IsoRimCompat()
     {
         ULS_DrawCompatHooks.ProjectMatrix = Project;
-        ULS_DrawCompatHooks.SunShadowMeshReplaced = () => SunShadowsSS.ReplacesGround;
+        ULS_DrawCompatHooks.SunShadowMeshReplaced = () => SunShadowsSS.ReplacesGround && IsoRimMod.Settings.walls3D;
         ULS_DrawCompatHooks.OverlayAltitude = altOffset => OverlayGroundLift / View3D.Squash + altOffset;
         ULS_DrawCompatHooks.GroupOutlineCurtainHeight = () => View3D.Active ? GroupOutlineCurtainTrueHeight / View3D.Squash : 0f;
         ULS_DrawCompatHooks.LoweredPoseCaptured = ULS_IsoRimLiftPresenter.Instance.figureFreeze.Seal;
+        ULS_DrawCompatHooks.CaptureBegin = ULS_IsoRimLiftPresenter.Instance.PrintCapture.BeginCapture;
+        ULS_DrawCompatHooks.CaptureEnd = ULS_IsoRimLiftPresenter.Instance.PrintCapture.EndCapture;
+        ULS_DrawCompatHooks.OwnDrawBegin = ULS_IsoRimFlatCapture.Begin;
+        ULS_DrawCompatHooks.OwnDrawEnd = ULS_IsoRimFlatCapture.End;
         ULS_DrawCompatHooks.UnredirectedDrawOffset = FloorTranslation;
         ULS_LiftPresenter.Register(ULS_IsoRimLiftPresenter.Instance);
         IsoRim.Api.FlyLayer(typeof(SectionLayer_ULS_IsoRimRuinPits));
         IsoRim.Api.FlyLayer(typeof(SectionLayer_ULS_IsoRimShaftWalls));
+        ULS_IsoRimHeldLayers.Register();
         ULS_OverhangModelHooks.ModelFootprint = ULS_IsoRimOverhang.ModelFootprint;
         ULS_DrawCompatHooks.DrawOverhangFlash3D = ULS_IsoRimOverhang.DrawFlash;
-        ULS_DrawCompatHooks.LoweredGhostsLayered = _ => true;
         new HarmonyLib.Harmony(HarmonyId).PatchAll(typeof(ULS_IsoRimCompat).Assembly);
     }
 

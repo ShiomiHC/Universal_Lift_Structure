@@ -12,13 +12,15 @@ namespace Universal_Lift_Structure.Compat.WithIsoRimWaylith;
 internal static class ULS_IsoRimLiftGround
 {
     private static readonly AccessTools.FieldRef<SectionLayer, Section> LayerSection =
-        AccessTools.FieldRefAccess<SectionLayer, Section>("section");
+        ULS_VisualBinding.FieldRef<SectionLayer, Section>("section",
+            () => ULS_LogText.Report("ULS_Log_Warning_Visual_IsoRim_GroundCutSectionMissing",
+                ULS_IsoRimLocate.Member("SectionLayer.section")));
 
     private static readonly CutRegion Shared = new();
 
     private static Map MapWithHoles(SectionLayer layer)
     {
-        Map map = LayerSection(layer)?.map;
+        Map map = LayerSection == null ? null : LayerSection(layer)?.map;
         return map != null && (ULS_IsoRimLiftPresenter.Instance.Index.HasHoles(map) ||
                                View3D.Active && ULS_IsoRimLiftPresenter.Instance.RuinPits.HasPits(map) ||
                                ULS_IsoRimShipFlightHoles.HasTakeoffHoles(map))
@@ -26,11 +28,48 @@ internal static class ULS_IsoRimLiftGround
             : null;
     }
 
-    internal static bool IsGroundLayer(SectionLayer layer, out bool cellColours)
+    internal enum GroundCut
     {
-        cellColours = layer is SectionLayer_Snow or SectionLayer_Sand;
-        return cellColours || layer is SectionLayer_Terrain or SectionLayer_TerrainEdges or SectionLayer_TerrainScatter
-            or SectionLayer_IsoRimSinkHoles;
+        Triangles,
+        CellColours,
+        Water
+    }
+
+    private static readonly (Type type, GroundCut cut)[] GroundLayers =
+    {
+        (typeof(SectionLayer_Terrain), GroundCut.Triangles),
+        (typeof(SectionLayer_TerrainEdges), GroundCut.Triangles),
+        (typeof(SectionLayer_TerrainScatter), GroundCut.Triangles),
+        (typeof(SectionLayer_IsoRimSinkHoles), GroundCut.Triangles),
+        (typeof(SectionLayer_Snow), GroundCut.CellColours),
+        (typeof(SectionLayer_Sand), GroundCut.CellColours),
+        (typeof(SectionLayer_IsoRimWater), GroundCut.Water)
+    };
+
+    internal static bool TryGetGroundCut(SectionLayer layer, out GroundCut cut)
+    {
+        foreach ((Type layerType, GroundCut layerCut) in GroundLayers)
+        {
+            if (layerType.IsInstanceOfType(layer))
+            {
+                cut = layerCut;
+                return true;
+            }
+        }
+
+        cut = default;
+        return false;
+    }
+
+    internal static IEnumerable<MethodBase> RegenerateOf(GroundCut cut)
+    {
+        foreach ((Type type, GroundCut layerCut) in GroundLayers)
+        {
+            if (layerCut == cut)
+            {
+                yield return AccessTools.Method(type, nameof(SectionLayer.Regenerate));
+            }
+        }
     }
 
     internal static CutRegion CutLayer(SectionLayer layer)
@@ -526,10 +565,7 @@ internal static class Patch_IsoRimLiftGround_CutTerrain
 {
     private static IEnumerable<MethodBase> TargetMethods()
     {
-        yield return AccessTools.Method(typeof(SectionLayer_Terrain), nameof(SectionLayer.Regenerate));
-        yield return AccessTools.Method(typeof(SectionLayer_TerrainEdges), nameof(SectionLayer.Regenerate));
-        yield return AccessTools.Method(typeof(SectionLayer_TerrainScatter), nameof(SectionLayer.Regenerate));
-        yield return AccessTools.Method(typeof(SectionLayer_IsoRimSinkHoles), nameof(SectionLayer.Regenerate));
+        return ULS_IsoRimLiftGround.RegenerateOf(ULS_IsoRimLiftGround.GroundCut.Triangles);
     }
 
     private static void Postfix(SectionLayer __instance)
@@ -543,8 +579,7 @@ internal static class Patch_IsoRimLiftGround_ClearSnowSand
 {
     private static IEnumerable<MethodBase> TargetMethods()
     {
-        yield return AccessTools.Method(typeof(SectionLayer_Snow), nameof(SectionLayer.Regenerate));
-        yield return AccessTools.Method(typeof(SectionLayer_Sand), nameof(SectionLayer.Regenerate));
+        return ULS_IsoRimLiftGround.RegenerateOf(ULS_IsoRimLiftGround.GroundCut.CellColours);
     }
 
     private static void Postfix(SectionLayer __instance)

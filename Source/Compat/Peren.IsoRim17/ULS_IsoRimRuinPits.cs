@@ -18,8 +18,12 @@ internal sealed class ULS_IsoRimRuinPits
 
     internal const float Slope = 0.25f;
 
-    internal static readonly Func<ThingDef, bool> DoorShows3D =
-        AccessTools.MethodDelegate<Func<ThingDef, bool>>(AccessTools.Method(typeof(Doors), "Shows3D"));
+    private static readonly Func<ThingDef, bool> doorShows3D =
+        ULS_VisualBinding.Delegate<Func<ThingDef, bool>>(AccessTools.Method(typeof(Doors), "Shows3D"),
+            () => ULS_LogText.Report("ULS_Log_Warning_Visual_IsoRim_DoorShows3DMissing",
+                ULS_IsoRimLocate.Member("Doors.Shows3D")));
+
+    internal static bool DoorShows3D(ThingDef def) => doorShows3D != null && doorShows3D(def);
 
     private sealed class MapRuins
     {

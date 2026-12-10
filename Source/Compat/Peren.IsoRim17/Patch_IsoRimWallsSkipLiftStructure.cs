@@ -28,9 +28,9 @@ internal static class Patch_IsoRimWallsSkipLiftStructure
             }
         }
 
+        Fallback.Record("SectionLayer_IsoRimWalls.Regenerate", injected > 0);
         if (injected == 0)
         {
-            Fallback.MarkMissing();
             ULS_LogText.Report("ULS_Log_Warning_Visual_IsoRim_WallsInjectionSite", ULS_IsoRimLocate.Site("SectionLayer_IsoRimWalls.Regenerate", ULS_LogText.Fragment("ULS_Log_Frag_IsoRim_WallsInjectionSite")));
         }
 
@@ -39,7 +39,7 @@ internal static class Patch_IsoRimWallsSkipLiftStructure
 
     internal static Building NullIfLifting(Building building)
     {
-        if (Fallback.Missing || building == null)
+        if (building == null)
         {
             return building;
         }
@@ -54,12 +54,10 @@ internal static class Patch_IsoRimWallsSkipLiftStructure
     }
 }
 
-[ULS_PresentationPatch(nameof(Fallback))]
+[ULS_PresentationPatch]
 [HarmonyPatch(typeof(ShadowHeights), "Work")]
 internal static class Patch_IsoRimShadowHeightsLift
 {
-    internal static readonly ULS_PresentationFallback Fallback = new ULS_PresentationFallback();
-
     private const int ExpectedSites = 2;
 
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
@@ -78,7 +76,6 @@ internal static class Patch_IsoRimShadowHeightsLift
 
         if (sites.Count != ExpectedSites)
         {
-            Fallback.MarkMissing();
             ULS_LogText.Report("ULS_Log_Warning_Visual_IsoRim_BuiltHeightSites", ULS_IsoRimLocate.Site("ShadowHeights.Work", ULS_LogText.Fragment("ULS_Log_Frag_IsoRim_BuiltHeightSite")));
             return codes;
         }
@@ -94,7 +91,7 @@ internal static class Patch_IsoRimShadowHeightsLift
     internal static float BuiltHeightAt(Map map, IntVec3 c)
     {
         float height = WallBoxes.BuiltHeightAt(map, c);
-        if (!(height > 0f) || Fallback.Missing)
+        if (!(height > 0f))
         {
             return height;
         }

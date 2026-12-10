@@ -52,9 +52,11 @@ internal sealed class ULS_IsoRimFigureFreeze
     }
 
     private static readonly Action<List<DynamicModels.Part>, Matrix4x4> SubmitParts =
-        AccessTools.MethodDelegate<Action<List<DynamicModels.Part>, Matrix4x4>>(
+        ULS_VisualBinding.Delegate<Action<List<DynamicModels.Part>, Matrix4x4>>(
             AccessTools.Method(typeof(DynamicModels), "SubmitParts",
-                new[] { typeof(List<DynamicModels.Part>), typeof(Matrix4x4) }));
+                new[] { typeof(List<DynamicModels.Part>), typeof(Matrix4x4) }),
+            () => ULS_LogText.Report("ULS_Log_Warning_Visual_IsoRim_FigureFreezeSubmitMissing",
+                ULS_IsoRimLocate.Member("DynamicModels.SubmitParts")));
 
     private readonly Dictionary<Pawn, Frame> frames = new();
 
@@ -116,6 +118,49 @@ internal sealed class ULS_IsoRimFigureFreeze
         frames.Clear();
     }
 
+    internal void ForgetMapCaches(ULS_MapForget forget)
+    {
+        foreach ((Pawn pawn, Frame frame) in frames)
+        {
+            if (!frame.sealedAtLowerIn && forget.OwnsThing(pawn))
+            {
+                pruneScratch.Add(pawn);
+            }
+        }
+
+        for (int i = 0; i < pruneScratch.Count; i++)
+        {
+            frames.Remove(pruneScratch[i]);
+        }
+
+        pruneScratch.Clear();
+        if (recordingPawn != null && forget.OwnsThing(recordingPawn))
+        {
+            recording = null;
+            recordingPawn = null;
+            spare = new Frame();
+            submitDepth = 0;
+        }
+    }
+
+    internal void ForgetMapPersistentCaches(ULS_MapForget forget)
+    {
+        foreach ((Pawn pawn, Frame frame) in frames)
+        {
+            if (frame.sealedAtLowerIn && forget.OwnsThing(pawn))
+            {
+                pruneScratch.Add(pawn);
+            }
+        }
+
+        for (int i = 0; i < pruneScratch.Count; i++)
+        {
+            frames.Remove(pruneScratch[i]);
+        }
+
+        pruneScratch.Clear();
+    }
+
     internal void Prune()
     {
         int now = RealTime.frameCount;
@@ -155,8 +200,14 @@ internal sealed class ULS_IsoRimFigureFreeze
 
     internal bool TryReplay(Pawn pawn, Vector3 offset)
     {
-        if (!frames.TryGetValue(pawn, out Frame frame) || !frame.sealedAtLowerIn)
+        if (SubmitParts == null || !frames.TryGetValue(pawn, out Frame frame) || !frame.sealedAtLowerIn)
         {
+            return false;
+        }
+
+        if (!Alive(frame))
+        {
+            frames.Remove(pawn);
             return false;
         }
 
@@ -170,6 +221,30 @@ internal sealed class ULS_IsoRimFigureFreeze
         {
             ULS_MeshDraw.DrawSubmitted(direct.mesh, shift * direct.matrix, direct.material, direct.layer,
                 direct.submeshIndex, direct.properties, direct.renderQueue);
+        }
+
+        return true;
+    }
+
+    private static bool Alive(Frame frame)
+    {
+        foreach ((List<DynamicModels.Part> parts, Matrix4x4 _) in frame.models)
+        {
+            foreach (DynamicModels.Part part in parts)
+            {
+                if (!part.mesh || !part.material)
+                {
+                    return false;
+                }
+            }
+        }
+
+        foreach (Direct direct in frame.directs)
+        {
+            if (!direct.mesh || !direct.material)
+            {
+                return false;
+            }
         }
 
         return true;
@@ -195,7 +270,7 @@ internal sealed class ULS_IsoRimFigureFreeze
         {
             __state = false;
             ULS_IsoRimFigureFreeze freeze = Active;
-            if (freeze.recording != null || !OnMap(___pawn) || !InFlight(___pawn, out ULS_PlatformPawnDraw.Entry entry))
+            if (ULS_DrawCapture.Active || freeze.recording != null || !OnMap(___pawn) || !InFlight(___pawn, out ULS_PlatformPawnDraw.Entry entry))
             {
                 return;
             }
@@ -248,7 +323,7 @@ internal sealed class ULS_IsoRimFigureFreeze
                 Matrix4x4 recorded = DrawHook.floor ? DrawHook.floorMatrix * matrix : matrix;
                 if (ULS_MeshDraw.AnchorAboveView)
                 {
-                    Matrix4x4 floor = ULS_IsoRimLiftPresenter.AboveViewFloor();
+                    Matrix4x4 floor = ULS_IsoRimLoweredFigures.AboveViewFloor();
                     recorded = Matrix4x4.Translate(new Vector3(-floor.m03, -floor.m13, -floor.m23)) * recorded;
                 }
 
@@ -265,6 +340,7 @@ internal sealed class ULS_IsoRimFigureFreeze
     [HarmonyPatch(typeof(Graphics), "DrawMeshCore")]
     internal static class Patch_Directs
     {
+        [HarmonyAfter("isorim.floors")]
         private static void Prefix(Mesh mesh, Matrix4x4 matrix, Material material, int layer, int submeshIndex,
             MaterialPropertyBlock properties, int renderQueue)
         {

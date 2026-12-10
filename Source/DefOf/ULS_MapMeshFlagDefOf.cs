@@ -10,4 +10,5 @@ public static class ULS_MapMeshFlagDefOf
 
     public static MapMeshFlagDef ULS_ControllerGlow;
     public static MapMeshFlagDef ULS_LoweredGhosts;
+    public static MapMeshFlagDef ULS_ControllerLook;
 }

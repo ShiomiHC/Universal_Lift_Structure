@@ -7,6 +7,8 @@
     <ULS_Log_Warning_Visual_Vehicle_RiderCacheMissing>{0}，远镜头时托盘载具乘员的井口裁剪停用。</ULS_Log_Warning_Visual_Vehicle_RiderCacheMissing>
     <ULS_Log_Warning_Visual_Vehicle_BracketTargetMissing>{0}，托盘上载具选中标志的下沉处理停用。</ULS_Log_Warning_Visual_Vehicle_BracketTargetMissing>
     <ULS_Log_Warning_Visual_Vehicle_BracketSites>{0}，托盘上载具选中标志的下沉处理停用。</ULS_Log_Warning_Visual_Vehicle_BracketSites>
+    <ULS_Log_Warning_Visual_Vehicle_LoweredDrawMissing>{0}，降入容器的载具的绘制停用。</ULS_Log_Warning_Visual_Vehicle_LoweredDrawMissing>
+    <ULS_Log_Warning_Visual_Vehicle_RendererRegistryMissing>{0}，读档后降入容器的载具的乘员与炮塔绘制停用。</ULS_Log_Warning_Visual_Vehicle_RendererRegistryMissing>
     <ULS_Log_Frag_Vehicle_BracketSite>Thing.DrawPos 取值点</ULS_Log_Frag_Vehicle_BracketSite>
     <ULS_Log_Error_Gameplay_Vehicle_PathCostMissing>{0}，升降结构变化后的载具网格费用重算停用。</ULS_Log_Error_Gameplay_Vehicle_PathCostMissing>
     <ULS_Log_Frag_Vehicle_PortalMismatch>门户位图判定 {0}，通行表判定 {1}</ULS_Log_Frag_Vehicle_PortalMismatch>
@@ -21,5 +23,7 @@
     <ULS_Log_Frag_Vehicle_ThingCostLoopSite>滤除载具的循环分支</ULS_Log_Frag_Vehicle_ThingCostLoopSite>
     <ULS_Log_Throw_Gameplay_Vehicle_PatherTickSitesMissing>{0}，载具等门车身闸的逐拍补丁装配中止，该补丁类及其后的补丁类均未装配。</ULS_Log_Throw_Gameplay_Vehicle_PatherTickSitesMissing>
     <ULS_Log_Frag_Vehicle_PatherTickSite>加减速控制器 Tick 与 CostToPayThisTick 的调用点</ULS_Log_Frag_Vehicle_PatherTickSite>
+    <ULS_Log_Throw_Gameplay_Vehicle_DirtyRadiusMissing>{0}，载具区域标脏范围补丁装配中止，该补丁类及其后的补丁类均未装配。</ULS_Log_Throw_Gameplay_Vehicle_DirtyRadiusMissing>
+    <ULS_Log_Frag_Vehicle_DirtyRadiusSite>标脏矩形 CellRect.CenteredOn 的调用点</ULS_Log_Frag_Vehicle_DirtyRadiusSite>
 
 </LanguageData>

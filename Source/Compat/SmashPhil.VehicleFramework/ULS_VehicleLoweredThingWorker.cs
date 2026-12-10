@@ -13,21 +13,24 @@ namespace Universal_Lift_Structure.Compat.WithVehicleFramework;
 internal sealed class ULS_VehicleLoweredThingWorker : ULS_LoweredThingWorker
 {
     private static readonly AccessTools.FieldRef<VehicleDrawTracker, List<IParallelRenderer>> ParallelRenderers =
-        AccessTools.FieldRefAccess<VehicleDrawTracker, List<IParallelRenderer>>("parallelRenderers");
+        ULS_VisualBinding.FieldRef<VehicleDrawTracker, List<IParallelRenderer>>("parallelRenderers",
+            () => ULS_LogText.Report("ULS_Log_Warning_Visual_Vehicle_RendererRegistryMissing",
+                ULS_VehicleLocate.Member("VehicleDrawTracker.parallelRenderers")));
 
     private delegate void DrawAtCall(VehiclePawn vehicle, in Vector3 drawLoc, Rot8 rot, float rotation);
 
     private delegate void TrackerPhaseCall(VehicleDrawTracker tracker, DrawPhase phase, in Vector3 drawLoc, Rot8 rot,
         float rotation);
 
-    private static readonly DrawAtCall DrawAt = AccessTools.MethodDelegate<DrawAtCall>(
+    private static readonly DrawAtCall DrawAt = ULS_VisualBinding.Delegate<DrawAtCall>(
         AccessTools.Method(typeof(VehiclePawn), nameof(VehiclePawn.DrawAt),
-            new[] { typeof(Vector3).MakeByRefType(), typeof(Rot8), typeof(float) })
-        ?? throw new MissingMethodException(nameof(VehiclePawn), nameof(VehiclePawn.DrawAt)));
+            new[] { typeof(Vector3).MakeByRefType(), typeof(Rot8), typeof(float) }),
+        () => ULS_LogText.Report("ULS_Log_Warning_Visual_Vehicle_LoweredDrawMissing", ULS_VehicleLocate.Member("VehiclePawn.DrawAt")));
 
-    private static readonly TrackerPhaseCall TrackerPhase = AccessTools.MethodDelegate<TrackerPhaseCall>(
-        AccessTools.Method(typeof(VehicleDrawTracker), nameof(VehicleDrawTracker.DynamicDrawPhaseAt))
-        ?? throw new MissingMethodException(nameof(VehicleDrawTracker), nameof(VehicleDrawTracker.DynamicDrawPhaseAt)));
+    private static readonly TrackerPhaseCall TrackerPhase = ULS_VisualBinding.Delegate<TrackerPhaseCall>(
+        AccessTools.Method(typeof(VehicleDrawTracker), nameof(VehicleDrawTracker.DynamicDrawPhaseAt)),
+        () => ULS_LogText.Report("ULS_Log_Warning_Visual_Vehicle_RendererRegistryMissing",
+            ULS_VehicleLocate.Member("VehicleDrawTracker.DynamicDrawPhaseAt")));
 
     internal override bool SelfDrawn => true;
 
@@ -58,9 +61,9 @@ internal sealed class ULS_VehicleLoweredThingWorker : ULS_LoweredThingWorker
         return anchor;
     }
 
-    internal override float? SouthEdgeZ(Pawn pawn, float bodyZ)
+    internal override float? SouthEdgeZ(Pawn pawn, float bodyZ, CellRect footprint)
     {
-        return bodyZ - pawn.OccupiedRect().Height * 0.5f;
+        return bodyZ - footprint.Height * 0.5f;
     }
 
     internal override float OpaqueTopZ(Pawn pawn, Rot4 rot, ULS_LoweredRecord record)
@@ -87,13 +90,34 @@ internal sealed class ULS_VehicleLoweredThingWorker : ULS_LoweredThingWorker
     internal override void DrawLowered(Pawn pawn, CellRect footprint, Rot4 rotation)
     {
         VehiclePawn vehicle = (VehiclePawn)pawn;
-        if (!ULS_PlatformPawnDraw.TryGet(vehicle, out ULS_PlatformPawnDraw.Entry entry))
+        if (DrawAt == null || !ULS_PlatformPawnDraw.TryGet(vehicle, out ULS_PlatformPawnDraw.Entry entry))
         {
             return;
         }
 
+        DrawVehicle(vehicle, footprint, rotation, new Vector3(0f, 0f, -entry.sink) + entry.Offset);
+    }
+
+    internal override void CollectGhostParts(Thing thing, ULS_LoweredRecord record, IntVec3 cell,
+        List<(Mesh mesh, Matrix4x4 matrix, Material material)> into)
+    {
+        if (DrawAt == null || thing is not VehiclePawn vehicle)
+        {
+            return;
+        }
+
+        using (new ULS_DrawCapture.Scope(into))
+        {
+            DrawVehicle(vehicle, Footprint(vehicle, cell, record.rotation), record.rotation, Vector3.zero);
+        }
+
+        into.Sort(static (a, b) => a.matrix.m13.CompareTo(b.matrix.m13));
+    }
+
+    private static void DrawVehicle(VehiclePawn vehicle, CellRect footprint, Rot4 rotation, Vector3 offset)
+    {
         Vector3 loc = new Vector3(footprint.minX + footprint.Width * 0.5f, vehicle.def.Altitude,
-            footprint.minZ + footprint.Height * 0.5f - entry.sink) + entry.Offset;
+            footprint.minZ + footprint.Height * 0.5f) + offset;
         Rot8 rot = vehicle.VehicleDef.graphicData.drawRotated ? new Rot8(rotation, vehicle.Angle) : Rot8.North;
         float extraRotation = vehicle.Transform.rotation;
         EnsureRenderers(vehicle, loc, rot, extraRotation);
@@ -102,6 +126,11 @@ internal sealed class ULS_VehicleLoweredThingWorker : ULS_LoweredThingWorker
 
     private static void EnsureRenderers(VehiclePawn vehicle, in Vector3 loc, Rot8 rot, float extraRotation)
     {
+        if (ParallelRenderers == null || TrackerPhase == null)
+        {
+            return;
+        }
+
         List<IParallelRenderer> registered = ParallelRenderers(vehicle.DrawTracker);
         bool missing = false;
         foreach (VehicleRoleHandler handler in vehicle.handlers)

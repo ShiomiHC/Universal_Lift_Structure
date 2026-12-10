@@ -14,7 +14,9 @@ internal static class ULS_IsoRimDoorOverhang
     private const float VanillaOpenDistance = 0.45f;
 
     private static readonly AccessTools.FieldRef<bool> Ghosting =
-        AccessTools.StaticFieldRefAccess<bool>(AccessTools.Field(typeof(DynamicModels), "Ghosting"));
+        ULS_VisualBinding.StaticFieldRef<bool>(typeof(DynamicModels), "Ghosting",
+            () => ULS_LogText.Report("ULS_Log_Error_Gameplay_IsoRim_DoorOverhangMissing",
+                ULS_IsoRimLocate.Member("DynamicModels.Ghosting")));
 
     private static readonly int BandId = Shader.PropertyToID("_Band");
 
@@ -58,6 +60,11 @@ internal static class ULS_IsoRimDoorOverhang
 
     internal static Rect? Footprint(Building_Door door)
     {
+        if (Ghosting == null)
+        {
+            return null;
+        }
+
         DrawPath path = PathOf(door, out ModelEntry entry);
         if (path == DrawPath.None)
         {
@@ -150,6 +157,11 @@ internal static class ULS_IsoRimDoorOverhang
     {
         get
         {
+            if (Ghosting == null)
+            {
+                return false;
+            }
+
             if (GhostColour != null)
             {
                 return true;
@@ -277,6 +289,13 @@ internal static class ULS_IsoRimDoorOverhang
                 return;
             }
 
+            Matrix4x4 projected = matrix;
+            if (!ULS_MeshDraw.TryProject(ref projected))
+            {
+                return;
+            }
+
+            Vector2 shift = new Vector2(projected.m03 - matrix.m03, projected.m23 - matrix.m23);
             foreach (DynamicModels.Part part in parts)
             {
                 if (part.outline || part.beam || part.mesh == null || part.material == null)
@@ -286,13 +305,13 @@ internal static class ULS_IsoRimDoorOverhang
 
                 for (int i = 0; i < request.bands.Count; i++)
                 {
-                    ULS_MeshDraw.Draw(part.mesh, matrix, FlashMaterial(request, part.material, i));
+                    ULS_MeshDraw.Draw(part.mesh, matrix, FlashMaterial(request, part.material, i, shift));
                 }
             }
         }
     }
 
-    private static Material FlashMaterial(Request request, Material source, int bandIndex)
+    private static Material FlashMaterial(Request request, Material source, int bandIndex, Vector2 shift)
     {
         if (!request.materials.TryGetValue((source, bandIndex), out Material flash))
         {
@@ -302,7 +321,7 @@ internal static class ULS_IsoRimDoorOverhang
 
         ULS_OverlayDraw.SyncOverhangFlashTexture(flash, source);
         Rect band = request.bands[bandIndex];
-        flash.SetVector(BandId, new Vector4(band.xMin, band.yMin, band.xMax, band.yMax));
+        flash.SetVector(BandId, new Vector4(band.xMin + shift.x, band.yMin + shift.y, band.xMax + shift.x, band.yMax + shift.y));
         return flash;
     }
 
@@ -344,5 +363,29 @@ internal static class ULS_IsoRimDoorOverhang
 
         Requests.Clear();
         drawing = null;
+    }
+
+    internal static void ForgetMap(ULS_MapForget forget)
+    {
+        List<Building_Door> owned = new List<Building_Door>();
+        foreach (Building_Door door in Requests.Keys)
+        {
+            if (forget.OwnsThing(door))
+            {
+                owned.Add(door);
+            }
+        }
+
+        foreach (Building_Door door in owned)
+        {
+            Request request = Requests[door];
+            if (ReferenceEquals(drawing, request))
+            {
+                drawing = null;
+            }
+
+            DestroyMaterials(request);
+            Requests.Remove(door);
+        }
     }
 }

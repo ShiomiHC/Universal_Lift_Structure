@@ -8,6 +8,8 @@
     <ULS_Log_Warning_Visual_Vehicle_RiderCacheMissing>{0},ズームアウト時のプラットフォーム車両の乗員に対する昇降口クリッピングは無効になります.</ULS_Log_Warning_Visual_Vehicle_RiderCacheMissing>
     <ULS_Log_Warning_Visual_Vehicle_BracketTargetMissing>{0},プラットフォーム上の車両に対する選択ブラケットの沈下処理は無効になります.</ULS_Log_Warning_Visual_Vehicle_BracketTargetMissing>
     <ULS_Log_Warning_Visual_Vehicle_BracketSites>{0},プラットフォーム上の車両に対する選択ブラケットの沈下処理は無効になります.</ULS_Log_Warning_Visual_Vehicle_BracketSites>
+    <ULS_Log_Warning_Visual_Vehicle_LoweredDrawMissing>{0},コントローラーコンテナへ下降した車両の描画は無効になります.</ULS_Log_Warning_Visual_Vehicle_LoweredDrawMissing>
+    <ULS_Log_Warning_Visual_Vehicle_RendererRegistryMissing>{0},セーブデータのロード後,コントローラーコンテナへ下降した車両の乗員と砲塔の描画は無効になります.</ULS_Log_Warning_Visual_Vehicle_RendererRegistryMissing>
     <ULS_Log_Frag_Vehicle_BracketSite>Thing.DrawPos 取得箇所</ULS_Log_Frag_Vehicle_BracketSite>
     <ULS_Log_Error_Gameplay_Vehicle_PathCostMissing>{0},昇降構造の変化に伴う車両グリッドの経路コスト再計算は無効になります.</ULS_Log_Error_Gameplay_Vehicle_PathCostMissing>
     <ULS_Log_Frag_Vehicle_PortalMismatch>ポータルビットマップ判定 {0},通行テーブル判定 {1}</ULS_Log_Frag_Vehicle_PortalMismatch>
@@ -22,5 +24,7 @@
     <ULS_Log_Frag_Vehicle_ThingCostLoopSite>車両を除外するループ分岐</ULS_Log_Frag_Vehicle_ThingCostLoopSite>
     <ULS_Log_Throw_Gameplay_Vehicle_PatherTickSitesMissing>{0},ドア待ち車体ゲートのティック毎パッチの適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_Vehicle_PatherTickSitesMissing>
     <ULS_Log_Frag_Vehicle_PatherTickSite>加減速コントローラーの Tick と CostToPayThisTick の呼び出し箇所</ULS_Log_Frag_Vehicle_PatherTickSite>
+    <ULS_Log_Throw_Gameplay_Vehicle_DirtyRadiusMissing>{0},車両リージョンの更新範囲パッチの適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_Vehicle_DirtyRadiusMissing>
+    <ULS_Log_Frag_Vehicle_DirtyRadiusSite>更新対象の矩形を作る CellRect.CenteredOn の呼び出し箇所</ULS_Log_Frag_Vehicle_DirtyRadiusSite>
 
 </LanguageData>

@@ -126,7 +126,7 @@ internal sealed class ULS_IsoRimPlateSurface
         if (active)
         {
             ULS_ControllerGroupMapComponent groups = state.groups ??= map.GetComponent<ULS_ControllerGroupMapComponent>();
-            inFlight = groups?.HasAnyLiftRun == true;
+            inFlight = groups?.LiftRuns.HasAnyLiftRun == true;
             inputs = new StaticInputs(groups?.ControllerSurfaceRevision ?? 0, View3D.Squash,
                 IsoRimMod.Settings.texturedModels,
                 UniversalLiftStructureMod.Settings is { hideControllerWhenLowered: true });

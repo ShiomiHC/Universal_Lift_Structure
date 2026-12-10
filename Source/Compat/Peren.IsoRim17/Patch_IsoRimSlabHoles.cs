@@ -8,7 +8,7 @@ namespace Universal_Lift_Structure.Compat.WithIsoRimWaylith;
 
 internal static class ULS_IsoRimSlabHoleScope
 {
-    [ThreadStatic] internal static Map map;
+    [ULS_ScratchBuffer, ThreadStatic] internal static Map map;
 }
 
 [ULS_PresentationPatch]

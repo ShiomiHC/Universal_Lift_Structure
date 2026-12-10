@@ -35,11 +35,13 @@
     <ULS_Gizmo_AutoGroup_Mode_Door>Door</ULS_Gizmo_AutoGroup_Mode_Door>
     <ULS_Gizmo_AutoGroup_Mode_DetectRaise>Raise on approach</ULS_Gizmo_AutoGroup_Mode_DetectRaise>
     <ULS_Gizmo_AutoGroup_Mode_DetectLower>Lower on approach</ULS_Gizmo_AutoGroup_Mode_DetectLower>
+    <ULS_Gizmo_AutoGroup_Mode_Manual>Manual</ULS_Gizmo_AutoGroup_Mode_Manual>
     <ULS_Gizmo_AutoGroup_Mode_Mixed>Mixed</ULS_Gizmo_AutoGroup_Mode_Mixed>
     <ULS_Gizmo_AutoGroup_Mode_Desc>Select the auto group's mode.</ULS_Gizmo_AutoGroup_Mode_Desc>
     <ULS_Gizmo_AutoGroup_Mode_Door_Desc>Matching pawns treat it as a door and can pass through.</ULS_Gizmo_AutoGroup_Mode_Door_Desc>
     <ULS_Gizmo_AutoGroup_Mode_DetectRaise_Desc>Raises when a matching pawn enters the detection range.</ULS_Gizmo_AutoGroup_Mode_DetectRaise_Desc>
     <ULS_Gizmo_AutoGroup_Mode_DetectLower_Desc>Lowers when a matching pawn enters the detection range.</ULS_Gizmo_AutoGroup_Mode_DetectLower_Desc>
+    <ULS_Gizmo_AutoGroup_Mode_Manual_Desc>Stops automatic detection and allows manual raising and lowering.</ULS_Gizmo_AutoGroup_Mode_Manual_Desc>
 
     <ULS_Gizmo_AutoGroup_PawnFilter>Filter policy: {0}</ULS_Gizmo_AutoGroup_PawnFilter>
     <ULS_Gizmo_AutoGroup_PawnFilter_Desc>Select the filter policy used by the auto group to identify pawns.</ULS_Gizmo_AutoGroup_PawnFilter_Desc>
@@ -300,9 +302,7 @@
 
 
     <ULS_Settings_Debug_PowerWithoutDrive>Controllers need no power</ULS_Settings_Debug_PowerWithoutDrive>
-    <ULS_Settings_Debug_PowerWithoutDrive_Desc>When enabled, all controllers work without power. When disabled, controllers become usable once their power requirement is met.</ULS_Settings_Debug_PowerWithoutDrive_Desc>
-    <ULS_Settings_Diagnostics_Capture>[Debug] Capture diagnostics</ULS_Settings_Diagnostics_Capture>
-    <ULS_Settings_Diagnostics_Capture_Desc>Write rendering diagnostics to the log.</ULS_Settings_Diagnostics_Capture_Desc>
+    <ULS_Settings_Debug_PowerWithoutDrive_Desc>When enabled, controllers and lift consoles are exempt from drive or power requirements. When disabled, the corresponding drive or power requirements must be met.</ULS_Settings_Debug_PowerWithoutDrive_Desc>
 
 
     <ULS_PawnFilter_Panel_Intro>Create and manage filter policies for auto groups. The policy library is shared across all saves.</ULS_PawnFilter_Panel_Intro>

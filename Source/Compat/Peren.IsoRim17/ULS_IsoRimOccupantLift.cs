@@ -49,20 +49,13 @@ internal static class Patch_IsoRimOccupantFloorLift
     }
 }
 
-[ULS_PresentationPatch(nameof(Fallback))]
+[ULS_PresentationPatch]
 [HarmonyPatch(typeof(GroundShadows), nameof(GroundShadows.Blob))]
 internal static class Patch_IsoRimFigureShadowSink
 {
-    internal static readonly ULS_PresentationFallback Fallback = new ULS_PresentationFallback();
-
     internal static float FigureOffsetY { get; private set; }
 
     internal static float LoweredPlate { get; set; }
-
-    private static bool Prefix()
-    {
-        return !Fallback.Missing || !Fallback.Suppresses(FigureOffsetY != 0f);
-    }
 
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
@@ -79,7 +72,6 @@ internal static class Patch_IsoRimFigureShadowSink
 
         if (sites.Count != 1)
         {
-            Fallback.MarkMissing();
             ULS_LogText.Report("ULS_Log_Warning_Visual_IsoRim_BlobHeightSites", ULS_IsoRimLocate.Site("GroundShadows.Blob", ULS_LogText.Fragment("ULS_Log_Frag_IsoRim_BlobHeightSite")));
             return codes;
         }
@@ -163,7 +155,7 @@ internal static class Patch_IsoRimBracketSink
     }
 }
 
-[ULS_PresentationPatch(staticAppearance: true)]
+[ULS_PresentationPatch]
 [HarmonyPatch]
 internal static class Patch_IsoRimSelectionRingPitFloor
 {

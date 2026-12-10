@@ -30,12 +30,12 @@ internal sealed class ULS_IsoRimShaftFixtures
         return Math.Max(byWallHeight, (int)MathF.Ceiling(depth * MathF.Sqrt(3f)) + 1);
     }
 
-    internal int PrintShaftWalls(SectionLayer layer, Map map, CellRect area)
+    internal int PrintShaftWalls(SectionLayer layer, Map map, CellRect area, List<Building_LiftController> uppers)
     {
         int printedReach = 0;
         if (ULS_MapComps.TryGet(map, out ULS_ControllerGroupMapComponent groupComp, out _))
         {
-            foreach (ULS_GroupLiftRun run in groupComp.InFlightLiftRuns)
+            foreach (ULS_GroupLiftRun run in groupComp.LiftRuns.InFlightLiftRuns)
             {
                 if (run.settled || !presenter.Accepts(run) || !run.TryGetStructureVisible01(out _))
                 {
@@ -60,15 +60,16 @@ internal sealed class ULS_IsoRimShaftFixtures
             }
         }
 
-        return Math.Max(printedReach, ULS_IsoRimWallColumn.Print(layer, map, area));
+        return Math.Max(printedReach, ULS_IsoRimWallColumn.Print(layer, map, area, uppers));
     }
 
     internal int PrintShaftFixtures(SectionLayer layer, Map map, CellRect area)
     {
+        int groundRows = ULS_IsoRimFloorBand.GroundRows(map);
         int printedReach = 0;
         if (ULS_MapComps.TryGet(map, out ULS_ControllerGroupMapComponent groupComp, out _))
         {
-            foreach (ULS_GroupLiftRun run in groupComp.InFlightLiftRuns)
+            foreach (ULS_GroupLiftRun run in groupComp.LiftRuns.InFlightLiftRuns)
             {
                 if (run.settled || !presenter.Accepts(run) || !run.TryGetStructureVisible01(out _))
                 {
@@ -96,7 +97,7 @@ internal sealed class ULS_IsoRimShaftFixtures
 
                     foreach (IntVec3 planeCell in planeRect.ClipInsideRect(area))
                     {
-                        if (TakesDepthPlane(map, planeCell, cell) && fixturePlaneScratch.Add(planeCell))
+                        if (TakesDepthPlane(map, groundRows, planeCell, cell) && fixturePlaneScratch.Add(planeCell))
                         {
                             ULS_IsoRimShaft.PrintDepthPlane(layer, planeCell);
                         }
@@ -131,6 +132,7 @@ internal sealed class ULS_IsoRimShaftFixtures
 
     private int PrintRuinPits(SectionLayer layer, Map map, CellRect area)
     {
+        int groundRows = ULS_IsoRimFloorBand.GroundRows(map);
         presenter.RuinPits.CollectPits(map, pitScratch);
         int reach = FixtureReach(ULS_IsoRimRuinPits.Depth);
         int printedReach = 0;
@@ -150,7 +152,7 @@ internal sealed class ULS_IsoRimShaftFixtures
 
             foreach (IntVec3 planeCell in planeRect.ClipInsideRect(area))
             {
-                if (!map.fogGrid.IsFogged(planeCell) && TakesDepthPlane(map, planeCell, pit) &&
+                if (!map.fogGrid.IsFogged(planeCell) && TakesDepthPlane(map, groundRows, planeCell, pit) &&
                     fixturePlaneScratch.Add(planeCell))
                 {
                     ULS_IsoRimShaft.PrintDepthPlane(layer, planeCell);
@@ -162,16 +164,11 @@ internal sealed class ULS_IsoRimShaftFixtures
         return printedReach;
     }
 
-    private bool TakesDepthPlane(Map map, IntVec3 cell, IntVec3 owner)
+    private bool TakesDepthPlane(Map map, int groundRows, IntVec3 cell, IntVec3 owner)
     {
-        return OnGroundBand(owner.z) && OnGroundBand(cell.z) && !presenter.Index.IsHole(map, cell) &&
-               !presenter.RuinPits.IsPit(map, cell) && Floors.HasFloor(map, cell) &&
+        return ULS_IsoRimFloorBand.OnGround(groundRows, owner.z) && ULS_IsoRimFloorBand.OnGround(groundRows, cell.z) &&
+               !presenter.Index.IsHole(map, cell) && !presenter.RuinPits.IsPit(map, cell) && Floors.HasFloor(map, cell) &&
                !map.terrainGrid.TerrainAt(cell).dontRender;
-    }
-
-    private static bool OnGroundBand(int z)
-    {
-        return !Floors.On || Floors.FloorOfRow(z) == 0;
     }
 
     private void PrintCellWalls(SectionLayer layer, Map map, ULS_GroupLiftRun run, Building_LiftController member,
@@ -216,7 +213,7 @@ internal sealed class ULS_IsoRimShaftFixtures
             return;
         }
 
-        foreach (ULS_GroupLiftRun run in groupComp.InFlightLiftRuns)
+        foreach (ULS_GroupLiftRun run in groupComp.LiftRuns.InFlightLiftRuns)
         {
             if (run.settled || !presenter.Accepts(run) || !run.TryGetStructureVisible01(out _))
             {
@@ -290,20 +287,20 @@ internal sealed class ULS_IsoRimShaftFixtures
             return;
         }
 
-        CellRect area = CellRect.FromLimits(minX, minZ, maxX, maxZ).ExpandedBy(FixtureReach(ShaftDepth(run)))
-            .ClipInsideMap(map);
-        DirtyFixtureSections(map, area);
+        CellRect members = CellRect.FromLimits(minX, minZ, maxX, maxZ);
+        DirtyFixtureSections(map, members.ExpandedBy(1).ClipInsideMap(map), ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftWalls);
+        DirtyFixtureSections(map, members.ExpandedBy(FixtureReach(ShaftDepth(run))).ClipInsideMap(map),
+            ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftFixtures);
     }
 
-    private static void DirtyFixtureSections(Map map, CellRect area)
+    private static void DirtyFixtureSections(Map map, CellRect area, MapMeshFlagDef flag)
     {
         const int sectionSize = 17;
         for (int x = area.minX;; x = Math.Min(x + sectionSize, area.maxX))
         {
             for (int z = area.minZ;; z = Math.Min(z + sectionSize, area.maxZ))
             {
-                map.mapDrawer.MapMeshDirty(new IntVec3(x, 0, z), ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftFixtures,
-                    regenAdjacentCells: false, regenAdjacentSections: false);
+                map.mapDrawer.MapMeshDirty(new IntVec3(x, 0, z), flag, regenAdjacentCells: false, regenAdjacentSections: false);
                 if (z == area.maxZ)
                 {
                     break;
@@ -328,7 +325,7 @@ internal sealed class ULS_IsoRimShaftFixtures
         CellRect around = rect.ExpandedBy(1).ClipInsideMap(map);
         foreach (IntVec3 cell in around)
         {
-            map.mapDrawer.MapMeshDirty(cell, ULS_ControllerGroupMapComponent.GroundFlags, regenAdjacentCells: false,
+            map.mapDrawer.MapMeshDirty(cell, ULS_LiftRenderView.GroundFlags, regenAdjacentCells: false,
                 regenAdjacentSections: false);
         }
 
@@ -348,6 +345,7 @@ internal sealed class ULS_IsoRimShaftFixtures
             }
         }
 
-        DirtyFixtureSections(map, rect.ExpandedBy(FixtureReach(ULS_IsoRimRuinPits.Depth) + 1).ClipInsideMap(map));
+        DirtyFixtureSections(map, rect.ExpandedBy(FixtureReach(ULS_IsoRimRuinPits.Depth)).ClipInsideMap(map),
+            ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftFixtures);
     }
 }

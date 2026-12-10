@@ -132,15 +132,17 @@ internal sealed class ULS_IsoRimHalfOpenWalk
 
     private static void Collect(Map map, Dictionary<int, float> into)
     {
-        if (!ULS_MapComps.TryGet(map, out ULS_ControllerGroupMapComponent groups, out _) || !groups.HasAnyLiftRun)
+        if (!ULS_MapComps.TryGet(map, out ULS_ControllerGroupMapComponent groups, out _) || !groups.LiftRuns.HasAnyLiftRun)
         {
             return;
         }
 
         ULS_IsoRimLiftPresenter presenter = ULS_IsoRimLiftPresenter.Instance;
-        foreach (ULS_GroupLiftRun run in groups.InFlightLiftRuns)
+        CellRect viewRect = ULS_GroupLiftDraw.CurrentViewRect(map);
+        foreach (ULS_GroupLiftRun run in groups.LiftRuns.InFlightLiftRuns)
         {
-            if (run.settled || !presenter.Accepts(run))
+            if (run.settled || !presenter.Accepts(run) ||
+                !ULS_GroupLiftDraw.IsRunInView(groups, run, viewRect, ULS_PlatformPawnDraw.RunViewMargin))
             {
                 continue;
             }

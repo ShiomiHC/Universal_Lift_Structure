@@ -27,34 +27,38 @@
     <ULS_Log_Error_Save_PawnFilter_MissingWhenSaving>Filter policy {0} could not be found in either the policy library or the save file while saving and was skipped for this save.</ULS_Log_Error_Save_PawnFilter_MissingWhenSaving>
     <ULS_Log_Throw_Gameplay_PawnFilter_ManualNoDefault>Manual groups have no default filter policy ({0}); retrieving and setting the default policy was aborted.</ULS_Log_Throw_Gameplay_PawnFilter_ManualNoDefault>
     <ULS_Log_Throw_Gameplay_PawnFilter_DefaultNotInLibrary>Default filter policy {0} is not in the policy library; setting and resolving the default policy was aborted.</ULS_Log_Throw_Gameplay_PawnFilter_DefaultNotInLibrary>
+    <ULS_Log_Warning_Visual_PawnFilter_MenuSizeModeMissing>{0}; drawing selection and default marks in the filter policy float menu is disabled.</ULS_Log_Warning_Visual_PawnFilter_MenuSizeModeMissing>
 
-    <ULS_Log_Error_Gameplay_AutoGroup_GroupIdAboveMax>Group ID {0} exceeds the maximum group ID {1}; passage registration for this group was skipped. ({2})</ULS_Log_Error_Gameplay_AutoGroup_GroupIdAboveMax>
+    <ULS_Log_Error_Gameplay_AutoGroup_GroupIdAboveMax>Group ID {1} on map {0} exceeds the maximum group ID {2}; passage registration for this group was skipped.</ULS_Log_Error_Gameplay_AutoGroup_GroupIdAboveMax>
     <ULS_Log_Throw_Gameplay_AutoGroup_FilterNotFound>Filter policy {0} could not be found in either the policy library or this save's copies; saving this group's filter policy setting was aborted.</ULS_Log_Throw_Gameplay_AutoGroup_FilterNotFound>
-    <ULS_Log_Warning_Gameplay_AutoGroup_ChosenFilterNotFound>Filter policy {1} selected by group {0} could not be found in either the policy library or this save's copies; switched to the default filter policy for this group's mode. ({2})</ULS_Log_Warning_Gameplay_AutoGroup_ChosenFilterNotFound>
+    <ULS_Log_Warning_Gameplay_AutoGroup_ChosenFilterNotFound>Filter policy {2} selected by group {1} on map {0} could not be found in either the policy library or this save's copies; switched to the default filter policy for this group's mode.</ULS_Log_Warning_Gameplay_AutoGroup_ChosenFilterNotFound>
     <ULS_Log_Throw_Gameplay_AutoGroup_ModeNotConfigurable>Unexpected auto group mode; writing group mode was aborted.</ULS_Log_Throw_Gameplay_AutoGroup_ModeNotConfigurable>
-    <ULS_Log_Error_Save_AutoGroup_CorruptModeEntry>Mode entry for group {0} is {1}, which is not a valid auto group mode; removed from save config and group will be treated as Door mode. ({2})</ULS_Log_Error_Save_AutoGroup_CorruptModeEntry>
+    <ULS_Log_Error_Save_AutoGroup_CorruptModeEntry>Mode entry for group {1} on map {0} is {2}, which is not a valid auto group mode; removed from save config and group will be treated as Door mode.</ULS_Log_Error_Save_AutoGroup_CorruptModeEntry>
     <ULS_Log_Error_Gameplay_AutoGroup_MixedGroup>Group {0} mixes {1} auto group controller(s) with {2} manual group controller(s) and is unusable.</ULS_Log_Error_Gameplay_AutoGroup_MixedGroup>
     <ULS_Log_Throw_Visual_AutoGroup_NoRecordForColor>None of the selected auto groups have a group record; generating the filter policy button was aborted.</ULS_Log_Throw_Visual_AutoGroup_NoRecordForColor>
     <ULS_Log_Throw_Visual_AutoGroup_FilterNotInMenu>Filter policy {0} in use by the group is not in the filter policy menu; generating the filter policy button was aborted.</ULS_Log_Throw_Visual_AutoGroup_FilterNotInMenu>
-    <ULS_Log_Throw_Visual_AutoGroup_ManualNoMode>Group mode is not one of the three auto group modes; retrieving the mode name, tooltip, or icon was aborted.</ULS_Log_Throw_Visual_AutoGroup_ManualNoMode>
-    <ULS_Log_Error_Internal_AutoGroup_LaneMissedWake>{0} group(s) reached their execution tick while the auto group wake gate was closed (first was group {1}); current tick {2}, gate's earliest wake tick {3}.</ULS_Log_Error_Internal_AutoGroup_LaneMissedWake>
+    <ULS_Log_Throw_Visual_AutoGroup_UnknownMode>Group mode is not a valid auto group mode; retrieving the mode name, tooltip, or icon was aborted.</ULS_Log_Throw_Visual_AutoGroup_UnknownMode>
 
     <ULS_Log_Warning_Save_Crate_TransferModeNotConfigurable>A group in the gravship transfer crate had unusable mode {0} and was reset to the default mode.</ULS_Log_Warning_Save_Crate_TransferModeNotConfigurable>
 
     <ULS_Log_Warning_Internal_GroupMap_PassageFactsStale>Passage snapshot for controller {0} at cell {1} mismatches live state ({2}); region reconciliation refreshed the snapshot and pathfinding.</ULS_Log_Warning_Internal_GroupMap_PassageFactsStale>
+    <ULS_Log_Warning_Save_GroupMap_GroupKeyedStateOrphan>Cleared leftover state of memberless group {1} on map {0}.</ULS_Log_Warning_Save_GroupMap_GroupKeyedStateOrphan>
     <ULS_Log_Warning_Internal_GroupMap_LoweredSettlementUnmarked>Controller {1} at cell {0} has controller container records anchored at this cell, but was not in lowered-object settlement candidates; region reconciliation added this controller to the candidates.</ULS_Log_Warning_Internal_GroupMap_LoweredSettlementUnmarked>
     <ULS_Log_Warning_Internal_GroupMap_RegionTypeMismatch>Region type at controller {0} cell {1} is {2}, but live passage state expects {3}; region reconciliation scheduled a region rebuild for this cell (passage phase {4}, structure class {5}, group mode {6}, half-open {7}, cell building {8}, snapshot structure {9}, {10}).</ULS_Log_Warning_Internal_GroupMap_RegionTypeMismatch>
     <ULS_Log_Warning_Internal_GroupMap_VehicleRegionMismatch>Vehicle Framework on controller {0} at cell {1} has a portal bitmap or vehicle region type mismatch ({2}); region reconciliation refreshed the bitmap and scheduled a vehicle region rebuild for this cell.</ULS_Log_Warning_Internal_GroupMap_VehicleRegionMismatch>
+    <ULS_Log_Warning_Internal_GroupMap_FootprintTopologyStale>Lift shadow data of group {0} did not match its current lift run and was fully rebuilt.</ULS_Log_Warning_Internal_GroupMap_FootprintTopologyStale>
+    <ULS_Log_Error_Visual_GroupMap_FootprintRebuildStale>Structure visibility for group {0} is still unavailable after a full rebuild of the lift shadow data; this refresh of the data was not completed.</ULS_Log_Error_Visual_GroupMap_FootprintRebuildStale>
     <ULS_Log_Throw_Gameplay_GroupMap_GroupIdRangeExhausted>Group IDs 1 through {0} are all occupied; assigning a group ID to the new controller was aborted.</ULS_Log_Throw_Gameplay_GroupMap_GroupIdRangeExhausted>
-    <ULS_Log_Info_Save_GroupMap_DeferredGroupIdAssigned>Controller {0} (cell {1}) lacked a group ID in the save; assigned group ID {2} and registered it into the group index as its own group ({3}).</ULS_Log_Info_Save_GroupMap_DeferredGroupIdAssigned>
-    <ULS_Log_Error_Gameplay_GroupMap_RecycledGroupHasRun>Group ID {0} has no members left, yet still has an active lift run attached; this ID will not be recycled ({1}).</ULS_Log_Error_Gameplay_GroupMap_RecycledGroupHasRun>
-    <ULS_Log_Error_Save_GroupMap_LandingConfigNoMember>Mode and filter policy carried from another map for group {0} have no members on this map; its configuration and disabled state were cleared ({1}).</ULS_Log_Error_Save_GroupMap_LandingConfigNoMember>
-    <ULS_Log_Error_Save_GroupMap_LandingRunRowDropped>Controller {0} from another map is not present on this map; its accompanying lift run row was discarded ({1}).</ULS_Log_Error_Save_GroupMap_LandingRunRowDropped>
-    <ULS_Log_Error_Internal_GroupMap_UnnumberedNotRegistered>Controller {0} (cell {1}) has no group ID yet (currently {2}); group index registration was skipped ({3}).</ULS_Log_Error_Internal_GroupMap_UnnumberedNotRegistered>
+    <ULS_Log_Throw_Internal_GroupMap_RunWithoutOwner>The lift run of group {0} has no owning map component; recording the group sink curve change was aborted.</ULS_Log_Throw_Internal_GroupMap_RunWithoutOwner>
+    <ULS_Log_Info_Save_GroupMap_DeferredGroupIdAssigned>Controller {1} (cell {2}) on map {0} lacked a group ID in the save; assigned group ID {3} and registered it into the group index as its own group.</ULS_Log_Info_Save_GroupMap_DeferredGroupIdAssigned>
+    <ULS_Log_Error_Gameplay_GroupMap_RecycledGroupHasRun>Group {1} on map {0} has no members left, yet still has an active lift run attached; this ID was not recycled.</ULS_Log_Error_Gameplay_GroupMap_RecycledGroupHasRun>
+    <ULS_Log_Error_Save_GroupMap_LandingConfigNoMember>On map {0}, no controllers were found for the config of group {1} that arrived with the gravship; the config was cleared.</ULS_Log_Error_Save_GroupMap_LandingConfigNoMember>
+    <ULS_Log_Error_Save_GroupMap_LandingRunRowDropped>On map {0}, controller {1} was not found for a lift run that arrived with the gravship; the run record was discarded.</ULS_Log_Error_Save_GroupMap_LandingRunRowDropped>
+    <ULS_Log_Error_Internal_GroupMap_DiscardGroupKeyedInIndex>Group {1} on map {0} unexpectedly still has controllers while its leftover state was being cleared; clearing was aborted.</ULS_Log_Error_Internal_GroupMap_DiscardGroupKeyedInIndex>
+    <ULS_Log_Error_Internal_GroupMap_UnnumberedNotRegistered>Controller {1} (cell {2}) on map {0} has no group ID yet (currently {3}); group index registration was skipped.</ULS_Log_Error_Internal_GroupMap_UnnumberedNotRegistered>
     <ULS_Log_Error_Gameplay_GroupMap_RestMismatch>Rest positions in group {0} are inconsistent: controller at cell {1} has rest position {2}, differing from the first member's {3}; the group's rest position uses the first member's value.</ULS_Log_Error_Gameplay_GroupMap_RestMismatch>
     <ULS_Log_Error_Gameplay_GroupMap_DeckMismatch>Group {0} mixes different controller variants: cell {1} has {2}, differing from the first member's variant; the group's variant uses the first member's value.</ULS_Log_Error_Gameplay_GroupMap_DeckMismatch>
-    <ULS_Log_Error_Internal_GroupMap_IntentLaneMissedWake>{0} group(s) reached their execution point while the intent wake gate was closed (first was group {1}); current tick {2}, dirty flag {3}, earliest wake tick {4}.</ULS_Log_Error_Internal_GroupMap_IntentLaneMissedWake>
-    <ULS_Log_Error_Internal_GroupMap_IntentLaneMismatch>Intent wake lane released a different number of due groups than full recomputation: lazy wake gate {0}, full scan {1}; proceeding with the lazy wake gate list. Current tick {2}.</ULS_Log_Error_Internal_GroupMap_IntentLaneMismatch>
+
 
     <ULS_Log_Throw_Gameplay_LiftCommand_DirectionNotRaiseOrLower>Lift validation only accepts Raise or Lower directions; an unsupported direction was received and validation was aborted.</ULS_Log_Throw_Gameplay_LiftCommand_DirectionNotRaiseOrLower>
     <ULS_Log_Frag_LiftCommand_NoMembers>No liftable members in the group</ULS_Log_Frag_LiftCommand_NoMembers>
@@ -65,37 +69,41 @@
     <ULS_Log_Throw_Gameplay_LiftCommand_ExternalCellCheckTwice>An external per-cell lift check has already been registered by a compatibility assembly; the second registration and assembly patching were aborted.</ULS_Log_Throw_Gameplay_LiftCommand_ExternalCellCheckTwice>
     <ULS_Log_Throw_Visual_LiftCommand_ExternalCellCheckMissing>Validation returned an external per-cell check rejection, but no compatibility assembly registered that check; retrieving reason text was aborted.</ULS_Log_Throw_Visual_LiftCommand_ExternalCellCheckMissing>
     <ULS_Log_Error_Gameplay_LiftCommand_LowerTargetOccupied>Lowering for group {0} did not execute: within structure {1}'s footprint, controller at cell {2} is in phase {3} with lowered building {4} and cannot accept a second building; lower authorization was canceled and the group remains unchanged.</ULS_Log_Error_Gameplay_LiftCommand_LowerTargetOccupied>
-    <ULS_Log_Error_Gameplay_LiftCommand_StackConflict>Buildings {1} and {2} are stacked on the same cell; lowering for group {0} continued executing.</ULS_Log_Error_Gameplay_LiftCommand_StackConflict>
+    <ULS_Log_Error_Gameplay_LiftCommand_StackConflict>Buildings {0} and {1} are stacked on the same cell; lowering for group {2} continued executing.</ULS_Log_Error_Gameplay_LiftCommand_StackConflict>
 
     <ULS_Log_Warning_Save_LiftRun_CoverFractionClamped>In group {0}'s lift run record, cover phase fraction {1} was out of bounds (pillar phase fraction {2}); clamped to {3} and duration recalculated.</ULS_Log_Warning_Save_LiftRun_CoverFractionClamped>
-    <ULS_Log_Error_Gameplay_LiftRun_LowerInContentFailed>Group {0} failed to lower contents into the container at the threshold switch: {1}. Lifting for this group was canceled.</ULS_Log_Error_Gameplay_LiftRun_LowerInContentFailed>
+    <ULS_Log_Error_Gameplay_LiftRun_LowerInContentFailed>Group {0} failed to lower contents into the container {1} because {2}; {3}.</ULS_Log_Error_Gameplay_LiftRun_LowerInContentFailed>
+    <ULS_Log_Frag_LiftRun_LowerInAtThreshold>at the threshold switch</ULS_Log_Frag_LiftRun_LowerInAtThreshold>
+    <ULS_Log_Frag_LiftRun_LowerInAtCoverClose>when the cover closed</ULS_Log_Frag_LiftRun_LowerInAtCoverClose>
+    <ULS_Log_Frag_LiftRun_LowerInRunCancelled>lifting for this group was canceled</ULS_Log_Frag_LiftRun_LowerInRunCancelled>
+    <ULS_Log_Frag_LiftRun_LowerInLeftInPlace>it was left in its original cell</ULS_Log_Frag_LiftRun_LowerInLeftInPlace>
     <ULS_Log_Frag_LiftRun_MultiCellNoAnchorHolder>the anchor-cell controller for multi-cell structure {0} is not among this run's holders (structure anchor {1})</ULS_Log_Frag_LiftRun_MultiCellNoAnchorHolder>
     <ULS_Log_Frag_LiftRun_ContentLowerInRejected>lowered object {0} could not be placed into controller (cell {1})</ULS_Log_Frag_LiftRun_ContentLowerInRejected>
-    <ULS_Log_Frag_LiftRun_LowerInRollbackLeftover>; {0} additional item(s) could not be returned to original cells during rollback</ULS_Log_Frag_LiftRun_LowerInRollbackLeftover>
-    <ULS_Log_Warning_Gameplay_LiftRun_LoadedMemberCellNoController>While loading the save, member cell {0} in group {1}'s saved lift run record no longer has a controller; this member cell was skipped.</ULS_Log_Warning_Gameplay_LiftRun_LoadedMemberCellNoController>
+    <ULS_Log_Frag_LiftRun_LowerInRollbackLeftover>, and {0} additional item(s) could not be returned to original cells during rollback</ULS_Log_Frag_LiftRun_LowerInRollbackLeftover>
+    <ULS_Log_Warning_Gameplay_LiftRun_LoadedMemberCellNoController>While loading the save, member cell {1} in group {0}'s saved lift run record no longer has a controller; this member cell was skipped.</ULS_Log_Warning_Gameplay_LiftRun_LoadedMemberCellNoController>
     <ULS_Log_Warning_Internal_LiftRun_LoadedHolderResolveFailed>While loading the save, a holder entry in group {0}'s saved lift run record could not be resolved (holder={1}) and was discarded.</ULS_Log_Warning_Internal_LiftRun_LoadedHolderResolveFailed>
     <ULS_Log_Warning_Gameplay_LiftRun_LandingRowNoHolder>After gravship landing, group {0}'s lift run row had no holders or members; this group's lift run was skipped on landing.</ULS_Log_Warning_Gameplay_LiftRun_LandingRowNoHolder>
     <ULS_Log_Warning_Gameplay_LiftRun_RestoreHolderResolveFailed>While loading the save, a holder or structure in group {0}'s saved lift run record could not be resolved (holder={1}, structure={2}) and was discarded.</ULS_Log_Warning_Gameplay_LiftRun_RestoreHolderResolveFailed>
     <ULS_Log_Throw_Visual_LiftRun_RaiseLinkNoHolder>When group {0} was ordered to raise, container-side structure {1} had no holder. Link shape precomputation was aborted.</ULS_Log_Throw_Visual_LiftRun_RaiseLinkNoHolder>
 
-    <ULS_Log_Warning_Save_LiftController_GroupIdDeferredOnLoad>Loaded controller {0} (cell {1}) with group ID {2}; ID assignment was deferred until all map controllers finish spawning ({3}).</ULS_Log_Warning_Save_LiftController_GroupIdDeferredOnLoad>
+    <ULS_Log_Warning_Save_LiftController_GroupIdDeferredOnLoad>Loaded controller {1} (cell {2}) on map {0} with group ID {3}; ID assignment was deferred until all map controllers finish spawning.</ULS_Log_Warning_Save_LiftController_GroupIdDeferredOnLoad>
     <ULS_Log_Warning_Save_LiftController_LegacyDroppedFromMinified>Packed controller {1} on map {0} held lowered item {2}; it was taken out and placed near cell {3}. Buildings that cannot be minified were deconstructed.</ULS_Log_Warning_Save_LiftController_LegacyDroppedFromMinified>
     <ULS_Log_Error_Loss_LiftController_DisposeOffMapContainer>While disposing controller {0}, controller container {1} was not on any map; retrieval failed.</ULS_Log_Error_Loss_LiftController_DisposeOffMapContainer>
     <ULS_Log_Error_Loss_LiftController_DisposeOffMapThing>Controller {0} was disposed while off-map; retrieving lowered {1} failed.</ULS_Log_Error_Loss_LiftController_DisposeOffMapThing>
-    <ULS_Log_Error_Internal_LiftController_RecordWithoutContainer>Controller {1} ({0}) was given a lowered record that is not in any controller container ({2}); it was skipped.</ULS_Log_Error_Internal_LiftController_RecordWithoutContainer>
-    <ULS_Log_Error_Loss_LiftController_DisposedThingNoSpace>No space near cell {0} to place {1} retrieved from controller {2}; {1} is now orphaned ({3}).</ULS_Log_Error_Loss_LiftController_DisposedThingNoSpace>
-    <ULS_Log_Error_Loss_LiftController_ReplaceFallback>When placing controller {0} at cell {1}, existing controller {2} on that cell could not be replaced in place ({3}); the old controller was destroyed and attempted to release lowered objects ({4}).</ULS_Log_Error_Loss_LiftController_ReplaceFallback>
+    <ULS_Log_Error_Internal_LiftController_RecordWithoutContainer>Controller {1} on map {0} was given a lowered record that is not in any controller container ({2}); it was skipped.</ULS_Log_Error_Internal_LiftController_RecordWithoutContainer>
+    <ULS_Log_Error_Loss_LiftController_DisposedThingNoSpace>No space near cell {1} on map {0} to place {3} retrieved from controller {2}; {3} is now orphaned.</ULS_Log_Error_Loss_LiftController_DisposedThingNoSpace>
+    <ULS_Log_Error_Loss_LiftController_ReplaceFallback>When placing controller {1} at cell {2} on map {0}, existing controller {3} on that cell could not be replaced in place ({4}); the old controller was destroyed and attempted to release lowered objects.</ULS_Log_Error_Loss_LiftController_ReplaceFallback>
     <ULS_Log_Frag_LiftController_GateStateForGuard>direction {0}, total duration {1}, remaining {2}, openness {3}, in transit {4}, frozen {5}, lowered edifice {6}, power available {7}</ULS_Log_Frag_LiftController_GateStateForGuard>
     <ULS_Log_Frag_LiftController_NoSchedule>no schedule</ULS_Log_Frag_LiftController_NoSchedule>
     <ULS_Log_Frag_LiftController_PassageFactsStale>snapshot={0}{1}, live={2}{3}</ULS_Log_Frag_LiftController_PassageFactsStale>
     <ULS_Log_Frag_LiftController_DoorOpen> (door open)</ULS_Log_Frag_LiftController_DoorOpen>
     <ULS_Log_Error_Gameplay_LiftController_LandingConflictKeptLowered>When group {0} finished raising, obstructing object(s) remained in the landing footprint at controller cell {1} ({3} at cell {2}); lowered objects cannot raise.</ULS_Log_Error_Gameplay_LiftController_LandingConflictKeptLowered>
-    <ULS_Log_Warning_Gameplay_LiftController_CarriedItemKeptInHand>{0}'s carried item {1} could neither be put into the controller container as a separate lowered object nor placed on the ground ({2}).</ULS_Log_Warning_Gameplay_LiftController_CarriedItemKeptInHand>
-    <ULS_Log_Error_Gameplay_LiftController_LowerInRejected>Lowered object {0} could not be lowered into the {1} (controller cell {2}); this lift was canceled ({3}).</ULS_Log_Error_Gameplay_LiftController_LowerInRejected>
+    <ULS_Log_Warning_Gameplay_LiftController_CarriedItemKeptInHand>{1}'s carried item {2} on map {0} could neither be put into the controller container as a separate lowered object nor placed on the ground.</ULS_Log_Warning_Gameplay_LiftController_CarriedItemKeptInHand>
+    <ULS_Log_Error_Gameplay_LiftController_LowerInRejected>Lowered object {1} on map {0} could not be lowered into the {2} (controller cell {3}); this lift was canceled.</ULS_Log_Error_Gameplay_LiftController_LowerInRejected>
     <ULS_Log_Frag_LiftController_ControllerContainer>controller container</ULS_Log_Frag_LiftController_ControllerContainer>
-    <ULS_Log_Error_Gameplay_LiftController_LowerInSourceInvalid>Unspawned lowered object {0} has no source cell and was not lowered ({1}).</ULS_Log_Error_Gameplay_LiftController_LowerInSourceInvalid>
-    <ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToOwner>Rejected lowered object {0} could also not be returned to original holder {1}; {0} is now orphaned ({2}).</ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToOwner>
-    <ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToCell>Rejected lowered object {0} could also not be placed back near cell {1}; {0} is now orphaned ({2}).</ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToCell>
+    <ULS_Log_Error_Gameplay_LiftController_LowerInSourceInvalid>Unspawned lowered object {1} on map {0} has no source cell and was not lowered.</ULS_Log_Error_Gameplay_LiftController_LowerInSourceInvalid>
+    <ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToOwner>Rejected lowered object {1} on map {0} could also not be returned to original holder {2}; {1} is now orphaned.</ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToOwner>
+    <ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToCell>Rejected lowered object {1} on map {0} could also not be placed back near cell {2}; {1} is now orphaned.</ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToCell>
     <ULS_Log_Error_Loss_LiftController_LoweredBuildingUnsupported>Lowered building {0}'s footprint (controller cell {1}) lacked a controller or spanned multiple groups and was deconstructed.</ULS_Log_Error_Loss_LiftController_LoweredBuildingUnsupported>
 
     <ULS_Log_Error_Loss_ControllerRuin_MultiCellNotEmpty>Multi-cell ruin {0} already contains content; {1} could not be put in.</ULS_Log_Error_Loss_ControllerRuin_MultiCellNotEmpty>
@@ -114,31 +122,32 @@
     <ULS_Log_Error_Loss_ControllerContainer_DestroyedOffMap>Controller container {0} was destroyed while off-map; its {1} lowered objects were destroyed with it.</ULS_Log_Error_Loss_ControllerContainer_DestroyedOffMap>
     <ULS_Log_Error_Gameplay_ControllerContainer_ReleaseUnknownRecord>Controller container {0} has no lowered record for {1}; removal was aborted.</ULS_Log_Error_Gameplay_ControllerContainer_ReleaseUnknownRecord>
     <ULS_Log_Error_Gameplay_ControllerContainer_RecordThingElsewhere>{1}, referenced by a lowered record in controller container {0}, is located in {2}; the record was removed from the container.</ULS_Log_Error_Gameplay_ControllerContainer_RecordThingElsewhere>
-    <ULS_Log_Error_Gameplay_ControllerContainer_ComponentRejected>The controller container component of map {1} could not accept controller container {0}; this lowering was aborted.</ULS_Log_Error_Gameplay_ControllerContainer_ComponentRejected>
+    <ULS_Log_Error_Gameplay_ControllerContainer_ComponentRejected>The controller container component of map {0} could not accept controller container {1}; this lowering was aborted.</ULS_Log_Error_Gameplay_ControllerContainer_ComponentRejected>
     <ULS_Log_Error_Gameplay_ShipContainerCargo_StaleContents>The gravship cargo of controller {0} holds {1} controller containers that were not handed back.</ULS_Log_Error_Gameplay_ShipContainerCargo_StaleContents>
-    <ULS_Log_Error_Gameplay_ShipContainerCargo_Rejected>The gravship cargo of controller {1} could not accept controller container {0}; its lowered objects stayed on the original map.</ULS_Log_Error_Gameplay_ShipContainerCargo_Rejected>
+    <ULS_Log_Error_Gameplay_ShipContainerCargo_Rejected>The gravship cargo of controller {0} could not accept controller container {1}; its lowered objects stayed on the original map.</ULS_Log_Error_Gameplay_ShipContainerCargo_Rejected>
     <ULS_Log_Error_Gameplay_ShipContainerCargo_NoCarrier>No controller on the ship holds lowered object {1} at {0}; it stayed on the original map.</ULS_Log_Error_Gameplay_ShipContainerCargo_NoCarrier>
     <ULS_Log_Error_Gameplay_ControllerContainer_ContainerPositioned>Controller container {0} has cell position {1}, which will be used as the lowered object's position.</ULS_Log_Error_Gameplay_ControllerContainer_ContainerPositioned>
     <ULS_Log_Error_Gameplay_ControllerContainer_PlacementInvalid>Lowered object {0} has no valid placement and was not added to the placement index of {1}.</ULS_Log_Error_Gameplay_ControllerContainer_PlacementInvalid>
-    <ULS_Log_Error_Gameplay_ControllerContainer_PlacementDrift>Position {2} of lowered object {0} does not match its registered placement {1}; it will be taken out at position {2}.</ULS_Log_Error_Gameplay_ControllerContainer_PlacementDrift>
+    <ULS_Log_Error_Gameplay_ControllerContainer_PlacementDrift>Position {1} of lowered object {0} does not match its registered placement {2}; it will be taken out at position {1}.</ULS_Log_Error_Gameplay_ControllerContainer_PlacementDrift>
     <ULS_Log_Error_Gameplay_ControllerContainer_FootprintWithoutController>Footprint cell {2} of lowered object {1} on map {0} has no controller; destruction handling was skipped for that cell.</ULS_Log_Error_Gameplay_ControllerContainer_FootprintWithoutController>
-    <ULS_Log_Error_Gameplay_ControllerContainer_FootprintCrossGroup>The footprint of lowered object {0} crosses lift groups at cell {1} ({2}).</ULS_Log_Error_Gameplay_ControllerContainer_FootprintCrossGroup>
+    <ULS_Log_Error_Gameplay_ControllerContainer_FootprintCrossGroup>The footprint of lowered object {1} on map {0} crosses lift groups at cell {2}.</ULS_Log_Error_Gameplay_ControllerContainer_FootprintCrossGroup>
     <ULS_Log_Error_Save_ControllerContainer_UnresolvedRecordsDropped>In the save, {1} lowered records of controller container {0} point to objects no longer in the container; those records were discarded.</ULS_Log_Error_Save_ControllerContainer_UnresolvedRecordsDropped>
-    <ULS_Log_Error_Save_ControllerContainer_EmptyRemoved>In the save, controller container {0} on map {1} was empty and has been removed.</ULS_Log_Error_Save_ControllerContainer_EmptyRemoved>
+    <ULS_Log_Error_Save_ControllerContainer_EmptyRemoved>In the save, controller container {1} on map {0} was empty and has been removed.</ULS_Log_Error_Save_ControllerContainer_EmptyRemoved>
 
     <ULS_Log_Error_Loss_LoweredCollapse_PawnNoSpace>No space near cell {0} to place {1}; {1} was destroyed.</ULS_Log_Error_Loss_LoweredCollapse_PawnNoSpace>
     <ULS_Log_Warning_Gameplay_LoweredCollapse_OnMapContentNotLowered>{0} on the map (cell {1}) could not be put into the controller container.</ULS_Log_Warning_Gameplay_LoweredCollapse_OnMapContentNotLowered>
     <ULS_Log_Error_Loss_LoweredCollapse_RuinTransferFailed>{0} could not be placed into the ruin.</ULS_Log_Error_Loss_LoweredCollapse_RuinTransferFailed>
 
-    <ULS_Log_Error_Loss_LoweredBirth_NoController>There is no controller in the cell of {1}; newborn {0} was not put into a controller container.</ULS_Log_Error_Loss_LoweredBirth_NoController>
+    <ULS_Log_Error_Loss_LoweredBirth_NoController>There is no controller in the cell of {0}; newborn {1} was not put into a controller container.</ULS_Log_Error_Loss_LoweredBirth_NoController>
 
     <ULS_Log_Error_Loss_LoweredNewThing_NoController>There is no controller at {0}; {1}, created while lowered, was not put into a controller container.</ULS_Log_Error_Loss_LoweredNewThing_NoController>
     <ULS_Log_Throw_Gameplay_LoweredPatch_Missing>{0}; assembly of the lowered object patch was aborted, and this patch class and all subsequent patch classes were skipped.</ULS_Log_Throw_Gameplay_LoweredPatch_Missing>
     <ULS_Log_Frag_LoweredPatch_CallSite>call site of {0}</ULS_Log_Frag_LoweredPatch_CallSite>
     <ULS_Log_Frag_LoweredPatch_ReadSite>read site of {0}</ULS_Log_Frag_LoweredPatch_ReadSite>
 
-    <ULS_Log_Error_Loss_StructureTransit_MinifyFailed>Lowered building {0} could not be minified and was lost (cell {1}, {2}).</ULS_Log_Error_Loss_StructureTransit_MinifyFailed>
-    <ULS_Log_Error_Loss_StructureTransit_MinifiedNoSpace>No space near cell {1} to place minified {0}; it was lost ({2}).</ULS_Log_Error_Loss_StructureTransit_MinifiedNoSpace>
+    <ULS_Log_Error_Loss_StructureTransit_MinifyFailed>Lowered building {1} on map {0} could not be minified and was lost (cell {2}).</ULS_Log_Error_Loss_StructureTransit_MinifyFailed>
+    <ULS_Log_Error_Loss_StructureTransit_MinifiedNoSpace>No space near cell {1} on map {0} to place minified {2}; it was lost.</ULS_Log_Error_Loss_StructureTransit_MinifiedNoSpace>
+    <ULS_Log_Warning_Visual_StructureTransit_BiosculpterEffecterMissing>{0}; clearing the effects of biosculpter pods as they are lowered into controller containers is disabled.</ULS_Log_Warning_Visual_StructureTransit_BiosculpterEffecterMissing>
 
     <ULS_Log_Frag_LoweredContents_OrphanState>spawned={0}, destroyed={1}, holder={2}</ULS_Log_Frag_LoweredContents_OrphanState>
 
@@ -151,8 +160,8 @@
     <ULS_Log_Frag_RuinDefs_SizeInvalid>width and height must be at least 1 cell</ULS_Log_Frag_RuinDefs_SizeInvalid>
     <ULS_Log_Frag_RuinDefs_NameTaken>def name {0} is already used by another def</ULS_Log_Frag_RuinDefs_NameTaken>
 
-    <ULS_Log_Warning_Internal_LoweredThingWorker_DuplicateRegistration>Duplicate lowered-thing worker registration: {0}; the later registration was ignored and the registry retains the previous implementation.</ULS_Log_Warning_Internal_LoweredThingWorker_DuplicateRegistration>
-    <ULS_Log_Throw_Visual_LoweredThingWorker_NotSelfDrawn>Lowered-thing worker {0}, which is not self-drawn, was asked to draw {1}; group rendering for this frame was aborted.</ULS_Log_Throw_Visual_LoweredThingWorker_NotSelfDrawn>
+    <ULS_Log_Warning_Internal_LoweredThingWorker_DuplicateRegistration>Duplicate lowered-object handler registration: {0}; duplicate ignored.</ULS_Log_Warning_Internal_LoweredThingWorker_DuplicateRegistration>
+    <ULS_Log_Throw_Visual_LoweredThingWorker_DrawNotImplemented>Lowered-object handler {0} declares that it draws {1} itself but provides no drawing method; group rendering for this frame was aborted.</ULS_Log_Throw_Visual_LoweredThingWorker_DrawNotImplemented>
 
     <ULS_Log_Error_Gameplay_AutoGroup_RemainingPathNodeMismatch>Current node {0} of remaining path mismatches next step cell {1} ({2}); door and detection triggers for subsequent cells on this step were skipped.</ULS_Log_Error_Gameplay_AutoGroup_RemainingPathNodeMismatch>
     <ULS_Log_Error_Internal_AutoGroup_DirtyDuringRegionRebuild>Cell {0} was marked dirty during region rebuild; this dirtying was not applied.</ULS_Log_Error_Internal_AutoGroup_DirtyDuringRegionRebuild>
@@ -160,14 +169,18 @@
 
     <ULS_Log_Warning_Gameplay_LiftDuration_TextureUnreadable>Texture of {0} is unreadable and will be treated as the default height value.</ULS_Log_Warning_Gameplay_LiftDuration_TextureUnreadable>
 
+    <ULS_Log_Warning_Visual_LoweredSelection_NoDrawPosHeld>{0}; drawing selection brackets for lowered objects is disabled.</ULS_Log_Warning_Visual_LoweredSelection_NoDrawPosHeld>
+    <ULS_Log_Frag_LoweredSelection_NoDrawPosHeldSite>the DrawPosHeld read site</ULS_Log_Frag_LoweredSelection_NoDrawPosHeldSite>
+
     <ULS_Log_Warning_Visual_DeckTerrainRender_NoCellTerrainAt>{0}; rendering underlying terrain through controller cells is disabled.</ULS_Log_Warning_Visual_DeckTerrainRender_NoCellTerrainAt>
     <ULS_Log_Frag_DeckTerrainRender_NoCellTerrainAtSite>the cell terrain read site</ULS_Log_Frag_DeckTerrainRender_NoCellTerrainAtSite>
     <ULS_Log_Warning_Visual_DeckTerrainRender_NoNeighborReads>{0}; border transitions between exposed terrain under controller cells and neighbor cells are disabled.</ULS_Log_Warning_Visual_DeckTerrainRender_NoNeighborReads>
     <ULS_Log_Frag_DeckTerrainRender_NoNeighborReadsSite>neighbor terrain or foundation read sites</ULS_Log_Frag_DeckTerrainRender_NoNeighborReadsSite>
+    <ULS_Log_Warning_Visual_DeckTerrainRender_LayerMapMissing>{0}; handling that exposes the ground through controller cells is disabled.</ULS_Log_Warning_Visual_DeckTerrainRender_LayerMapMissing>
 
     <ULS_Log_Warning_Visual_GroupDraw_EntryMissing>{0}; lift animations are disabled.</ULS_Log_Warning_Visual_GroupDraw_EntryMissing>
 
-    <ULS_Log_Warning_Visual_GravshipLanding_EngineNotOnMap>Gravship engine was not on any map after landing; accompanying active lift runs and group configs were deferred to the landing map's first tick, and dynamic rendering during the landing cutscene will be missing.</ULS_Log_Warning_Visual_GravshipLanding_EngineNotOnMap>
+    <ULS_Log_Warning_Visual_GravshipLanding_EngineNotOnMap>Gravship engine was not on any map after landing; accompanying active lift runs and group configs were deferred to the landing map's first tick.</ULS_Log_Warning_Visual_GravshipLanding_EngineNotOnMap>
 
     <ULS_Log_Frag_PortalDoor_AddCallCount>the call site that adds doors into the collection</ULS_Log_Frag_PortalDoor_AddCallCount>
     <ULS_Log_Error_Gameplay_PortalDoor_ContainmentPatchMissing>{0}; skipping auto-door cells when counting doors for containment strength is disabled.</ULS_Log_Error_Gameplay_PortalDoor_ContainmentPatchMissing>
@@ -185,11 +198,10 @@
     <ULS_Log_Warning_Visual_RoofCollapse_ReplaceSites>{0}; replacing cause text on roof collapse alerts and letters is disabled.</ULS_Log_Warning_Visual_RoofCollapse_ReplaceSites>
     <ULS_Log_Frag_RoofCollapse_ReplaceSite>the "RoofCollapsed" text lookup site</ULS_Log_Frag_RoofCollapse_ReplaceSite>
 
-    <ULS_Log_Warning_Visual_EdgeShadows_ReadSites>{0}; excluding edge shadows cast by in-transit structures is disabled.</ULS_Log_Warning_Visual_EdgeShadows_ReadSites>
-    <ULS_Log_Frag_EdgeShadows_ReadSite>the per-cell edifice read site</ULS_Log_Frag_EdgeShadows_ReadSite>
-
     <ULS_Log_Warning_Internal_SunShadows_NoInjectionPoint>{0}; excluding sun shadows of in-transit structures before generation is disabled.</ULS_Log_Warning_Internal_SunShadows_NoInjectionPoint>
+    <ULS_Log_Warning_Visual_HeldSunShadow_ViewRectMissing>{0}; view culling for sun shadows of controllers and the buildings on them is disabled.</ULS_Log_Warning_Visual_HeldSunShadow_ViewRectMissing>
     <ULS_Log_Frag_SunShadows_InjectionSite>the per-cell building injection point</ULS_Log_Frag_SunShadows_InjectionSite>
+    <ULS_Log_Warning_Visual_SunShadows_RegenSectionMissing>{0}; rebuilding sun shadows of lifting structures together with the vanilla sun shadow layer is disabled.</ULS_Log_Warning_Visual_SunShadows_RegenSectionMissing>
 
     <ULS_Log_Error_Gameplay_ShuttleLanding_NoSafeDropSpot>{0}; allowing controller cells during automatic drop-pod spot selection is disabled.</ULS_Log_Error_Gameplay_ShuttleLanding_NoSafeDropSpot>
 
@@ -209,6 +221,13 @@
     <ULS_Log_Frag_GravshipConfirm_ListSite>the left-behind buildings list</ULS_Log_Frag_GravshipConfirm_ListSite>
 
     <ULS_Log_Warning_Visual_PlatformContentDraw_PatchMissing>{0}; platform sinking and shaft clipping for dynamic platform contents are disabled.</ULS_Log_Warning_Visual_PlatformContentDraw_PatchMissing>
+    <ULS_Log_Warning_Visual_PlatformContentDraw_MaxAngleMissing>{0}; recording random rotation angles of items on the platform is disabled.</ULS_Log_Warning_Visual_PlatformContentDraw_MaxAngleMissing>
+    <ULS_Log_Warning_Visual_LiftContent_CrateFrontMissing>{0}; drawing the outer crates of minified things on the platform is disabled.</ULS_Log_Warning_Visual_LiftContent_CrateFrontMissing>
+    <ULS_Log_Warning_Visual_LiftContent_ClusterMissing>{0}; drawing scattered graphics (such as filth) on the platform is disabled.</ULS_Log_Warning_Visual_LiftContent_ClusterMissing>
+    <ULS_Log_Warning_Visual_ContainedPose_FieldsMissing>{0}; during lifts and in lowered ghosts, drawing lowered buildings' parts other than the main texture (lids, book spines and the like) is disabled.</ULS_Log_Warning_Visual_ContainedPose_FieldsMissing>
+    <ULS_Log_Warning_Visual_OwnDraw_Threw>The drawing code of building {0} threw an exception while its parts were being collected for a lift or a lowered ghost; only its main texture is drawn: {1}</ULS_Log_Warning_Visual_OwnDraw_Threw>
+    <ULS_Log_Warning_Visual_OwnDraw_AtlasMissing>{0}; during lifts and in lowered ghosts, parts printed by buildings themselves are drawn from the static texture atlas.</ULS_Log_Warning_Visual_OwnDraw_AtlasMissing>
+    <ULS_Log_Warning_Visual_OwnDraw_OverlayMissing>{0}; blocking status icons while collecting building parts is disabled.</ULS_Log_Warning_Visual_OwnDraw_OverlayMissing>
 
     <ULS_Log_Warning_Visual_PlatformIndicators_LabelDrawPosMissing>{0}; sinking handling for stack counts, quality, names, and health bars on the platform is disabled.</ULS_Log_Warning_Visual_PlatformIndicators_LabelDrawPosMissing>
     <ULS_Log_Warning_Visual_PlatformIndicators_BracketValueSites>{0}; sinking handling for selection brackets on the platform is disabled.</ULS_Log_Warning_Visual_PlatformIndicators_BracketValueSites>
@@ -236,8 +255,14 @@
     <ULS_Log_Warning_Visual_PlatformPawnDraw_ContactShadowSplitMissing>{0}; shaft slicing for platform pawns' own contact shadows is disabled.</ULS_Log_Warning_Visual_PlatformPawnDraw_ContactShadowSplitMissing>
     <ULS_Log_Warning_Visual_PlatformPawnDraw_StanceScopeMissing>{0}; sinking and shaft clipping for aiming pies and cooldown circles of platform pawns are disabled.</ULS_Log_Warning_Visual_PlatformPawnDraw_StanceScopeMissing>
     <ULS_Log_Warning_Visual_PlatformPawnDraw_AimPieMissing>{0}; sinking and shaft clipping for aiming pies of platform pawns are disabled.</ULS_Log_Warning_Visual_PlatformPawnDraw_AimPieMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnPose_RenderFlagsMissing>{0}; drawing the invisible and headless appearance of pawns lowered into controller containers is disabled.</ULS_Log_Warning_Visual_PlatformPawnPose_RenderFlagsMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnPose_BodyPosMissing>{0}; recording pawn poses as they are lowered into controller containers is disabled.</ULS_Log_Warning_Visual_PlatformPawnPose_BodyPosMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnPose_ShadowMissing>{0}; drawing contact shadows of pawns lowered into controller containers is disabled.</ULS_Log_Warning_Visual_PlatformPawnPose_ShadowMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnPose_DrawRequestsMissing>{0}; lowered ghosts of pawns and corpses are not drawn.</ULS_Log_Warning_Visual_PlatformPawnPose_DrawRequestsMissing>
+    <ULS_Log_Warning_Visual_PlatformShield_KeepDisplayMissing>{0}; keeping shield bubbles visible after pawns lowered into controller containers are hit or targeted is disabled.</ULS_Log_Warning_Visual_PlatformShield_KeepDisplayMissing>
     <ULS_Log_Warning_Visual_PlatformPawnDraw_CooldownCircleMissing>{0}; sinking and shaft clipping for cooldown circles of platform pawns are disabled.</ULS_Log_Warning_Visual_PlatformPawnDraw_CooldownCircleMissing>
     <ULS_Log_Warning_Visual_PlatformPawnDraw_HeadHaloMissing>{0}; hiding overhead panic halos for platform pawns during lifting is disabled.</ULS_Log_Warning_Visual_PlatformPawnDraw_HeadHaloMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_ScopeMismatch>When drawing of {0} ended, {2} platform sink and clip setting(s) were active instead of the expected {1}; the settings of {0} were reverted.</ULS_Log_Warning_Visual_PlatformPawnDraw_ScopeMismatch>
     <ULS_Log_Warning_Visual_PlatformPawnDraw_HeadHaloDrawWorkerSites>{0}; hiding only panic halos for platform pawns is disabled.</ULS_Log_Warning_Visual_PlatformPawnDraw_HeadHaloDrawWorkerSites>
     <ULS_Log_Frag_PlatformPawnDraw_HeadHaloDrawWorkerSite>the panic halo Graphic.DrawWorker call</ULS_Log_Frag_PlatformPawnDraw_HeadHaloDrawWorkerSite>
 
@@ -245,20 +270,31 @@
     <ULS_Log_Warning_Visual_PlatformPawnDrawTranspiler_MissingInjectionPoint>{0}; platform sinking and shaft clipping for that rendering are disabled.</ULS_Log_Warning_Visual_PlatformPawnDrawTranspiler_MissingInjectionPoint>
     <ULS_Log_Frag_PlatformPawnDrawTranspiler_DrawMeshSite>the Graphics.DrawMesh({0}) injection point</ULS_Log_Frag_PlatformPawnDrawTranspiler_DrawMeshSite>
 
+    <ULS_Log_Throw_Visual_ControllerCover_HeatWithoutKind>The overlay mesh for cell {0} carries residual heat but no overlay kind was given; printing of the controller cell was aborted.</ULS_Log_Throw_Visual_ControllerCover_HeatWithoutKind>
+
     <ULS_Log_Throw_Visual_ControllerCoverGlow_BuryPackingOverflow>Overlay types or sample field count exceeded the bury-depth quantization table capacity; controller cell printing was aborted.</ULS_Log_Throw_Visual_ControllerCoverGlow_BuryPackingOverflow>
 
     <ULS_Log_Throw_Visual_CoverDepth_WindowReentry>Cover-depth rendering window was opened again before the previous window closed; group rendering for this call was aborted.</ULS_Log_Throw_Visual_CoverDepth_WindowReentry>
 
     <ULS_Log_Throw_Visual_ShadowBatch_WindowReentry>In-transit shadow batch window was opened again before the previous window closed; group rendering for this call was aborted.</ULS_Log_Throw_Visual_ShadowBatch_WindowReentry>
     <ULS_Log_Throw_Visual_ShadowBatch_AddOutsideWindow>In-transit shadow fragment was handed to the batch outside a batch window or during print capture; group rendering for this call was aborted.</ULS_Log_Throw_Visual_ShadowBatch_AddOutsideWindow>
+    <ULS_Log_Error_Visual_LiftSunShadow_LayoutMissingBuffer>The material layout of the in-transit sun shadow shader ULS_LiftSunShadowGpu lacks storage buffer {0}; in-transit sun shadow rendering is disabled.</ULS_Log_Error_Visual_LiftSunShadow_LayoutMissingBuffer>
+    <ULS_Log_Error_Visual_LiftNeighborShadow_LayoutMissingBuffer>The material layout of the neighbor-cell soft shadow shader for lifting, ULS_LiftNeighborShadowGpu, lacks storage buffer {0}; drawing neighbor-cell soft shadows inside shafts during lifting is disabled.</ULS_Log_Error_Visual_LiftNeighborShadow_LayoutMissingBuffer>
+    <ULS_Log_Throw_Visual_LiftSunShadow_SlotOutOfRange>An in-transit sun shadow fragment references parameter slot {0}, beyond the {1} allocated slots; group rendering for this call was aborted.</ULS_Log_Throw_Visual_LiftSunShadow_SlotOutOfRange>
+    <ULS_Log_Throw_Visual_LiftSunShadow_StructureWithoutSlot>Structure {0} is not in the structure list of lift run (group {1}), so its sun shadow parameters cannot be resolved; group rendering for this call was aborted.</ULS_Log_Throw_Visual_LiftSunShadow_StructureWithoutSlot>
+
+    <ULS_Log_Throw_Visual_MeshDraw_RawSubmitDuringPrint>An instanced or replay submission was called during print capture; printing of this static layer was aborted.</ULS_Log_Throw_Visual_MeshDraw_RawSubmitDuringPrint>
+    <ULS_Log_Warning_Visual_MeshDraw_SortCentreMissing>{0}; computing the sort center for instanced drawing of transparent materials is disabled.</ULS_Log_Warning_Visual_MeshDraw_SortCentreMissing>
+    <ULS_Log_Warning_Visual_MeshDraw_ExtraPassMissing>{0}; drawing the second and later passes of multi-pass materials is disabled.</ULS_Log_Warning_Visual_MeshDraw_ExtraPassMissing>
 
     <ULS_Log_Throw_Visual_PartBatch_WindowReentry>In-transit tray and structure batch window was opened again before the previous window closed; group rendering for this call was aborted.</ULS_Log_Throw_Visual_PartBatch_WindowReentry>
     <ULS_Log_Throw_Visual_PartBatch_AddOutsideWindow>In-transit tray part or structure body was handed to the batch outside a batch window or during print capture; group rendering for this call was aborted.</ULS_Log_Throw_Visual_PartBatch_AddOutsideWindow>
     <ULS_Log_Throw_Visual_MergedMesh_ChannelMismatch>Source meshes of an in-transit merged mesh have different vertex channels ({0}); group rendering for this call was aborted.</ULS_Log_Throw_Visual_MergedMesh_ChannelMismatch>
+    <ULS_Log_Warning_Visual_InstancedShaders_TwinIoFailed>Reading or writing the source files for the instanced copy of shader {0} failed ({1}); this copy is disabled.</ULS_Log_Warning_Visual_InstancedShaders_TwinIoFailed>
+    <ULS_Log_Warning_Visual_InstancedShaders_TwinNoInstanceSlot>The instanced copy of shader {0} has no instance matrix slot; this copy is disabled.</ULS_Log_Warning_Visual_InstancedShaders_TwinNoInstanceSlot>
 
     <ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>Vertex channel {0} uses format {1}, which is outside the readable set; reading mesh vertices was aborted.</ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>
 
-    <ULS_Log_Error_Visual_EngineMeshWriter_WriteAfterSubmit>Mesh {0} was modified after being submitted for rendering in this frame; queued draws for this frame will use the modified mesh.</ULS_Log_Error_Visual_EngineMeshWriter_WriteAfterSubmit>
     <ULS_Log_Throw_Visual_EngineMeshWriter_ChannelLengthMismatch>Mesh channel {0} length ({1}) does not match vertex count ({2}); writing was aborted.</ULS_Log_Throw_Visual_EngineMeshWriter_ChannelLengthMismatch>
 
     <ULS_Log_Warning_Visual_PowerOverCapacity_OverlaySites>{0}; overlay-layer drawing of the insufficient-power icon is disabled.</ULS_Log_Warning_Visual_PowerOverCapacity_OverlaySites>
@@ -267,6 +303,24 @@
     <ULS_Log_Warning_Internal_LiftPresenter_DuplicateRegistration>Duplicate registration of in-transit presenter renderer ({0}); duplicate ignored.</ULS_Log_Warning_Internal_LiftPresenter_DuplicateRegistration>
 
     <ULS_Log_Error_Visual_LiftDrawPlan_CoverMissing>Snow / sand meshes on the platform of in-transit group {0} could not be obtained even after the draw plan was rebuilt; the group's platform is drawn without snow and sand.</ULS_Log_Error_Visual_LiftDrawPlan_CoverMissing>
+    <ULS_Log_Warning_Visual_LiftDrawPlan_DrawerMapMissing>{0}; updating lift draw plans after map cells change is disabled.</ULS_Log_Warning_Visual_LiftDrawPlan_DrawerMapMissing>
+
+    <ULS_Log_Error_Visual_HeldLayer_PieceMissing>{0} ({1}) is not in the controller draw layer of its map section; the section's thing layer was marked for a full redraw.</ULS_Log_Error_Visual_HeldLayer_PieceMissing>
+    <ULS_Log_Throw_Visual_HeldLayer_LayerMissing>Map section {0} has no controller draw layer; redrawing the single object was aborted.</ULS_Log_Throw_Visual_HeldLayer_LayerMissing>
+    <ULS_Log_Throw_Visual_HeldLayer_ReprintNotOwned>{0} is not in the controller draw layer of map section {1}; redrawing the single object was aborted.</ULS_Log_Throw_Visual_HeldLayer_ReprintNotOwned>
+    <ULS_Log_Warning_Internal_HeldLayer_SideListOverlong>In the controller draw layer of map section {0}, material {1} has more per-vertex data entries (colors, UVs, normals) than vertices; redrawing single objects in this layer is disabled.</ULS_Log_Warning_Internal_HeldLayer_SideListOverlong>
+    <ULS_Log_Warning_Visual_HeldLayer_EdgeShadowSectionMissing>{0}; removing vanilla edge shadows at controllers and the buildings on them is disabled.</ULS_Log_Warning_Visual_HeldLayer_EdgeShadowSectionMissing>
+    <ULS_Log_Warning_Visual_HeldLayer_DrawerMapMissing>{0}; redrawing controllers and the buildings on them individually when lifting starts or ends is disabled.</ULS_Log_Warning_Visual_HeldLayer_DrawerMapMissing>
+
+    <ULS_Log_Warning_Visual_ControllerKill_DestroySoundMissing>{0}; the destruction sound played when a controller is destroyed is disabled.</ULS_Log_Warning_Visual_ControllerKill_DestroySoundMissing>
+    <ULS_Log_Warning_Visual_ControllerKill_ShakeCurveMissing>{0}; the screen shake when a controller is destroyed is disabled.</ULS_Log_Warning_Visual_ControllerKill_ShakeCurveMissing>
+
+    <ULS_Log_Warning_Visual_SoftShadow_NearControllerSectionMissing>{0}; height offset handling for static soft shadows around controllers is disabled.</ULS_Log_Warning_Visual_SoftShadow_NearControllerSectionMissing>
+    <ULS_Log_Warning_Visual_SoftShadow_ThingsRegenSectionMissing>{0}; updating soft shadows after things in neighbor cells are redrawn is disabled.</ULS_Log_Warning_Visual_SoftShadow_ThingsRegenSectionMissing>
+
+    <ULS_Log_Warning_Visual_PlacementCarry_PlacingRotMissing>{0}; support warnings and warning messages during placement are disabled.</ULS_Log_Warning_Visual_PlacementCarry_PlacingRotMissing>
+
+    <ULS_Log_Warning_Visual_PrintDraft_TakePrintFromMissing>{0}; redrawing controllers and the buildings on them individually, and generating meshes for platform contents and IsoRim ghosts, are disabled.</ULS_Log_Warning_Visual_PrintDraft_TakePrintFromMissing>
 
     <ULS_Log_Throw_Visual_Materials_MissingMaterialPoolRequest>Material {0} used by the controller cell's inner plate is not in the material pool; printing this controller cell was aborted.</ULS_Log_Throw_Visual_Materials_MissingMaterialPoolRequest>
 
@@ -277,25 +331,28 @@
 
     <ULS_Log_Throw_Gameplay_GroupAssign_IdAboveMax>Target group ID exceeds the maximum {0}; group ID change was not executed.</ULS_Log_Throw_Gameplay_GroupAssign_IdAboveMax>
 
-    <ULS_Log_Info_Gameplay_GroupMap_OutOfRangeRenumbered>Group {0} in the save exceeded the maximum {1} and was renumbered as a whole to {2}. ({3})</ULS_Log_Info_Gameplay_GroupMap_OutOfRangeRenumbered>
-    <ULS_Log_Error_Gameplay_GroupMap_OutOfRangeNoFree>Group {0} in the save exceeded the maximum {1}, and no free group IDs remain in 1..{2}; kept its original ID. ({3})</ULS_Log_Error_Gameplay_GroupMap_OutOfRangeNoFree>
-    <ULS_Log_Error_Gameplay_GroupMap_MixedNoFree>Group {0} in the save mixes manual and auto controllers, and no free group IDs remain in 1..{1}; kept mixed. ({2})</ULS_Log_Error_Gameplay_GroupMap_MixedNoFree>
-    <ULS_Log_Info_Gameplay_GroupMap_MixedSplit>Group {0} in the save mixed manual and auto controllers and was split: {1} manual controller(s) moved to group {2}. ({3})</ULS_Log_Info_Gameplay_GroupMap_MixedSplit>
-    <ULS_Log_Error_Gameplay_GroupMap_DeckMixedNoFree>Group {0} in the save mixes water and standard controllers, and no free group IDs remain in 1..{1}; kept mixed and the group variant uses the first member's value. ({2})</ULS_Log_Error_Gameplay_GroupMap_DeckMixedNoFree>
-    <ULS_Log_Info_Gameplay_GroupMap_DeckMixedSplit>Group {0} in the save mixed water and standard controllers and was split: {1} water controller(s) moved to group {2}. ({3})</ULS_Log_Info_Gameplay_GroupMap_DeckMixedSplit>
-    <ULS_Log_Info_Gameplay_GroupMap_RestPositionLowered>In group {0} with inconsistent rest positions in the save, {1} empty controller(s) were filled as lowered. ({2})</ULS_Log_Info_Gameplay_GroupMap_RestPositionLowered>
-    <ULS_Log_Error_Gameplay_GroupMap_RestPositionNoFree>Group {0} in the save had inconsistent member rest positions with {1} raised controller(s) carrying structures, and no free group IDs remain in 1..{2}; group left unchanged and rest position uses the first member's value. ({3})</ULS_Log_Error_Gameplay_GroupMap_RestPositionNoFree>
-    <ULS_Log_Info_Gameplay_GroupMap_RestPositionSplit>Group {0} in the save had inconsistent rest positions; {1} raised controller(s) carrying structures were split into group {2}, allowing each group to keep its rest position. ({3})</ULS_Log_Info_Gameplay_GroupMap_RestPositionSplit>
+    <ULS_Log_Info_Gameplay_GroupMap_OutOfRangeRenumbered>Group {1} on map {0} in the save exceeded the maximum {2} and was renumbered as a whole to {3}.</ULS_Log_Info_Gameplay_GroupMap_OutOfRangeRenumbered>
+    <ULS_Log_Error_Gameplay_GroupMap_OutOfRangeNoFree>Group {1} on map {0} in the save exceeded the maximum {2}, and no free group IDs remain in 1..{2}; kept its original ID.</ULS_Log_Error_Gameplay_GroupMap_OutOfRangeNoFree>
+    <ULS_Log_Error_Gameplay_GroupMap_MixedNoFree>Group {1} on map {0} in the save mixes manual and auto controllers, and no free group IDs remain in 1..{2}; kept mixed.</ULS_Log_Error_Gameplay_GroupMap_MixedNoFree>
+    <ULS_Log_Info_Gameplay_GroupMap_MixedSplit>Group {1} on map {0} in the save mixed manual and auto controllers and was split: {2} manual controller(s) moved to group {3}.</ULS_Log_Info_Gameplay_GroupMap_MixedSplit>
+    <ULS_Log_Error_Gameplay_GroupMap_DeckMixedNoFree>Group {1} on map {0} in the save mixes water and standard controllers, and no free group IDs remain in 1..{2}; kept mixed and the group variant uses the first member's value.</ULS_Log_Error_Gameplay_GroupMap_DeckMixedNoFree>
+    <ULS_Log_Info_Gameplay_GroupMap_DeckMixedSplit>Group {1} on map {0} in the save mixed water and standard controllers and was split: {2} water controller(s) moved to group {3}.</ULS_Log_Info_Gameplay_GroupMap_DeckMixedSplit>
+    <ULS_Log_Info_Gameplay_GroupMap_RestPositionLowered>In group {1} on map {0} with inconsistent rest positions in the save, {2} empty controller(s) were filled as lowered.</ULS_Log_Info_Gameplay_GroupMap_RestPositionLowered>
+    <ULS_Log_Error_Gameplay_GroupMap_RestPositionNoFree>Group {1} on map {0} in the save had inconsistent member rest positions with {2} raised controller(s) carrying structures, and no free group IDs remain in 1..{3}; group left unchanged and rest position uses the first member's value.</ULS_Log_Error_Gameplay_GroupMap_RestPositionNoFree>
+    <ULS_Log_Info_Gameplay_GroupMap_RestPositionSplit>Group {1} on map {0} in the save had inconsistent rest positions; {2} raised controller(s) carrying structures were split into group {3}, allowing each group to keep its rest position.</ULS_Log_Info_Gameplay_GroupMap_RestPositionSplit>
+    <ULS_Log_Error_Gameplay_GroupMap_LegacyMirrorStrayNoFree>Legacy lift progress for group {1} on map {0} in the save does not include {2} of its controller(s), and group IDs 1..{3} are exhausted; those controllers could not be split off and remain in the group.</ULS_Log_Error_Gameplay_GroupMap_LegacyMirrorStrayNoFree>
+    <ULS_Log_Info_Gameplay_GroupMap_LegacyMirrorStraySplit>Legacy lift progress for group {1} on map {0} in the save does not include {2} of its controller(s); those controllers were moved to group {3}.</ULS_Log_Info_Gameplay_GroupMap_LegacyMirrorStraySplit>
     <ULS_Log_Warning_Gameplay_GroupMap_IntentConflict>Members of group {0} in the save had conflicting lift intents; kept first intent {1} and discarded {3} at {2}.</ULS_Log_Warning_Gameplay_GroupMap_IntentConflict>
     <ULS_Log_Warning_Gameplay_GroupMap_LegacyMirrorNoHolder>Legacy lift progress for group {0} in the save could not find a controller holding the structure and was discarded.</ULS_Log_Warning_Gameplay_GroupMap_LegacyMirrorNoHolder>
-    <ULS_Log_Error_Loss_GroupMap_LegacyMissingController>Legacy-format structure {0} lacked a controller at cell {1} in its footprint and was deconstructed. ({2})</ULS_Log_Error_Loss_GroupMap_LegacyMissingController>
-    <ULS_Log_Error_Gameplay_GroupMap_LegacyFootprintOccupied>Within legacy-format structure {0}'s footprint, controller at cell {1} already holds another structure; conversion was abandoned. ({2})</ULS_Log_Error_Gameplay_GroupMap_LegacyFootprintOccupied>
+    <ULS_Log_Error_Loss_GroupMap_LegacyMissingController>Legacy-format structure {1} on map {0} lacked a controller at cell {2} in its footprint and was deconstructed.</ULS_Log_Error_Loss_GroupMap_LegacyMissingController>
+    <ULS_Log_Error_Gameplay_GroupMap_LegacyFootprintOccupied>Within the footprint of legacy-format structure {1} on map {0}, controller at cell {2} already holds another structure; conversion was abandoned.</ULS_Log_Error_Gameplay_GroupMap_LegacyFootprintOccupied>
     <ULS_Log_Frag_GroupMap_LegacyReasonMixed>water and standard controllers are mixed</ULS_Log_Frag_GroupMap_LegacyReasonMixed>
     <ULS_Log_Frag_GroupMap_LegacyReasonCrossGroup>controllers belong to different groups</ULS_Log_Frag_GroupMap_LegacyReasonCrossGroup>
-    <ULS_Log_Warning_Gameplay_GroupMap_LegacyRaisedNow>Legacy-format structure {0} failed its footprint check because {1} and was raised immediately. ({2})</ULS_Log_Warning_Gameplay_GroupMap_LegacyRaisedNow>
-    <ULS_Log_Error_Gameplay_GroupMap_LegacyTransferFailed>Lowered item {0} of controller {1} from an old save could not move into a controller container and was refunded as if deconstructed. ({2})</ULS_Log_Error_Gameplay_GroupMap_LegacyTransferFailed>
-    <ULS_Log_Error_Gameplay_GroupMap_LegacyBlocked>Legacy-format structure {0} must be raised because {1}, but raising is blocked (conflict cell {2}, blocker {3}); retrying every {4} ticks. ({5})</ULS_Log_Error_Gameplay_GroupMap_LegacyBlocked>
-    <ULS_Log_Info_Gameplay_GroupMap_DeckBackfilled>Backfilled lift base terrain for {0} controller(s). ({1})</ULS_Log_Info_Gameplay_GroupMap_DeckBackfilled>
+    <ULS_Log_Warning_Gameplay_GroupMap_LegacyRaisedNow>Legacy-format structure {1} on map {0} failed its footprint check because {2} and was raised immediately.</ULS_Log_Warning_Gameplay_GroupMap_LegacyRaisedNow>
+    <ULS_Log_Error_Gameplay_GroupMap_LegacyTransferFailed>Lowered item {2} of controller {1} on map {0} from an old save could not move into a controller container and was refunded as if deconstructed.</ULS_Log_Error_Gameplay_GroupMap_LegacyTransferFailed>
+    <ULS_Log_Error_Gameplay_GroupMap_LegacyBlocked>Legacy-format structure {1} on map {0} must be raised because {2}, but raising is blocked (conflict cell {3}, blocker {4}); retrying every {5} ticks.</ULS_Log_Error_Gameplay_GroupMap_LegacyBlocked>
+    <ULS_Log_Info_Gameplay_GroupMap_DeckBackfilled>Backfilled lift base terrain for {1} controller(s) on map {0}.</ULS_Log_Info_Gameplay_GroupMap_DeckBackfilled>
+    <ULS_Log_Info_Gameplay_GroupMap_DisplacedFloorRefunded>Refunded removed floor materials under {1} lift controller(s) on map {0}.</ULS_Log_Info_Gameplay_GroupMap_DisplacedFloorRefunded>
 
     <ULS_Log_Error_Save_AutoGroup_LegacyTargetDropped>Legacy detection target value {1} for group {0} in the save is undefined and was discarded.</ULS_Log_Error_Save_AutoGroup_LegacyTargetDropped>
     <ULS_Log_Throw_Save_AutoGroup_LegacyTargetUndefined>Legacy detection target value {0} is undefined; auto group configuration for this map was discarded.</ULS_Log_Throw_Save_AutoGroup_LegacyTargetUndefined>
@@ -306,6 +363,6 @@
 
     <ULS_Log_Warning_Save_Settings_LegacyUnknownControlMode>Unrecognized lift control mode "{0}" in settings file; reverted to default.</ULS_Log_Warning_Save_Settings_LegacyUnknownControlMode>
 
-    <ULS_Log_Warning_Visual_PowerRange_PlaceWorkerNoDrive>Def {0} has PlaceWorker_ULS_LiftDrive without CompProperties_ULS_LiftDrive; drive range and drive link overlays are missing in the placement preview.</ULS_Log_Warning_Visual_PowerRange_PlaceWorkerNoDrive>
+    <ULS_Log_Warning_Visual_PowerRange_PlaceWorkerNoDrive>Def {0} has the placement preview component PlaceWorker_ULS_LiftDrive but lacks the lift drive component CompProperties_ULS_LiftDrive; its drive range and drive link previews are disabled.</ULS_Log_Warning_Visual_PowerRange_PlaceWorkerNoDrive>
 
 </LanguageData>

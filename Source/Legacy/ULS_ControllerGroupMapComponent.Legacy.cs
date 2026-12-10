@@ -32,6 +32,7 @@ public partial class ULS_ControllerGroupMapComponent
         LowerLegacyHolderFootprints(controllers);
         changed |= SplitMixedGroups(controllers, usedGroupIds, ref nextCandidate);
         changed |= SplitDeckVariantGroups(controllers, usedGroupIds, ref nextCandidate);
+        changed |= SplitLegacyMirrorStrays(controllers, usedGroupIds, ref nextCandidate);
         changed |= UnifyGroupRestPositions(controllers, usedGroupIds, ref nextCandidate);
         if (changed)
         {
@@ -42,7 +43,6 @@ public partial class ULS_ControllerGroupMapComponent
     private bool RenumberOutOfRangeGroups(List<Building_LiftController> controllers, HashSet<int> usedGroupIds,
         ref int nextCandidate)
     {
-        ULS_AutoGroupMapComponent autoComp = AutoComp;
         Dictionary<int, int> newGroupIdByOld = new();
         bool changed = false;
         foreach (Building_LiftController controller in controllers)
@@ -57,15 +57,14 @@ public partial class ULS_ControllerGroupMapComponent
             {
                 if (TryTakeFreeGroupId(usedGroupIds, ref nextCandidate, out newGroupId))
                 {
-                    MoveGroupKeyedState(oldGroupId, newGroupId);
-                    autoComp?.MoveGroupConfig(oldGroupId, newGroupId);
+                    ApplyGroupKeyedRows(ULS_GroupKeyedOp.Move, oldGroupId, newGroupId);
                     MoveSavedLiftRun(oldGroupId, newGroupId);
-                    ULS_LogText.Report("ULS_Log_Info_Gameplay_GroupMap_OutOfRangeRenumbered", oldGroupId, MaxGroupId, newGroupId, map);
+                    ULS_LogText.Report("ULS_Log_Info_Gameplay_GroupMap_OutOfRangeRenumbered", map, oldGroupId, MaxGroupId, newGroupId);
                 }
                 else
                 {
                     newGroupId = oldGroupId;
-                    ULS_LogText.Report("ULS_Log_Error_Gameplay_GroupMap_OutOfRangeNoFree", oldGroupId, MaxGroupId, MaxGroupId, map);
+                    ULS_LogText.Report("ULS_Log_Error_Gameplay_GroupMap_OutOfRangeNoFree", map, oldGroupId, MaxGroupId);
                 }
 
                 newGroupIdByOld.Add(oldGroupId, newGroupId);
@@ -121,19 +120,19 @@ public partial class ULS_ControllerGroupMapComponent
 
             if (!TryTakeFreeGroupId(usedGroupIds, ref nextCandidate, out int newGroupId))
             {
-                ULS_LogText.Report("ULS_Log_Error_Gameplay_GroupMap_MixedNoFree", groupId, MaxGroupId, map);
+                ULS_LogText.Report("ULS_Log_Error_Gameplay_GroupMap_MixedNoFree", map, groupId, MaxGroupId);
                 continue;
             }
 
-            CopyGroupKeyedState(groupId, newGroupId);
-            autoComp?.ClearGroupConfig(newGroupId);
+            ApplyGroupKeyedRows(ULS_GroupKeyedOp.Copy, groupId, newGroupId);
+            autoComp?.Config.ApplyGroupKeyedRows(ULS_GroupKeyedOp.Discard, newGroupId, newGroupId, null);
             SplitSavedLiftRun(groupId, newGroupId, manual);
             foreach (Building_LiftController controller in manual)
             {
                 controller.ControllerGroupId = newGroupId;
             }
 
-            ULS_LogText.Report("ULS_Log_Info_Gameplay_GroupMap_MixedSplit", groupId, manual.Count, newGroupId, map);
+            ULS_LogText.Report("ULS_Log_Info_Gameplay_GroupMap_MixedSplit", map, groupId, manual.Count, newGroupId);
             changed = true;
         }
 
@@ -168,7 +167,6 @@ public partial class ULS_ControllerGroupMapComponent
             water.Add(controller);
         }
 
-        ULS_AutoGroupMapComponent autoComp = AutoComp;
         bool changed = false;
         foreach ((int groupId, List<Building_LiftController> water) in waterByGroupId)
         {
@@ -179,23 +177,107 @@ public partial class ULS_ControllerGroupMapComponent
 
             if (!TryTakeFreeGroupId(usedGroupIds, ref nextCandidate, out int newGroupId))
             {
-                ULS_LogText.Report("ULS_Log_Error_Gameplay_GroupMap_DeckMixedNoFree", groupId, MaxGroupId, map);
+                ULS_LogText.Report("ULS_Log_Error_Gameplay_GroupMap_DeckMixedNoFree", map, groupId, MaxGroupId);
                 continue;
             }
 
-            CopyGroupKeyedState(groupId, newGroupId);
-            autoComp?.CopyGroupConfig(groupId, newGroupId);
+            ApplyGroupKeyedRows(ULS_GroupKeyedOp.Copy, groupId, newGroupId);
             SplitSavedLiftRun(groupId, newGroupId, water);
             foreach (Building_LiftController controller in water)
             {
                 controller.ControllerGroupId = newGroupId;
             }
 
-            ULS_LogText.Report("ULS_Log_Info_Gameplay_GroupMap_DeckMixedSplit", groupId, water.Count, newGroupId, map);
+            ULS_LogText.Report("ULS_Log_Info_Gameplay_GroupMap_DeckMixedSplit", map, groupId, water.Count, newGroupId);
             changed = true;
         }
 
         return changed;
+    }
+
+    private bool SplitLegacyMirrorStrays(List<Building_LiftController> controllers, HashSet<int> usedGroupIds,
+        ref int nextCandidate)
+    {
+        Dictionary<int, List<Building_LiftController>> membersByGroupId = new();
+        foreach (Building_LiftController controller in controllers)
+        {
+            int groupId = controller.ControllerGroupId;
+            if (groupId < 1)
+            {
+                continue;
+            }
+
+            if (!membersByGroupId.TryGetValue(groupId, out List<Building_LiftController> members))
+            {
+                members = new List<Building_LiftController>();
+                membersByGroupId.Add(groupId, members);
+            }
+
+            members.Add(controller);
+        }
+
+        HashSet<Building_LiftController> inRun = new();
+        bool changed = false;
+        foreach ((int groupId, List<Building_LiftController> members) in membersByGroupId)
+        {
+            if (HasSavedLiftRun(groupId))
+            {
+                continue;
+            }
+
+            inRun.Clear();
+            foreach (Building_LiftController member in members)
+            {
+                if (!IsLegacyMirrorRunMember(member))
+                {
+                    continue;
+                }
+
+                inRun.Add(member);
+                if (member.LegacyMultiCellRecord is not { } record)
+                {
+                    continue;
+                }
+
+                foreach (IntVec3 cell in ULS_LoweredPlacement.FootprintAt(record.thing, member.Position, record.rotation))
+                {
+                    if (cell.InBounds(map) &&
+                        ULS_Utility.TryGetControllerAt(map, cell, out Building_LiftController onFootprint) &&
+                        onFootprint.ControllerGroupId == groupId)
+                    {
+                        inRun.Add(onFootprint);
+                    }
+                }
+            }
+
+            if (inRun.Count == 0 || inRun.Count == members.Count)
+            {
+                continue;
+            }
+
+            List<Building_LiftController> strays = members.Where(m => !inRun.Contains(m)).ToList();
+            if (!TryTakeFreeGroupId(usedGroupIds, ref nextCandidate, out int newGroupId))
+            {
+                ULS_LogText.Report("ULS_Log_Error_Gameplay_GroupMap_LegacyMirrorStrayNoFree", map, groupId, strays.Count, MaxGroupId);
+                continue;
+            }
+
+            ApplyGroupKeyedRows(ULS_GroupKeyedOp.Copy, groupId, newGroupId);
+            foreach (Building_LiftController stray in strays)
+            {
+                stray.ControllerGroupId = newGroupId;
+            }
+
+            ULS_LogText.Report("ULS_Log_Info_Gameplay_GroupMap_LegacyMirrorStraySplit", map, groupId, strays.Count, newGroupId);
+            changed = true;
+        }
+
+        return changed;
+    }
+
+    private static bool IsLegacyMirrorRunMember(Building_LiftController controller)
+    {
+        return controller.LegacyMirrorState != ULS_LegacyLiftProcessState.None && controller.LegacyMirrorTotal > 0;
     }
 
     private void LowerLegacyHolderFootprints(List<Building_LiftController> controllers)
@@ -239,7 +321,6 @@ public partial class ULS_ControllerGroupMapComponent
             members.Add(controller);
         }
 
-        ULS_AutoGroupMapComponent autoComp = AutoComp;
         bool changed = false;
         foreach ((int groupId, List<Building_LiftController> members) in membersByGroupId)
         {
@@ -273,7 +354,7 @@ public partial class ULS_ControllerGroupMapComponent
 
             if (lowered > 0)
             {
-                ULS_LogText.Report("ULS_Log_Info_Gameplay_GroupMap_RestPositionLowered", groupId, lowered, map);
+                ULS_LogText.Report("ULS_Log_Info_Gameplay_GroupMap_RestPositionLowered", map, groupId, lowered);
             }
 
             if (bearing == null)
@@ -283,18 +364,17 @@ public partial class ULS_ControllerGroupMapComponent
 
             if (!TryTakeFreeGroupId(usedGroupIds, ref nextCandidate, out int newGroupId))
             {
-                ULS_LogText.Report("ULS_Log_Error_Gameplay_GroupMap_RestPositionNoFree", groupId, bearing.Count, MaxGroupId, map);
+                ULS_LogText.Report("ULS_Log_Error_Gameplay_GroupMap_RestPositionNoFree", map, groupId, bearing.Count, MaxGroupId);
                 continue;
             }
 
-            CopyGroupKeyedState(groupId, newGroupId);
-            autoComp?.CopyGroupConfig(groupId, newGroupId);
+            ApplyGroupKeyedRows(ULS_GroupKeyedOp.Copy, groupId, newGroupId);
             foreach (Building_LiftController member in bearing)
             {
                 member.ControllerGroupId = newGroupId;
             }
 
-            ULS_LogText.Report("ULS_Log_Info_Gameplay_GroupMap_RestPositionSplit", groupId, bearing.Count, newGroupId, map);
+            ULS_LogText.Report("ULS_Log_Info_Gameplay_GroupMap_RestPositionSplit", map, groupId, bearing.Count, newGroupId);
             changed = true;
         }
 
@@ -303,14 +383,14 @@ public partial class ULS_ControllerGroupMapComponent
 
     private void SplitSavedLiftRun(int groupId, int newGroupId, List<Building_LiftController> movers)
     {
-        if (liftRunSaveRecords == null)
+        if (LiftRuns.liftRunSaveRecords == null)
         {
             return;
         }
 
         HashSet<Building_LiftController> moving = new(movers);
         List<ULS_LiftRunSaveRecord> added = null;
-        foreach (ULS_LiftRunSaveRecord record in liftRunSaveRecords)
+        foreach (ULS_LiftRunSaveRecord record in LiftRuns.liftRunSaveRecords)
         {
             if (record == null || record.groupId != groupId || record.memberCells == null)
             {
@@ -362,18 +442,18 @@ public partial class ULS_ControllerGroupMapComponent
 
         if (added != null)
         {
-            liftRunSaveRecords.AddRange(added);
+            LiftRuns.liftRunSaveRecords.AddRange(added);
         }
     }
 
     private void MoveSavedLiftRun(int groupId, int newGroupId)
     {
-        if (liftRunSaveRecords == null)
+        if (LiftRuns.liftRunSaveRecords == null)
         {
             return;
         }
 
-        foreach (ULS_LiftRunSaveRecord record in liftRunSaveRecords)
+        foreach (ULS_LiftRunSaveRecord record in LiftRuns.liftRunSaveRecords)
         {
             if (record != null && record.groupId == groupId)
             {
@@ -384,7 +464,7 @@ public partial class ULS_ControllerGroupMapComponent
 
     private bool HasSavedLiftRun(int groupId)
     {
-        return liftRunSaveRecords != null && liftRunSaveRecords.Any(r => r != null && r.groupId == groupId);
+        return LiftRuns.liftRunSaveRecords != null && LiftRuns.liftRunSaveRecords.Any(r => r != null && r.groupId == groupId);
     }
 
     private static bool TryTakeFreeGroupId(HashSet<int> usedGroupIds, ref int nextCandidate, out int groupId)
@@ -404,65 +484,6 @@ public partial class ULS_ControllerGroupMapComponent
         return true;
     }
 
-    private void MoveGroupKeyedState(int fromGroupId, int toGroupId)
-    {
-        MoveKey(wantedLiftActionByGroupId, fromGroupId, toGroupId);
-        MoveKey(authorizedLiftActionByGroupId, fromGroupId, toGroupId);
-        MoveKey(intentIssuerCellByGroupId, fromGroupId, toGroupId);
-        if (disabledGroupIds != null)
-        {
-            bool disabled = disabledGroupIds.Remove(fromGroupId);
-            disabledGroupIds.Remove(toGroupId);
-            if (disabled)
-            {
-                disabledGroupIds.Add(toGroupId);
-            }
-        }
-    }
-
-    internal static void MoveKey<T>(Dictionary<int, T> table, int fromKey, int toKey)
-    {
-        if (table == null)
-        {
-            return;
-        }
-
-        table.Remove(toKey);
-        if (table.Remove(fromKey, out T value))
-        {
-            table[toKey] = value;
-        }
-    }
-
-    private void CopyGroupKeyedState(int fromGroupId, int toGroupId)
-    {
-        CopyKey(wantedLiftActionByGroupId, fromGroupId, toGroupId);
-        CopyKey(authorizedLiftActionByGroupId, fromGroupId, toGroupId);
-        CopyKey(intentIssuerCellByGroupId, fromGroupId, toGroupId);
-        if (disabledGroupIds != null)
-        {
-            disabledGroupIds.Remove(toGroupId);
-            if (disabledGroupIds.Contains(fromGroupId))
-            {
-                disabledGroupIds.Add(toGroupId);
-            }
-        }
-    }
-
-    private static void CopyKey<T>(Dictionary<int, T> table, int fromKey, int toKey)
-    {
-        if (table == null)
-        {
-            return;
-        }
-
-        table.Remove(toKey);
-        if (table.TryGetValue(fromKey, out T value))
-        {
-            table[toKey] = value;
-        }
-    }
-
     private void MigrateMemberLiftIntentsAfterLoad()
     {
         using var _ = new PooledList<int>(out var groupIds);
@@ -477,7 +498,7 @@ public partial class ULS_ControllerGroupMapComponent
                 continue;
             }
 
-            bool alreadyHasGroupIntent = GetWantedLiftAction(groupId) != ULS_LiftActionRequest.None;
+            bool alreadyHasGroupIntent = Intents.GetWantedLiftAction(groupId) != ULS_LiftActionRequest.None;
             ULS_LiftActionRequest migrated = ULS_LiftActionRequest.None;
 
             foreach (IntVec3 cell in cells)
@@ -521,7 +542,7 @@ public partial class ULS_ControllerGroupMapComponent
 
             if (!alreadyHasGroupIntent && migrated != ULS_LiftActionRequest.None)
             {
-                SetWantedLiftAction(groupId, migrated);
+                Intents.SetWantedLiftAction(groupId, migrated);
             }
         }
 
@@ -550,7 +571,7 @@ public partial class ULS_ControllerGroupMapComponent
         }
     }
 
-    private void MigrateLegacyLiftMirrors()
+    internal void MigrateLegacyLiftMirrors()
     {
         using var _ = new PooledList<int>(out var groupIds);
         GetAllGroupIds(groupIds);
@@ -563,7 +584,7 @@ public partial class ULS_ControllerGroupMapComponent
             }
 
             List<Building_LiftController> mirrored = null;
-            bool alreadyRunning = TryGetLiftRun(groupId) != null;
+            bool alreadyRunning = LiftRuns.TryGetLiftRun(groupId) != null;
             bool raising = false;
             int bestTotal = 0;
             int bestRemaining = 0;
@@ -575,8 +596,7 @@ public partial class ULS_ControllerGroupMapComponent
                     continue;
                 }
 
-                if (!alreadyRunning && member.LegacyMirrorState != ULS_LegacyLiftProcessState.None &&
-                    member.LegacyMirrorTotal > 0)
+                if (!alreadyRunning && IsLegacyMirrorRunMember(member))
                 {
                     mirrored ??= new List<Building_LiftController>();
                     mirrored.Add(member);
@@ -608,10 +628,25 @@ public partial class ULS_ControllerGroupMapComponent
                 continue;
             }
 
+            List<Building_LiftController> members = new List<Building_LiftController>(mirrored);
+            foreach (Building_LiftController holder in holders)
+            {
+                foreach (IntVec3 cell in holder.GetLoweredFootprintRect())
+                {
+                    if (cell.InBounds(map) &&
+                        ULS_Utility.TryGetControllerAt(map, cell, out Building_LiftController onFootprint) &&
+                        onFootprint.ControllerGroupId == groupId && !members.Contains(onFootprint))
+                    {
+                        members.Add(onFootprint);
+                    }
+                }
+            }
+
             bestTotal = Math.Max(1, bestTotal);
             int walked = bestTotal - Math.Clamp(bestRemaining, 0, bestTotal);
             ULS_GroupLiftRun run = new ULS_GroupLiftRun
             {
+                owner = this,
                 groupId = groupId,
                 direction = raising ? ULS_LiftDirection.Raising : ULS_LiftDirection.Lowering,
                 contentInContainer = true,
@@ -622,18 +657,18 @@ public partial class ULS_ControllerGroupMapComponent
                 pillarFraction01 = 0f,
             };
             run.holders.AddRange(holders);
-            run.members.AddRange(mirrored);
-            FillRunStructures(run, null);
-            liftRunsByGroupId[groupId] = run;
-            ApplyRunRate(run);
-            NotifyLiftRunChanged(run);
-            AttachMemberViews(run, loading: true);
+            run.members.AddRange(members);
+            LiftDriver.FillRunStructures(run, null);
+            LiftRuns.liftRunsByGroupId[groupId] = run;
+            LiftDriver.ApplyRunRate(run);
+            RenderView.NotifyLiftRunChanged(run);
+            LiftDriver.AttachMemberViews(run, loading: true);
 
-            LongEventHandler.ExecuteWhenFinished(() => CacheRaisingLinkMasks(run));
+            LongEventHandler.ExecuteWhenFinished(() => LiftDriver.CacheRaisingLinkMasks(run));
         }
     }
 
-    private void EnsureLoweredSupportAfterLoad()
+    internal void EnsureLoweredSupportAfterLoad()
     {
         using var _ = new PooledList<Building_LiftController>(out var holders);
         foreach (Building_LiftController controller in allControllers)
@@ -657,8 +692,6 @@ public partial class ULS_ControllerGroupMapComponent
     private readonly Dictionary<ULS_LoweredRecord, int> legacyConversionRetryTick = new();
 
     private readonly HashSet<ULS_LoweredRecord> legacyConversionBlockWarned = new();
-
-    internal int PendingLegacyFootprintChecksForGuard => pendingLegacyFootprintChecks.Count;
 
     private void ConvertLegacyContentsOnLoad()
     {
@@ -764,7 +797,7 @@ public partial class ULS_ControllerGroupMapComponent
         {
             if (!cell.InBounds(map) || !ULS_Utility.TryGetControllerAt(map, cell, out Building_LiftController member))
             {
-                ULS_LogText.Report("ULS_Log_Error_Loss_GroupMap_LegacyMissingController", structureLabel, cell, map);
+                ULS_LogText.Report("ULS_Log_Error_Loss_GroupMap_LegacyMissingController", map, structureLabel, cell);
                 container.DisposeRecord(record, map, ULS_LoweredDisposition.RefundInPlace);
 
                 holder?.ClearLoweredLinkMaskCache();
@@ -777,7 +810,7 @@ public partial class ULS_ControllerGroupMapComponent
             groupMismatch |= member.ControllerGroupId != groupId;
             if (member != holder && member.HasLoweredEdifice)
             {
-                ULS_LogText.Report("ULS_Log_Error_Gameplay_GroupMap_LegacyFootprintOccupied", structureLabel, cell, map);
+                ULS_LogText.Report("ULS_Log_Error_Gameplay_GroupMap_LegacyFootprintOccupied", map, structureLabel, cell);
                 ForgetLegacyConversion(record);
                 return;
             }
@@ -792,7 +825,7 @@ public partial class ULS_ControllerGroupMapComponent
                 : "ULS_Log_Frag_GroupMap_LegacyReasonCrossGroup");
             if (TryRaiseLegacyNow(holder))
             {
-                ULS_LogText.Report("ULS_Log_Warning_Gameplay_GroupMap_LegacyRaisedNow", structureLabel, reason, map);
+                ULS_LogText.Report("ULS_Log_Warning_Gameplay_GroupMap_LegacyRaisedNow", map, structureLabel, reason);
                 ForgetLegacyConversion(record);
                 return;
             }
@@ -863,8 +896,9 @@ public partial class ULS_ControllerGroupMapComponent
         {
             foreach (IntVec3 cell in controllers[i].OccupiedRect())
             {
-                map.mapDrawer.MapMeshDirty(cell, MapMeshFlagDefOf.Things, regenAdjacentCells: true,
-                    regenAdjacentSections: true);
+                map.mapDrawer.MapMeshDirty(cell,
+                    (ulong)MapMeshFlagDefOf.Things | (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerLook,
+                    regenAdjacentCells: true, regenAdjacentSections: true);
                 map.mapDrawer.MapMeshDirty(cell, MapMeshFlagDefOf.Buildings, regenAdjacentCells: true,
                     regenAdjacentSections: true);
             }
@@ -884,9 +918,9 @@ public partial class ULS_ControllerGroupMapComponent
         List<(IntVec3 cell, Thing blocker)> hits = new List<(IntVec3, Thing)>();
         ULS_LandingConflict.CollectFootprintHits(map, holder, pawnsBlock: false, hits);
         (IntVec3 cell, Thing blocker) first = hits.Count > 0 ? hits[0] : (IntVec3.Invalid, null);
-        ULS_LogText.Report("ULS_Log_Error_Gameplay_GroupMap_LegacyBlocked", structureLabel, reason, first.cell,
-            (object)first.blocker?.ToString() ?? ULS_LogText.Fragment("ULS_Log_Frag_Common_None"),
-            LegacyConversionRetryTicks, map);
+        ULS_LogText.Report("ULS_Log_Error_Gameplay_GroupMap_LegacyBlocked", map, structureLabel, reason,
+            first.cell,
+            (object)first.blocker?.ToString() ?? ULS_LogText.Fragment("ULS_Log_Frag_Common_None"), LegacyConversionRetryTicks);
     }
 
     private void ForgetLegacyConversion(ULS_LoweredRecord record)
@@ -899,9 +933,16 @@ public partial class ULS_ControllerGroupMapComponent
     private void BackfillLegacyControllerDecks()
     {
         int deckBackfilled = 0;
+        int floorRefunded = 0;
         foreach (Building_LiftController controller in allControllers)
         {
-            if (controller.TryGetComp<Comp_ULS_ControllerDeck>().BackfillAfterLoad(map))
+            Comp_ULS_ControllerDeck deck = controller.TryGetComp<Comp_ULS_ControllerDeck>();
+            if (deck.RefundLegacyDisplacedAfterLoad(map))
+            {
+                floorRefunded++;
+            }
+
+            if (deck.BackfillAfterLoad(map))
             {
                 deckBackfilled++;
             }
@@ -909,7 +950,12 @@ public partial class ULS_ControllerGroupMapComponent
 
         if (deckBackfilled > 0)
         {
-            ULS_LogText.Report("ULS_Log_Info_Gameplay_GroupMap_DeckBackfilled", deckBackfilled, map);
+            ULS_LogText.Report("ULS_Log_Info_Gameplay_GroupMap_DeckBackfilled", map, deckBackfilled);
+        }
+
+        if (floorRefunded > 0)
+        {
+            ULS_LogText.Report("ULS_Log_Info_Gameplay_GroupMap_DisplacedFloorRefunded", map, floorRefunded);
         }
     }
 }

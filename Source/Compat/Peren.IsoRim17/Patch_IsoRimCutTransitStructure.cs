@@ -7,12 +7,10 @@ using Verse;
 
 namespace Universal_Lift_Structure.Compat.WithIsoRimWaylith;
 
-[ULS_PresentationPatch(nameof(Fallback))]
+[ULS_PresentationPatch]
 [HarmonyPatch]
 internal static class Patch_IsoRimCutTransitStructure
 {
-    internal static readonly ULS_PresentationFallback Fallback = new ULS_PresentationFallback();
-
     private const string CuttableName = "Cuttable";
     private const string WorkName = "Work";
 
@@ -51,7 +49,6 @@ internal static class Patch_IsoRimCutTransitStructure
 
         if (sites.Count != 1)
         {
-            Fallback.MarkMissing();
             ULS_LogText.Report("ULS_Log_Warning_Visual_IsoRim_CutTransitSites", ULS_IsoRimLocate.Member(original.DeclaringType?.Name + "." + original.Name));
             return codes;
         }
@@ -90,7 +87,7 @@ internal static class Patch_IsoRimCutTransitStructure
 
     private static Building ContainerSide(Map map, IntVec3 c)
     {
-        return !Fallback.Missing && ULS_IsoRimLiftPresenter.Instance.Index.TryGetContainerSideStructureAt(map, c, out Building structure)
+        return ULS_IsoRimLiftPresenter.Instance.Index.TryGetContainerSideStructureAt(map, c, out Building structure)
             ? structure
             : null;
     }
@@ -138,7 +135,7 @@ internal static class Patch_IsoRimCutTransitStructure
             releaseScratch.Clear();
             foreach (IntVec3 c in cells)
             {
-                if (Fallback.Missing || !index.TryGetContainerSideStructureAt(map, c, out _))
+                if (!index.TryGetContainerSideStructureAt(map, c, out _))
                 {
                     releaseScratch.Add(c);
                 }

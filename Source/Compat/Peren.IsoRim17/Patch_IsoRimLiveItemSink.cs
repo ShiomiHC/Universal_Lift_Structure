@@ -25,9 +25,8 @@ internal static class Patch_IsoRimLiveItemSink
     private static void Prefix(Thing t, out FloorState __state)
     {
         __state = default;
-        if (t is not { Spawned: true } ||
+        if (t is not { Spawned: true, ParentHolder: Map } ||
             !ULS_IsoRimLiftPresenter.Instance.Index.TryGetContentRun(t, out ULS_GroupLiftRun run) ||
-            run.contentInContainer ||
             !ULS_PlatformContentDraw.TryGetMapSideDisplacement(t.Map, run, out _, out Vector3 offset) ||
             offset == Vector3.zero)
         {

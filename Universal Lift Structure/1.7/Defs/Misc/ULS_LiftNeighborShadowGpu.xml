@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <ShaderDef>
+    <defName>ULS_LiftNeighborShadowGpu</defName>
+    <shaderProgram>
+      <vertexShaderFileName>ULS_LiftNeighborShadowGpu.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>ULS_LiftNeighborShadowGpu.frag.glsl</fragmentShaderFileName>
+      <useTexture>false</useTexture>
+      <depthWrite>false</depthWrite>
+      <stencilEnabled>true</stencilEnabled>
+      <stencilCompare>Greater</stencilCompare>
+      <stencilPassOp>Replace</stencilPassOp>
+      <stencilRef>4</stencilRef>
+      <stencilReadMask>4</stencilReadMask>
+      <stencilWriteMask>4</stencilWriteMask>
+      <blendMode>MultiplyDestination</blendMode>
+      <renderQueue>3175</renderQueue>
+    </shaderProgram>
+  </ShaderDef>
+
+</Defs>

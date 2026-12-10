@@ -1,5 +1,9 @@
 #version 450
 
+#ifdef INSTANCED
+#include "InstanceTransforms.glsl"
+#endif
+
 layout(location = 0) in vec4 vColor;
 layout(location = 1) in vec2 vUv;
 layout(location = 2) in vec3 vMask;
@@ -9,16 +13,15 @@ layout(location = 0) out vec4 outColor;
 layout(set = 2, binding = 0) uniform MaterialUniforms
 {
     vec4 _Color; // @color @default = vec4(1.0, 1.0, 1.0, 1.0)
-    vec4 _FrameBury; // @default = vec4(0.0, 0.0, 0.0, 0.0)
-    vec4 _HeatFade; // @default = vec4(0.0, 0.0, 0.0, 0.0)
+    vec4 _HeatJitter; // @default = vec4(0.0, 0.0, 0.0, 0.0)
 } uMaterial;
 
 layout(set = 2, binding = 1) uniform sampler2D _MainTex;
-layout(set = 2, binding = 2) uniform sampler2D _PollutedTex;
-layout(set = 2, binding = 3) uniform sampler2D _MacroTex;
-layout(set = 2, binding = 4) uniform sampler2D _AlphaAddTex;
-layout(set = 2, binding = 5) uniform sampler2D _FrameMaskManual;
-layout(set = 2, binding = 6) uniform sampler2D _FrameMaskAuto;
+layout(set = 2, binding = 3) uniform sampler2D _PollutedTex;
+layout(set = 2, binding = 4) uniform sampler2D _MacroTex;
+layout(set = 2, binding = 5) uniform sampler2D _AlphaAddTex;
+layout(set = 2, binding = 6) uniform sampler2D _FrameMaskManual;
+layout(set = 2, binding = 7) uniform sampler2D _FrameMaskAuto;
 
 const float CoverStart = 0.2;
 const float CoverFull = 0.95;
@@ -32,8 +35,6 @@ const float EdgeSoft = 0.14;
 const float ThinFalloff = 0.3;
 
 const float Opacity = 0.97;
-
-const float HeatJitter = 0.5;
 
 void main()
 {
@@ -70,11 +71,8 @@ void main()
         }
     }
 
-    float heatNoise = (texture(_AlphaAddTex, uv * 3.0 + vec2(0.53, 0.17)).g - 0.5) * 2.0 * HeatJitter;
-    float frameHeat = clamp(vColor.g * (1.0 + heatNoise), 0.0, 1.0);
-    float lampHeat = clamp(vColor.b * (1.0 + heatNoise), 0.0, 1.0);
-    float fade = (1.0 - uMaterial._HeatFade.x * frameHeat * (1.0 - smoothstep(uMaterial._FrameBury.x, uMaterial._FrameBury.y, depth)))
-               * (1.0 - uMaterial._HeatFade.y * lampHeat);
+    float heatNoise = (texture(_AlphaAddTex, uv * 3.0 + vec2(0.53, 0.17)).g - 0.5) * 2.0 * uMaterial._HeatJitter.x;
+    float fade = 1.0 - clamp((1.0 - vColor.g) * (1.0 + heatNoise), 0.0, 1.0 - vColor.b);
 
     vec4 val = mainTexCol * macroTexCol;
     val.a *= depth;

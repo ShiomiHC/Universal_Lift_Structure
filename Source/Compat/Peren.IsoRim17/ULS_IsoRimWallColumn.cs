@@ -14,10 +14,10 @@ internal static class ULS_IsoRimWallColumn
     [ULS_ScratchBuffer]
     private static readonly List<int> vertsBefore = new();
 
-    internal static int Print(SectionLayer layer, Map map, CellRect area)
+    internal static int Print(SectionLayer layer, Map map, CellRect area, List<Building_LiftController> uppers)
     {
         Func<Map, IntVec3, bool> isColumn = ULS_FloorCompatHooks.IsLiftColumn;
-        if (isColumn == null || !Floors.On || !ULS_IsoRimTakeover.StaticModelView)
+        if (!ColumnsPrintable(map))
         {
             return 0;
         }
@@ -30,7 +30,8 @@ internal static class ULS_IsoRimWallColumn
         {
             foreach (IntVec3 below in area)
             {
-                if (Floors.FloorOfRow(below.z) < 0 || map.fogGrid.IsFogged(below) || !isColumn(map, below))
+                if (map.fogGrid.IsFogged(below) || !isColumn(map, below) ||
+                    Floors.ColumnFloor(map, below, out float lowerHeight, out _) < 0)
                 {
                     continue;
                 }
@@ -43,8 +44,8 @@ internal static class ULS_IsoRimWallColumn
                         above));
                 }
 
+                uppers.Add(upper);
                 Floors.ColumnFloor(map, above, out float upperHeight, out _);
-                Floors.ColumnFloor(map, below, out float lowerHeight, out _);
                 float top = ColumnTop(map, below, upperHeight - lowerHeight);
                 ULS_ControllerFrame.Classify(map, above, upper.ControllerGroupId, edges, corners);
                 bool auto = ULS_ControllerFrame.IsAutoLook(map, upper);
@@ -69,7 +70,8 @@ internal static class ULS_IsoRimWallColumn
                 }
 
                 CutTags.Apply(layer, mark, below, ShaderCut.Lower);
-                ULS_IsoRimLoweredPrint.Write(layer, map, below, above, upper, edges, auto, upperHeight - lowerHeight);
+                ULS_IsoRimLoweredPrint.Write(layer, map, below, above, upper, edges,
+                    ULS_ControllerFrame.SeamCornerMask(map, above, upper.ControllerGroupId, edges, corners), auto, upperHeight - lowerHeight);
                 ULS_IsoRimLoweredPrint.Discard();
                 PrintBottom(layer, below, edges, ULS_IsoRimControllerModel.WellPanelColor(upper));
             }
@@ -92,15 +94,15 @@ internal static class ULS_IsoRimWallColumn
     private static int PanelEndExtend(ReadOnlySpan<ULS_ControllerFrame.EdgeKind> edges,
         ReadOnlySpan<ULS_ControllerFrame.CornerKind> corners, int k, int adjacent)
     {
-        if (Exposed(edges, adjacent))
-        {
-            return 1;
-        }
-
         int m1 = ULS_IsoRimShaft.ModelSideOf(k);
         int m2 = ULS_IsoRimShaft.ModelSideOf(adjacent);
         int corner = m2 == (m1 + 1) % 4 ? m1 : m2;
-        return corners[corner] == ULS_ControllerFrame.CornerKind.Empty ? 0 : -1;
+        if (corners[corner] != ULS_ControllerFrame.CornerKind.Empty)
+        {
+            return -1;
+        }
+
+        return Exposed(edges, adjacent) ? 1 : 0;
     }
 
     internal const float BottomLift = 0.01f;
@@ -167,10 +169,16 @@ internal static class ULS_IsoRimWallColumn
         vertsBefore.Clear();
     }
 
+    private static bool ColumnsPrintable(Map map)
+    {
+        return ULS_FloorCompatHooks.IsLiftColumn != null && ULS_IsoRimTakeover.StaticModelView &&
+               ULS_IsoRimFloorBand.GroundRows(map) > 0;
+    }
+
     internal static bool ReplacesThing(Thing thing)
     {
-        return thing is Building building && building.def.IsEdifice() && Floors.On && ULS_IsoRimTakeover.StaticModelView &&
-               ULS_FloorCompatHooks.IsLiftColumn?.Invoke(building.Map, building.Position) == true;
+        return thing is Building building && building.def.IsEdifice() && ColumnsPrintable(building.Map) &&
+               ULS_FloorCompatHooks.IsLiftColumn(building.Map, building.Position);
     }
 
     internal static void RegenerateForCut(Map map, IntVec3 sectionCell)
@@ -201,41 +209,7 @@ internal static class ULS_IsoRimWallColumn
 
         foreach (IntVec3 below in Columns(map))
         {
-            map.mapDrawer.MapMeshDirty(below, ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftFixtures, regenAdjacentCells: false,
-                regenAdjacentSections: false);
-        }
-    }
-
-    private static Map floorsOnMap;
-
-    internal static bool FloorsWatchEmpty => floorsOnMap == null;
-
-    internal static void ClearFloorsWatch()
-    {
-        floorsOnMap = null;
-    }
-
-    internal static void AfterFloorsFrame()
-    {
-        Map map = Floors.On ? Find.CurrentMap : null;
-        if (map == floorsOnMap)
-        {
-            return;
-        }
-
-        floorsOnMap = map;
-        if (map != null)
-        {
-            DirtyAll(map);
-        }
-    }
-
-    private static void DirtyAll(Map map)
-    {
-        foreach (IntVec3 below in Columns(map))
-        {
-            map.mapDrawer.MapMeshDirty(below, MapMeshFlagDefOf.Things, regenAdjacentCells: false, regenAdjacentSections: false);
-            map.mapDrawer.MapMeshDirty(below, ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftFixtures, regenAdjacentCells: false,
+            map.mapDrawer.MapMeshDirty(below, ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftWalls, regenAdjacentCells: false,
                 regenAdjacentSections: false);
         }
     }
@@ -247,19 +221,16 @@ internal static class ULS_IsoRimWallColumn
     {
         columnScratch.Clear();
         Func<Map, IntVec3, bool> isColumn = ULS_FloorCompatHooks.IsLiftColumn;
-        if (isColumn == null || !Floors.On || !ULS_MapComps.TryGet(map, out ULS_ControllerGroupMapComponent groupComp, out _))
+        Func<Map, IntVec3, bool, IntVec3> stacked = ULS_FloorCompatHooks.StackedCell;
+        if (isColumn == null || stacked == null || ULS_IsoRimFloorBand.GroundRows(map) <= 0 ||
+            !ULS_MapComps.TryGet(map, out ULS_ControllerGroupMapComponent groupComp, out _))
         {
             return columnScratch;
         }
 
         foreach (Building_LiftController controller in groupComp.GetAllControllers())
         {
-            if (Floors.FloorOfRow(controller.Position.z) <= 0)
-            {
-                continue;
-            }
-
-            IntVec3 below = Floors.Stacked(map, controller.Position, -1);
+            IntVec3 below = stacked(map, controller.Position, false);
             if (below.IsValid && below.InBounds(map) && isColumn(map, below))
             {
                 columnScratch.Add(below);
@@ -272,7 +243,7 @@ internal static class ULS_IsoRimWallColumn
     internal static void DirtyFor(Building building, Map map)
     {
         Func<Map, IntVec3, bool, IntVec3> stacked = ULS_FloorCompatHooks.StackedCell;
-        if (map == null || stacked == null || !Floors.On)
+        if (map == null || stacked == null || ULS_IsoRimFloorBand.GroundRows(map) <= 0)
         {
             return;
         }
@@ -280,11 +251,6 @@ internal static class ULS_IsoRimWallColumn
         IntVec3 below;
         if (building is Building_LiftController)
         {
-            if (Floors.FloorOfRow(building.Position.z) <= 0)
-            {
-                return;
-            }
-
             below = stacked(map, building.Position, false);
         }
         else if (building.def.IsEdifice() && HasControllerAbove(map, stacked, building.Position))
@@ -303,15 +269,31 @@ internal static class ULS_IsoRimWallColumn
 
         SectionLayer_IsoRimWalls.Mark(map, below);
         map.mapDrawer.MapMeshDirty(below, MapMeshFlagDefOf.Things, regenAdjacentCells: false, regenAdjacentSections: false);
-        map.mapDrawer.MapMeshDirty(below, ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftFixtures, regenAdjacentCells: true,
+        map.mapDrawer.MapMeshDirty(below, ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftWalls, regenAdjacentCells: true,
             regenAdjacentSections: false);
+    }
+
+    internal static void DirtyLinks(Map map, IntVec3 cell)
+    {
+        Func<Map, IntVec3, bool, IntVec3> stacked = ULS_FloorCompatHooks.StackedCell;
+        if (map == null || stacked == null || ULS_IsoRimFloorBand.GroundRows(map) <= 0)
+        {
+            return;
+        }
+
+        IntVec3 below = stacked(map, cell, false);
+        if (below.IsValid && below.InBounds(map))
+        {
+            map.mapDrawer.MapMeshDirty(below, ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftWalls, regenAdjacentCells: false,
+                regenAdjacentSections: false);
+        }
     }
 
     internal static void DirtyLowered(Building_LiftController controller)
     {
         Map map = controller.Map;
         Func<Map, IntVec3, bool, IntVec3> stacked = ULS_FloorCompatHooks.StackedCell;
-        if (map == null || stacked == null || !Floors.On || Floors.FloorOfRow(controller.Position.z) <= 0)
+        if (map == null || stacked == null)
         {
             return;
         }
@@ -319,7 +301,7 @@ internal static class ULS_IsoRimWallColumn
         IntVec3 below = stacked(map, controller.Position, false);
         if (below.IsValid && below.InBounds(map))
         {
-            map.mapDrawer.MapMeshDirty(below, ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftFixtures, regenAdjacentCells: false,
+            map.mapDrawer.MapMeshDirty(below, ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftWalls, regenAdjacentCells: false,
                 regenAdjacentSections: false);
         }
     }

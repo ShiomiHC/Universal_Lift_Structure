@@ -27,9 +27,9 @@ internal static class Patch_VehiclePawn_PlatformSink
 [HarmonyPatch(typeof(VehicleDrawTracker), nameof(VehicleDrawTracker.DynamicDrawPhaseAt))]
 internal static class Patch_VehicleDrawTracker_PlatformScope
 {
-    private static bool Prefix(DrawPhase phase, VehiclePawn ___vehicle, out bool __state)
+    private static bool Prefix(DrawPhase phase, VehiclePawn ___vehicle, out ULS_PlatformPawnDraw.ScopeToken __state)
     {
-        __state = false;
+        __state = default;
         if (phase != DrawPhase.Draw)
         {
             return true;
@@ -37,34 +37,23 @@ internal static class Patch_VehicleDrawTracker_PlatformScope
 
         if (ULS_PlatformPawnDraw.TryGet(___vehicle, out ULS_PlatformPawnDraw.Entry entry))
         {
-            if (ULS_VehiclePlatformDrawTranspiler.PlatformClipRewrite.Missing &&
-                ULS_VehiclePlatformDrawTranspiler.PlatformClipRewrite.Suppresses(entry.clip || entry.Displaces))
-            {
-                return false;
-            }
-
-            ULS_PlatformPawnDraw.PushPlaced(___vehicle, entry);
-            __state = true;
+            __state = ULS_PlatformPawnDraw.PushPlaced(___vehicle, entry);
         }
         else if (___vehicle.Spawned && ULS_Utility.TryGetControllerAt(___vehicle.Map, ___vehicle.Position, out _))
         {
-            ULS_PlatformPawnDraw.PushPlaced(___vehicle, ULS_PlatformPawnDraw.Entry.Unclipped(0f));
-            __state = true;
+            __state = ULS_PlatformPawnDraw.PushPlaced(___vehicle, ULS_PlatformPawnDraw.Entry.Unclipped(0f));
         }
 
         return true;
     }
 
-    private static void Finalizer(bool __state)
+    private static void Finalizer(ULS_PlatformPawnDraw.ScopeToken __state)
     {
-        if (__state)
-        {
-            ULS_PlatformPawnDraw.Pop();
-        }
+        ULS_PlatformPawnDraw.Pop(__state);
     }
 }
 
-[ULS_PresentationPatch(typeof(ULS_VehiclePlatformDrawTranspiler), nameof(ULS_VehiclePlatformDrawTranspiler.PlatformClipRewrite))]
+[ULS_PresentationPatch]
 [HarmonyPatch(typeof(VehicleRenderer), "Draw")]
 internal static class Patch_VehicleRenderer_PlatformClip
 {
@@ -75,7 +64,7 @@ internal static class Patch_VehicleRenderer_PlatformClip
     }
 }
 
-[ULS_PresentationPatch(typeof(ULS_VehiclePlatformDrawTranspiler), nameof(ULS_VehiclePlatformDrawTranspiler.PlatformClipRewrite))]
+[ULS_PresentationPatch]
 [HarmonyPatch(typeof(GraphicOverlay), "Draw")]
 internal static class Patch_GraphicOverlay_PlatformClip
 {
@@ -86,7 +75,7 @@ internal static class Patch_GraphicOverlay_PlatformClip
     }
 }
 
-[ULS_PresentationPatch(typeof(ULS_VehiclePlatformDrawTranspiler), nameof(ULS_VehiclePlatformDrawTranspiler.PlatformClipRewrite))]
+[ULS_PresentationPatch]
 [HarmonyPatch(typeof(VehicleTurret), "Draw")]
 internal static class Patch_VehicleTurret_PlatformClip
 {
@@ -97,22 +86,15 @@ internal static class Patch_VehicleTurret_PlatformClip
     }
 }
 
-[ULS_PresentationPatch(nameof(Fallback))]
+[ULS_PresentationPatch]
 [HarmonyPatch(typeof(TimedExplosion), "Draw")]
 internal static class Patch_TimedExplosion_PlatformClip
 {
-    internal static readonly ULS_PresentationFallback Fallback = new ULS_PresentationFallback();
-
-    private static bool Prefix()
-    {
-        return !Fallback.Missing || !Fallback.Suppresses(ULS_PlatformPawnDraw.WouldRewrite(applySink: false));
-    }
-
     private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions,
         ILGenerator generator)
     {
         return ULS_PlatformPawnDrawTranspiler.Rewrite(instructions, generator, ULS_VehicleLocate.Source, "TimedExplosion.Draw",
-            new[] { typeof(Mesh), typeof(Matrix4x4), typeof(Material), typeof(int) }, Fallback, placement: false,
+            new[] { typeof(Mesh), typeof(Matrix4x4), typeof(Material), typeof(int) }, placement: false,
             applySink: false);
     }
 }
@@ -146,8 +128,6 @@ internal static class Patch_VehicleRider_DisableCache
 
 internal static class ULS_VehiclePlatformDrawTranspiler
 {
-    internal static readonly ULS_PresentationFallback PlatformClipRewrite = new ULS_PresentationFallback();
-
     private static readonly Type[] PlacementDrawMesh =
     {
         typeof(Mesh), typeof(Vector3), typeof(Quaternion), typeof(Material), typeof(int)
@@ -156,7 +136,7 @@ internal static class ULS_VehiclePlatformDrawTranspiler
     internal static IEnumerable<CodeInstruction> Placement(IEnumerable<CodeInstruction> instructions,
         ILGenerator generator, string targetName, bool allMatches)
     {
-        return ULS_PlatformPawnDrawTranspiler.Rewrite(instructions, generator, ULS_VehicleLocate.Source, targetName, PlacementDrawMesh, PlatformClipRewrite,
+        return ULS_PlatformPawnDrawTranspiler.Rewrite(instructions, generator, ULS_VehicleLocate.Source, targetName, PlacementDrawMesh,
             placement: true, applySink: false, bakeSunCast: false, allMatches: allMatches, unredirected: true);
     }
 }

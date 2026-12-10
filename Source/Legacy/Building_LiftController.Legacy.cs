@@ -253,11 +253,11 @@ public partial class Building_LiftController
                 continue;
             }
 
-            ULS_LogText.Report("ULS_Log_Error_Gameplay_GroupMap_LegacyTransferFailed", thing.LabelCap, this, map);
+            ULS_LogText.Report("ULS_Log_Error_Gameplay_GroupMap_LegacyTransferFailed", map, this, thing.LabelCap);
             legacyContainer.Remove(thing);
             if (!ULS_LoweredDisposal.DisposeThing(thing, record, map, Position, record.rotation, ULS_LoweredDisposition.RefundInPlace))
             {
-                ULS_LogText.Report("ULS_Log_Error_Loss_LiftController_DisposedThingNoSpace", Position, thing.LabelCap, this, map);
+                ULS_LogText.Report("ULS_Log_Error_Loss_LiftController_DisposedThingNoSpace", map, Position, this, thing.LabelCap);
             }
         }
 
@@ -312,7 +312,7 @@ public partial class Building_LiftController
 
             if (!ULS_LoweredDisposal.DisposeThing(thing, record, map, cell, record.rotation, ULS_LoweredDisposition.RefundInPlace))
             {
-                ULS_LogText.Report("ULS_Log_Error_Loss_LiftController_DisposedThingNoSpace", cell, thing.LabelCap, this, map);
+                ULS_LogText.Report("ULS_Log_Error_Loss_LiftController_DisposedThingNoSpace", map, cell, this, thing.LabelCap);
             }
         }
 
@@ -347,21 +347,5 @@ public partial class Building_LiftController
         }
 
         ConvertLegacyHere(Map);
-    }
-
-    internal bool AdoptLegacyLoweredForGuard(Thing thing, Rot4? rotation = null)
-    {
-        legacyContainer ??= new ThingOwner<Thing>(LegacyHolder);
-        if (thing == null || !legacyContainer.TryAdd(thing, canMergeWithExistingStacks: false))
-        {
-            return false;
-        }
-
-        if (rotation is { } rot)
-        {
-            (legacyRecords ??= new List<ULS_LoweredRecord>()).Add(MigratedRecord(thing, rot, 0f));
-        }
-
-        return true;
     }
 }

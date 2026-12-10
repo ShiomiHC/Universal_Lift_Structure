@@ -10,36 +10,51 @@ namespace Universal_Lift_Structure.Compat.WithIsoRimWaylith;
 
 internal static class ULS_IsoRimShipFlightHoles
 {
+    private static bool membersMissing;
+
     private static readonly AccessTools.FieldRef<float> Height =
-        AccessTools.StaticFieldRefAccess<float>(AccessTools.Field(typeof(ShipFlight), "height"));
+        ULS_VisualBinding.StaticFieldRef<float>(typeof(ShipFlight), "height", () => membersMissing = true);
 
     private static readonly AccessTools.FieldRef<bool> Mode3D =
-        AccessTools.StaticFieldRefAccess<bool>(AccessTools.Field(typeof(ShipFlight), "mode3D"));
+        ULS_VisualBinding.StaticFieldRef<bool>(typeof(ShipFlight), "mode3D", () => membersMissing = true);
 
     private static readonly AccessTools.FieldRef<bool> Takeoff =
-        AccessTools.StaticFieldRefAccess<bool>(AccessTools.Field(typeof(ShipFlight), "takeoff"));
+        ULS_VisualBinding.StaticFieldRef<bool>(typeof(ShipFlight), "takeoff", () => membersMissing = true);
 
     private static readonly AccessTools.FieldRef<Dictionary<MapDrawLayer, List<LayerSubMesh>>> Frozen =
-        AccessTools.StaticFieldRefAccess<Dictionary<MapDrawLayer, List<LayerSubMesh>>>(
-            AccessTools.Field(typeof(ShipFreeze), "frozen"));
+        ULS_VisualBinding.StaticFieldRef<Dictionary<MapDrawLayer, List<LayerSubMesh>>>(typeof(ShipFreeze), "frozen",
+            () => membersMissing = true);
 
     private static readonly AccessTools.FieldRef<SectionLayer, Section> LayerSection =
-        AccessTools.FieldRefAccess<SectionLayer, Section>("section");
+        ULS_VisualBinding.FieldRef<SectionLayer, Section>("section", () => membersMissing = true);
 
     private static readonly AccessTools.FieldRef<Vector3> Ground =
-        AccessTools.StaticFieldRefAccess<Vector3>(AccessTools.Field(typeof(ShipFlight), "ground"));
+        ULS_VisualBinding.StaticFieldRef<Vector3>(typeof(ShipFlight), "ground", () => membersMissing = true);
 
     private static readonly AccessTools.FieldRef<Quaternion> Turn =
-        AccessTools.StaticFieldRefAccess<Quaternion>(AccessTools.Field(typeof(ShipFlight), "turn"));
+        ULS_VisualBinding.StaticFieldRef<Quaternion>(typeof(ShipFlight), "turn", () => membersMissing = true);
 
     private static readonly AccessTools.FieldRef<ShipSnapshot> Snap =
-        AccessTools.StaticFieldRefAccess<ShipSnapshot>(AccessTools.Field(typeof(ShipFlight), "snap"));
+        ULS_VisualBinding.StaticFieldRef<ShipSnapshot>(typeof(ShipFlight), "snap", () => membersMissing = true);
 
     private static readonly AccessTools.FieldRef<ShipSnapshot, Vector3> Pivot =
-        AccessTools.FieldRefAccess<ShipSnapshot, Vector3>("pivot");
+        ULS_VisualBinding.FieldRef<ShipSnapshot, Vector3>("pivot", () => membersMissing = true);
 
     private static readonly AccessTools.FieldRef<ShipCells> Cells =
-        AccessTools.StaticFieldRefAccess<ShipCells>(AccessTools.Field(typeof(ShipFlight), "cells"));
+        ULS_VisualBinding.StaticFieldRef<ShipCells>(typeof(ShipFlight), "cells", () => membersMissing = true);
+
+    private static readonly bool Bound = ReportMissing();
+
+    private static bool ReportMissing()
+    {
+        if (membersMissing)
+        {
+            ULS_LogText.Report("ULS_Log_Warning_Visual_IsoRim_ShipFlightHolesMissing",
+                ULS_IsoRimLocate.Member("ShipFlight.height / mode3D / takeoff / ground / turn / snap / cells, ShipFreeze.frozen, ShipSnapshot.pivot, SectionLayer.section"));
+        }
+
+        return !membersMissing;
+    }
 
     private static readonly Dictionary<IntVec3, float> takeoffHoles = new();
 
@@ -77,7 +92,7 @@ internal static class ULS_IsoRimShipFlightHoles
     internal static void RecordTakeoff(Building_GravEngine engine)
     {
         Release();
-        if (!Mode3D() || !Takeoff() || !WorldComponent_GravshipController.CutsceneInProgress || engine is not
+        if (!Bound || !Mode3D() || !Takeoff() || !WorldComponent_GravshipController.CutsceneInProgress || engine is not
             { Spawned: true } || !View3D.Active)
         {
             return;
@@ -180,9 +195,21 @@ internal static class ULS_IsoRimShipFlightHoles
         scratch.Clear();
     }
 
+    internal static void ForgetMap(Map map)
+    {
+        if (!ReferenceEquals(takeoffMap, map))
+        {
+            return;
+        }
+
+        takeoffMap = null;
+        takeoffHoles.Clear();
+        takeoffCut.Clear();
+    }
+
     internal static void LandingFrame()
     {
-        if (!ShipFreeze.Active)
+        if (!Bound || !ShipFreeze.Active)
         {
             return;
         }
@@ -190,7 +217,7 @@ internal static class ULS_IsoRimShipFlightHoles
         Map map = null;
         foreach (MapDrawLayer key in Frozen().Keys)
         {
-            if (key is not SectionLayer layer || !ULS_IsoRimLiftGround.IsGroundLayer(layer, out _))
+            if (key is not SectionLayer layer || !ULS_IsoRimLiftGround.TryGetGroundCut(layer, out _))
             {
                 continue;
             }
@@ -262,12 +289,12 @@ internal static class ULS_IsoRimShipFlightHoles
         scratch.Clear();
         foreach (KeyValuePair<MapDrawLayer, List<LayerSubMesh>> pair in Frozen())
         {
-            if (pair.Key is not SectionLayer layer || !ULS_IsoRimLiftGround.IsGroundLayer(layer, out bool cellColours))
+            if (pair.Key is not SectionLayer layer || !ULS_IsoRimLiftGround.TryGetGroundCut(layer, out ULS_IsoRimLiftGround.GroundCut cut))
             {
                 continue;
             }
 
-            if (cellColours)
+            if (cut == ULS_IsoRimLiftGround.GroundCut.CellColours)
             {
                 ULS_IsoRimLiftGround.ClearCellColours(pair.Value, landingRegion);
             }
@@ -282,7 +309,7 @@ internal static class ULS_IsoRimShipFlightHoles
     {
         foreach (KeyValuePair<MapDrawLayer, List<LayerSubMesh>> pair in Frozen())
         {
-            if (pair.Key is not SectionLayer layer || !ULS_IsoRimLiftGround.IsGroundLayer(layer, out _))
+            if (pair.Key is not SectionLayer layer || !ULS_IsoRimLiftGround.TryGetGroundCut(layer, out _))
             {
                 continue;
             }
@@ -445,7 +472,7 @@ internal static class ULS_IsoRimShipFlightHoles
                 continue;
             }
 
-            map.mapDrawer.MapMeshDirty(cell, ULS_ControllerGroupMapComponent.GroundFlags,
+            map.mapDrawer.MapMeshDirty(cell, ULS_LiftRenderView.GroundFlags,
                 regenAdjacentCells: false, regenAdjacentSections: false);
         }
     }

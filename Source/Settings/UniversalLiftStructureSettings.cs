@@ -11,8 +11,6 @@ public partial class UniversalLiftStructureSettings : ModSettings
 
     public ULS_LiftControlMode liftControlMode = ULS_LiftControlMode.Operator;
 
-    public bool captureDiagnostics;
-
     public bool liftPowerWithoutDrive;
 
     public const float LiftDurationScaleMin = 0.1f;
@@ -149,7 +147,6 @@ public partial class UniversalLiftStructureSettings : ModSettings
         Scribe_Values.Look(ref tickLoweredContents, "tickLoweredContents", true);
         Scribe_Values.Look(ref requireOverhangSupport, "requireOverhangSupport", true);
         Scribe_Values.Look(ref requireWaterDeckSupport, "requireWaterDeckSupport", true);
-        Scribe_Values.Look(ref captureDiagnostics, "captureDiagnostics", false);
         Scribe_Values.Look(ref liftPowerWithoutDrive, "liftPowerWithoutDrive", false);
         Scribe_Values.Look(ref overlayLabelOverview, "overlayLabelOverview", OverlayLabelOverviewDefault);
         Scribe_Values.Look(ref overlayLabelSelected, "overlayLabelSelected", OverlayLabelSelectedDefault);
@@ -266,7 +263,6 @@ public partial class UniversalLiftStructureSettings : ModSettings
         tickLoweredContents = true;
         requireOverhangSupport = true;
         requireWaterDeckSupport = true;
-        captureDiagnostics = false;
         liftPowerWithoutDrive = false;
 
         hideControllerWhenLowered = false;

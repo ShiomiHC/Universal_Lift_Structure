@@ -34,11 +34,13 @@
     <ULS_Gizmo_AutoGroup_Mode_Door>门</ULS_Gizmo_AutoGroup_Mode_Door>
     <ULS_Gizmo_AutoGroup_Mode_DetectRaise>接近时升起</ULS_Gizmo_AutoGroup_Mode_DetectRaise>
     <ULS_Gizmo_AutoGroup_Mode_DetectLower>接近时降下</ULS_Gizmo_AutoGroup_Mode_DetectLower>
+    <ULS_Gizmo_AutoGroup_Mode_Manual>手动</ULS_Gizmo_AutoGroup_Mode_Manual>
     <ULS_Gizmo_AutoGroup_Mode_Mixed>多种</ULS_Gizmo_AutoGroup_Mode_Mixed>
     <ULS_Gizmo_AutoGroup_Mode_Desc>选择自动组的工作方式。</ULS_Gizmo_AutoGroup_Mode_Desc>
     <ULS_Gizmo_AutoGroup_Mode_Door_Desc>匹配过滤的单位将其视为门，可以主动通过。</ULS_Gizmo_AutoGroup_Mode_Door_Desc>
     <ULS_Gizmo_AutoGroup_Mode_DetectRaise_Desc>感应范围内出现匹配单位时升起。</ULS_Gizmo_AutoGroup_Mode_DetectRaise_Desc>
     <ULS_Gizmo_AutoGroup_Mode_DetectLower_Desc>感应范围内出现匹配单位时降下。</ULS_Gizmo_AutoGroup_Mode_DetectLower_Desc>
+    <ULS_Gizmo_AutoGroup_Mode_Manual_Desc>停止自动感应并允许手动升降。</ULS_Gizmo_AutoGroup_Mode_Manual_Desc>
 
     <ULS_Gizmo_AutoGroup_PawnFilter>过滤方案： {0}</ULS_Gizmo_AutoGroup_PawnFilter>
     <ULS_Gizmo_AutoGroup_PawnFilter_Desc>选择自动组识别单位所用的过滤方案。</ULS_Gizmo_AutoGroup_PawnFilter_Desc>
@@ -299,9 +301,7 @@
 
 
     <ULS_Settings_Debug_PowerWithoutDrive>控制器无需动力</ULS_Settings_Debug_PowerWithoutDrive>
-    <ULS_Settings_Debug_PowerWithoutDrive_Desc>开启后全部控制器无需动力。关闭后控制器满足动力需求后可用。</ULS_Settings_Debug_PowerWithoutDrive_Desc>
-    <ULS_Settings_Diagnostics_Capture>[调试]捕获诊断信息</ULS_Settings_Diagnostics_Capture>
-    <ULS_Settings_Diagnostics_Capture_Desc>将渲染信息写入日志</ULS_Settings_Diagnostics_Capture_Desc>
+    <ULS_Settings_Debug_PowerWithoutDrive_Desc>开启后免除控制器与控制台的动力或电力需求。关闭则需要满足对应的动力或电力需求。</ULS_Settings_Debug_PowerWithoutDrive_Desc>
 
 
     <ULS_PawnFilter_Panel_Intro>创建和管理自动组的过滤方案。过滤方案库在所有存档间共用。</ULS_PawnFilter_Panel_Intro>

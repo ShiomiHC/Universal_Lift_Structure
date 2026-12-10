@@ -74,8 +74,18 @@ internal sealed class ULS_IsoRimLoweredGhost
         switch (form.form)
         {
             case Form3D.Model when form.model is { HasModel: true } && form.model.def.shape != ModelShape.Tube:
-                return Ghosts.DrawPreview(lowered.def, cell, rot, ULS_GhostRenderer.LoweredGhostColor, lowered.Stuff,
-                    lowered.StyleDef);
+                if (!bake.TryDraw(controller, lowered, cell, rot, default, ULS_IsoRimGhostBake.Kind.Model,
+                        out float modelTop))
+                {
+                    return false;
+                }
+
+                if (lowered is Building_TurretGun && !ULS_IsoRimTurretTop.HasTopModel(lowered))
+                {
+                    ULS_GhostRenderer.DrawLoweredTurretTopGhost(lowered, cell, rot, ExtrudedTopLift(modelTop));
+                }
+
+                return true;
             case Form3D.Block:
                 DrawBlock(controller.Map, lowered, cell, rot, form.height);
                 return true;
@@ -86,8 +96,7 @@ internal sealed class ULS_IsoRimLoweredGhost
                     return false;
                 }
 
-                ULS_GhostRenderer.DrawLoweredBuildingGhost(cell, rot, lowered.def, lowered.Stuff, null,
-                    ExtrudedTopLift(top));
+                ULS_GhostRenderer.DrawLoweredBuildingGhost(controller, lowered, cell, rot, ExtrudedTopLift(top));
                 return true;
             case Form3D.Ground:
                 return bake.TryDraw(controller, lowered, cell, rot, default, ULS_IsoRimGhostBake.Kind.Ground, out _);
@@ -108,7 +117,7 @@ internal sealed class ULS_IsoRimLoweredGhost
         doorPlacements.Add(new ULS_IsoRimLiftBake.Placement(door, cell, rot));
         foreach (IntVec3 side in GenAdj.CellsAdjacentCardinal(cell, rot, door.def.Size))
         {
-            if (side.InBounds(map) && map.edificeGrid[side] == null &&
+            if (side.InBounds(map) &&
                 ULS_IsoRimGhostBake.TryCoveringLowered(map, side, out ULS_IsoRimGhostBake.Covering neighbor) &&
                 neighbor.thing != door)
             {
@@ -173,10 +182,11 @@ internal sealed class ULS_IsoRimLoweredGhost
 
     private void DrawBlock(Map map, Building lowered, IntVec3 cell, Rot4 rot, float height)
     {
-        if (maskEpoch != ULS_LoweredGhostEpoch.value || maskMapId != map.uniqueID)
+        int contentRevision = map.GetComponent<ULS_ControllerGroupMapComponent>().loweredContentRevision;
+        if (maskEpoch != contentRevision || maskMapId != map.uniqueID)
         {
             maskByCell.Clear();
-            maskEpoch = ULS_LoweredGhostEpoch.value;
+            maskEpoch = contentRevision;
             maskMapId = map.uniqueID;
         }
 

@@ -40,6 +40,14 @@ internal sealed class ULS_IsoRimSkyPlane
         builtHoles.Clear();
     }
 
+    internal void ForgetMap(Map map)
+    {
+        if (ReferenceEquals(builtMap, map))
+        {
+            ClearCaches();
+        }
+    }
+
     internal void Resolve(Map map, ref Mesh plane)
     {
         ULS_IsoRimLiftIndex index = ULS_IsoRimLiftPresenter.Instance.Index;
@@ -76,8 +84,7 @@ internal sealed class ULS_IsoRimSkyPlane
         holeScratch.Clear();
         foreach (IntVec3 cell in holes)
         {
-            if (cell.x >= 0 && cell.x < width && cell.z >= 0 && cell.z < rows &&
-                (!Floors.On || Floors.FloorOfRow(cell.z) == 0))
+            if (cell.x >= 0 && cell.x < width && cell.z >= 0 && cell.z < rows)
             {
                 holeScratch.Add(cell);
             }

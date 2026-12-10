@@ -12,6 +12,7 @@ internal sealed class ULS_IsoRimPitPrintSink
         internal SectionLayer layer;
         internal float dy;
         internal int[] counts;
+        internal Map map;
     }
 
     private readonly Stack<Entry> owners = new();
@@ -21,6 +22,18 @@ internal sealed class ULS_IsoRimPitPrintSink
     internal void ClearCaches()
     {
         owners.Clear();
+    }
+
+    internal void ForgetMap(Map map)
+    {
+        foreach (Entry entry in owners)
+        {
+            if (entry != null && ReferenceEquals(entry.map, map))
+            {
+                owners.Clear();
+                return;
+            }
+        }
     }
 
     internal bool AfterBegin(SectionLayer layer, Thing t, bool began)
@@ -49,7 +62,7 @@ internal sealed class ULS_IsoRimPitPrintSink
             counts[i] = subMeshes[i].verts.Count;
         }
 
-        owners.Push(new Entry { layer = layer, dy = lift / View3D.Squash, counts = counts });
+        owners.Push(new Entry { layer = layer, dy = lift / View3D.Squash, counts = counts, map = t.Map });
         return true;
     }
 

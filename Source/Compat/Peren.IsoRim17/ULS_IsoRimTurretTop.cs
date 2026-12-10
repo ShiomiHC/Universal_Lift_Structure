@@ -10,13 +10,17 @@ internal static class ULS_IsoRimTurretTop
 {
     private static Vector3 shift;
 
-    internal static void DrawStaged(Map map, ULS_GroupLiftRun run, Building structure, IntVec3 cell, Rot4 rot,
+    internal static bool DrawStaged(Map map, ULS_GroupLiftRun run, Building structure, IntVec3 cell, Rot4 rot,
         Vector3 containerOffset)
     {
-        if (structure is not Building_TurretGun { Top: { } top } turret || !IsoRimMod.Settings.models3D ||
-            !ModelLibrary.TryGet(turret.def, out ModelEntry entry) || entry.top == null)
+        if (structure is not Building_TurretGun { Top: { } top } turret)
         {
-            return;
+            return true;
+        }
+
+        if (!HasTopModel(structure))
+        {
+            return false;
         }
 
         bool spawned = structure.Spawned;
@@ -32,7 +36,7 @@ internal static class ULS_IsoRimTurretTop
         {
             if (!ULS_IsoRimLiftBake.CanStage())
             {
-                return;
+                return true;
             }
 
             offset = containerOffset;
@@ -42,7 +46,8 @@ internal static class ULS_IsoRimTurretTop
         shift = offset;
         try
         {
-            top.DrawTurret(turret.DrawPos, Vector3.zero, 0f);
+            ULS_LiftClipRenderer.TurretRecoil(turret, top, out Vector3 recoilOffset, out float recoilAngle);
+            top.DrawTurret(turret.DrawPos, recoilOffset, recoilAngle);
         }
         finally
         {
@@ -52,9 +57,22 @@ internal static class ULS_IsoRimTurretTop
                 ULS_IsoRimLiftBake.UnstagePose(staged);
             }
         }
+
+        return true;
     }
 
-    [ULS_PresentationPatch(staticAppearance: true)]
+    internal static bool HasTopModel(Building structure)
+    {
+        return structure is Building_TurretGun { Top: not null } turret && IsoRimMod.Settings.models3D &&
+               ModelLibrary.TryGet(turret.def, out ModelEntry entry) && entry.top != null;
+    }
+
+    internal static void DrawForGhost(Building_TurretGun turret)
+    {
+        turret.Top.DrawTurret(turret.DrawPos, Vector3.zero, 0f);
+    }
+
+    [ULS_PresentationPatch]
     [HarmonyPatch(typeof(DynamicModels), nameof(DynamicModels.Draw))]
     internal static class DrawShift
     {

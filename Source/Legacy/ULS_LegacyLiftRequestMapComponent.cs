@@ -25,17 +25,6 @@ public class ULS_LegacyLiftRequestMapComponent : MapComponent
         globalPendingRequests.Clear();
     }
 
-    internal void InjectLegacyRequestForTest(ULS_LegacyLiftRequest request)
-    {
-        if (request == null)
-        {
-            return;
-        }
-
-        globalPendingRequests ??= new List<ULS_LegacyLiftRequest>();
-        globalPendingRequests.Add(request);
-    }
-
     public override void ExposeData()
     {
         base.ExposeData();

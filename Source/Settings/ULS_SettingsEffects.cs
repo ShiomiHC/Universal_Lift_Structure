@@ -12,7 +12,9 @@ internal enum ULS_SettingsEffect
     RefreshLiftPresentation = 32,
     RebuildLoweredTickRosters = 64,
     RefreshPawnFilters = 128,
-    RecomputePower = 256
+    RecomputePower = 256,
+    RefreshTrayContents = 512,
+    RescheduleDetectChecks = 1024
 }
 
 internal static class ULS_SettingsEffects
@@ -50,7 +52,6 @@ internal static class ULS_SettingsEffects
         public readonly bool liftSound;
         public readonly float liftDurationScale;
         public readonly int detectCheckIntervalTicks;
-        public readonly bool captureDiagnostics;
         public readonly bool liftPowerWithoutDrive;
         public readonly ULS_GroupLabelStyle overlayLabelOverview;
         public readonly ULS_GroupLabelStyle overlayLabelSelected;
@@ -106,7 +107,6 @@ internal static class ULS_SettingsEffects
             liftSound = settings.liftSound;
             liftDurationScale = settings.liftDurationScale;
             detectCheckIntervalTicks = settings.detectCheckIntervalTicks;
-            captureDiagnostics = settings.captureDiagnostics;
             liftPowerWithoutDrive = settings.liftPowerWithoutDrive;
             overlayLabelOverview = settings.overlayLabelOverview;
             overlayLabelSelected = settings.overlayLabelSelected;
@@ -150,22 +150,22 @@ internal static class ULS_SettingsEffects
         ("confirmLowerRoofCollapse", s => s.confirmLowerRoofCollapse, ULS_SettingsEffect.None),
         ("allowLowerNonDestroyable", s => s.allowLowerNonDestroyable, ULS_SettingsEffect.InvalidateGizmoCaches),
         ("lowerStructures", s => s.lowerStructures,
-            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshLiftPresentation |
+            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshTrayContents |
             ULS_SettingsEffect.DirtyPathing),
         ("lowerNonEdifice", s => s.lowerNonEdifice,
-            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshLiftPresentation),
+            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshTrayContents),
         ("lowerPawns", s => s.lowerPawns,
-            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshLiftPresentation),
+            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshTrayContents),
         ("lowerCorpses", s => s.lowerCorpses,
-            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshLiftPresentation),
+            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshTrayContents),
         ("lowerItems", s => s.lowerItems,
-            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshLiftPresentation),
+            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshTrayContents),
         ("lowerPlants", s => s.lowerPlants,
-            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshLiftPresentation),
+            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshTrayContents),
         ("lowerOther", s => s.lowerOther,
-            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshLiftPresentation),
+            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshTrayContents),
         ("lowerConduitLayer", s => s.lowerConduitLayer,
-            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshLiftPresentation),
+            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshTrayContents),
         ("liftButtonOnStructures", s => s.liftButtonOnStructures, ULS_SettingsEffect.None),
         ("liftButtonOnNonEdifice", s => s.liftButtonOnNonEdifice, ULS_SettingsEffect.None),
         ("liftButtonOnConduitLayer", s => s.liftButtonOnConduitLayer, ULS_SettingsEffect.None),
@@ -179,8 +179,7 @@ internal static class ULS_SettingsEffects
         ("showLiftOverview", s => s.showLiftOverview, ULS_SettingsEffect.None),
         ("liftSound", s => s.liftSound, ULS_SettingsEffect.None),
         ("liftDurationScale", s => s.liftDurationScale, ULS_SettingsEffect.DirtyPathing),
-        ("detectCheckIntervalTicks", s => s.detectCheckIntervalTicks, ULS_SettingsEffect.None),
-        ("captureDiagnostics", s => s.captureDiagnostics, ULS_SettingsEffect.None),
+        ("detectCheckIntervalTicks", s => s.detectCheckIntervalTicks, ULS_SettingsEffect.RescheduleDetectChecks),
         ("liftPowerWithoutDrive", s => s.liftPowerWithoutDrive, ULS_SettingsEffect.RecomputePower),
         ("overlayLabelOverview", s => s.overlayLabelOverview, ULS_SettingsEffect.None),
         ("overlayLabelSelected", s => s.overlayLabelSelected, ULS_SettingsEffect.None),
@@ -204,10 +203,7 @@ internal static class ULS_SettingsEffects
         ("detectLowerDefaultPawnFilter", s => s.detectLowerDefaultPawnFilter, ULS_SettingsEffect.RefreshPawnFilters)
     };
 
-    public static IReadOnlyList<string> RegisteredNames { get; } =
-        Array.AsReadOnly(Array.ConvertAll(Table, row => row.name));
-
-    public static ULS_SettingsEffect LastApplied { get; private set; }
+    internal static int Epoch { get; private set; }
 
     private static IReadOnlyList<Map> LoadedMaps => (IReadOnlyList<Map>)Find.Maps ?? Array.Empty<Map>();
 
@@ -215,15 +211,20 @@ internal static class ULS_SettingsEffects
     {
         Snapshot afterSnap = Snapshot.Capture(after);
         ULS_SettingsEffect combined = ULS_SettingsEffect.None;
+        bool changed = false;
         for (int i = 0; i < Table.Length; i++)
         {
             if (!Equals(Table[i].read(before), Table[i].read(afterSnap)))
             {
                 combined |= Table[i].effects;
+                changed = true;
             }
         }
 
-        LastApplied = combined;
+        if (changed)
+        {
+            Epoch++;
+        }
 
         if ((combined & ULS_SettingsEffect.ApplyImmunity) != 0)
         {
@@ -255,6 +256,10 @@ internal static class ULS_SettingsEffects
         {
             RefreshLiftPresentationForAllMaps();
         }
+        else if ((combined & ULS_SettingsEffect.RefreshTrayContents) != 0)
+        {
+            RefreshTrayContentsForAllMaps();
+        }
 
         if ((combined & ULS_SettingsEffect.RebuildLoweredTickRosters) != 0)
         {
@@ -269,6 +274,11 @@ internal static class ULS_SettingsEffects
         if ((combined & ULS_SettingsEffect.RefreshPawnFilters) != 0)
         {
             ULS_PawnFilters.NotifyChanged();
+        }
+
+        if ((combined & ULS_SettingsEffect.RescheduleDetectChecks) != 0)
+        {
+            RescheduleDetectChecksForAllMaps();
         }
 
         return combined;
@@ -312,7 +322,8 @@ internal static class ULS_SettingsEffects
                     if (cell.InBounds(map))
                     {
                         map.mapDrawer.MapMeshDirty(cell, MapMeshFlagDefOf.Buildings);
-                        map.mapDrawer.MapMeshDirty(cell, MapMeshFlagDefOf.Things);
+                        map.mapDrawer.MapMeshDirty(cell,
+                            (ulong)MapMeshFlagDefOf.Things | (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerLook);
                     }
                 }
             }
@@ -323,7 +334,15 @@ internal static class ULS_SettingsEffects
     {
         foreach (Map map in LoadedMaps)
         {
-            map.GetComponent<ULS_ControllerGroupMapComponent>()?.RefreshLiftPresentation();
+            map.GetComponent<ULS_ControllerGroupMapComponent>()?.RenderView.RefreshLiftPresentation();
+        }
+    }
+
+    private static void RefreshTrayContentsForAllMaps()
+    {
+        foreach (Map map in LoadedMaps)
+        {
+            map.GetComponent<ULS_ControllerGroupMapComponent>()?.RenderView.RefreshTrayContentPresentation();
         }
     }
 
@@ -376,11 +395,20 @@ internal static class ULS_SettingsEffects
         }
     }
 
+    private static void RescheduleDetectChecksForAllMaps()
+    {
+        int interval = ULS_AutoGroupUtility.ReadAutoGroupIntervalTicks();
+        foreach (Map map in LoadedMaps)
+        {
+            map.GetComponent<ULS_AutoGroupMapComponent>()?.RescheduleDetectChecks(interval);
+        }
+    }
+
     private static void AuthorizePendingIntentsForAllMaps()
     {
         foreach (Map map in LoadedMaps)
         {
-            map.GetComponent<ULS_ControllerGroupMapComponent>()?.AuthorizePendingIntents();
+            map.GetComponent<ULS_ControllerGroupMapComponent>()?.Intents.AuthorizePendingIntents();
         }
     }
 

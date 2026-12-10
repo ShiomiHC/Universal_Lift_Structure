@@ -12,10 +12,14 @@ internal static class ULS_IsoRimShipFlightCapture
     internal const string CopyMeshName = "uls_iso_ship_capture_copy";
 
     private static readonly AccessTools.FieldRef<List<ShipCapture.Rec>> ShellRecording =
-        AccessTools.StaticFieldRefAccess<List<ShipCapture.Rec>>(AccessTools.Field(typeof(Shell), "Recording"));
+        ULS_VisualBinding.StaticFieldRef<List<ShipCapture.Rec>>(typeof(Shell), "Recording",
+            () => ULS_LogText.Report("ULS_Log_Warning_Visual_IsoRim_ShipCaptureMissing",
+                ULS_IsoRimLocate.Member("Shell.Recording")));
 
     private static readonly AccessTools.FieldRef<bool> Storing =
-        AccessTools.StaticFieldRefAccess<bool>(AccessTools.Field(typeof(ShipCapture), "storing"));
+        ULS_VisualBinding.StaticFieldRef<bool>(typeof(ShipCapture), "storing",
+            () => ULS_LogText.Report("ULS_Log_Warning_Visual_IsoRim_ShipCaptureMissing",
+                ULS_IsoRimLocate.Member("ShipCapture.storing")));
 
     private static readonly Dictionary<Mesh, Vector3> anchors = new();
 
@@ -44,7 +48,7 @@ internal static class ULS_IsoRimShipFlightCapture
 
     internal static bool Note(Mesh mesh, Matrix4x4 matrix, Material material)
     {
-        if (!ShipCapture.Recording || ShellRecording() != null)
+        if (ShellRecording == null || Storing == null || !ShipCapture.Recording || ShellRecording() != null)
         {
             return false;
         }

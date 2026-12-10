@@ -15,7 +15,23 @@ internal sealed class ULS_IsoRimRaisedDeck
     private static ulong LiftReaderFlags => (ulong)MapMeshFlagDefOf.Terrain | (ulong)MapMeshFlagDefOf.Things |
                                             (ulong)MapMeshFlagDefOf.Buildings | (ulong)MapMeshFlagDefOf.Snow |
                                             (ulong)MapMeshFlagDefOf.Sand | (ulong)MapMeshFlagDefOf.Zone |
-                                            (ulong)MapMeshFlagDefOf.Plan | (ulong)MapMeshFlagDefOf.PowerGrid;
+                                            (ulong)MapMeshFlagDefOf.Plan | (ulong)MapMeshFlagDefOf.PowerGrid |
+                                            (ulong)MapMeshFlagDefOf.Gas |
+                                            (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerLook;
+
+    private static readonly Action RedirtyOverlays = ResolveRedirtyOverlays();
+
+    private static Action ResolveRedirtyOverlays()
+    {
+        if (AccessTools.Method(typeof(Floors), "RedirtyOverlays", Type.EmptyTypes) is not { } method)
+        {
+            ULS_LogText.Report("ULS_Log_Warning_Visual_IsoRim_RedirtyOverlaysMissing",
+                ULS_IsoRimLocate.Member("Floors.RedirtyOverlays"));
+            return null;
+        }
+
+        return AccessTools.MethodDelegate<Action>(method);
+    }
 
     private sealed class MapDecks
     {
@@ -112,6 +128,7 @@ internal sealed class ULS_IsoRimRaisedDeck
             }
         }
 
+        RedirtyOverlays?.Invoke();
         published.Clear();
         published.UnionWith(raised);
     }
@@ -235,13 +252,22 @@ internal sealed class ULS_IsoRimRaisedDeck
 [HarmonyPatch(typeof(MapDrawer), nameof(MapDrawer.MapMeshDrawerUpdate_First))]
 internal static class Patch_IsoRimRaisedDeckRefresh
 {
-    private static readonly AccessTools.FieldRef<MapDrawer, Map> DrawerMap = AccessTools.FieldRefAccess<MapDrawer, Map>("map");
+    private static readonly AccessTools.FieldRef<MapDrawer, Map> DrawerMap =
+        ULS_VisualBinding.FieldRef<MapDrawer, Map>("map",
+            () => ULS_LogText.Report("ULS_Log_Warning_Visual_IsoRim_RaisedDeckDrawerMapMissing",
+                ULS_IsoRimLocate.Member("MapDrawer.map")));
 
     private static void Prefix(MapDrawer __instance)
     {
+        if (DrawerMap == null)
+        {
+            return;
+        }
+
         Map map = DrawerMap(__instance);
         ULS_IsoRimLiftPresenter.Instance.RaisedDeck.Refresh(map);
         ULS_IsoRimLiftPresenter.Instance.PlateSurface.Refresh(map);
+        ULS_IsoRimLiftPresenter.Instance.HoleDiff.Refresh(map, ULS_IsoRimLiftPresenter.Instance.Index);
     }
 }
 
@@ -301,36 +327,56 @@ internal static class Patch_IsoRimWaterAtControllerDeck
 [HarmonyPatch(typeof(SectionLayer_IsoRimWater), nameof(SectionLayer_IsoRimWater.Regenerate))]
 internal static class Patch_IsoRimWaterCutShaftHole
 {
+    private static bool membersMissing;
+
     private static readonly AccessTools.FieldRef<SectionLayer_IsoRimWater, List<Vector3>> WaveVerts =
-        AccessTools.FieldRefAccess<SectionLayer_IsoRimWater, List<Vector3>>("waveVerts");
+        ULS_VisualBinding.FieldRef<SectionLayer_IsoRimWater, List<Vector3>>("waveVerts", () => membersMissing = true);
 
     private static readonly AccessTools.FieldRef<SectionLayer_IsoRimWater, List<Vector2>> WaveBase =
-        AccessTools.FieldRefAccess<SectionLayer_IsoRimWater, List<Vector2>>("waveBase");
+        ULS_VisualBinding.FieldRef<SectionLayer_IsoRimWater, List<Vector2>>("waveBase", () => membersMissing = true);
 
     private static readonly AccessTools.FieldRef<SectionLayer_IsoRimWater, List<int>> WaveTris =
-        AccessTools.FieldRefAccess<SectionLayer_IsoRimWater, List<int>>("waveTris");
+        ULS_VisualBinding.FieldRef<SectionLayer_IsoRimWater, List<int>>("waveTris", () => membersMissing = true);
 
     private static readonly AccessTools.FieldRef<SectionLayer_IsoRimWater, Mesh> WaveMesh =
-        AccessTools.FieldRefAccess<SectionLayer_IsoRimWater, Mesh>("waveMesh");
+        ULS_VisualBinding.FieldRef<SectionLayer_IsoRimWater, Mesh>("waveMesh", () => membersMissing = true);
 
     private static readonly AccessTools.FieldRef<SectionLayer_IsoRimWater, List<Vector3>> FlowVerts =
-        AccessTools.FieldRefAccess<SectionLayer_IsoRimWater, List<Vector3>>("flowVerts");
+        ULS_VisualBinding.FieldRef<SectionLayer_IsoRimWater, List<Vector3>>("flowVerts", () => membersMissing = true);
 
     private static readonly AccessTools.FieldRef<SectionLayer_IsoRimWater, List<Vector2>> FlowBase =
-        AccessTools.FieldRefAccess<SectionLayer_IsoRimWater, List<Vector2>>("flowBase");
+        ULS_VisualBinding.FieldRef<SectionLayer_IsoRimWater, List<Vector2>>("flowBase", () => membersMissing = true);
 
     private static readonly AccessTools.FieldRef<SectionLayer_IsoRimWater, List<int>> FlowTris =
-        AccessTools.FieldRefAccess<SectionLayer_IsoRimWater, List<int>>("flowTris");
+        ULS_VisualBinding.FieldRef<SectionLayer_IsoRimWater, List<int>>("flowTris", () => membersMissing = true);
 
     private static readonly AccessTools.FieldRef<SectionLayer_IsoRimWater, Mesh> FlowMesh =
-        AccessTools.FieldRefAccess<SectionLayer_IsoRimWater, Mesh>("flowMesh");
+        ULS_VisualBinding.FieldRef<SectionLayer_IsoRimWater, Mesh>("flowMesh", () => membersMissing = true);
 
     private static readonly Func<Mesh, List<Vector3>, List<Vector2>, List<int>, string, Mesh> Fill =
-        AccessTools.MethodDelegate<Func<Mesh, List<Vector3>, List<Vector2>, List<int>, string, Mesh>>(
-            AccessTools.Method(typeof(SectionLayer_IsoRimWater), "Fill"));
+        ULS_VisualBinding.Delegate<Func<Mesh, List<Vector3>, List<Vector2>, List<int>, string, Mesh>>(
+            AccessTools.Method(typeof(SectionLayer_IsoRimWater), "Fill"), () => membersMissing = true);
+
+    private static readonly bool Bound = ReportMissing();
+
+    private static bool ReportMissing()
+    {
+        if (membersMissing)
+        {
+            ULS_LogText.Report("ULS_Log_Warning_Visual_IsoRim_WaterCutMissing",
+                ULS_IsoRimLocate.Member("SectionLayer_IsoRimWater.waveVerts / waveBase / waveTris / waveMesh / flowVerts / flowBase / flowTris / flowMesh / Fill"));
+        }
+
+        return !membersMissing;
+    }
 
     private static void Postfix(SectionLayer_IsoRimWater __instance)
     {
+        if (!Bound)
+        {
+            return;
+        }
+
         ULS_IsoRimLiftGround.CutRegion region = ULS_IsoRimLiftGround.CutLayer(__instance);
         if (region == null)
         {

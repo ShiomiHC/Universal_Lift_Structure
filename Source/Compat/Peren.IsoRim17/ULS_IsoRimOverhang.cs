@@ -14,20 +14,23 @@ internal static class ULS_IsoRimOverhang
 
     internal sealed class Entry
     {
-        internal int stamp;
+        internal int signature;
         internal IntVec3 position;
         internal Rot4 rotation;
         internal ThingDef stuff;
         internal ThingStyleDef style;
+        internal Model model;
+        internal bool lit;
         internal ULS_IsoRimLiftBake.Baked baked;
         internal Rect? footprint;
         internal Rect flashBand;
         internal readonly List<(Mesh mesh, Material material)> flashes = new();
 
-        internal bool Matches(Building building)
+        internal bool Matches(Building building, int signature)
         {
-            return stamp == View3D.Stamp && position == building.Position && rotation == building.Rotation &&
-                   stuff == building.Stuff && style == building.StyleDef;
+            return this.signature == signature && position == building.Position && rotation == building.Rotation &&
+                   stuff == building.Stuff && style == building.StyleDef && model == CurrentModel(building) &&
+                   lit == LitOf(building);
         }
 
         internal void Dispose()
@@ -56,24 +59,49 @@ internal static class ULS_IsoRimOverhang
     internal static bool IsEmpty => Entries.Count == 0 && ULS_IsoRimDoorOverhang.IsEmpty;
 
     private static readonly AccessTools.FieldRef<int> FormsCacheStamp =
-        AccessTools.StaticFieldRefAccess<int>(AccessTools.Field(typeof(Forms), "cacheStamp"));
+        ULS_VisualBinding.StaticFieldRef<int>(typeof(Forms), "cacheStamp",
+            () => ULS_LogText.Report("ULS_Log_Error_Gameplay_IsoRim_OverhangModelMissing",
+                ULS_IsoRimLocate.Member("Forms.cacheStamp")));
+
+    private static readonly Func<int> StateSignature =
+        ULS_VisualBinding.Delegate<Func<int>>(AccessTools.Method(typeof(View3D), "StateSignature"),
+            () => ULS_LogText.Report("ULS_Log_Error_Gameplay_IsoRim_OverhangModelMissing",
+                ULS_IsoRimLocate.Member("View3D.StateSignature")));
+
+    private static readonly Func<Thing, ModelEntry, bool, Model> ModelNow =
+        ULS_VisualBinding.Delegate<Func<Thing, ModelEntry, bool, Model>>(
+            AccessTools.Method(typeof(ModelBaker), "ModelNow", new[] { typeof(Thing), typeof(ModelEntry), typeof(bool) }),
+            () => ULS_LogText.Report("ULS_Log_Error_Gameplay_IsoRim_OverhangModelNowMissing",
+                ULS_IsoRimLocate.Member("ModelBaker.ModelNow")));
+
+    private static Model CurrentModel(Building building)
+    {
+        ModelEntry entry = Forms.For(building.def).model;
+        return ModelNow != null && entry != null ? ModelNow(building, entry, false) : null;
+    }
+
+    private static bool LitOf(Building building)
+    {
+        return building.def.drawerType != DrawerType.RealtimeOnly || SectionLayer_IsoRimBodies.Lit(building);
+    }
 
     internal static Rect? ModelFootprint(Building building)
     {
-        if (!ULS_IsoRimMod.Settings.overhangByModel || !ULS_IsoRimTakeover.Enabled || !building.Spawned)
+        if (FormsCacheStamp == null || StateSignature == null ||
+            !ULS_IsoRimMod.Settings.overhangByModel || !ULS_IsoRimTakeover.Enabled || !building.Spawned)
         {
             return null;
         }
 
         if (View3D.Active)
         {
-            return FootprintInView(building);
+            return FootprintInView(building, View3D.Stamp);
         }
 
         View3D.Active = true;
         try
         {
-            return FootprintInView(building);
+            return FootprintInView(building, StateSignature());
         }
         finally
         {
@@ -82,7 +110,7 @@ internal static class ULS_IsoRimOverhang
         }
     }
 
-    private static Rect? FootprintInView(Building building)
+    private static Rect? FootprintInView(Building building, int signature)
     {
         if (building is Building_Door door)
         {
@@ -95,7 +123,7 @@ internal static class ULS_IsoRimOverhang
             return new Rect(-0.5f, -0.5f, 1f, 1f);
         }
 
-        return ULS_IsoRimLiftBake.BakesModel(building) ? EntryFor(building).footprint : null;
+        return ULS_IsoRimLiftBake.BakesModel(building) ? EntryFor(building, signature).footprint : null;
     }
 
     internal static bool DrawFlash(Building building, Rect band)
@@ -120,7 +148,7 @@ internal static class ULS_IsoRimOverhang
             return false;
         }
 
-        Entry entry = EntryFor(building);
+        Entry entry = EntryFor(building, View3D.Stamp);
         if (entry.baked == null)
         {
             return true;
@@ -139,9 +167,9 @@ internal static class ULS_IsoRimOverhang
         return true;
     }
 
-    private static Entry EntryFor(Building building)
+    private static Entry EntryFor(Building building, int signature)
     {
-        if (Entries.TryGetValue(building, out Entry entry) && entry.Matches(building))
+        if (Entries.TryGetValue(building, out Entry entry) && entry.Matches(building, signature))
         {
             return entry;
         }
@@ -150,11 +178,13 @@ internal static class ULS_IsoRimOverhang
         entry?.Dispose();
         entry = new Entry
         {
-            stamp = View3D.Stamp,
+            signature = signature,
             position = building.Position,
             rotation = building.Rotation,
             stuff = building.Stuff,
             style = building.StyleDef,
+            model = CurrentModel(building),
+            lit = LitOf(building),
             baked = ULS_IsoRimLiftBake.TryBake(null, building)
         };
         entry.footprint = Footprint(entry.baked, building);
@@ -305,6 +335,26 @@ internal static class ULS_IsoRimOverhang
 
         Entries.Clear();
         ULS_IsoRimDoorOverhang.Clear();
+    }
+
+    internal static void ForgetMap(ULS_MapForget forget)
+    {
+        List<Building> owned = new List<Building>();
+        foreach (Building building in Entries.Keys)
+        {
+            if (forget.OwnsThing(building))
+            {
+                owned.Add(building);
+            }
+        }
+
+        foreach (Building building in owned)
+        {
+            Entries[building].Dispose();
+            Entries.Remove(building);
+        }
+
+        ULS_IsoRimDoorOverhang.ForgetMap(forget);
     }
 
     private readonly record struct FlashVertex(Vector3 position, Vector2 uv) : IULS_ClipVertex<FlashVertex>

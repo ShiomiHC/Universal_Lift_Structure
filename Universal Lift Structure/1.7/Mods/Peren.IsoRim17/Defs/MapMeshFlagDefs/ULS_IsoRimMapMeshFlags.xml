@@ -3,4 +3,7 @@
     <MapMeshFlagDef>
         <defName>ULS_LiftShaftFixtures</defName>
     </MapMeshFlagDef>
+    <MapMeshFlagDef>
+        <defName>ULS_LiftShaftWalls</defName>
+    </MapMeshFlagDef>
 </Defs>

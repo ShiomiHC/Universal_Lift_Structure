@@ -47,27 +47,11 @@ internal static class ULS_IsoRimRuinModel
 
     internal readonly record struct Placement(string Name, Model Model, float Angle, Vector3 Shift);
 
-    internal static string FolderForProbe = null;
-
     internal static bool Available => EnsureLoaded();
 
     internal static bool Loaded => loaded;
 
     internal static bool Ready => UnityData.IsInMainThread ? Available : Loaded;
-
-    internal static IEnumerable<Part> Parts
-    {
-        get
-        {
-            foreach (Part[] family in new[] { rimOuter, rimEdge, rimInner, floors, debris, seams, junctions })
-            {
-                foreach (Part part in family)
-                {
-                    yield return part;
-                }
-            }
-        }
-    }
 
     internal static void Select(Map map, IntVec3 cell, Func<Map, IntVec3, bool> isPit, List<Placement> into)
     {
@@ -181,7 +165,7 @@ internal static class ULS_IsoRimRuinModel
         junctions = LoadFamily(root, "junction");
         if (unreadable.Count > 0)
         {
-            ULS_LogText.Report("ULS_Log_Warning_Visual_IsoRim_RuinModelUnusable", FolderForProbe ?? Folder, string.Join(", ", unreadable));
+            ULS_LogText.Report("ULS_Log_Warning_Visual_IsoRim_RuinModelUnusable", Folder, string.Join(", ", unreadable));
             return false;
         }
 
@@ -216,6 +200,6 @@ internal static class ULS_IsoRimRuinModel
 
     private static string PathOf(string root, string name)
     {
-        return Path.GetFullPath(Path.Combine(root, (FolderForProbe ?? Folder) + name + ".obj"));
+        return Path.GetFullPath(Path.Combine(root, Folder + name + ".obj"));
     }
 }

@@ -3,7 +3,9 @@ namespace Universal_Lift_Structure;
 internal sealed class FloatMenuOption_ULS_PawnFilter : FloatMenuOption
 {
     private static readonly AccessTools.FieldRef<FloatMenuOption, FloatMenuSizeMode> SizeModeRef =
-        AccessTools.FieldRefAccess<FloatMenuOption, FloatMenuSizeMode>("sizeMode");
+        ULS_VisualBinding.FieldRef<FloatMenuOption, FloatMenuSizeMode>("sizeMode",
+            () => ULS_LogText.Report("ULS_Log_Warning_Visual_PawnFilter_MenuSizeModeMissing",
+                ULS_LogLocate.VanillaMember("FloatMenuOption.sizeMode")));
 
     private readonly List<(Texture2D icon, string tipKey)> marks;
     private readonly int slots;
@@ -28,6 +30,10 @@ internal sealed class FloatMenuOption_ULS_PawnFilter : FloatMenuOption
     public override bool DoGUI(Rect rect, bool colonistOrdering, FloatMenu floatMenu)
     {
         bool chosen = base.DoGUI(rect, colonistOrdering, floatMenu);
+        if (SizeModeRef == null)
+        {
+            return chosen;
+        }
 
         FloatMenuSizeMode mode = SizeModeRef(this);
         float iconSize = mode == FloatMenuSizeMode.Tiny ? 16f : 27f;

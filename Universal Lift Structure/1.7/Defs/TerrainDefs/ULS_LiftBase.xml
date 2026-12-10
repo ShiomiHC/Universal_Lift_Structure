@@ -9,7 +9,7 @@
         <layerable>false</layerable>
         <pathCost>0</pathCost>
         <texturePath>Terrain/Surfaces/GenericFloorTile</texturePath>
-        <color>(0.5, 0.5, 0.5)</color>
+        <color>(0.57, 0.54, 0.53)</color>
         <affordances Inherit="False">
             <li>Light</li>
             <li>Medium</li>

@@ -47,6 +47,8 @@ internal static class ULS_IsoRimControllerModel
     private static Model shoe;
     private static Model seam;
     private static Model seamAuto;
+    private static Model seamCorner;
+    private static Model seamCornerAuto;
     private static Model cover;
     private static Model well;
     private static Model wellOpenBack;
@@ -72,8 +74,6 @@ internal static class ULS_IsoRimControllerModel
 
     private static Color32[][][] bandGlowColors = Array.Empty<Color32[][]>();
     private static Color32[][][] bandIdleColors = Array.Empty<Color32[][]>();
-
-    internal static string FolderForProbe = null;
 
     internal static bool Available => EnsureLoaded();
 
@@ -206,13 +206,15 @@ internal static class ULS_IsoRimControllerModel
             TuckUnderDeck(cell, edges, deckNeighbor);
         }
 
-        bool auto = print.look == ULS_ControllerFrame.ControllerLook.Auto;
+        bool auto = ULS_ControllerFrame.HasAutoFrame(print.look);
         Model[] frameSet = auto ? framesAuto : frames;
         Model[] shellSet = auto ? shellsAuto : shells;
         Vector3 center = Center(cell);
         if (!print.shaftOpen)
         {
-            WriteCellParts(layer, controller, center, edges, print.covered, 0f, auto);
+            int seamCorners = LevelSeamCorners(cell, ULS_ControllerFrame.SeamCornerMask(controller.Map, cell,
+                controller.ControllerGroupId, print.edges, print.corners), edges, sameLevel, deckNeighbor);
+            WriteCellParts(layer, controller, center, edges, seamCorners, print.covered, 0f, auto);
         }
 
         for (int side = 0; side < 4; side++)
@@ -233,7 +235,7 @@ internal static class ULS_IsoRimControllerModel
 
         if (print.panelSide >= 0)
         {
-            Model seat = print.lit ? panelSocket : print.usable && !auto ? panelIdleManual : panel;
+            Model seat = print.lit ? panelSocket : print.usable && print.look != ULS_ControllerFrame.ControllerLook.Auto ? panelIdleManual : panel;
             Write(layer, controller, seat, center, print.panelSide, outlineBold: 0f);
         }
     }
@@ -255,16 +257,16 @@ internal static class ULS_IsoRimControllerModel
             TuckUnderDeck(cell, edges, deckNeighbor);
         }
 
-        bool auto = print.look == ULS_ControllerFrame.ControllerLook.Auto;
+        bool band = print.look == ULS_ControllerFrame.ControllerLook.Auto;
         int slot = print.colorSlot;
-        bool bandLit = auto && print.usable && print.groupLit;
-        bool bandIdle = auto && print.usable && !print.groupLit;
+        bool bandLit = band && print.usable && print.groupLit;
+        bool bandIdle = band && print.usable && !print.groupLit;
         if (!bandLit && !bandIdle && !print.lit)
         {
             return;
         }
 
-        if (auto && print.usable)
+        if (band && print.usable)
         {
             EnsureGlowSlot(slot);
         }
@@ -306,7 +308,7 @@ internal static class ULS_IsoRimControllerModel
 
         if (print.lit)
         {
-            WriteGlow(layer, panelGlow, auto ? panelGlowColorsAuto[slot] : panelGlowColors, center,
+            WriteGlow(layer, panelGlow, band ? panelGlowColorsAuto[slot] : panelGlowColors, center,
                 print.panelSide, glowUnder: false);
             if (snowLight)
             {
@@ -321,8 +323,8 @@ internal static class ULS_IsoRimControllerModel
         }
 
         LayerSubMesh lit = layer.GetSubMesh(
-            ULS_ControllerCoverGlow.HaloMaterial(ULS_ControllerFrame.LitColor(auto, print.colorSlot)));
-        Model[] frameSet = auto ? framesAuto : frames;
+            ULS_ControllerCoverGlow.HaloMaterial(ULS_ControllerFrame.LitColor(print.look, print.colorSlot)));
+        Model[] frameSet = ULS_ControllerFrame.HasAutoFrame(print.look) ? framesAuto : frames;
         for (int side = 0; side < 4; side++)
         {
             if (edges[side] == EdgeKind.Exposed)
@@ -543,6 +545,25 @@ internal static class ULS_IsoRimControllerModel
         }
     }
 
+    private static int LevelSeamCorners(IntVec3 cell, int mask, ReadOnlySpan<EdgeKind> edges,
+        Func<IntVec3, bool> sameLevel, Func<IntVec3, bool> deckNeighbor)
+    {
+        for (int c = 0; c < 4; c++)
+        {
+            int next = (c + 1) % 4;
+            IntVec3 diagonal = cell + GenAdj.CardinalDirections[c] + GenAdj.CardinalDirections[next];
+            bool level = sameLevel != null
+                ? edges[c] == EdgeKind.Linked && edges[next] == EdgeKind.Linked && sameLevel(diagonal)
+                : deckNeighbor == null || !deckNeighbor(diagonal);
+            if (!level)
+            {
+                mask &= ~(1 << c);
+            }
+        }
+
+        return mask;
+    }
+
     private static void TuckUnderDeck(IntVec3 cell, Span<EdgeKind> edges, Func<IntVec3, bool> deckNeighbor)
     {
         for (int i = 0; i < 4; i++)
@@ -555,7 +576,7 @@ internal static class ULS_IsoRimControllerModel
     }
 
     internal static void WriteCellParts(SectionLayer layer, Thing thing, Vector3 center, ReadOnlySpan<EdgeKind> edges,
-        bool covered, float baseHeight, bool auto)
+        int seamCorners, bool covered, float baseHeight, bool auto)
     {
         Write(layer, thing, covered ? cover : platform, center, 0, outlineBold: 0f, baseHeight);
         for (int side = 0; side < 4; side++)
@@ -564,16 +585,33 @@ internal static class ULS_IsoRimControllerModel
             {
                 Write(layer, thing, shoe, center, side, outlineBold: 0f, baseHeight);
             }
-            else if (edges[side] == EdgeKind.Seam)
+        }
+
+        WriteSeams(layer, thing, center, edges, seamCorners, baseHeight, auto);
+    }
+
+    private static void WriteSeams(SectionLayer layer, Thing thing, Vector3 center, ReadOnlySpan<EdgeKind> edges,
+        int seamCorners, float baseHeight, bool auto)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            if (edges[i] == EdgeKind.Seam)
             {
-                Write(layer, thing, auto ? seamAuto : seam, center, side, outlineBold: 0f, baseHeight);
+                Write(layer, thing, auto ? seamAuto : seam, center, i, outlineBold: 0f, baseHeight);
+            }
+
+            if ((seamCorners & (1 << i)) != 0)
+            {
+                Write(layer, thing, auto ? seamCornerAuto : seamCorner, center, i, outlineBold: 0f, baseHeight);
             }
         }
     }
 
-    internal static void WriteCover(SectionLayer layer, Thing thing, IntVec3 cell, float baseHeight)
+    internal static void WriteCover(SectionLayer layer, Thing thing, IntVec3 cell, ReadOnlySpan<EdgeKind> edges,
+        int seamCorners, float baseHeight, bool auto)
     {
         Write(layer, thing, cover, Center(cell), 0, outlineBold: 0f, baseHeight);
+        WriteSeams(layer, thing, Center(cell), edges, seamCorners, baseHeight, auto);
     }
 
     internal static void WriteRib(SectionLayer layer, Thing thing, IntVec3 cell, float baseHeight)
@@ -814,7 +852,7 @@ internal static class ULS_IsoRimControllerModel
         }
         catch (UnusablePart unusable)
         {
-            ULS_LogText.Report("ULS_Log_Warning_Visual_IsoRim_ControllerModelUnusable", FolderForProbe ?? Folder, unusable.Part);
+            ULS_LogText.Report("ULS_Log_Warning_Visual_IsoRim_ControllerModelUnusable", Folder, unusable.Part);
             return false;
         }
 
@@ -829,6 +867,8 @@ internal static class ULS_IsoRimControllerModel
         shoe = Small(Load(root, "shoe"));
         seam = Small(Load(root, "seam"));
         seamAuto = Small(Load(root, "seam_auto"));
+        seamCorner = Small(Load(root, "seam_corner"));
+        seamCornerAuto = Small(Load(root, "seam_corner_auto"));
         cover = Small(Load(root, "cover"));
         well = WithoutHiddenWellFaces(Small(Load(root, "well")), "well", keepOutward: false);
         wellOpenBack = WithoutHiddenWellFaces(Small(Load(root, "well")), "well", keepOutward: true);
@@ -890,13 +930,18 @@ internal static class ULS_IsoRimControllerModel
 
     private static Model Load(string root, string name)
     {
-        Model model = ModelLibrary.LoadFile(Path.GetFullPath(Path.Combine(root, (FolderForProbe ?? Folder) + name + ".obj")));
+        Model model = ModelLibrary.LoadFile(PathOf(root, name));
         if (model == null && !unreadable.Contains(name))
         {
             unreadable.Add(name);
         }
 
         return model;
+    }
+
+    private static string PathOf(string root, string name)
+    {
+        return Path.GetFullPath(Path.Combine(root, Folder + name + ".obj"));
     }
 
     private static Model Small(Model model)

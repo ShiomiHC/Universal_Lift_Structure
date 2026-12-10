@@ -35,11 +35,13 @@
     <ULS_Gizmo_AutoGroup_Mode_Door>ドア</ULS_Gizmo_AutoGroup_Mode_Door>
     <ULS_Gizmo_AutoGroup_Mode_DetectRaise>接近時に上昇</ULS_Gizmo_AutoGroup_Mode_DetectRaise>
     <ULS_Gizmo_AutoGroup_Mode_DetectLower>接近時に下降</ULS_Gizmo_AutoGroup_Mode_DetectLower>
+    <ULS_Gizmo_AutoGroup_Mode_Manual>手動</ULS_Gizmo_AutoGroup_Mode_Manual>
     <ULS_Gizmo_AutoGroup_Mode_Mixed>混在</ULS_Gizmo_AutoGroup_Mode_Mixed>
     <ULS_Gizmo_AutoGroup_Mode_Desc>自動グループの動作モードを選択します.</ULS_Gizmo_AutoGroup_Mode_Desc>
     <ULS_Gizmo_AutoGroup_Mode_Door_Desc>方針に一致する生物はこれをドアとして扱い,通行できます.</ULS_Gizmo_AutoGroup_Mode_Door_Desc>
     <ULS_Gizmo_AutoGroup_Mode_DetectRaise_Desc>検知範囲内に一致する生物が入ると上昇します.</ULS_Gizmo_AutoGroup_Mode_DetectRaise_Desc>
     <ULS_Gizmo_AutoGroup_Mode_DetectLower_Desc>検知範囲内に一致する生物が入ると下降します.</ULS_Gizmo_AutoGroup_Mode_DetectLower_Desc>
+    <ULS_Gizmo_AutoGroup_Mode_Manual_Desc>自動検知を停止し,手動で昇降できるようにします.</ULS_Gizmo_AutoGroup_Mode_Manual_Desc>
 
     <ULS_Gizmo_AutoGroup_PawnFilter>フィルター方針:{0}</ULS_Gizmo_AutoGroup_PawnFilter>
     <ULS_Gizmo_AutoGroup_PawnFilter_Desc>自動グループが生物を識別するためのフィルター方針を選択します.</ULS_Gizmo_AutoGroup_PawnFilter_Desc>
@@ -300,9 +302,7 @@
 
 
     <ULS_Settings_Debug_PowerWithoutDrive>コントローラーの動力を不要にする</ULS_Settings_Debug_PowerWithoutDrive>
-    <ULS_Settings_Debug_PowerWithoutDrive_Desc>有効にすると,すべてのコントローラーが動力なしで動作します.無効にすると,コントローラーは動力の条件を満たすと使用できます.</ULS_Settings_Debug_PowerWithoutDrive_Desc>
-    <ULS_Settings_Diagnostics_Capture>[デバッグ]診断情報を記録</ULS_Settings_Diagnostics_Capture>
-    <ULS_Settings_Diagnostics_Capture_Desc>描画に関する情報をログに出力します.</ULS_Settings_Diagnostics_Capture_Desc>
+    <ULS_Settings_Debug_PowerWithoutDrive_Desc>有効にすると,コントローラーと昇降コンソールの動力または電力の要件が免除されます.無効にすると,対応する動力または電力の要件を満たす必要があります.</ULS_Settings_Debug_PowerWithoutDrive_Desc>
 
 
     <ULS_PawnFilter_Panel_Intro>自動グループ用のフィルター方針を作成・管理します.方針ライブラリはすべてのセーブデータ間で共有されます.</ULS_PawnFilter_Panel_Intro>

@@ -177,6 +177,16 @@ internal static class ULS_IsoRimLiftBake
         return BakesModel(thing.def);
     }
 
+    internal static bool BakesContent(Thing thing)
+    {
+        return BakesModel(thing.def) || BakesBlock(thing);
+    }
+
+    internal static bool BakesBlock(Thing thing)
+    {
+        return thing is Building && Forms.For(thing.def).form == Form3D.Block && IsoRimMod.Settings.texturedWalls;
+    }
+
     private static bool BakesModel(ThingDef def)
     {
         ThingForm form = Forms.For(def);
@@ -194,10 +204,10 @@ internal static class ULS_IsoRimLiftBake
         return thing.def.category == ThingCategory.Item ? Forms.BaseUnder(thing, storageOnly: true) : 0f;
     }
 
-    internal static Baked TryBake(ULS_GroupLiftRun run, Thing thing, ULS_LoweredRecord record = null)
+    internal static Baked TryBake(ULS_GroupLiftRun run, Thing thing, ULS_LoweredRecord record = null, bool cutTags = true)
     {
         ThingForm form = Forms.For(thing.def);
-        bool block = thing is Building && form.form == Form3D.Block && IsoRimMod.Settings.texturedWalls;
+        bool block = BakesBlock(thing);
         bool model = BakesModel(thing.def);
         if (!block && !model)
         {
@@ -215,14 +225,8 @@ internal static class ULS_IsoRimLiftBake
 
         if (block)
         {
-            CutTags.Enabled = WallBoxes.FullHeights = ShaderCut.On;
-        }
-
-        bool realtime = thing.def.drawerType == DrawerType.RealtimeOnly;
-        if (realtime)
-        {
-            ModelBaker.NoFire = !SectionLayer_IsoRimBodies.Lit(thing);
-            ModelBaker.NoFlame = Effects.Animates(thing.def);
+            WallBoxes.FullHeights = ShaderCut.On;
+            CutTags.Enabled = cutTags && ShaderCut.On;
         }
 
         try
@@ -237,10 +241,11 @@ internal static class ULS_IsoRimLiftBake
             {
                 TryWriteTube(host, thing, form.model, ULS_PlatformContentDraw.PoseOf(record, thing).linkMask & 0xF);
             }
-            else if (ModelBaker.Bake(host, thing, form.model, BaseHeight(thing)) && realtime &&
-                     thing is Building_Bookcase bookcase)
+            else
             {
-                Bookcases.Print(host, bookcase, form.model);
+                bool realtime = thing.def.drawerType == DrawerType.RealtimeOnly;
+                WriteModel(host, thing, form.model, noFire: realtime && !SectionLayer_IsoRimBodies.Lit(thing),
+                    noFlame: realtime && Effects.Animates(thing.def));
             }
         }
         finally
@@ -251,12 +256,6 @@ internal static class ULS_IsoRimLiftBake
                 CutTags.Enabled = false;
             }
 
-            if (realtime)
-            {
-                ModelBaker.NoFire = false;
-                ModelBaker.NoFlame = false;
-            }
-
             index.BakingRun = null;
             WallBoxes.prismOwner = savedOwner;
             WallBoxes.prismFlags = savedFlags;
@@ -264,6 +263,31 @@ internal static class ULS_IsoRimLiftBake
 
         List<LayerSubMesh> parts = host.Bake();
         return parts.Count == 0 ? null : new Baked(parts);
+    }
+
+    internal static bool WriteModel(SectionLayer host, Thing thing, ModelEntry model, bool noFire, bool noFlame)
+    {
+        ModelBaker.NoFire = noFire;
+        ModelBaker.NoFlame = noFlame;
+        try
+        {
+            if (!ModelBaker.Bake(host, thing, model, BaseHeight(thing)))
+            {
+                return false;
+            }
+
+            if (thing.def.drawerType == DrawerType.RealtimeOnly && thing is Building_Bookcase bookcase)
+            {
+                Bookcases.Print(host, bookcase, model);
+            }
+
+            return true;
+        }
+        finally
+        {
+            ModelBaker.NoFire = false;
+            ModelBaker.NoFlame = false;
+        }
     }
 
     internal static Baked BakeParts(Section section, Action<SectionLayer> write)
@@ -357,17 +381,16 @@ internal static class ULS_IsoRimLiftBake
         internal readonly IntVec3 position;
         internal readonly Rot4 rotation;
         internal readonly List<int> cells;
+        internal readonly bool posed;
 
-        internal readonly int listedAt;
-
-        internal StagedThing(Thing thing, List<int> cells, int listedAt)
+        internal StagedThing(Thing thing, List<int> cells, bool posed)
         {
             this.thing = thing;
             mapIndexOrState = MapIndexOrState(thing);
             position = PositionInt(thing);
             rotation = RotationInt(thing);
             this.cells = cells;
-            this.listedAt = listedAt;
+            this.posed = posed;
         }
     }
 
@@ -404,7 +427,6 @@ internal static class ULS_IsoRimLiftBake
 
     internal static void Stage(Map map, List<Placement> placements, List<StagedThing> staged)
     {
-        Building[] edifices = map.edificeGrid.InnerArray;
         CellIndices indices = map.cellIndices;
         sbyte mapIndex = (sbyte)map.Index;
         foreach (Placement placement in placements)
@@ -416,23 +438,10 @@ internal static class ULS_IsoRimLiftBake
             }
 
             List<int> cells = new List<int>();
-            bool lists = thing.def.category == ThingCategory.Item && thing.def.size.x == 1 &&
-                         thing.def.size.z == 1 && placement.cell.InBounds(map);
-            int listedAt = lists ? indices.CellToIndex(placement.cell) : -1;
-            staged.Add(new StagedThing(thing, cells, listedAt));
+            staged.Add(new StagedThing(thing, cells, posed: true));
             MapIndexOrState(thing) = mapIndex;
             PositionInt(thing) = placement.cell;
             RotationInt(thing) = placement.rot;
-            if (lists)
-            {
-                map.thingGrid.ThingsListAtFast(listedAt).Add(thing);
-            }
-
-            if (thing is not Building building || !thing.def.IsEdifice())
-            {
-                continue;
-            }
-
             foreach (IntVec3 c in GenAdj.OccupiedRect(placement.cell, placement.rot, thing.def.Size))
             {
                 if (!c.InBounds(map))
@@ -441,33 +450,68 @@ internal static class ULS_IsoRimLiftBake
                 }
 
                 int index = indices.CellToIndex(c);
-                if (edifices[index] == null)
+                ULS_IsoRimStagedCells.Add(map, index, thing);
+                cells.Add(index);
+            }
+        }
+    }
+
+    internal static void StageTray(ULS_GroupLiftRun run, Map map, IEnumerable<IntVec3> cells, List<StagedThing> staged)
+    {
+        CellIndices indices = map.cellIndices;
+        HashSet<Building> structures = run.StructureSet;
+        foreach (IntVec3 c in cells)
+        {
+            if (!c.InBounds(map))
+            {
+                continue;
+            }
+
+            int index = indices.CellToIndex(c);
+            List<Thing> things = map.thingGrid.ThingsListAtFast(c);
+            for (int i = 0; i < things.Count; i++)
+            {
+                Thing thing = things[i];
+                if (thing is Building building && structures.Contains(building) || run.owner.CoverDrop.IsDropCandidate(thing, run))
                 {
-                    edifices[index] = building;
-                    cells.Add(index);
+                    ULS_IsoRimStagedCells.Add(map, index, thing);
+                    staged.Add(new StagedThing(thing, new List<int> { index }, posed: false));
                 }
             }
         }
     }
 
+    internal static void StageSpawned(Map map, Thing thing, List<StagedThing> staged)
+    {
+        List<int> cells = new List<int>();
+        foreach (IntVec3 c in thing.OccupiedRect())
+        {
+            if (c.InBounds(map))
+            {
+                int index = map.cellIndices.CellToIndex(c);
+                ULS_IsoRimStagedCells.Add(map, index, thing);
+                cells.Add(index);
+            }
+        }
+
+        staged.Add(new StagedThing(thing, cells, posed: false));
+    }
+
     internal static void Unstage(Map map, List<StagedThing> staged)
     {
-        Building[] edifices = map.edificeGrid.InnerArray;
         foreach (StagedThing entry in staged)
         {
             foreach (int index in entry.cells)
             {
-                edifices[index] = null;
+                ULS_IsoRimStagedCells.Remove(map, index, entry.thing);
             }
 
-            if (entry.listedAt >= 0)
+            if (entry.posed)
             {
-                map.thingGrid.ThingsListAtFast(entry.listedAt).Remove(entry.thing);
+                MapIndexOrState(entry.thing) = entry.mapIndexOrState;
+                PositionInt(entry.thing) = entry.position;
+                RotationInt(entry.thing) = entry.rotation;
             }
-
-            MapIndexOrState(entry.thing) = entry.mapIndexOrState;
-            PositionInt(entry.thing) = entry.position;
-            RotationInt(entry.thing) = entry.rotation;
         }
 
         staged.Clear();
@@ -475,7 +519,7 @@ internal static class ULS_IsoRimLiftBake
 
     internal static StagedThing StagePose(Map map, Thing thing, IntVec3 cell, Rot4 rot)
     {
-        StagedThing staged = new StagedThing(thing, null, -1);
+        StagedThing staged = new StagedThing(thing, null, posed: true);
         MapIndexOrState(thing) = (sbyte)map.Index;
         PositionInt(thing) = cell;
         RotationInt(thing) = rot;

@@ -35,6 +35,11 @@ internal sealed class ULS_IsoRimLiftIndex
         BakingRun = null;
     }
 
+    internal void ForgetMap(Map map)
+    {
+        entries.Remove(map);
+    }
+
     internal bool IsHole(Map map, IntVec3 cell)
     {
         return map != null && EntryFor(map).holes.Contains(cell);
@@ -91,7 +96,7 @@ internal sealed class ULS_IsoRimLiftIndex
         }
 
         return thing is Building building && TryGetRun(building, out _) ||
-               ULS_IsoRimLiftBake.BakesModel(thing) &&
+               ULS_IsoRimLiftBake.BakesContent(thing) &&
                (TryGetContentRun(thing, out _) || ULS_DrawSuppression.PillarRider(thing));
     }
 
@@ -113,7 +118,7 @@ internal sealed class ULS_IsoRimLiftIndex
         ULS_IsoRimLiftPresenter presenter = ULS_IsoRimLiftPresenter.Instance;
         if (!ULS_LiftPresenter.IsRegistered(presenter) ||
             !ULS_MapComps.TryGet(map, out ULS_ControllerGroupMapComponent groupComp, out _) ||
-            !groupComp.HasAnyLiftRun)
+            !groupComp.LiftRuns.HasAnyLiftRun)
         {
             entries.Remove(map);
             return Idle;
@@ -141,7 +146,7 @@ internal sealed class ULS_IsoRimLiftIndex
         entry.runByStructure.Clear();
         entry.runs.Clear();
         entry.containerSide.Clear();
-        foreach (ULS_GroupLiftRun run in groupComp.InFlightLiftRuns)
+        foreach (ULS_GroupLiftRun run in groupComp.LiftRuns.InFlightLiftRuns)
         {
             if (run.settled || !presenter.Accepts(run))
             {
@@ -172,7 +177,7 @@ internal sealed class ULS_IsoRimLiftIndex
                 {
                     entry.holeDepth[cell] = depth;
                     entry.holeRun[cell] = run;
-                    if (Floors.On && Floors.FloorOfRow(cell.z) > 0)
+                    if (ULS_IsoRimFloorBand.IsUpper(map, cell))
                     {
                         entry.slabHoles.Add(cell);
                     }

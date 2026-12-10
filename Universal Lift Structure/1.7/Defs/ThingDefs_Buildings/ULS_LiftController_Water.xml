@@ -55,7 +55,6 @@
         <comps>
             <li Class="Universal_Lift_Structure.CompProperties_ULS_AutoGroupMarker">
                 <maxRadius>2</maxRadius>
-                <closeDelayTicks>110</closeDelayTicks>
                 <toggleCooldownTicks>180</toggleCooldownTicks>
             </li>
             <li Class="Universal_Lift_Structure.CompProperties_ULS_ControllerDeck">

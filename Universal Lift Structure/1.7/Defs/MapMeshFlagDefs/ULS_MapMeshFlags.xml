@@ -6,4 +6,7 @@
     <MapMeshFlagDef>
         <defName>ULS_LoweredGhosts</defName>
     </MapMeshFlagDef>
+    <MapMeshFlagDef>
+        <defName>ULS_ControllerLook</defName>
+    </MapMeshFlagDef>
 </Defs>

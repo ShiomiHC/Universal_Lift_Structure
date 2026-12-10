@@ -34,14 +34,10 @@ internal static class ULS_IsoRimTakeover
 
     internal static void Relatch()
     {
-        bool before = Enabled;
         models3D = IsoRimMod.Settings is { models3D: true };
-        if (Enabled == before)
-        {
-            return;
-        }
-
+        _ = Enabled;
         ULS_IsoRimLiftPresenter.Instance.ClearCaches();
+        ULS_IsoRimLiftPresenter.Instance.OnViewSignatureChanged();
         if (Current.Game != null)
         {
             ULS_SettingsEffects.RefreshLiftPresentationForAllMaps();
@@ -79,7 +75,6 @@ internal static class Patch_IsoRimRegenerateRelatch
     private static void Prefix()
     {
         ULS_IsoRimTakeover.Relatch();
-        ULS_IsoRimOverhang.OnViewRegenerate();
         _ = ULS_IsoRimRuinModel.Available;
         ULS_IsoRimLiftPresenter.Instance.RuinPits.InvalidateAll();
     }

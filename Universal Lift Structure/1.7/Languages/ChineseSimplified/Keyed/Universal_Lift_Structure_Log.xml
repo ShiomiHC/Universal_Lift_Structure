@@ -27,34 +27,38 @@
     <ULS_Log_Error_Save_PawnFilter_MissingWhenSaving>存档时过滤方案 {0} 在过滤方案库与存档里都找不到，本次存档已跳过它。</ULS_Log_Error_Save_PawnFilter_MissingWhenSaving>
     <ULS_Log_Throw_Gameplay_PawnFilter_ManualNoDefault>手动组没有默认过滤方案（{0}），默认方案的取用与设置已中止。</ULS_Log_Throw_Gameplay_PawnFilter_ManualNoDefault>
     <ULS_Log_Throw_Gameplay_PawnFilter_DefaultNotInLibrary>默认过滤方案 {0} 不在过滤方案库里，默认方案的设置与解析已中止。</ULS_Log_Throw_Gameplay_PawnFilter_DefaultNotInLibrary>
+    <ULS_Log_Warning_Visual_PawnFilter_MenuSizeModeMissing>{0}，过滤方案浮动菜单的选择标记与默认标记绘制停用。</ULS_Log_Warning_Visual_PawnFilter_MenuSizeModeMissing>
 
-    <ULS_Log_Error_Gameplay_AutoGroup_GroupIdAboveMax>组号 {0} 超出组号上限 {1}，该组通行信息登记已跳过。（{2}）</ULS_Log_Error_Gameplay_AutoGroup_GroupIdAboveMax>
+    <ULS_Log_Error_Gameplay_AutoGroup_GroupIdAboveMax>地图 {0} 的组号 {1} 超出组号上限 {2}，该组通行信息登记已跳过。</ULS_Log_Error_Gameplay_AutoGroup_GroupIdAboveMax>
     <ULS_Log_Throw_Gameplay_AutoGroup_FilterNotFound>过滤方案 {0} 在过滤方案库与本存档副本里都找不到，该组的过滤方案配置写入已中止。</ULS_Log_Throw_Gameplay_AutoGroup_FilterNotFound>
-    <ULS_Log_Warning_Gameplay_AutoGroup_ChosenFilterNotFound>组 {0} 选用的过滤方案 {1} 在过滤方案库与本存档副本里都找不到，已改用该组所在模式的默认过滤方案。（{2}）</ULS_Log_Warning_Gameplay_AutoGroup_ChosenFilterNotFound>
+    <ULS_Log_Warning_Gameplay_AutoGroup_ChosenFilterNotFound>地图 {0} 的组 {1} 选用的过滤方案 {2} 在过滤方案库与本存档副本里都找不到，已改用该组所在模式的默认过滤方案。</ULS_Log_Warning_Gameplay_AutoGroup_ChosenFilterNotFound>
     <ULS_Log_Throw_Gameplay_AutoGroup_ModeNotConfigurable>预期外自动模式，本次组模式写入已中止。</ULS_Log_Throw_Gameplay_AutoGroup_ModeNotConfigurable>
-    <ULS_Log_Error_Save_AutoGroup_CorruptModeEntry>组 {0} 的模式条目为 {1}，不是可用的自动组模式，已从存档配置里删除，该组按门模式处理。（{2}）</ULS_Log_Error_Save_AutoGroup_CorruptModeEntry>
+    <ULS_Log_Error_Save_AutoGroup_CorruptModeEntry>地图 {0} 的组 {1} 的模式条目为 {2}，不是可用的自动组模式，已从存档配置里删除，该组按门模式处理。</ULS_Log_Error_Save_AutoGroup_CorruptModeEntry>
     <ULS_Log_Error_Gameplay_AutoGroup_MixedGroup>组 {0} 混有自动组控制器 {1} 台与手动组控制器 {2} 台，不可用。</ULS_Log_Error_Gameplay_AutoGroup_MixedGroup>
     <ULS_Log_Throw_Visual_AutoGroup_NoRecordForColor>选中的自动组都没有组记录，过滤方案按钮生成已中止。</ULS_Log_Throw_Visual_AutoGroup_NoRecordForColor>
     <ULS_Log_Throw_Visual_AutoGroup_FilterNotInMenu>组在用的过滤方案 {0} 不在过滤方案菜单里，过滤方案按钮生成已中止。</ULS_Log_Throw_Visual_AutoGroup_FilterNotInMenu>
-    <ULS_Log_Throw_Visual_AutoGroup_ManualNoMode>组模式不是三种自动组模式之一，模式名称、提示或图标的取用已中止。</ULS_Log_Throw_Visual_AutoGroup_ManualNoMode>
-    <ULS_Log_Error_Internal_AutoGroup_LaneMissedWake>自动组唤醒闸关闭期间有 {0} 个组已到处理时点（首个为组 {1}）；当前 tick {2}，闸的最早唤醒 tick {3}。</ULS_Log_Error_Internal_AutoGroup_LaneMissedWake>
+    <ULS_Log_Throw_Visual_AutoGroup_UnknownMode>组模式不是可用的自动组模式，模式名称、提示或图标的取用已中止。</ULS_Log_Throw_Visual_AutoGroup_UnknownMode>
 
     <ULS_Log_Warning_Save_Crate_TransferModeNotConfigurable>随船押运单里的组为不可用的{0}模式，已复位为默认模式。</ULS_Log_Warning_Save_Crate_TransferModeNotConfigurable>
 
     <ULS_Log_Warning_Internal_GroupMap_PassageFactsStale>控制器 {0} 在格 {1} 的通行快照与现场不符（{2}），区域对账已重取快照并刷新寻路。</ULS_Log_Warning_Internal_GroupMap_PassageFactsStale>
+    <ULS_Log_Warning_Save_GroupMap_GroupKeyedStateOrphan>已清除地图 {0} 中无成员的组 {1} 残留的状态。</ULS_Log_Warning_Save_GroupMap_GroupKeyedStateOrphan>
     <ULS_Log_Warning_Internal_GroupMap_LoweredSettlementUnmarked>格 {0} 的控制器 {1} 有不在降下物结算候选里的控制器容器记录，已把该控制器补进候选。</ULS_Log_Warning_Internal_GroupMap_LoweredSettlementUnmarked>
     <ULS_Log_Warning_Internal_GroupMap_RegionTypeMismatch>控制器 {0} 在格 {1} 的区域类型是 {2}，按通行现状应为 {3}，区域对账已安排重建该格区域（通行相位 {4}，结构类别 {5}，组模式 {6}，半开 {7}，格上建筑 {8}，通行快照中的结构 {9}，{10}）。</ULS_Log_Warning_Internal_GroupMap_RegionTypeMismatch>
     <ULS_Log_Warning_Internal_GroupMap_VehicleRegionMismatch>载具框架在控制器 {0} 的格 {1} 上，载具门户位图或载具区域类型与现场不符（{2}），区域对账已刷新位图并安排重建该格的载具区域。</ULS_Log_Warning_Internal_GroupMap_VehicleRegionMismatch>
+    <ULS_Log_Warning_Internal_GroupMap_FootprintTopologyStale>组 {0} 的升降阴影数据与当前升降进程不符，已整份重建。</ULS_Log_Warning_Internal_GroupMap_FootprintTopologyStale>
+    <ULS_Log_Error_Visual_GroupMap_FootprintRebuildStale>升降阴影数据整份重建后，组 {0} 仍无法取得结构可见度，该数据的本次刷新未完成。</ULS_Log_Error_Visual_GroupMap_FootprintRebuildStale>
     <ULS_Log_Throw_Gameplay_GroupMap_GroupIdRangeExhausted>组号 1 到 {0} 已全部占用，新控制器取号已中止。</ULS_Log_Throw_Gameplay_GroupMap_GroupIdRangeExhausted>
-    <ULS_Log_Info_Save_GroupMap_DeferredGroupIdAssigned>存档里没有组号的控制器 {0}（格 {1}）已补领组号 {2} 并登记进组索引，该控制器自成一组（{3}）。</ULS_Log_Info_Save_GroupMap_DeferredGroupIdAssigned>
-    <ULS_Log_Error_Gameplay_GroupMap_RecycledGroupHasRun>组号 {0} 已无成员却仍挂着在途升降进程，该号未回收（{1}）。</ULS_Log_Error_Gameplay_GroupMap_RecycledGroupHasRun>
-    <ULS_Log_Error_Save_GroupMap_LandingConfigNoMember>来自其他地图的组 {0} 携带的模式与过滤方案在本图没有成员可用，配置与禁用状态已清除（{1}）。</ULS_Log_Error_Save_GroupMap_LandingConfigNoMember>
-    <ULS_Log_Error_Save_GroupMap_LandingRunRowDropped>来自其他地图控制器 {0} 没有出现在本图，随行的升降进程行已丢弃（{1}）。</ULS_Log_Error_Save_GroupMap_LandingRunRowDropped>
-    <ULS_Log_Error_Internal_GroupMap_UnnumberedNotRegistered>控制器 {0}（格 {1}）尚无组号（当前为 {2}），组索引登记已跳过（{3}）。</ULS_Log_Error_Internal_GroupMap_UnnumberedNotRegistered>
+    <ULS_Log_Throw_Internal_GroupMap_RunWithoutOwner>组 {0} 的升降进程没有所在地图组件，无法记录组下沉曲线变化。</ULS_Log_Throw_Internal_GroupMap_RunWithoutOwner>
+    <ULS_Log_Info_Save_GroupMap_DeferredGroupIdAssigned>存档里地图 {0} 上没有组号的控制器 {1}（格 {2}）已补领组号 {3} 并登记进组索引，该控制器自成一组。</ULS_Log_Info_Save_GroupMap_DeferredGroupIdAssigned>
+    <ULS_Log_Error_Gameplay_GroupMap_RecycledGroupHasRun>地图 {0} 的组 {1} 已无成员却仍挂着升降进程，该组号未回收。</ULS_Log_Error_Gameplay_GroupMap_RecycledGroupHasRun>
+    <ULS_Log_Error_Save_GroupMap_LandingConfigNoMember>地图 {0} 上，跟随逆重飞船到达的组 {1} 的配置找不到任何对应的控制器，该配置已清除。</ULS_Log_Error_Save_GroupMap_LandingConfigNoMember>
+    <ULS_Log_Error_Save_GroupMap_LandingRunRowDropped>地图 {0} 上，跟随逆重飞船到达的升降进程找不到对应的控制器 {1}，该进程记录已丢弃。</ULS_Log_Error_Save_GroupMap_LandingRunRowDropped>
+    <ULS_Log_Error_Internal_GroupMap_DiscardGroupKeyedInIndex>清理地图 {0} 的组 {1} 残留的状态时，意外发现该组仍有控制器，清理已中止。</ULS_Log_Error_Internal_GroupMap_DiscardGroupKeyedInIndex>
+    <ULS_Log_Error_Internal_GroupMap_UnnumberedNotRegistered>地图 {0} 的控制器 {1}（格 {2}）尚无组号（当前为 {3}），组索引登记已跳过。</ULS_Log_Error_Internal_GroupMap_UnnumberedNotRegistered>
     <ULS_Log_Error_Gameplay_GroupMap_RestMismatch>组 {0} 的成员静止位不一致：格 {1} 的控制器静止位为{2}，与首个成员的静止位{3}不同，组的静止位按首个成员读取。</ULS_Log_Error_Gameplay_GroupMap_RestMismatch>
     <ULS_Log_Error_Gameplay_GroupMap_DeckMismatch>组 {0} 里混有版本不同的控制器：格 {1} 为{2}，与首个成员的版本不同，组的版本按首个成员读取。</ULS_Log_Error_Gameplay_GroupMap_DeckMismatch>
-    <ULS_Log_Error_Internal_GroupMap_IntentLaneMissedWake>意图唤醒闸关闭期间有 {0} 个组已到执行点（首个为组 {1}）；当前 tick {2}，脏标志 {3}，最早唤醒 tick {4}。</ULS_Log_Error_Internal_GroupMap_IntentLaneMissedWake>
-    <ULS_Log_Error_Internal_GroupMap_IntentLaneMismatch>意向唤醒道放行的组数与全量重算的结果不一致：懒加载闸 {0} 个，全量 {1} 个，本次执行按懒加载闸的名单进行。当前 tick {2}。</ULS_Log_Error_Internal_GroupMap_IntentLaneMismatch>
+
 
     <ULS_Log_Throw_Gameplay_LiftCommand_DirectionNotRaiseOrLower>升降判定只接受升起或降下两个方向，收到的方向不在其中，本次判定已中止。</ULS_Log_Throw_Gameplay_LiftCommand_DirectionNotRaiseOrLower>
     <ULS_Log_Frag_LiftCommand_NoMembers>组内无可升降成员</ULS_Log_Frag_LiftCommand_NoMembers>
@@ -65,37 +69,41 @@
     <ULS_Log_Throw_Gameplay_LiftCommand_ExternalCellCheckTwice>已有兼容程序集登记了外部逐格升降检查，第二项登记已中止，该兼容程序集的补丁装配中止。</ULS_Log_Throw_Gameplay_LiftCommand_ExternalCellCheckTwice>
     <ULS_Log_Throw_Visual_LiftCommand_ExternalCellCheckMissing>判定结果带有外部逐格检查的拒绝，但没有兼容程序集登记该检查，理由文字取用已中止。</ULS_Log_Throw_Visual_LiftCommand_ExternalCellCheckMissing>
     <ULS_Log_Error_Gameplay_LiftCommand_LowerTargetOccupied>组 {0} 的降下未执行：结构 {1} 的占格内，格 {2} 上的控制器当前相位为{3}，降下建筑为 {4}，该格无法放入第二件，降下授权已取消，组保持原状。</ULS_Log_Error_Gameplay_LiftCommand_LowerTargetOccupied>
-    <ULS_Log_Error_Gameplay_LiftCommand_StackConflict>同一格上叠放建筑 {1} 与 {2}，组 {0} 的降下继续执行。</ULS_Log_Error_Gameplay_LiftCommand_StackConflict>
+    <ULS_Log_Error_Gameplay_LiftCommand_StackConflict>同一格上叠放建筑 {0} 与 {1}，组 {2} 的降下继续执行。</ULS_Log_Error_Gameplay_LiftCommand_StackConflict>
 
     <ULS_Log_Warning_Save_LiftRun_CoverFractionClamped>组 {0} 的进程记录里，合盖段占比 {1} 越界（立柱段占比 {2}），已缩放至 {3}并重算时长。</ULS_Log_Warning_Save_LiftRun_CoverFractionClamped>
-    <ULS_Log_Error_Gameplay_LiftRun_LowerInContentFailed>组 {0} 越过阈值时降入容器失败：{1}。该组的升降已取消。</ULS_Log_Error_Gameplay_LiftRun_LowerInContentFailed>
+    <ULS_Log_Error_Gameplay_LiftRun_LowerInContentFailed>组 {0} {1}时，因{2}而降入容器失败，{3}。</ULS_Log_Error_Gameplay_LiftRun_LowerInContentFailed>
+    <ULS_Log_Frag_LiftRun_LowerInAtThreshold>越过阈值</ULS_Log_Frag_LiftRun_LowerInAtThreshold>
+    <ULS_Log_Frag_LiftRun_LowerInAtCoverClose>盖板合拢</ULS_Log_Frag_LiftRun_LowerInAtCoverClose>
+    <ULS_Log_Frag_LiftRun_LowerInRunCancelled>该组的升降已取消</ULS_Log_Frag_LiftRun_LowerInRunCancelled>
+    <ULS_Log_Frag_LiftRun_LowerInLeftInPlace>该降下物已留在原格</ULS_Log_Frag_LiftRun_LowerInLeftInPlace>
     <ULS_Log_Frag_LiftRun_MultiCellNoAnchorHolder>多格结构 {0} 的锚格控制器不在本进程的持有者里（结构锚点 {1}）</ULS_Log_Frag_LiftRun_MultiCellNoAnchorHolder>
     <ULS_Log_Frag_LiftRun_ContentLowerInRejected>降下物 {0} 无法放入控制器（格 {1}）</ULS_Log_Frag_LiftRun_ContentLowerInRejected>
-    <ULS_Log_Frag_LiftRun_LowerInRollbackLeftover>；回滚时另有 {0} 件无法放回原格</ULS_Log_Frag_LiftRun_LowerInRollbackLeftover>
-    <ULS_Log_Warning_Gameplay_LiftRun_LoadedMemberCellNoController>读档时，存档里的升降进程记录中，组 {1} 的成员格 {0} 上已经没有控制器，本次跳过该成员格。</ULS_Log_Warning_Gameplay_LiftRun_LoadedMemberCellNoController>
+    <ULS_Log_Frag_LiftRun_LowerInRollbackLeftover>，回滚时另有 {0} 件无法放回原格</ULS_Log_Frag_LiftRun_LowerInRollbackLeftover>
+    <ULS_Log_Warning_Gameplay_LiftRun_LoadedMemberCellNoController>读档时，存档里的升降进程记录中，组 {0} 的成员格 {1} 上已经没有控制器，本次跳过该成员格。</ULS_Log_Warning_Gameplay_LiftRun_LoadedMemberCellNoController>
     <ULS_Log_Warning_Internal_LiftRun_LoadedHolderResolveFailed>读档时，存档里的升降进程记录中，组 {0} 的一个持有者条目已无法解析（持有者={1}），该条已丢弃。</ULS_Log_Warning_Internal_LiftRun_LoadedHolderResolveFailed>
     <ULS_Log_Warning_Gameplay_LiftRun_LandingRowNoHolder>逆重飞船落地后，组 {0} 的升降进程行找不到任何持有者或成员，本次落地跳过该组的升降进程。</ULS_Log_Warning_Gameplay_LiftRun_LandingRowNoHolder>
     <ULS_Log_Warning_Gameplay_LiftRun_RestoreHolderResolveFailed>读档时，存档里的升降进程记录中，组 {0} 的一个持有者或结构已无法解析（持有者={1}，结构={2}），该条已丢弃。</ULS_Log_Warning_Gameplay_LiftRun_RestoreHolderResolveFailed>
     <ULS_Log_Throw_Visual_LiftRun_RaiseLinkNoHolder>组 {0} 升起发令时，容器侧结构 {1} 找不到持有者，连接形态的预计算已中止。</ULS_Log_Throw_Visual_LiftRun_RaiseLinkNoHolder>
 
-    <ULS_Log_Warning_Save_LiftController_GroupIdDeferredOnLoad>读档发现控制器 {0}（格 {1}）的组号为 {2}，补号已推迟到全图控制器落格后统一进行（{3}）。</ULS_Log_Warning_Save_LiftController_GroupIdDeferredOnLoad>
+    <ULS_Log_Warning_Save_LiftController_GroupIdDeferredOnLoad>读档发现地图 {0} 的控制器 {1}（格 {2}）的组号为 {3}，补号已推迟到全图控制器落格后统一进行。</ULS_Log_Warning_Save_LiftController_GroupIdDeferredOnLoad>
     <ULS_Log_Warning_Save_LiftController_LegacyDroppedFromMinified>地图 {0} 的打包状态的控制器 {1} 持有降下物 {2}，已取出并尝试放置于格 {3}；无法打包的建筑已拆除。</ULS_Log_Warning_Save_LiftController_LegacyDroppedFromMinified>
     <ULS_Log_Error_Loss_LiftController_DisposeOffMapContainer>控制器 {0} 结算时，控制器容器 {1} 不在任何地图上，取回失败。</ULS_Log_Error_Loss_LiftController_DisposeOffMapContainer>
     <ULS_Log_Error_Loss_LiftController_DisposeOffMapThing>控制器 {0} 不在地图上即被清算，降下的 {1} 取回失败。</ULS_Log_Error_Loss_LiftController_DisposeOffMapThing>
-    <ULS_Log_Error_Internal_LiftController_RecordWithoutContainer>（{0}）的控制器 {1} 被传入不在任何控制器容器里的降下记录（{2}），已跳过。</ULS_Log_Error_Internal_LiftController_RecordWithoutContainer>
-    <ULS_Log_Error_Loss_LiftController_DisposedThingNoSpace>格 {0} 附近无法放置从控制器 {2} 里取出的 {1}，{1} 已离开控制器容器并悬空（{3}）。</ULS_Log_Error_Loss_LiftController_DisposedThingNoSpace>
-    <ULS_Log_Error_Loss_LiftController_ReplaceFallback>控制器 {0} 落进格 {1} 时，同格旧控制器 {2} 无法原地改建（{3}），旧控制器销毁并尝试放出降下物（{4}）。</ULS_Log_Error_Loss_LiftController_ReplaceFallback>
-    <ULS_Log_Frag_LiftController_GateStateForGuard>方向 {0}，总时长 {1}，剩余 {2}，敞开度 {3}，在途 {4}，冻结 {5}，降下主体建筑 {6}，动力可用 {7}</ULS_Log_Frag_LiftController_GateStateForGuard>
+    <ULS_Log_Error_Internal_LiftController_RecordWithoutContainer>地图 {0} 的控制器 {1} 被传入不在任何控制器容器里的降下记录（{2}），已跳过。</ULS_Log_Error_Internal_LiftController_RecordWithoutContainer>
+    <ULS_Log_Error_Loss_LiftController_DisposedThingNoSpace>地图 {0} 的格 {1} 附近无法放置从控制器 {2} 里取出的 {3}，{3} 已离开控制器容器并悬空。</ULS_Log_Error_Loss_LiftController_DisposedThingNoSpace>
+    <ULS_Log_Error_Loss_LiftController_ReplaceFallback>地图 {0} 中，控制器 {1} 落进格 {2} 时，同格旧控制器 {3} 无法原地改建（{4}），旧控制器销毁并尝试放出降下物。</ULS_Log_Error_Loss_LiftController_ReplaceFallback>
+    <ULS_Log_Frag_LiftController_GateStateForGuard>方向 {0}，总时长 {1}，剩余 {2}，敞开度 {3}，升降中 {4}，冻结 {5}，降下主体建筑 {6}，动力可用 {7}</ULS_Log_Frag_LiftController_GateStateForGuard>
     <ULS_Log_Frag_LiftController_NoSchedule>无调度</ULS_Log_Frag_LiftController_NoSchedule>
     <ULS_Log_Frag_LiftController_PassageFactsStale>快照为 {0}{1}，现算为 {2}{3}</ULS_Log_Frag_LiftController_PassageFactsStale>
     <ULS_Log_Frag_LiftController_DoorOpen>（门开）</ULS_Log_Frag_LiftController_DoorOpen>
     <ULS_Log_Error_Gameplay_LiftController_LandingConflictKeptLowered>组 {0} 升起完成时，控制器格 {1} 的落位范围仍有冲突物（格 {2} 的 {3}），降下物无法升起。</ULS_Log_Error_Gameplay_LiftController_LandingConflictKeptLowered>
-    <ULS_Log_Warning_Gameplay_LiftController_CarriedItemKeptInHand>{0} 的手持物 {1} 无法作为独立降下物收入控制器容器，且无法放置地面（{2}）。</ULS_Log_Warning_Gameplay_LiftController_CarriedItemKeptInHand>
-    <ULS_Log_Error_Gameplay_LiftController_LowerInRejected>降下物 {0} 无法放入{1}（控制器格 {2}），本次升降取消（{3}）。</ULS_Log_Error_Gameplay_LiftController_LowerInRejected>
+    <ULS_Log_Warning_Gameplay_LiftController_CarriedItemKeptInHand>地图 {0} 中，{1} 的手持物 {2} 无法作为独立降下物收入控制器容器，且无法放置地面。</ULS_Log_Warning_Gameplay_LiftController_CarriedItemKeptInHand>
+    <ULS_Log_Error_Gameplay_LiftController_LowerInRejected>地图 {0} 中，降下物 {1} 无法放入{2}（控制器格 {3}），本次升降取消。</ULS_Log_Error_Gameplay_LiftController_LowerInRejected>
     <ULS_Log_Frag_LiftController_ControllerContainer>控制器容器</ULS_Log_Frag_LiftController_ControllerContainer>
-    <ULS_Log_Error_Gameplay_LiftController_LowerInSourceInvalid>未生成的降下物 {0} 没有来源格，未降下（{1}）。</ULS_Log_Error_Gameplay_LiftController_LowerInSourceInvalid>
-    <ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToOwner>降入容器被拒的 {0} 同样无法放回原持有者 {1}，{0} 已悬空（{2}）。</ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToOwner>
-    <ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToCell>降入容器被拒的 {0} 同样无法放回格 {1} 附近，{0} 已悬空（{2}）。</ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToCell>
+    <ULS_Log_Error_Gameplay_LiftController_LowerInSourceInvalid>地图 {0} 中，未生成的降下物 {1} 没有来源格，未降下。</ULS_Log_Error_Gameplay_LiftController_LowerInSourceInvalid>
+    <ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToOwner>地图 {0} 中，降入容器被拒的 {1} 同样无法放回原持有者 {2}，{1} 已悬空。</ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToOwner>
+    <ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToCell>地图 {0} 中，降入容器被拒的 {1} 同样无法放回格 {2} 附近，{1} 已悬空。</ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToCell>
     <ULS_Log_Error_Loss_LiftController_LoweredBuildingUnsupported>降下建筑 {0} 的落位范围（控制器格 {1}）缺少控制器或跨组，已被拆除。</ULS_Log_Error_Loss_LiftController_LoweredBuildingUnsupported>
 
     <ULS_Log_Error_Loss_ControllerRuin_MultiCellNotEmpty>多格废墟 {0} 里已有内容，{1} 无法收入。</ULS_Log_Error_Loss_ControllerRuin_MultiCellNotEmpty>
@@ -114,31 +122,32 @@
     <ULS_Log_Error_Loss_ControllerContainer_DestroyedOffMap>控制器容器 {0} 在离开地图的状态下被销毁，其中 {1} 件降下物随之销毁。</ULS_Log_Error_Loss_ControllerContainer_DestroyedOffMap>
     <ULS_Log_Error_Gameplay_ControllerContainer_ReleaseUnknownRecord>控制器容器 {0} 里没有 {1} 的降下记录，取出中止。</ULS_Log_Error_Gameplay_ControllerContainer_ReleaseUnknownRecord>
     <ULS_Log_Error_Gameplay_ControllerContainer_RecordThingElsewhere>控制器容器 {0} 的降下记录指向的 {1} 位于 {2}，该记录已从容器摘除。</ULS_Log_Error_Gameplay_ControllerContainer_RecordThingElsewhere>
-    <ULS_Log_Error_Gameplay_ControllerContainer_ComponentRejected>地图 {1} 的控制器容器组件无法收入控制器容器 {0}，本次降下中止。</ULS_Log_Error_Gameplay_ControllerContainer_ComponentRejected>
+    <ULS_Log_Error_Gameplay_ControllerContainer_ComponentRejected>地图 {0} 的控制器容器组件无法收入控制器容器 {1}，本次降下中止。</ULS_Log_Error_Gameplay_ControllerContainer_ComponentRejected>
     <ULS_Log_Error_Gameplay_ShipContainerCargo_StaleContents>控制器 {0} 的随船货舱内有 {1} 个未交还的控制器容器。</ULS_Log_Error_Gameplay_ShipContainerCargo_StaleContents>
-    <ULS_Log_Error_Gameplay_ShipContainerCargo_Rejected>控制器 {1} 的随船货舱无法收入控制器容器 {0}，其中的降下物留在原图。</ULS_Log_Error_Gameplay_ShipContainerCargo_Rejected>
+    <ULS_Log_Error_Gameplay_ShipContainerCargo_Rejected>控制器 {0} 的随船货舱无法收入控制器容器 {1}，其中的降下物留在原图。</ULS_Log_Error_Gameplay_ShipContainerCargo_Rejected>
     <ULS_Log_Error_Gameplay_ShipContainerCargo_NoCarrier>船上没有位于 {0} 的降下物 {1} 的控制器，已留在原图。</ULS_Log_Error_Gameplay_ShipContainerCargo_NoCarrier>
     <ULS_Log_Error_Gameplay_ControllerContainer_ContainerPositioned>控制器容器 {0} 带有格坐标 {1}，将作为降下物的位置。</ULS_Log_Error_Gameplay_ControllerContainer_ContainerPositioned>
     <ULS_Log_Error_Gameplay_ControllerContainer_PlacementInvalid>降下物 {0} 缺少有效的落点，未收入 {1} 的落位索引。</ULS_Log_Error_Gameplay_ControllerContainer_PlacementInvalid>
-    <ULS_Log_Error_Gameplay_ControllerContainer_PlacementDrift>降下物 {0} 的位置 {2} 与登记落位 {1} 不一致，取出将在位置 {2} 进行。</ULS_Log_Error_Gameplay_ControllerContainer_PlacementDrift>
+    <ULS_Log_Error_Gameplay_ControllerContainer_PlacementDrift>降下物 {0} 的位置 {1} 与登记落位 {2} 不一致，取出将在位置 {1} 进行。</ULS_Log_Error_Gameplay_ControllerContainer_PlacementDrift>
     <ULS_Log_Error_Gameplay_ControllerContainer_FootprintWithoutController>地图 {0} 的降下物 {1} 的占地格 {2} 上没有控制器，未对该格进行销毁处置。</ULS_Log_Error_Gameplay_ControllerContainer_FootprintWithoutController>
-    <ULS_Log_Error_Gameplay_ControllerContainer_FootprintCrossGroup>降下物 {0} 的占地在格 {1} 跨了升降组（{2}）。</ULS_Log_Error_Gameplay_ControllerContainer_FootprintCrossGroup>
+    <ULS_Log_Error_Gameplay_ControllerContainer_FootprintCrossGroup>地图 {0} 的降下物 {1} 的占地在格 {2} 跨了升降组。</ULS_Log_Error_Gameplay_ControllerContainer_FootprintCrossGroup>
     <ULS_Log_Error_Save_ControllerContainer_UnresolvedRecordsDropped>存档里控制器容器 {0} 有 {1} 条降下记录的降下物已不在容器里，已丢弃对应记录。</ULS_Log_Error_Save_ControllerContainer_UnresolvedRecordsDropped>
-    <ULS_Log_Error_Save_ControllerContainer_EmptyRemoved>存档里地图 {1} 的控制器容器 {0} 为空，已移除。</ULS_Log_Error_Save_ControllerContainer_EmptyRemoved>
+    <ULS_Log_Error_Save_ControllerContainer_EmptyRemoved>存档里地图 {0} 的控制器容器 {1} 为空，已移除。</ULS_Log_Error_Save_ControllerContainer_EmptyRemoved>
 
     <ULS_Log_Error_Loss_LoweredCollapse_PawnNoSpace>格 {0} 附近无法放置 {1}，{1} 已销毁。</ULS_Log_Error_Loss_LoweredCollapse_PawnNoSpace>
     <ULS_Log_Warning_Gameplay_LoweredCollapse_OnMapContentNotLowered>图上的 {0}（格 {1}）无法放入控制器容器。</ULS_Log_Warning_Gameplay_LoweredCollapse_OnMapContentNotLowered>
     <ULS_Log_Error_Loss_LoweredCollapse_RuinTransferFailed>{0} 无法放入废墟。</ULS_Log_Error_Loss_LoweredCollapse_RuinTransferFailed>
 
-    <ULS_Log_Error_Loss_LoweredBirth_NoController>{1} 所在格没有控制器，新生的 {0} 未放入控制器容器。</ULS_Log_Error_Loss_LoweredBirth_NoController>
+    <ULS_Log_Error_Loss_LoweredBirth_NoController>{0} 所在格没有控制器，新生的 {1} 未放入控制器容器。</ULS_Log_Error_Loss_LoweredBirth_NoController>
 
     <ULS_Log_Error_Loss_LoweredNewThing_NoController>{0} 上没有控制器，降下期间产生的 {1} 未放入控制器容器。</ULS_Log_Error_Loss_LoweredNewThing_NoController>
     <ULS_Log_Throw_Gameplay_LoweredPatch_Missing>{0}，降下物补丁装配中止，该补丁类及其后的补丁类均未装配。</ULS_Log_Throw_Gameplay_LoweredPatch_Missing>
     <ULS_Log_Frag_LoweredPatch_CallSite>{0} 调用点</ULS_Log_Frag_LoweredPatch_CallSite>
     <ULS_Log_Frag_LoweredPatch_ReadSite>{0} 读取点</ULS_Log_Frag_LoweredPatch_ReadSite>
 
-    <ULS_Log_Error_Loss_StructureTransit_MinifyFailed>降下建筑 {0} 打包失败，已丢失（格 {1}，{2}）。</ULS_Log_Error_Loss_StructureTransit_MinifyFailed>
-    <ULS_Log_Error_Loss_StructureTransit_MinifiedNoSpace>格 {1} 附近无法放置打包件 {0}，打包件已丢失（{2}）。</ULS_Log_Error_Loss_StructureTransit_MinifiedNoSpace>
+    <ULS_Log_Error_Loss_StructureTransit_MinifyFailed>地图 {0} 的降下建筑 {1} 打包失败，已丢失（格 {2}）。</ULS_Log_Error_Loss_StructureTransit_MinifyFailed>
+    <ULS_Log_Error_Loss_StructureTransit_MinifiedNoSpace>地图 {0} 的格 {1} 附近无法放置打包件 {2}，打包件已丢失。</ULS_Log_Error_Loss_StructureTransit_MinifiedNoSpace>
+    <ULS_Log_Warning_Visual_StructureTransit_BiosculpterEffecterMissing>{0}，生物雕塑舱降入容器时对应特效的清除停用。</ULS_Log_Warning_Visual_StructureTransit_BiosculpterEffecterMissing>
 
     <ULS_Log_Frag_LoweredContents_OrphanState>已生成={0}，已销毁={1}，持有者={2}</ULS_Log_Frag_LoweredContents_OrphanState>
 
@@ -152,8 +161,8 @@
     <ULS_Log_Frag_RuinDefs_SizeInvalid>尺寸的长宽须至少 1 格</ULS_Log_Frag_RuinDefs_SizeInvalid>
     <ULS_Log_Frag_RuinDefs_NameTaken>def 名 {0} 已被其他 def 占用</ULS_Log_Frag_RuinDefs_NameTaken>
 
-    <ULS_Log_Warning_Internal_LoweredThingWorker_DuplicateRegistration>降下物 worker 重复登记：{0}，后一次登记已忽略，登记表保留先前登记的实现。</ULS_Log_Warning_Internal_LoweredThingWorker_DuplicateRegistration>
-    <ULS_Log_Throw_Visual_LoweredThingWorker_NotSelfDrawn>不是自绘 worker的降下物 worker {0} 被要求代画 {1}，本帧组绘制中止。</ULS_Log_Throw_Visual_LoweredThingWorker_NotSelfDrawn>
+    <ULS_Log_Warning_Internal_LoweredThingWorker_DuplicateRegistration>降下物处理类重复登记：{0}，重复登记已忽略。</ULS_Log_Warning_Internal_LoweredThingWorker_DuplicateRegistration>
+    <ULS_Log_Throw_Visual_LoweredThingWorker_DrawNotImplemented>降下物处理类 {0} 声明由自身绘制 {1}，但未提供绘制方法，本帧组绘制中止。</ULS_Log_Throw_Visual_LoweredThingWorker_DrawNotImplemented>
 
     <ULS_Log_Error_Gameplay_AutoGroup_RemainingPathNodeMismatch>剩余路径的当前节点 {0} 与本步的下一格 {1} 不一致（{2}），本步跳过后续格的门与感应推送。</ULS_Log_Error_Gameplay_AutoGroup_RemainingPathNodeMismatch>
     <ULS_Log_Error_Internal_AutoGroup_DirtyDuringRegionRebuild>区域重建过程中标脏格 {0}，本次标脏未执行。</ULS_Log_Error_Internal_AutoGroup_DirtyDuringRegionRebuild>
@@ -161,14 +170,18 @@
 
     <ULS_Log_Warning_Gameplay_LiftDuration_TextureUnreadable>{0} 的贴图不可读，将被视为默认值。</ULS_Log_Warning_Gameplay_LiftDuration_TextureUnreadable>
 
-    <ULS_Log_Warning_Visual_DeckTerrainRender_NoCellTerrainAt>{0}，控制器格透出下方原地表的处理停用。</ULS_Log_Warning_Visual_DeckTerrainRender_NoCellTerrainAt>
+    <ULS_Log_Warning_Visual_LoweredSelection_NoDrawPosHeld>{0}，降下物的选中框绘制停用。</ULS_Log_Warning_Visual_LoweredSelection_NoDrawPosHeld>
+    <ULS_Log_Frag_LoweredSelection_NoDrawPosHeldSite>DrawPosHeld 读取点</ULS_Log_Frag_LoweredSelection_NoDrawPosHeldSite>
+
+    <ULS_Log_Warning_Visual_DeckTerrainRender_NoCellTerrainAt>{0}，控制器格透出地表的处理停用。</ULS_Log_Warning_Visual_DeckTerrainRender_NoCellTerrainAt>
     <ULS_Log_Frag_DeckTerrainRender_NoCellTerrainAtSite>本格地形读取点</ULS_Log_Frag_DeckTerrainRender_NoCellTerrainAtSite>
     <ULS_Log_Warning_Visual_DeckTerrainRender_NoNeighborReads>{0}，控制器格透出的地表与邻格交界的过渡处理停用。</ULS_Log_Warning_Visual_DeckTerrainRender_NoNeighborReads>
     <ULS_Log_Frag_DeckTerrainRender_NoNeighborReadsSite>邻格地形或地基读取点</ULS_Log_Frag_DeckTerrainRender_NoNeighborReadsSite>
+    <ULS_Log_Warning_Visual_DeckTerrainRender_LayerMapMissing>{0}，控制器格透出地表的处理停用。</ULS_Log_Warning_Visual_DeckTerrainRender_LayerMapMissing>
 
     <ULS_Log_Warning_Visual_GroupDraw_EntryMissing>{0}，升降动画停用。</ULS_Log_Warning_Visual_GroupDraw_EntryMissing>
 
-    <ULS_Log_Warning_Visual_GravshipLanding_EngineNotOnMap>逆重飞船降落后引擎不在任何地图上，随船的在途升降进程与组配置改在落地图首拍补建，落地过场中将丢失动态绘制。</ULS_Log_Warning_Visual_GravshipLanding_EngineNotOnMap>
+    <ULS_Log_Warning_Visual_GravshipLanding_EngineNotOnMap>逆重飞船降落后引擎不在任何地图上，随船的升降进程与组配置改在落地图首拍补建。</ULS_Log_Warning_Visual_GravshipLanding_EngineNotOnMap>
 
     <ULS_Log_Frag_PortalDoor_AddCallCount>把门收集进集合的调用点</ULS_Log_Frag_PortalDoor_AddCallCount>
     <ULS_Log_Error_Gameplay_PortalDoor_ContainmentPatchMissing>{0}，收容强度统计门数时跳过自动门格的处理停用。</ULS_Log_Error_Gameplay_PortalDoor_ContainmentPatchMissing>
@@ -186,11 +199,10 @@
     <ULS_Log_Warning_Visual_RoofCollapse_ReplaceSites>{0}，塌顶提示与塌方信件的起因文字替换停用。</ULS_Log_Warning_Visual_RoofCollapse_ReplaceSites>
     <ULS_Log_Frag_RoofCollapse_ReplaceSite>「RoofCollapsed」文字的取值点</ULS_Log_Frag_RoofCollapse_ReplaceSite>
 
-    <ULS_Log_Warning_Visual_EdgeShadows_ReadSites>{0}，在途结构所投边缘阴影的剔除停用。</ULS_Log_Warning_Visual_EdgeShadows_ReadSites>
-    <ULS_Log_Frag_EdgeShadows_ReadSite>按格读主格建筑的读取点</ULS_Log_Frag_EdgeShadows_ReadSite>
-
-    <ULS_Log_Warning_Internal_SunShadows_NoInjectionPoint>{0}，在生成前剔除在途结构的太阳影停用。</ULS_Log_Warning_Internal_SunShadows_NoInjectionPoint>
+    <ULS_Log_Warning_Internal_SunShadows_NoInjectionPoint>{0}，升降中结构的太阳影生成前剔除停用。</ULS_Log_Warning_Internal_SunShadows_NoInjectionPoint>
+    <ULS_Log_Warning_Visual_HeldSunShadow_ViewRectMissing>{0}，控制器与其上建筑的太阳影视野剔除停用。</ULS_Log_Warning_Visual_HeldSunShadow_ViewRectMissing>
     <ULS_Log_Frag_SunShadows_InjectionSite>按格取建筑的注入点</ULS_Log_Frag_SunShadows_InjectionSite>
+    <ULS_Log_Warning_Visual_SunShadows_RegenSectionMissing>{0}，升降中结构的太阳影随原版太阳影层重建的处理停用。</ULS_Log_Warning_Visual_SunShadows_RegenSectionMissing>
 
     <ULS_Log_Error_Gameplay_ShuttleLanding_NoSafeDropSpot>{0}，空投自动选落点时放行控制器格的处理停用。</ULS_Log_Error_Gameplay_ShuttleLanding_NoSafeDropSpot>
 
@@ -210,6 +222,13 @@
     <ULS_Log_Frag_GravshipConfirm_ListSite>建筑留下名单</ULS_Log_Frag_GravshipConfirm_ListSite>
 
     <ULS_Log_Warning_Visual_PlatformContentDraw_PatchMissing>{0}，托盘内容动态件的下沉与井口裁剪停用。</ULS_Log_Warning_Visual_PlatformContentDraw_PatchMissing>
+    <ULS_Log_Warning_Visual_PlatformContentDraw_MaxAngleMissing>{0}，托盘上物品的随机转动角度记录停用。</ULS_Log_Warning_Visual_PlatformContentDraw_MaxAngleMissing>
+    <ULS_Log_Warning_Visual_LiftContent_CrateFrontMissing>{0}，托盘上打包件的外箱绘制停用。</ULS_Log_Warning_Visual_LiftContent_CrateFrontMissing>
+    <ULS_Log_Warning_Visual_LiftContent_ClusterMissing>{0}，托盘上散布图形（污物等）的绘制停用。</ULS_Log_Warning_Visual_LiftContent_ClusterMissing>
+    <ULS_Log_Warning_Visual_ContainedPose_FieldsMissing>{0}，降下建筑除本体贴图外的部件（舱盖、书脊等）在升降途中与降下虚影里的绘制停用。</ULS_Log_Warning_Visual_ContainedPose_FieldsMissing>
+    <ULS_Log_Warning_Visual_OwnDraw_Threw>建筑 {0} 的绘制代码在升降途中或降下虚影取用部件时抛出异常，该建筑只绘制本体贴图：{1}</ULS_Log_Warning_Visual_OwnDraw_Threw>
+    <ULS_Log_Warning_Visual_OwnDraw_AtlasMissing>{0}，升降途中与降下虚影里由建筑自身打印的部件按静态图集贴图绘制。</ULS_Log_Warning_Visual_OwnDraw_AtlasMissing>
+    <ULS_Log_Warning_Visual_OwnDraw_OverlayMissing>{0}，取用建筑绘制部件时的状态图标拦截停用。</ULS_Log_Warning_Visual_OwnDraw_OverlayMissing>
 
     <ULS_Log_Warning_Visual_PlatformIndicators_LabelDrawPosMissing>{0}，托盘上件数量、品质、名字与血条标签的下沉处理停用。</ULS_Log_Warning_Visual_PlatformIndicators_LabelDrawPosMissing>
     <ULS_Log_Warning_Visual_PlatformIndicators_BracketValueSites>{0}，托盘上件选中括号的下沉停用。</ULS_Log_Warning_Visual_PlatformIndicators_BracketValueSites>
@@ -237,8 +256,14 @@
     <ULS_Log_Warning_Visual_PlatformPawnDraw_ContactShadowSplitMissing>{0}，托盘上单位自身接触影的井口切块停用。</ULS_Log_Warning_Visual_PlatformPawnDraw_ContactShadowSplitMissing>
     <ULS_Log_Warning_Visual_PlatformPawnDraw_StanceScopeMissing>{0}，托盘上单位瞄准扇形与冷却圈的下沉与井口裁剪停用。</ULS_Log_Warning_Visual_PlatformPawnDraw_StanceScopeMissing>
     <ULS_Log_Warning_Visual_PlatformPawnDraw_AimPieMissing>{0}，托盘上单位瞄准扇形的下沉与井口裁剪处理停用。</ULS_Log_Warning_Visual_PlatformPawnDraw_AimPieMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnPose_RenderFlagsMissing>{0}，降入容器的单位的隐身与无头外观绘制停用。</ULS_Log_Warning_Visual_PlatformPawnPose_RenderFlagsMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnPose_BodyPosMissing>{0}，单位降入容器时的姿势记录停用。</ULS_Log_Warning_Visual_PlatformPawnPose_BodyPosMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnPose_ShadowMissing>{0}，降入容器的单位的接触影绘制停用。</ULS_Log_Warning_Visual_PlatformPawnPose_ShadowMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnPose_DrawRequestsMissing>{0}，降下虚影不画单位与尸体。</ULS_Log_Warning_Visual_PlatformPawnPose_DrawRequestsMissing>
+    <ULS_Log_Warning_Visual_PlatformShield_KeepDisplayMissing>{0}，降入容器的单位受击或被瞄准后持续显示护盾泡的处理停用。</ULS_Log_Warning_Visual_PlatformShield_KeepDisplayMissing>
     <ULS_Log_Warning_Visual_PlatformPawnDraw_CooldownCircleMissing>{0}，托盘上单位冷却圈的下沉与井口裁剪处理停用。</ULS_Log_Warning_Visual_PlatformPawnDraw_CooldownCircleMissing>
     <ULS_Log_Warning_Visual_PlatformPawnDraw_HeadHaloMissing>{0}，升降途中隐藏托盘上单位头顶恐慌光环的处理停用。</ULS_Log_Warning_Visual_PlatformPawnDraw_HeadHaloMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnDraw_ScopeMismatch>绘制 {0} 结束时，托盘下沉与裁剪设置应为 {1} 层，实为 {2} 层，{0} 的设置已撤销。</ULS_Log_Warning_Visual_PlatformPawnDraw_ScopeMismatch>
     <ULS_Log_Warning_Visual_PlatformPawnDraw_HeadHaloDrawWorkerSites>{0}，托盘上单位恐慌光环的单独隐藏停用。</ULS_Log_Warning_Visual_PlatformPawnDraw_HeadHaloDrawWorkerSites>
     <ULS_Log_Frag_PlatformPawnDraw_HeadHaloDrawWorkerSite>恐慌光环的 Graphic.DrawWorker 调用</ULS_Log_Frag_PlatformPawnDraw_HeadHaloDrawWorkerSite>
 
@@ -246,28 +271,57 @@
     <ULS_Log_Warning_Visual_PlatformPawnDrawTranspiler_MissingInjectionPoint>{0}，该处绘制的托盘下沉与井口裁剪停用。</ULS_Log_Warning_Visual_PlatformPawnDrawTranspiler_MissingInjectionPoint>
     <ULS_Log_Frag_PlatformPawnDrawTranspiler_DrawMeshSite>Graphics.DrawMesh({0}) 的注入点</ULS_Log_Frag_PlatformPawnDrawTranspiler_DrawMeshSite>
 
+    <ULS_Log_Throw_Visual_ControllerCover_HeatWithoutKind>格 {0} 的覆盖层网格带余热却未给覆盖层种类，控制器格打印中断。</ULS_Log_Throw_Visual_ControllerCover_HeatWithoutKind>
+
     <ULS_Log_Throw_Visual_ControllerCoverGlow_BuryPackingOverflow>覆盖层种类或取样场点数超出埋没度量化表的容量，控制器格打印中断。</ULS_Log_Throw_Visual_ControllerCoverGlow_BuryPackingOverflow>
 
     <ULS_Log_Throw_Visual_CoverDepth_WindowReentry>合盖压深的绘制窗口尚未关闭又被打开，本次组绘制已中止。</ULS_Log_Throw_Visual_CoverDepth_WindowReentry>
 
-    <ULS_Log_Throw_Visual_ShadowBatch_WindowReentry>在途阴影的合批窗口尚未关闭又被打开，本次组绘制已中止。</ULS_Log_Throw_Visual_ShadowBatch_WindowReentry>
-    <ULS_Log_Throw_Visual_ShadowBatch_AddOutsideWindow>在途阴影片段在合批窗口之外或截获打印期间交给合批，本次组绘制已中止。</ULS_Log_Throw_Visual_ShadowBatch_AddOutsideWindow>
+    <ULS_Log_Throw_Visual_ShadowBatch_WindowReentry>升降中结构的阴影的合批窗口尚未关闭又被打开，本次组绘制已中止。</ULS_Log_Throw_Visual_ShadowBatch_WindowReentry>
+    <ULS_Log_Throw_Visual_ShadowBatch_AddOutsideWindow>升降中结构的阴影片段在合批窗口之外或截获打印期间交给合批，本次组绘制已中止。</ULS_Log_Throw_Visual_ShadowBatch_AddOutsideWindow>
+    <ULS_Log_Error_Visual_LiftSunShadow_LayoutMissingBuffer>升降中结构的太阳影着色器 ULS_LiftSunShadowGpu 的材质布局缺少存储缓冲 {0}，升降中结构的太阳影绘制停用。</ULS_Log_Error_Visual_LiftSunShadow_LayoutMissingBuffer>
+    <ULS_Log_Error_Visual_LiftNeighborShadow_LayoutMissingBuffer>升降时的邻格柔和阴影着色器 ULS_LiftNeighborShadowGpu 的材质布局缺少存储缓冲 {0}，升降时的井内邻格柔和阴影绘制停用。</ULS_Log_Error_Visual_LiftNeighborShadow_LayoutMissingBuffer>
+    <ULS_Log_Throw_Visual_LiftSunShadow_SlotOutOfRange>升降中结构的太阳影片段引用的参数槽 {0} 超出已分配的槽数 {1}，本次组绘制已中止。</ULS_Log_Throw_Visual_LiftSunShadow_SlotOutOfRange>
+    <ULS_Log_Throw_Visual_LiftSunShadow_StructureWithoutSlot>结构 {0} 不在升降进程（组 {1}）的结构名单里，无法取得太阳影参数，本次组绘制已中止。</ULS_Log_Throw_Visual_LiftSunShadow_StructureWithoutSlot>
 
-    <ULS_Log_Throw_Visual_PartBatch_WindowReentry>在途托盘与结构的合批窗口尚未关闭又被打开，本次组绘制已中止。</ULS_Log_Throw_Visual_PartBatch_WindowReentry>
-    <ULS_Log_Throw_Visual_PartBatch_AddOutsideWindow>在途托盘件或结构本体在合批窗口之外或截获打印期间交给合批，本次组绘制已中止。</ULS_Log_Throw_Visual_PartBatch_AddOutsideWindow>
-    <ULS_Log_Throw_Visual_MergedMesh_ChannelMismatch>在途合成网格的源网格顶点通道不一致（{0}），本次组绘制已中止。</ULS_Log_Throw_Visual_MergedMesh_ChannelMismatch>
+    <ULS_Log_Throw_Visual_MeshDraw_RawSubmitDuringPrint>实例化或重放提交在截获打印期间被调用，本次静态层打印已中止。</ULS_Log_Throw_Visual_MeshDraw_RawSubmitDuringPrint>
+    <ULS_Log_Warning_Visual_MeshDraw_SortCentreMissing>{0}，透明材质实例化绘制的排序中心计算停用。</ULS_Log_Warning_Visual_MeshDraw_SortCentreMissing>
+    <ULS_Log_Warning_Visual_MeshDraw_ExtraPassMissing>{0}，需分多遍绘制的材质第二遍起的绘制停用。</ULS_Log_Warning_Visual_MeshDraw_ExtraPassMissing>
+
+    <ULS_Log_Throw_Visual_PartBatch_WindowReentry>升降中的托盘与结构的合批窗口尚未关闭又被打开，本次组绘制已中止。</ULS_Log_Throw_Visual_PartBatch_WindowReentry>
+    <ULS_Log_Throw_Visual_PartBatch_AddOutsideWindow>升降中的托盘件或结构本体在合批窗口之外或截获打印期间交给合批，本次组绘制已中止。</ULS_Log_Throw_Visual_PartBatch_AddOutsideWindow>
+    <ULS_Log_Throw_Visual_MergedMesh_ChannelMismatch>升降中结构的合成网格的源网格顶点通道不一致（{0}），本次组绘制已中止。</ULS_Log_Throw_Visual_MergedMesh_ChannelMismatch>
+    <ULS_Log_Warning_Visual_InstancedShaders_TwinIoFailed>着色器 {0} 的实例化副本读写源文件失败（{1}），该副本停用。</ULS_Log_Warning_Visual_InstancedShaders_TwinIoFailed>
+    <ULS_Log_Warning_Visual_InstancedShaders_TwinNoInstanceSlot>着色器 {0} 的实例化副本没有实例矩阵槽位，该副本停用。</ULS_Log_Warning_Visual_InstancedShaders_TwinNoInstanceSlot>
 
     <ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>网格顶点通道 {0} 的格式 {1} 不在可读范围内，该网格的顶点读取中断。</ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>
 
-    <ULS_Log_Error_Visual_EngineMeshWriter_WriteAfterSubmit>网格 {0} 在本帧提交绘制之后又被改写，本帧已入队的绘制改用改写后的内容。</ULS_Log_Error_Visual_EngineMeshWriter_WriteAfterSubmit>
     <ULS_Log_Throw_Visual_EngineMeshWriter_ChannelLengthMismatch>网格通道 {0} 的长度 {1} 与顶点数 {2} 不符，本次写入已放弃。</ULS_Log_Throw_Visual_EngineMeshWriter_ChannelLengthMismatch>
 
     <ULS_Log_Warning_Visual_PowerOverCapacity_OverlaySites>{0}，动力容量不足标记的叠加层绘制停用。</ULS_Log_Warning_Visual_PowerOverCapacity_OverlaySites>
     <ULS_Log_Frag_PowerOverCapacity_OverlaySite>逐物体循环的注入点</ULS_Log_Frag_PowerOverCapacity_OverlaySite>
 
-    <ULS_Log_Warning_Internal_LiftPresenter_DuplicateRegistration>在途呈现的绘制器重复登记（{0}），重复登记已忽略。</ULS_Log_Warning_Internal_LiftPresenter_DuplicateRegistration>
+    <ULS_Log_Warning_Internal_LiftPresenter_DuplicateRegistration>升降呈现的绘制器重复登记：{0}，重复登记已忽略。</ULS_Log_Warning_Internal_LiftPresenter_DuplicateRegistration>
 
-    <ULS_Log_Error_Visual_LiftDrawPlan_CoverMissing>在途组 {0} 的托盘积雪 / 积沙网格在绘制计划重建后仍无法取得，该组托盘绘制跳过积雪与积沙。</ULS_Log_Error_Visual_LiftDrawPlan_CoverMissing>
+    <ULS_Log_Error_Visual_LiftDrawPlan_CoverMissing>升降中的组 {0} 的托盘积雪 / 积沙网格在绘制计划重建后仍无法取得，该组托盘绘制跳过积雪与积沙。</ULS_Log_Error_Visual_LiftDrawPlan_CoverMissing>
+    <ULS_Log_Warning_Visual_LiftDrawPlan_DrawerMapMissing>{0}，地图格变化后更新升降绘制计划的处理停用。</ULS_Log_Warning_Visual_LiftDrawPlan_DrawerMapMissing>
+
+    <ULS_Log_Error_Visual_HeldLayer_PieceMissing>{0}（{1}）不在所在分区的控制器绘制层里，该分区物体层已标记为整层重绘。</ULS_Log_Error_Visual_HeldLayer_PieceMissing>
+    <ULS_Log_Throw_Visual_HeldLayer_LayerMissing>分区 {0} 没有控制器绘制层，单件重绘已中止。</ULS_Log_Throw_Visual_HeldLayer_LayerMissing>
+    <ULS_Log_Throw_Visual_HeldLayer_ReprintNotOwned>{0} 不在分区 {1} 的控制器绘制层里，单件重绘已中止。</ULS_Log_Throw_Visual_HeldLayer_ReprintNotOwned>
+    <ULS_Log_Warning_Internal_HeldLayer_SideListOverlong>分区 {0} 的控制器绘制层中，材质 {1} 的顶点附加数据（颜色、UV、法线）多于顶点数，该层的单件重绘停用。</ULS_Log_Warning_Internal_HeldLayer_SideListOverlong>
+    <ULS_Log_Warning_Visual_HeldLayer_EdgeShadowSectionMissing>{0}，控制器与其上建筑处的原版边缘阴影移除停用。</ULS_Log_Warning_Visual_HeldLayer_EdgeShadowSectionMissing>
+    <ULS_Log_Warning_Visual_HeldLayer_DrawerMapMissing>{0}，升降起止时控制器与其上建筑的单件重绘停用。</ULS_Log_Warning_Visual_HeldLayer_DrawerMapMissing>
+
+    <ULS_Log_Warning_Visual_ControllerKill_DestroySoundMissing>{0}，控制器被打毁时的击毁音停用。</ULS_Log_Warning_Visual_ControllerKill_DestroySoundMissing>
+    <ULS_Log_Warning_Visual_ControllerKill_ShakeCurveMissing>{0}，控制器被打毁时的震屏停用。</ULS_Log_Warning_Visual_ControllerKill_ShakeCurveMissing>
+
+    <ULS_Log_Warning_Visual_SoftShadow_NearControllerSectionMissing>{0}，控制器周边静态柔和阴影的抬高处理停用。</ULS_Log_Warning_Visual_SoftShadow_NearControllerSectionMissing>
+    <ULS_Log_Warning_Visual_SoftShadow_ThingsRegenSectionMissing>{0}，邻格物体重绘后更新柔和阴影的处理停用。</ULS_Log_Warning_Visual_SoftShadow_ThingsRegenSectionMissing>
+
+    <ULS_Log_Warning_Visual_PlacementCarry_PlacingRotMissing>{0}，放置承载警示与警告消息停用。</ULS_Log_Warning_Visual_PlacementCarry_PlacingRotMissing>
+
+    <ULS_Log_Warning_Visual_PrintDraft_TakePrintFromMissing>{0}，控制器与其上建筑的单件重绘、托盘内容件与 IsoRim 虚影的网格生成停用。</ULS_Log_Warning_Visual_PrintDraft_TakePrintFromMissing>
 
     <ULS_Log_Throw_Visual_Materials_MissingMaterialPoolRequest>控制器格内板用的材质 {0} 不在材质池里，该控制器格的打印中断。</ULS_Log_Throw_Visual_Materials_MissingMaterialPoolRequest>
 
@@ -278,25 +332,28 @@
 
     <ULS_Log_Throw_Gameplay_GroupAssign_IdAboveMax>设置组号的目标组号超出上界 {0}，本次设置未执行。</ULS_Log_Throw_Gameplay_GroupAssign_IdAboveMax>
 
-    <ULS_Log_Info_Gameplay_GroupMap_OutOfRangeRenumbered>存档里超出上界 {1} 的组 {0} 已整组迁移为 {2}。（{3}）</ULS_Log_Info_Gameplay_GroupMap_OutOfRangeRenumbered>
-    <ULS_Log_Error_Gameplay_GroupMap_OutOfRangeNoFree>存档里组 {0} 的组号超出上界 {1}，1..{2} 已没有空闲组号，已保留原组号。（{3}）</ULS_Log_Error_Gameplay_GroupMap_OutOfRangeNoFree>
-    <ULS_Log_Error_Gameplay_GroupMap_MixedNoFree>存档里组 {0} 同时含手动与自动控制器，1..{1} 已没有空闲组号，该组保持混编。（{2}）</ULS_Log_Error_Gameplay_GroupMap_MixedNoFree>
-    <ULS_Log_Info_Gameplay_GroupMap_MixedSplit>存档里同时含手动与自动控制器的组 {0} 已拆开，{1} 台手动控制器改到组 {2}。（{3}）</ULS_Log_Info_Gameplay_GroupMap_MixedSplit>
-    <ULS_Log_Error_Gameplay_GroupMap_DeckMixedNoFree>存档里组 {0} 同时含水面版与普通版控制器，1..{1} 已没有空闲组号，该组保持混编，组版本按首个成员读取。（{2}）</ULS_Log_Error_Gameplay_GroupMap_DeckMixedNoFree>
-    <ULS_Log_Info_Gameplay_GroupMap_DeckMixedSplit>存档里同时含水面版与普通版控制器的组 {0} 已拆开，{1} 台水面版控制器改到组 {2}。（{3}）</ULS_Log_Info_Gameplay_GroupMap_DeckMixedSplit>
-    <ULS_Log_Info_Gameplay_GroupMap_RestPositionLowered>存档里静止位不一致的组 {0} 已把 {1} 台空控制器补成已降下。（{2}）</ULS_Log_Info_Gameplay_GroupMap_RestPositionLowered>
-    <ULS_Log_Error_Gameplay_GroupMap_RestPositionNoFree>存档里组 {0} 的成员静止位不一致，其中 {1} 台已升起控制器托着结构，1..{2} 已没有空闲组号，该组保持原状，组静止位按首个成员读取。（{3}）</ULS_Log_Error_Gameplay_GroupMap_RestPositionNoFree>
-    <ULS_Log_Info_Gameplay_GroupMap_RestPositionSplit>存档里静止位不一致的组 {0} 已把 {1} 台托着结构的已升起控制器拆到组 {2}，两组各自保持静止位。（{3}）</ULS_Log_Info_Gameplay_GroupMap_RestPositionSplit>
+    <ULS_Log_Info_Gameplay_GroupMap_OutOfRangeRenumbered>存档里地图 {0} 的组 {1} 超出上界 {2}，已整组迁移为组 {3}。</ULS_Log_Info_Gameplay_GroupMap_OutOfRangeRenumbered>
+    <ULS_Log_Error_Gameplay_GroupMap_OutOfRangeNoFree>存档里地图 {0} 的组 {1} 的组号超出上界 {2}，1..{2} 已没有空闲组号，已保留原组号。</ULS_Log_Error_Gameplay_GroupMap_OutOfRangeNoFree>
+    <ULS_Log_Error_Gameplay_GroupMap_MixedNoFree>存档里地图 {0} 的组 {1} 同时含手动与自动控制器，1..{2} 已没有空闲组号，该组保持混编。</ULS_Log_Error_Gameplay_GroupMap_MixedNoFree>
+    <ULS_Log_Info_Gameplay_GroupMap_MixedSplit>存档里地图 {0} 的组 {1} 同时含手动与自动控制器，已拆开，{2} 台手动控制器改到组 {3}。</ULS_Log_Info_Gameplay_GroupMap_MixedSplit>
+    <ULS_Log_Error_Gameplay_GroupMap_DeckMixedNoFree>存档里地图 {0} 的组 {1} 同时含水面版与普通版控制器，1..{2} 已没有空闲组号，该组保持混编，组版本按首个成员读取。</ULS_Log_Error_Gameplay_GroupMap_DeckMixedNoFree>
+    <ULS_Log_Info_Gameplay_GroupMap_DeckMixedSplit>存档里地图 {0} 的组 {1} 同时含水面版与普通版控制器，已拆开，{2} 台水面版控制器改到组 {3}。</ULS_Log_Info_Gameplay_GroupMap_DeckMixedSplit>
+    <ULS_Log_Info_Gameplay_GroupMap_RestPositionLowered>存档里地图 {0} 的组 {1} 静止位不一致，已把 {2} 台空控制器补成已降下。</ULS_Log_Info_Gameplay_GroupMap_RestPositionLowered>
+    <ULS_Log_Error_Gameplay_GroupMap_RestPositionNoFree>存档里地图 {0} 的组 {1} 的成员静止位不一致，其中 {2} 台已升起控制器托着结构，1..{3} 已没有空闲组号，该组保持原状，组静止位按首个成员读取。</ULS_Log_Error_Gameplay_GroupMap_RestPositionNoFree>
+    <ULS_Log_Info_Gameplay_GroupMap_RestPositionSplit>存档里地图 {0} 的组 {1} 静止位不一致，已把 {2} 台托着结构的已升起控制器拆到组 {3}，两组各自保持静止位。</ULS_Log_Info_Gameplay_GroupMap_RestPositionSplit>
+    <ULS_Log_Error_Gameplay_GroupMap_LegacyMirrorStrayNoFree>存档里地图 {0} 的组 {1} 的旧版升降进度未包含其中 {2} 台控制器，组号 1..{3} 已用尽，该批控制器未能分离，仍留在原组。</ULS_Log_Error_Gameplay_GroupMap_LegacyMirrorStrayNoFree>
+    <ULS_Log_Info_Gameplay_GroupMap_LegacyMirrorStraySplit>存档里地图 {0} 的组 {1} 的旧版升降进度未包含其中 {2} 台控制器，该批控制器已分离至组 {3}。</ULS_Log_Info_Gameplay_GroupMap_LegacyMirrorStraySplit>
     <ULS_Log_Warning_Gameplay_GroupMap_IntentConflict>存档里组 {0} 的成员留下互相冲突的升降意图，已保留首个意图 {1}，丢弃 {2} 上的 {3}。</ULS_Log_Warning_Gameplay_GroupMap_IntentConflict>
     <ULS_Log_Warning_Gameplay_GroupMap_LegacyMirrorNoHolder>存档里组 {0} 的旧版升降进度找不到托着结构的控制器，该升降进度已丢弃。</ULS_Log_Warning_Gameplay_GroupMap_LegacyMirrorNoHolder>
-    <ULS_Log_Error_Loss_GroupMap_LegacyMissingController>旧形态结构 {0} 的落位范围在 {1} 格上找不到控制器，结构已拆除。（{2}）</ULS_Log_Error_Loss_GroupMap_LegacyMissingController>
-    <ULS_Log_Error_Gameplay_GroupMap_LegacyFootprintOccupied>旧形态结构 {0} 的占地内，{1} 格的控制器已托着另一件结构，转换已放弃。（{2}）</ULS_Log_Error_Gameplay_GroupMap_LegacyFootprintOccupied>
+    <ULS_Log_Error_Loss_GroupMap_LegacyMissingController>地图 {0} 的旧形态结构 {1} 的落位范围在 {2} 格上找不到控制器，结构已拆除。</ULS_Log_Error_Loss_GroupMap_LegacyMissingController>
+    <ULS_Log_Error_Gameplay_GroupMap_LegacyFootprintOccupied>地图 {0} 的旧形态结构 {1} 的占地内，{2} 格的控制器已托着另一件结构，转换已放弃。</ULS_Log_Error_Gameplay_GroupMap_LegacyFootprintOccupied>
     <ULS_Log_Frag_GroupMap_LegacyReasonMixed>水面版与普通版控制器混编</ULS_Log_Frag_GroupMap_LegacyReasonMixed>
     <ULS_Log_Frag_GroupMap_LegacyReasonCrossGroup>控制器分属不同的组</ULS_Log_Frag_GroupMap_LegacyReasonCrossGroup>
-    <ULS_Log_Warning_Gameplay_GroupMap_LegacyRaisedNow>旧形态结构 {0} 因{1}不合法，已升起（{2}）。</ULS_Log_Warning_Gameplay_GroupMap_LegacyRaisedNow>
-    <ULS_Log_Error_Gameplay_GroupMap_LegacyTransferFailed>旧存档里控制器 {1} 的降下物 {0} 无法放入控制器容器，已拆除（{2}）。</ULS_Log_Error_Gameplay_GroupMap_LegacyTransferFailed>
-    <ULS_Log_Error_Gameplay_GroupMap_LegacyBlocked>旧形态结构 {0} 因{1}，升起被阻碍（冲突格 {2}，冲突物 {3}），每 {4} 拍重试（{5}）。</ULS_Log_Error_Gameplay_GroupMap_LegacyBlocked>
-    <ULS_Log_Info_Gameplay_GroupMap_DeckBackfilled>已为 {0} 台控制器补铺承载地板（{1}）</ULS_Log_Info_Gameplay_GroupMap_DeckBackfilled>
+    <ULS_Log_Warning_Gameplay_GroupMap_LegacyRaisedNow>地图 {0} 的旧形态结构 {1} 因{2}不合法，已升起。</ULS_Log_Warning_Gameplay_GroupMap_LegacyRaisedNow>
+    <ULS_Log_Error_Gameplay_GroupMap_LegacyTransferFailed>旧存档里地图 {0} 的控制器 {1} 的降下物 {2} 无法放入控制器容器，已拆除。</ULS_Log_Error_Gameplay_GroupMap_LegacyTransferFailed>
+    <ULS_Log_Error_Gameplay_GroupMap_LegacyBlocked>地图 {0} 的旧形态结构 {1} 因{2}，升起被阻碍（冲突格 {3}，冲突物 {4}），每 {5} 拍重试。</ULS_Log_Error_Gameplay_GroupMap_LegacyBlocked>
+    <ULS_Log_Info_Gameplay_GroupMap_DeckBackfilled>已为地图 {0} 的 {1} 台控制器补铺承载地板。</ULS_Log_Info_Gameplay_GroupMap_DeckBackfilled>
+    <ULS_Log_Info_Gameplay_GroupMap_DisplacedFloorRefunded>已返还地图 {0} 的 {1} 台控制器脚下被拆除的地板材料。</ULS_Log_Info_Gameplay_GroupMap_DisplacedFloorRefunded>
 
     <ULS_Log_Error_Save_AutoGroup_LegacyTargetDropped>存档里组 {0} 的旧检测目标值 {1} 未定义，已丢弃该条目。</ULS_Log_Error_Save_AutoGroup_LegacyTargetDropped>
     <ULS_Log_Throw_Save_AutoGroup_LegacyTargetUndefined>旧检测目标值 {0} 未定义，本图的自动组配置整份丢弃。</ULS_Log_Throw_Save_AutoGroup_LegacyTargetUndefined>
@@ -307,6 +364,6 @@
 
     <ULS_Log_Warning_Save_Settings_LegacyUnknownControlMode>设置文件里的升降控制模式 {0} 无法识别，已按回到默认。</ULS_Log_Warning_Save_Settings_LegacyUnknownControlMode>
 
-    <ULS_Log_Warning_Visual_PowerRange_PlaceWorkerNoDrive>Def {0} 带 PlaceWorker_ULS_LiftDrive 而未带 CompProperties_ULS_LiftDrive，放置预览中的动力范围与动力连线缺失。</ULS_Log_Warning_Visual_PowerRange_PlaceWorkerNoDrive>
+    <ULS_Log_Warning_Visual_PowerRange_PlaceWorkerNoDrive>Def {0} 带有放置预览组件 PlaceWorker_ULS_LiftDrive，但缺少驱动设备组件 CompProperties_ULS_LiftDrive，其动力范围与动力连线的预览停用。</ULS_Log_Warning_Visual_PowerRange_PlaceWorkerNoDrive>
 
 </LanguageData>

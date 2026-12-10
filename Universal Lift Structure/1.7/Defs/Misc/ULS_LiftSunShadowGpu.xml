@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <ShaderDef>
+    <defName>ULS_LiftSunShadowGpu</defName>
+    <shaderProgram>
+      <vertexShaderFileName>ULS_LiftSunShadowGpu.vert.glsl</vertexShaderFileName>
+      <fragmentShaderFileName>ULS_LiftSunShadowGpu.frag.glsl</fragmentShaderFileName>
+      <useTexture>false</useTexture>
+      <depthWrite>false</depthWrite>
+      <stencilEnabled>true</stencilEnabled>
+      <stencilCompare>Greater</stencilCompare>
+      <stencilPassOp>Replace</stencilPassOp>
+      <stencilRef>12</stencilRef>
+      <stencilReadMask>4</stencilReadMask>
+      <stencilWriteMask>12</stencilWriteMask>
+      <blendMode>MultiplyDestination</blendMode>
+      <renderQueue>3170</renderQueue>
+    </shaderProgram>
+  </ShaderDef>
+
+</Defs>

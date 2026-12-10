@@ -56,6 +56,31 @@ internal sealed class ULS_IsoRimShaftMask
         publishedFrame = -1;
     }
 
+    internal void ForgetMap(ULS_MapForget forget)
+    {
+        if (ReferenceEquals(textureMap, forget.map))
+        {
+            ClearCaches();
+            return;
+        }
+
+        foreach (ULS_GroupLiftRun run in slots.Keys)
+        {
+            if (forget.OwnsRun(run))
+            {
+                releasedScratch.Add(run);
+            }
+        }
+
+        foreach (ULS_GroupLiftRun run in releasedScratch)
+        {
+            freeSlots.Push(slots[run]);
+            slots.Remove(run);
+        }
+
+        releasedScratch.Clear();
+    }
+
     internal void Publish(Camera cam)
     {
         if (!depthsPublished)
@@ -177,7 +202,7 @@ internal sealed class ULS_IsoRimShaftMask
             textureMap = map;
             uploaded.Clear();
         }
-        else if (Unchanged(runs))
+        else if (Unchanged(map, runs))
         {
             return;
         }
@@ -190,7 +215,7 @@ internal sealed class ULS_IsoRimShaftMask
         uploaded.Clear();
         foreach ((IntVec3 cell, ULS_GroupLiftRun run) in runs)
         {
-            if (!Masked(cell) || !slots.TryGetValue(run, out int slot))
+            if (!Masked(map, cell) || !slots.TryGetValue(run, out int slot))
             {
                 continue;
             }
@@ -203,17 +228,17 @@ internal sealed class ULS_IsoRimShaftMask
         texture.Apply(updateMipmaps: false);
     }
 
-    private static bool Masked(IntVec3 cell)
+    private static bool Masked(Map map, IntVec3 cell)
     {
-        return !Floors.On || Floors.FloorOfRow(cell.z) <= 0;
+        return !ULS_IsoRimFloorBand.IsUpper(map, cell);
     }
 
-    private bool Unchanged(IReadOnlyDictionary<IntVec3, ULS_GroupLiftRun> runs)
+    private bool Unchanged(Map map, IReadOnlyDictionary<IntVec3, ULS_GroupLiftRun> runs)
     {
         int count = 0;
         foreach ((IntVec3 cell, ULS_GroupLiftRun run) in runs)
         {
-            if (!Masked(cell) || !slots.TryGetValue(run, out int slot))
+            if (!Masked(map, cell) || !slots.TryGetValue(run, out int slot))
             {
                 continue;
             }

@@ -121,7 +121,7 @@ internal static class Patch_IsoRimBodiesSkipLift
         MethodInfo handles = AccessTools.Method(typeof(SectionLayer_IsoRimBodies), nameof(SectionLayer_IsoRimBodies.Handles));
         FieldInfo bakedField = AccessTools.Field(typeof(SectionLayer_IsoRimBodies), "baked");
         List<int> sites = new List<int>();
-        for (int i = 0; i < codes.Count; i++)
+        for (int i = 0; handles != null && i < codes.Count; i++)
         {
             if (codes[i].Calls(handles))
             {
@@ -129,15 +129,16 @@ internal static class Patch_IsoRimBodiesSkipLift
             }
         }
 
-        if (sites.Count != 1 || bakedField == null || bakedField.FieldType != typeof(Dictionary<int, bool>))
+        if (sites.Count != 1 || bakedField == null || !bakedField.IsStatic || bakedField.FieldType != typeof(Dictionary<int, bool>))
         {
-            Fallback.MarkMissing();
+            Fallback.Record("SectionLayer_IsoRimBodies.Regenerate", injected: false);
             ULS_LogText.Report("ULS_Log_Warning_Visual_IsoRim_HandlesSites", ULS_IsoRimLocate.Site("SectionLayer_IsoRimBodies.Regenerate", ULS_LogText.Fragment("ULS_Log_Frag_IsoRim_HandlesSite")));
             return codes;
         }
 
         baked = AccessTools.StaticFieldRefAccess<Dictionary<int, bool>>(bakedField);
         codes[sites[0]].operand = AccessTools.Method(typeof(Patch_IsoRimBodiesSkipLift), nameof(HandlesUnlessLifting));
+        Fallback.Record("SectionLayer_IsoRimBodies.Regenerate", injected: true);
         return codes;
     }
 

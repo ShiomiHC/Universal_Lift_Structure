@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using IsoRim;
 using RimWorld;
 using UnityEngine;
@@ -16,7 +17,8 @@ internal sealed class ULS_IsoRimGhostBake
         Tube,
         Recolor,
         Ground,
-        FrameModel
+        FrameModel,
+        Figure
     }
 
     internal readonly record struct Covering(Building thing, IntVec3 anchor, Rot4 rot);
@@ -33,9 +35,10 @@ internal sealed class ULS_IsoRimGhostBake
         private readonly Graphic graphic;
         private readonly int siblings;
         private readonly int linkMask;
+        private readonly int look;
 
         internal Key(Kind kind, Map map, Thing thing, IntVec3 rootCell, Rot4 rot, Thing edifice, int siblings,
-            in ULS_ContentDrawPose pose)
+            in ULS_ContentDrawPose pose, int look)
         {
             this.kind = kind;
             mapId = map.uniqueID;
@@ -47,6 +50,7 @@ internal sealed class ULS_IsoRimGhostBake
             graphic = thing.Graphic;
             this.siblings = siblings;
             linkMask = kind == Kind.Tube ? pose.linkMask & 0xF : 0;
+            this.look = look;
         }
 
         internal int MapId => mapId;
@@ -56,12 +60,12 @@ internal sealed class ULS_IsoRimGhostBake
             return kind == other.kind && mapId == other.mapId && rootCell == other.rootCell && rot == other.rot &&
                    stamp == other.stamp && ReferenceEquals(edifice, other.edifice) &&
                    stackCount == other.stackCount && ReferenceEquals(graphic, other.graphic) &&
-                   siblings == other.siblings && linkMask == other.linkMask;
+                   siblings == other.siblings && linkMask == other.linkMask && look == other.look;
         }
 
         public override bool Equals(object obj) => obj is Key other && Equals(other);
 
-        public override int GetHashCode() => HashCode.Combine(kind, mapId, rootCell, rot, stamp, stackCount, linkMask);
+        public override int GetHashCode() => HashCode.Combine(kind, mapId, rootCell, rot, stamp, stackCount, linkMask, look);
     }
 
     private sealed class Entry
@@ -86,6 +90,9 @@ internal sealed class ULS_IsoRimGhostBake
     private readonly List<ULS_IsoRimLiftBake.StagedThing> staged = new();
     private readonly List<Thing> sweepScratch = new();
     private readonly List<ULS_PlatformContentItem> siblings = new();
+    private readonly List<(Mesh mesh, Matrix4x4 matrix, Material material)> captured = new();
+    private readonly List<Vector3> meshVerts = new();
+    private readonly List<int> meshTris = new();
     private readonly List<ULS_PlatformContentItem> contentScratch = new();
 
     internal bool CachesEmpty => entries.Count == 0 && hosts.Count == 0 && printLayers.Count == 0;
@@ -149,10 +156,25 @@ internal sealed class ULS_IsoRimGhostBake
         return false;
     }
 
-    private int CollectSiblings(Building_LiftController controller, Map map, Thing thing, IntVec3 rootCell)
+    private int CollectSiblings(Building_LiftController controller, Map map, Thing thing, IntVec3 rootCell, Rot4 rot,
+        Kind kind)
     {
         siblings.Clear();
         int hash = 0;
+        if (kind == Kind.Model && Forms.For(thing).model.def.linked)
+        {
+            foreach (IntVec3 side in GenAdj.CellsAdjacentCardinal(rootCell, rot, thing.def.Size))
+            {
+                if (side.InBounds(map) && TryCoveringLowered(map, side, out Covering neighbor) && neighbor.thing != thing)
+                {
+                    siblings.Add(new ULS_PlatformContentItem(neighbor.thing, null, neighbor.anchor, neighbor.rot));
+                    hash = Gen.HashCombineInt(hash, neighbor.thing.thingIDNumber);
+                }
+            }
+
+            return hash;
+        }
+
         if (thing.def.category != ThingCategory.Item)
         {
             return hash;
@@ -184,7 +206,7 @@ internal sealed class ULS_IsoRimGhostBake
         }
 
         TryCoveringLowered(map, controller.Position, out Covering covering);
-        int siblingHash = CollectSiblings(controller, map, thing, rootCell);
+        int siblingHash = CollectSiblings(controller, map, thing, rootCell, rot, kind);
         if (ULS_MeshDraw.printInto is { } layer)
         {
             bool printed = Bake(map, thing, rootCell, rot, pose, kind, covering, out top);
@@ -198,7 +220,8 @@ internal sealed class ULS_IsoRimGhostBake
         }
 
         Sweep();
-        Key key = new Key(kind, map, thing, rootCell, rot, covering.thing, siblingHash, pose);
+        Key key = new Key(kind, map, thing, rootCell, rot, covering.thing, siblingHash, pose,
+            LookOf(map, thing, rootCell, rot, kind));
         if (!entries.TryGetValue(thing, out Entry entry))
         {
             entry = new Entry();
@@ -223,18 +246,45 @@ internal sealed class ULS_IsoRimGhostBake
         return true;
     }
 
-    internal bool TryGetEntryForProbe(Thing thing, out Mesh mesh, out float top)
+    internal bool TryDrawFigure(Building_LiftController controller, Thing thing, ULS_LoweredRecord record, IntVec3 cell)
     {
-        mesh = null;
-        top = 0f;
-        if (!entries.TryGetValue(thing, out Entry entry))
+        Pawn pawn = thing as Pawn ?? (thing as Corpse)?.InnerPawn;
+        if (pawn == null)
         {
             return false;
         }
 
-        mesh = entry.mesh;
-        top = entry.top;
-        return true;
+        using (new ULS_LoweredRest.BedScope(pawn, record))
+        {
+            return TryDraw(controller, thing, cell, ULS_LoweredPlacement.Rotation(record), default, Kind.Figure, out _);
+        }
+    }
+
+    private static int LookOf(Map map, Thing thing, IntVec3 rootCell, Rot4 rot, Kind kind)
+    {
+        switch (kind)
+        {
+            case Kind.Model:
+                ULS_IsoRimLiftBake.StagedThing pose = ULS_IsoRimLiftBake.StagePose(map, thing, rootCell, rot);
+                try
+                {
+                    ModelEntry entry = Forms.For(thing).model;
+                    return HashCode.Combine(StateModels.Choose(thing, entry, entry.Pick(thing))?.id ?? -1,
+                        thing is Building_Casket { HasAnyContents: true },
+                        thing is Building_TurretGun { Top: { } top } ? top.CurRotation : 0f);
+                }
+                finally
+                {
+                    ULS_IsoRimLiftBake.UnstagePose(pose);
+                }
+            case Kind.Figure:
+                Pawn pawn = thing as Pawn ?? ((Corpse)thing).InnerPawn;
+                PawnRenderer renderer = pawn.Drawer.renderer;
+                return HashCode.Combine(RuntimeHelpers.GetHashCode(renderer.renderTree.rootNode),
+                    renderer.CurRotDrawMode, pawn.GetPosture(), pawn.CurrentBed()?.thingIDNumber ?? 0);
+            default:
+                return 0;
+        }
     }
 
     private void Rebake(Entry entry, Map map, Thing thing, IntVec3 rootCell, Rot4 rot, in ULS_ContentDrawPose pose,
@@ -281,6 +331,7 @@ internal sealed class ULS_IsoRimGhostBake
                 Kind.Tube => BakeTube(map, thing, rootCell, pose),
                 Kind.Recolor or Kind.Ground => BakeRecolor(map, thing, rootCell, kind),
                 Kind.FrameModel => BakeFrameModel(map, (Frame)thing, rootCell),
+                Kind.Figure => BakeFigure(thing, rootCell),
                 _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
             };
         }
@@ -306,17 +357,68 @@ internal sealed class ULS_IsoRimGhostBake
 
     private bool BakeModel(Map map, Thing thing, IntVec3 rootCell)
     {
-        ModelEntry model = Forms.For(thing).model;
         ULS_IsoRimLiftBake.HostLayer host = HostFor(map, rootCell);
-        if (!BakeGhost(host, thing, model, ULS_IsoRimLiftBake.BaseHeight(thing),
-                ULS_IsoRimLoweredGhost.PreviewColor(ULS_GhostRenderer.LoweredGhostColor)))
+        try
+        {
+            if (!ULS_IsoRimLiftBake.WriteModel(host, thing, Forms.For(thing).model, noFire: true, noFlame: true))
+            {
+                return false;
+            }
+
+            TakeRecolored(host);
+        }
+        finally
         {
             ClearSubMeshes(host);
-            return false;
         }
 
-        TakeGhost(host, Matrix4x4.identity);
+        if (thing is Building_TurretGun turret && ULS_IsoRimTurretTop.HasTopModel(turret))
+        {
+            using (new ULS_IsoRimModelCapture.Scope(captured))
+            {
+                ULS_IsoRimTurretTop.DrawForGhost(turret);
+            }
+
+            TakeCaptured();
+        }
+
         return true;
+    }
+
+    private bool BakeFigure(Thing thing, IntVec3 rootCell)
+    {
+        Pawn pawn = thing as Pawn ?? ((Corpse)thing).InnerPawn;
+        using (new ULS_IsoRimModelCapture.Scope(captured))
+        {
+            pawn.Drawer.renderer.RenderPawnAt(rootCell.ToVector3Shifted(), neverAimWeapon: true);
+        }
+
+        TakeCaptured();
+        return true;
+    }
+
+    private void TakeCaptured()
+    {
+        foreach ((Mesh mesh, Matrix4x4 matrix, Material material) in captured)
+        {
+            if (!KeepsForGhost(material))
+            {
+                continue;
+            }
+
+            ULS_EngineMeshReader.Positions(mesh, meshVerts);
+            ULS_EngineMeshReader.Triangles(mesh, meshTris);
+            for (int i = 0; i < meshVerts.Count; i++)
+            {
+                meshVerts[i] = matrix.MultiplyPoint3x4(meshVerts[i]);
+            }
+
+            AddRecolored(meshVerts, meshTris);
+        }
+
+        meshVerts.Clear();
+        meshTris.Clear();
+        captured.Clear();
     }
 
     private bool BakeTube(Map map, Thing thing, IntVec3 rootCell, in ULS_ContentDrawPose pose)
@@ -365,7 +467,7 @@ internal sealed class ULS_IsoRimGhostBake
             ULS_IsoRimPlateSurface.printingGhost = true;
             try
             {
-                ULS_PlatformContentDraw.PrintInto(printLayer, thing);
+                ULS_PrintDraft.PrintInto(printLayer, thing);
             }
             finally
             {
@@ -389,37 +491,40 @@ internal sealed class ULS_IsoRimGhostBake
 
     private void TakeRecolored(SectionLayer layer)
     {
-        Color tint = ULS_IsoRimLoweredGhost.PreviewColor(ULS_GhostRenderer.LoweredGhostColor);
-        float squash = View3D.Squash;
         foreach (LayerSubMesh sub in layer.subMeshes)
         {
-            if (sub.verts.Count == 0 || !KeepsForGhost(sub.material))
+            if (sub.verts.Count > 0 && KeepsForGhost(sub.material))
             {
-                continue;
+                AddRecolored(sub.verts, sub.tris);
             }
+        }
+    }
 
-            for (int t = 0; t + 2 < sub.tris.Count; t += 3)
-            {
-                Vector3 a = sub.verts[sub.tris[t]];
-                Vector3 b = sub.verts[sub.tris[t + 1]];
-                Vector3 c = sub.verts[sub.tris[t + 2]];
-                Vector3 n = Vector3.Cross(new Vector3(b.x - a.x, (b.y - a.y) * squash, b.z - a.z),
-                    new Vector3(c.x - a.x, (c.y - a.y) * squash, c.z - a.z));
-                float length = MathF.Sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
-                float ny = length > 0f ? n.y / length : 0f;
-                float shade = 0.7f + 0.3f * Math.Clamp(ny * 0.5f + 0.5f, 0f, 1f);
-                Color32 colour = new Color(tint.r * shade, tint.g * shade, tint.b * shade, tint.a);
-                int start = verts.Count;
-                verts.Add(a);
-                verts.Add(b);
-                verts.Add(c);
-                colors.Add(colour);
-                colors.Add(colour);
-                colors.Add(colour);
-                tris.Add(start);
-                tris.Add(start + 1);
-                tris.Add(start + 2);
-            }
+    private void AddRecolored(List<Vector3> sourceVerts, IReadOnlyList<int> sourceTris)
+    {
+        Color tint = ULS_IsoRimLoweredGhost.PreviewColor(ULS_GhostRenderer.LoweredGhostColor);
+        float squash = View3D.Squash;
+        for (int t = 0; t + 2 < sourceTris.Count; t += 3)
+        {
+            Vector3 a = sourceVerts[sourceTris[t]];
+            Vector3 b = sourceVerts[sourceTris[t + 1]];
+            Vector3 c = sourceVerts[sourceTris[t + 2]];
+            Vector3 n = Vector3.Cross(new Vector3(b.x - a.x, (b.y - a.y) * squash, b.z - a.z),
+                new Vector3(c.x - a.x, (c.y - a.y) * squash, c.z - a.z));
+            float length = MathF.Sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
+            float ny = length > 0f ? n.y / length : 0f;
+            float shade = 0.7f + 0.3f * Math.Clamp(ny * 0.5f + 0.5f, 0f, 1f);
+            Color32 colour = new Color(tint.r * shade, tint.g * shade, tint.b * shade, tint.a);
+            int start = verts.Count;
+            verts.Add(a);
+            verts.Add(b);
+            verts.Add(c);
+            colors.Add(colour);
+            colors.Add(colour);
+            colors.Add(colour);
+            tris.Add(start);
+            tris.Add(start + 1);
+            tris.Add(start + 2);
         }
     }
 

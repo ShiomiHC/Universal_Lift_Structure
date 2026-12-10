@@ -11,8 +11,7 @@ public class SectionLayer_ULS_IsoRimRuinPits : SectionLayer
     public SectionLayer_ULS_IsoRimRuinPits(Section section)
         : base(section)
     {
-        relevantChangeTypes = (ulong)ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftFixtures |
-                              (ulong)MapMeshFlagDefOf.Terrain |
+        relevantChangeTypes = (ulong)MapMeshFlagDefOf.Terrain |
                               (ulong)MapMeshFlagDefOf.FogOfWar;
     }
 

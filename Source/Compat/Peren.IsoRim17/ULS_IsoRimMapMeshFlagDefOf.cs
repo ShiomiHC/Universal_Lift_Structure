@@ -12,4 +12,6 @@ public static class ULS_IsoRimMapMeshFlagDefOf
     }
 
     public static MapMeshFlagDef ULS_LiftShaftFixtures;
+
+    public static MapMeshFlagDef ULS_LiftShaftWalls;
 }
