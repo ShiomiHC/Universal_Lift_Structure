@@ -15,15 +15,15 @@
     <ULS_Log_Frag_Vehicle_RegionTypeMismatch>载具 {0} 的 {1} 区域类型为 {2}，期望 {3}</ULS_Log_Frag_Vehicle_RegionTypeMismatch>
     <ULS_Log_Frag_Vehicle_PortalNotBuilt>未建</ULS_Log_Frag_Vehicle_PortalNotBuilt>
     <ULS_Log_Error_Gameplay_Vehicle_NoSpawnCell>载具 {0} 的落位占地 {1} 在原版口径下找不到对应生成格，载具按根格生成。</ULS_Log_Error_Gameplay_Vehicle_NoSpawnCell>
-    <ULS_Log_Throw_Gameplay_Vehicle_RoomsEarlyRetMissing>{0}，载具门户区域分房补丁装配中止，该补丁类及其后的补丁类均未装配。</ULS_Log_Throw_Gameplay_Vehicle_RoomsEarlyRetMissing>
-    <ULS_Log_Frag_Vehicle_RoomsEarlyRetSite>单格区域分房后的提前返回</ULS_Log_Frag_Vehicle_RoomsEarlyRetSite>
-    <ULS_Log_Throw_Gameplay_Vehicle_RoomsLoopIncrementMissing>{0}，载具门户区域分房补丁装配中止，该补丁类及其后的补丁类均未装配。</ULS_Log_Throw_Gameplay_Vehicle_RoomsLoopIncrementMissing>
-    <ULS_Log_Frag_Vehicle_RoomsLoopIncrementSite>区域组循环的递增入口</ULS_Log_Frag_Vehicle_RoomsLoopIncrementSite>
+    <ULS_Log_Error_Gameplay_Vehicle_RegionRepairMissing>{0}，载具框架区域更新的修复停用。</ULS_Log_Error_Gameplay_Vehicle_RegionRepairMissing>
+    <ULS_Log_Error_Gameplay_Vehicle_PortalRegionsMissing>{0}，载具门户区域停用。</ULS_Log_Error_Gameplay_Vehicle_PortalRegionsMissing>
+    <ULS_Log_Error_Gameplay_Vehicle_PortalRoomsMissing>{0}，载具门户区域停用。</ULS_Log_Error_Gameplay_Vehicle_PortalRoomsMissing>
+    <ULS_Log_Frag_Vehicle_PortalRoomsSite>单格区域分房后的出口</ULS_Log_Frag_Vehicle_PortalRoomsSite>
     <ULS_Log_Throw_Gameplay_Vehicle_ThingCostLoopMissing>{0}，载具网格的升降结构计价补丁装配中止，该补丁类及其后的补丁类均未装配。</ULS_Log_Throw_Gameplay_Vehicle_ThingCostLoopMissing>
     <ULS_Log_Frag_Vehicle_ThingCostLoopSite>滤除载具的循环分支</ULS_Log_Frag_Vehicle_ThingCostLoopSite>
     <ULS_Log_Throw_Gameplay_Vehicle_PatherTickSitesMissing>{0}，载具等门车身闸的逐拍补丁装配中止，该补丁类及其后的补丁类均未装配。</ULS_Log_Throw_Gameplay_Vehicle_PatherTickSitesMissing>
     <ULS_Log_Frag_Vehicle_PatherTickSite>加减速控制器 Tick 与 CostToPayThisTick 的调用点</ULS_Log_Frag_Vehicle_PatherTickSite>
-    <ULS_Log_Throw_Gameplay_Vehicle_DirtyRadiusMissing>{0}，载具区域标脏范围补丁装配中止，该补丁类及其后的补丁类均未装配。</ULS_Log_Throw_Gameplay_Vehicle_DirtyRadiusMissing>
+    <ULS_Log_Error_Gameplay_Vehicle_DirtyRadiusMissing>{0}，载具框架区域更新的修复停用。</ULS_Log_Error_Gameplay_Vehicle_DirtyRadiusMissing>
     <ULS_Log_Frag_Vehicle_DirtyRadiusSite>标脏矩形 CellRect.CenteredOn 的调用点</ULS_Log_Frag_Vehicle_DirtyRadiusSite>
 
 </LanguageData>

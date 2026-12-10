@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+
+    <ULS_Settings_Compat_VehicleFramework>载具框架</ULS_Settings_Compat_VehicleFramework>
+    <ULS_Settings_Compat_VehicleRegionRepair>修复载具框架的区域更新</ULS_Settings_Compat_VehicleRegionRepair>
+    <ULS_Settings_Compat_VehicleRegionRepair_Desc>修正载具框架在地形或建筑变化后，部分位置的可达判定未更新的问题。若载具框架更新后出现载具寻路异常，可关闭此项。重启游戏后生效。</ULS_Settings_Compat_VehicleRegionRepair_Desc>
+    <ULS_Settings_Compat_VehicleRegionRepair_Unavailable>当前版本的载具框架与此项修复不匹配，此项已停用。</ULS_Settings_Compat_VehicleRegionRepair_Unavailable>
+
+</LanguageData>

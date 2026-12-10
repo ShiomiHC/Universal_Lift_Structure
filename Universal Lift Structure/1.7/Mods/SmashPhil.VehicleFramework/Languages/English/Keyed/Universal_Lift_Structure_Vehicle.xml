@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+
+    <ULS_Settings_Compat_VehicleFramework>Vehicle Framework</ULS_Settings_Compat_VehicleFramework>
+    <ULS_Settings_Compat_VehicleRegionRepair>Fix Vehicle Framework region updates</ULS_Settings_Compat_VehicleRegionRepair>
+    <ULS_Settings_Compat_VehicleRegionRepair_Desc>Fixes Vehicle Framework not updating reachability for some locations after terrain or buildings change. If vehicles have pathfinding problems after a Vehicle Framework update, you can turn this off. Takes effect after restarting the game.</ULS_Settings_Compat_VehicleRegionRepair_Desc>
+    <ULS_Settings_Compat_VehicleRegionRepair_Unavailable>This fix does not match the current version of Vehicle Framework and has been disabled.</ULS_Settings_Compat_VehicleRegionRepair_Unavailable>
+
+</LanguageData>

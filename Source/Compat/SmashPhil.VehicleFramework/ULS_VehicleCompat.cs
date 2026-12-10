@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Reflection;
 using HarmonyLib;
 using CoreLib.Performance;
@@ -8,14 +8,11 @@ using Verse;
 
 namespace Universal_Lift_Structure.Compat.WithVehicleFramework;
 
-[StaticConstructorOnStartup]
 internal static class ULS_VehicleCompat
 {
-    private const string HarmonyId = "shiomi.UniversalLiftStructure.Vehicles";
+    private static Action<VehiclePathingSystem, IntVec3> RecalculatePathCostAtFor;
 
-    private static readonly Action<VehiclePathingSystem, IntVec3> RecalculatePathCostAtFor;
-
-    static ULS_VehicleCompat()
+    internal static void Bind()
     {
         MethodInfo recalc = AccessTools.Method(typeof(PathingHelper), "RecalculatePerceivedPathCostAtFor",
             new[] { typeof(VehiclePathingSystem), typeof(IntVec3) });
@@ -34,10 +31,6 @@ internal static class ULS_VehicleCompat
 
         ULS_VehicleCompatHooks.PathPeek = (path, index) => ((VehiclePath)path).Peek(index);
         ULS_VehicleCompatHooks.PathNodesLeft = path => path is VehiclePath { IsValid: true } found ? found.NodesLeft : 0;
-
-        ULS_LoweredThingWorker.Register(typeof(VehiclePawn), new ULS_VehicleLoweredThingWorker());
-
-        new HarmonyLib.Harmony(HarmonyId).PatchAll(typeof(ULS_VehicleCompat).Assembly);
     }
 
     private static void DirtyPathCost(Map map, IntVec3 cell)

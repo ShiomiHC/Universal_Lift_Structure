@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+
+
+    <ULS_Settings_Compat_VehicleFramework>Vehicle Framework</ULS_Settings_Compat_VehicleFramework>
+    <ULS_Settings_Compat_VehicleRegionRepair>Vehicle Frameworkのリージョン更新を修正</ULS_Settings_Compat_VehicleRegionRepair>
+    <ULS_Settings_Compat_VehicleRegionRepair_Desc>地形や建築物の変化後に,Vehicle Frameworkが一部の位置の到達可否を更新しない問題を修正します.Vehicle Frameworkの更新後に車両の経路探索に異常が生じた場合は,無効にできます.ゲームの再起動後に反映されます.</ULS_Settings_Compat_VehicleRegionRepair_Desc>
+    <ULS_Settings_Compat_VehicleRegionRepair_Unavailable>この修正は現在のバージョンのVehicle Frameworkに適合しないため,無効になっています.</ULS_Settings_Compat_VehicleRegionRepair_Unavailable>
+
+</LanguageData>

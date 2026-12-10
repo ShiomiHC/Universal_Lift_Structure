@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -75,74 +75,39 @@ public static class Patch_PathGridCalculator_ThingCostAt
 }
 
 [HarmonyPatch]
+[HarmonyPatchCategory(ULS_VehiclePortalRegions.Category)]
 public static class Patch_RegionSourceNormal_ExpectedRegionType
 {
-    private static MethodBase TargetMethod()
-    {
-        return AccessTools.Method("Vehicles.RegionSourceNormal:Vehicles.IRegionSource.ExpectedRegionType");
-    }
+    private static MethodBase TargetMethod() => ULS_VehiclePortalRegions.ExpectedRegionType;
 
     public static void Postfix(IntVec3 cell, IPathingManager manager, ref RegionType __result)
     {
-        if (__result == RegionType.Normal && ULS_VehiclePortalSnapshot.IsPortal(manager.Map, cell))
+        if (__result == RegionType.Normal && ULS_VehiclePortalRegions.Enabled && ULS_VehiclePortalSnapshot.IsPortal(manager.Map, cell))
         {
             __result = RegionType.Portal;
         }
     }
 }
 
-[HarmonyPatch(typeof(VehicleRegionAndRoomUpdater), "CreateOrAttachToExistingRooms")]
+[HarmonyPatch]
+[HarmonyPatchCategory(ULS_VehiclePortalRegions.Category)]
 public static class Patch_VehicleRegionAndRoomUpdater_CreateOrAttachToExistingRooms
 {
+    private static MethodBase TargetMethod() => ULS_VehiclePortalRegions.AttachRooms;
+
     public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
-        MethodInfo setRoom = AccessTools.PropertySetter(typeof(VehicleRegion), nameof(VehicleRegion.Room));
-        var codes = new List<CodeInstruction>(instructions);
-        int earlyRet = -1;
-        for (int i = 0; i + 2 < codes.Count; i++)
-        {
-            if (codes[i].Calls(setRoom) && codes[i + 1].opcode == OpCodes.Ret)
-            {
-                earlyRet = i + 1;
-                break;
-            }
-        }
-
-        if (earlyRet < 0)
-        {
-            throw new InvalidOperationException(
-                ULS_LogText.ThrowText("ULS_Log_Throw_Gameplay_Vehicle_RoomsEarlyRetMissing", ULS_VehicleLocate.Site("VehicleRegionAndRoomUpdater.CreateOrAttachToExistingRooms", ULS_LogText.Fragment("ULS_Log_Frag_Vehicle_RoomsEarlyRetSite"))));
-        }
-
-        object nextGroup = null;
-        for (int i = earlyRet + 1; i < codes.Count; i++)
-        {
-            if (codes[i].opcode == OpCodes.Br || codes[i].opcode == OpCodes.Br_S)
-            {
-                nextGroup = codes[i].operand;
-                break;
-            }
-        }
-
-        if (nextGroup == null)
-        {
-            throw new InvalidOperationException(
-                ULS_LogText.ThrowText("ULS_Log_Throw_Gameplay_Vehicle_RoomsLoopIncrementMissing", ULS_VehicleLocate.Site("VehicleRegionAndRoomUpdater.CreateOrAttachToExistingRooms", ULS_LogText.Fragment("ULS_Log_Frag_Vehicle_RoomsLoopIncrementSite"))));
-        }
-
-        codes[earlyRet].opcode = OpCodes.Br;
-        codes[earlyRet].operand = nextGroup;
+        List<CodeInstruction> codes = new(instructions);
+        ULS_VehiclePortalRegions.RewriteRooms(codes);
         return codes;
     }
 }
 
 [HarmonyPatch]
+[HarmonyPatchCategory(ULS_VehiclePortalRegions.Category)]
 public static class Patch_VehicleRegionMaker_FloodFill
 {
-    private static MethodBase TargetMethod()
-    {
-        return AccessTools.Method(AccessTools.Inner(typeof(VehicleRegionMaker), "FloodFiller"), "FloodFill");
-    }
+    private static MethodBase TargetMethod() => ULS_VehiclePortalRegions.FloodFill;
 
     public static void Prefix(IntVec3 start, VehicleRegion region)
     {

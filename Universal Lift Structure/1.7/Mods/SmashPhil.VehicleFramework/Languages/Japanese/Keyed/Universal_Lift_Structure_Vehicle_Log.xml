@@ -16,15 +16,15 @@
     <ULS_Log_Frag_Vehicle_RegionTypeMismatch>車両 {0} の {1} リージョン種別が {2},想定 {3}</ULS_Log_Frag_Vehicle_RegionTypeMismatch>
     <ULS_Log_Frag_Vehicle_PortalNotBuilt>未構築</ULS_Log_Frag_Vehicle_PortalNotBuilt>
     <ULS_Log_Error_Gameplay_Vehicle_NoSpawnCell>車両 {0} の下降時占有範囲 {1} に対しバニラ基準で対応する生成マスが見つからないため,車両を下降時のマスに生成します.</ULS_Log_Error_Gameplay_Vehicle_NoSpawnCell>
-    <ULS_Log_Throw_Gameplay_Vehicle_RoomsEarlyRetMissing>{0},車両ポータルリージョン・部屋割り当てパッチの適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_Vehicle_RoomsEarlyRetMissing>
-    <ULS_Log_Frag_Vehicle_RoomsEarlyRetSite>単一マスリージョンの部屋割り当て後の早期リターン</ULS_Log_Frag_Vehicle_RoomsEarlyRetSite>
-    <ULS_Log_Throw_Gameplay_Vehicle_RoomsLoopIncrementMissing>{0},車両ポータルリージョン・部屋割り当てパッチの適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_Vehicle_RoomsLoopIncrementMissing>
-    <ULS_Log_Frag_Vehicle_RoomsLoopIncrementSite>リージョングループループのインクリメント入口</ULS_Log_Frag_Vehicle_RoomsLoopIncrementSite>
+    <ULS_Log_Error_Gameplay_Vehicle_RegionRepairMissing>{0},Vehicle Frameworkのリージョン更新の修正は無効になります.</ULS_Log_Error_Gameplay_Vehicle_RegionRepairMissing>
+    <ULS_Log_Error_Gameplay_Vehicle_PortalRegionsMissing>{0},車両ポータルリージョンは無効になります.</ULS_Log_Error_Gameplay_Vehicle_PortalRegionsMissing>
+    <ULS_Log_Error_Gameplay_Vehicle_PortalRoomsMissing>{0},車両ポータルリージョンは無効になります.</ULS_Log_Error_Gameplay_Vehicle_PortalRoomsMissing>
+    <ULS_Log_Frag_Vehicle_PortalRoomsSite>単一マスリージョンの部屋割り当て後の出口</ULS_Log_Frag_Vehicle_PortalRoomsSite>
     <ULS_Log_Throw_Gameplay_Vehicle_ThingCostLoopMissing>{0},車両グリッドの昇降構造コスト計算パッチの適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_Vehicle_ThingCostLoopMissing>
     <ULS_Log_Frag_Vehicle_ThingCostLoopSite>車両を除外するループ分岐</ULS_Log_Frag_Vehicle_ThingCostLoopSite>
     <ULS_Log_Throw_Gameplay_Vehicle_PatherTickSitesMissing>{0},ドア待ち車体ゲートのティック毎パッチの適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_Vehicle_PatherTickSitesMissing>
     <ULS_Log_Frag_Vehicle_PatherTickSite>加減速コントローラーの Tick と CostToPayThisTick の呼び出し箇所</ULS_Log_Frag_Vehicle_PatherTickSite>
-    <ULS_Log_Throw_Gameplay_Vehicle_DirtyRadiusMissing>{0},車両リージョンの更新範囲パッチの適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_Vehicle_DirtyRadiusMissing>
+    <ULS_Log_Error_Gameplay_Vehicle_DirtyRadiusMissing>{0},Vehicle Frameworkのリージョン更新の修正は無効になります.</ULS_Log_Error_Gameplay_Vehicle_DirtyRadiusMissing>
     <ULS_Log_Frag_Vehicle_DirtyRadiusSite>更新対象の矩形を作る CellRect.CenteredOn の呼び出し箇所</ULS_Log_Frag_Vehicle_DirtyRadiusSite>
 
 </LanguageData>

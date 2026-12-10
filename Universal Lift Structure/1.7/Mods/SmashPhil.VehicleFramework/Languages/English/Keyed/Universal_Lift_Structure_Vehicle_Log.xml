@@ -16,15 +16,15 @@
     <ULS_Log_Frag_Vehicle_RegionTypeMismatch>vehicle {0}'s {1} region type is {2}, expected {3}</ULS_Log_Frag_Vehicle_RegionTypeMismatch>
     <ULS_Log_Frag_Vehicle_PortalNotBuilt>not built</ULS_Log_Frag_Vehicle_PortalNotBuilt>
     <ULS_Log_Error_Gameplay_Vehicle_NoSpawnCell>Could not find a matching spawn cell under vanilla rules for vehicle {0}'s landing footprint {1}; the vehicle will spawn at its root cell.</ULS_Log_Error_Gameplay_Vehicle_NoSpawnCell>
-    <ULS_Log_Throw_Gameplay_Vehicle_RoomsEarlyRetMissing>{0}; assembly of the vehicle portal region/room patch was aborted, and this patch class and all subsequent patch classes were skipped.</ULS_Log_Throw_Gameplay_Vehicle_RoomsEarlyRetMissing>
-    <ULS_Log_Frag_Vehicle_RoomsEarlyRetSite>the early return after single-cell region room assignment</ULS_Log_Frag_Vehicle_RoomsEarlyRetSite>
-    <ULS_Log_Throw_Gameplay_Vehicle_RoomsLoopIncrementMissing>{0}; assembly of the vehicle portal region/room patch was aborted, and this patch class and all subsequent patch classes were skipped.</ULS_Log_Throw_Gameplay_Vehicle_RoomsLoopIncrementMissing>
-    <ULS_Log_Frag_Vehicle_RoomsLoopIncrementSite>the region-group loop increment entry</ULS_Log_Frag_Vehicle_RoomsLoopIncrementSite>
+    <ULS_Log_Error_Gameplay_Vehicle_RegionRepairMissing>{0}; the Vehicle Framework region update fix is disabled.</ULS_Log_Error_Gameplay_Vehicle_RegionRepairMissing>
+    <ULS_Log_Error_Gameplay_Vehicle_PortalRegionsMissing>{0}; vehicle portal regions are disabled.</ULS_Log_Error_Gameplay_Vehicle_PortalRegionsMissing>
+    <ULS_Log_Error_Gameplay_Vehicle_PortalRoomsMissing>{0}; vehicle portal regions are disabled.</ULS_Log_Error_Gameplay_Vehicle_PortalRoomsMissing>
+    <ULS_Log_Frag_Vehicle_PortalRoomsSite>the exit after single-cell region room assignment</ULS_Log_Frag_Vehicle_PortalRoomsSite>
     <ULS_Log_Throw_Gameplay_Vehicle_ThingCostLoopMissing>{0}; assembly of the lift-structure pricing patch for the vehicle grid was aborted, and this patch class and all subsequent patch classes were skipped.</ULS_Log_Throw_Gameplay_Vehicle_ThingCostLoopMissing>
     <ULS_Log_Frag_Vehicle_ThingCostLoopSite>the loop branch that filters out vehicles</ULS_Log_Frag_Vehicle_ThingCostLoopSite>
     <ULS_Log_Throw_Gameplay_Vehicle_PatherTickSitesMissing>{0}; assembly of the per-tick vehicle body gate patch for door waits was aborted, and this patch class and all subsequent patch classes were skipped.</ULS_Log_Throw_Gameplay_Vehicle_PatherTickSitesMissing>
     <ULS_Log_Frag_Vehicle_PatherTickSite>the acceleration controller Tick and CostToPayThisTick call sites</ULS_Log_Frag_Vehicle_PatherTickSite>
-    <ULS_Log_Throw_Gameplay_Vehicle_DirtyRadiusMissing>{0}; assembly of the vehicle region dirtying range patch was aborted, and this patch class and all subsequent patch classes were skipped.</ULS_Log_Throw_Gameplay_Vehicle_DirtyRadiusMissing>
+    <ULS_Log_Error_Gameplay_Vehicle_DirtyRadiusMissing>{0}; the Vehicle Framework region update fix is disabled.</ULS_Log_Error_Gameplay_Vehicle_DirtyRadiusMissing>
     <ULS_Log_Frag_Vehicle_DirtyRadiusSite>the CellRect.CenteredOn call that builds the dirtied rect</ULS_Log_Frag_Vehicle_DirtyRadiusSite>
 
 </LanguageData>
