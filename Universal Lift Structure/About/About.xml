@@ -7,7 +7,7 @@
         <li>1.7</li>
     </supportedVersions>
     <packageId>shiomi.UniversalLiftStructure</packageId>
-    <modVersion>1.7.3</modVersion>
+    <modVersion>1.7.3.1</modVersion>
 
     <modDependencies>
         <li>

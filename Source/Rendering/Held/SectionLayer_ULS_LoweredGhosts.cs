@@ -7,6 +7,7 @@ public class SectionLayer_ULS_LoweredGhosts : SectionLayer
     {
         relevantChangeTypes = (ulong)ULS_MapMeshFlagDefOf.ULS_LoweredGhosts | (ulong)MapMeshFlagDefOf.Buildings |
                               (ulong)MapMeshFlagDefOf.FogOfWar;
+        Dirty = true;
     }
 
     private bool submitting;
@@ -35,6 +36,7 @@ public class SectionLayer_ULS_LoweredGhosts : SectionLayer
 
     public override void Regenerate()
     {
+        Dirty = false;
         ClearSubMeshes(MeshParts.All);
         printed.Clear();
         printedStateKey = PrintStateKey;
@@ -94,6 +96,11 @@ public class SectionLayer_ULS_LoweredGhosts : SectionLayer
         if (!Visible)
         {
             return;
+        }
+
+        if (Dirty)
+        {
+            section.RegenerateSingleLayer(this);
         }
 
         CellRect rect = section.CellRect;

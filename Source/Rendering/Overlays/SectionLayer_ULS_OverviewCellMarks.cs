@@ -8,6 +8,7 @@ public class SectionLayer_ULS_OverviewCellMarks : SectionLayer
         relevantChangeTypes = (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerLook |
                               (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerGlow |
                               (ulong)ULS_MapMeshFlagDefOf.ULS_LoweredGhosts | (ulong)MapMeshFlagDefOf.Buildings;
+        Dirty = true;
     }
 
     public override bool Visible =>
@@ -19,6 +20,7 @@ public class SectionLayer_ULS_OverviewCellMarks : SectionLayer
 
     public override void Regenerate()
     {
+        Dirty = false;
         ClearSubMeshes(MeshParts.All);
         Map map = Map;
         ULS_ControllerGroupMapComponent groupComp = map.GetComponent<ULS_ControllerGroupMapComponent>();
@@ -53,6 +55,11 @@ public class SectionLayer_ULS_OverviewCellMarks : SectionLayer
         if (!Visible)
         {
             return;
+        }
+
+        if (Dirty)
+        {
+            section.RegenerateSingleLayer(this);
         }
 
         bool allGhosts = ULS_OverlayLayers.AllGroupGhosts(ULS_OverlayLayers.ActiveAllGroups());

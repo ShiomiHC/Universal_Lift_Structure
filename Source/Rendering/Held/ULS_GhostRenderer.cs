@@ -66,7 +66,7 @@ public static class ULS_GhostRenderer
             ghostPartsScratch, ULS_LiftClipRenderer.StandingDoorOpen01(lowered), controller);
         DrawPartGhosts(ghostPartsScratch,
             GenThing.TrueCenter(cell, rot, lowered.def.Size, AltitudeLayer.Blueprint.AltitudeFor()), lift,
-            LinkedBlueprint(lowered));
+            LoweredGhostColor, LinkedBlueprint(lowered));
         ghostPartsScratch.Clear();
     }
 
@@ -75,11 +75,12 @@ public static class ULS_GhostRenderer
         ghostPartsScratch.Clear();
         ULS_LiftClipRenderer.CollectTurretTopParts(lowered, ghostPartsScratch, southLineRel: float.NegativeInfinity);
         DrawPartGhosts(ghostPartsScratch,
-            GenThing.TrueCenter(cell, rot, lowered.def.Size, AltitudeLayer.Blueprint.AltitudeFor()), lift, default);
+            GenThing.TrueCenter(cell, rot, lowered.def.Size, AltitudeLayer.Blueprint.AltitudeFor()), lift,
+            LoweredGhostColor, default);
         ghostPartsScratch.Clear();
     }
 
-    private static void DrawPartGhosts(List<ULS_LiftPart> parts, Vector3 center, Matrix4x4 lift,
+    private static void DrawPartGhosts(List<ULS_LiftPart> parts, Vector3 center, Matrix4x4 lift, Color color,
         (Texture atlas, Material blueprint) linked)
     {
         for (int i = 0; i < parts.Count; i++)
@@ -92,7 +93,7 @@ public static class ULS_GhostRenderer
 
             Material material = linked.blueprint != null && ReferenceEquals(texture, linked.atlas)
                 ? AtlasSlice(linked.blueprint, part.material)
-                : PartGhostMaterial(part.material, texture, LoweredGhostColor);
+                : PartGhostMaterial(part.material, texture, color);
             Vector3 position = center + new Vector3(0f,
                 GhostPartAltitudeStep * (part.altitudeLevel + 2) + GhostPartOrderStep * i, 0f);
             Matrix4x4 local = part.localToCenter;
@@ -173,25 +174,12 @@ public static class ULS_GhostRenderer
         Matrix4x4 lift)
     {
         ULS_LiftClipRenderer.CollectThingParts(thing, rootCell, rot, pose, ULS_ShaftBounds.Standalone(null), 0f,
-            contentPartsScratch);
+            ghostPartsScratch);
         Vector3 center = ULS_PlatformContentDraw.FootprintCenter(rootCell, rot, thing.def.Size);
         center.y = ContentGhostAltitude(thing);
-        Matrix4x4 toWorld = Matrix4x4.TRS(center, Quaternion.identity, Vector3.one);
-        Color color = thing is Filth ? LoweredFilthGhostColor : LoweredGhostColor;
-        for (int i = 0; i < contentPartsScratch.Count; i++)
-        {
-            ULS_LiftPart part = contentPartsScratch[i];
-            if (part.material?.mainTexture is not Texture2D texture)
-            {
-                continue;
-            }
-
-            Material material = PartGhostMaterial(part.material, texture, color);
-            Matrix4x4 local = part.localToCenter;
-            local.m13 = 0f;
-            Matrix4x4 toPart = lift * toWorld * local;
-            ULS_MeshDraw.Draw(part.mesh, toPart, material);
-        }
+        DrawPartGhosts(ghostPartsScratch, center, lift, thing is Filth ? LoweredFilthGhostColor : LoweredGhostColor,
+            default);
+        ghostPartsScratch.Clear();
     }
 
     internal static void DrawLoweredPawnGhost(Thing thing, ULS_LoweredRecord record, IntVec3 cell)
@@ -258,9 +246,6 @@ public static class ULS_GhostRenderer
 
     [ULS_ScratchBuffer]
     private static readonly List<ULS_LiftPart> ghostPartsScratch = new List<ULS_LiftPart>();
-
-    [ULS_ScratchBuffer]
-    private static readonly List<ULS_LiftPart> contentPartsScratch = new List<ULS_LiftPart>();
 
     private const float GhostPartAltitudeStep = 0.002f;
     private const float GhostPartOrderStep = 0.00005f;
