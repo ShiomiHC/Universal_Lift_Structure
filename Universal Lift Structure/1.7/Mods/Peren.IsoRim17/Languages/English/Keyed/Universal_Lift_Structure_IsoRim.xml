@@ -5,10 +5,12 @@
     <ULS_Dialog_OverhangByModel_Notice>IsoRim detected: while "{0}" is enabled, lowering overhang checks will use the 3D model bounds.\n\nYou can switch to 2D texture checks in Mod Settings › Universal Lift Structure › Compatibility.</ULS_Dialog_OverhangByModel_Notice>
 
 
-    <ULS_Settings_Lowering_OverhangByModel>Check by IsoRim 3D model</ULS_Settings_Lowering_OverhangByModel>
+    <ULS_Settings_Mechanics_ByIsoRimModel>Check by IsoRim 3D model</ULS_Settings_Mechanics_ByIsoRimModel>
 
 
     <ULS_Settings_Compat_OverhangByModel>Check edifice overhang by 3D model</ULS_Settings_Compat_OverhangByModel>
     <ULS_Settings_Compat_OverhangByModel_Desc>Follows IsoRim's "{0}" setting to check edifice overhang against the 3D model bounds.\nNot affected by the 3D view toggle.</ULS_Settings_Compat_OverhangByModel_Desc>
+    <ULS_Settings_Compat_TrayShotsByModel>Check shaft walls blocking line of fire by 3D model</ULS_Settings_Compat_TrayShotsByModel>
+    <ULS_Settings_Compat_TrayShotsByModel_Desc>Follows IsoRim's "{0}" setting to check whether shaft walls block line of fire against the 3D model height.\nNot affected by the 3D view toggle.</ULS_Settings_Compat_TrayShotsByModel_Desc>
 
 </LanguageData>

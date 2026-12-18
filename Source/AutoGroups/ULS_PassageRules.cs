@@ -46,18 +46,18 @@ public static class ULS_PassageGroupKindExtensions
 public readonly struct ULS_GroupPassageState
 {
     public static readonly ULS_GroupPassageState Manual =
-        new ULS_GroupPassageState(ULS_PassageGroupKind.Manual, doorOperable: false, lowerAccepted: false);
+        new ULS_GroupPassageState(ULS_PassageGroupKind.Manual, doorDriveReady: false, lowerAccepted: false);
 
     public readonly ULS_PassageGroupKind kind;
 
-    public readonly bool doorOperable;
+    public readonly bool doorDriveReady;
 
     public readonly bool lowerAccepted;
 
-    public ULS_GroupPassageState(ULS_PassageGroupKind kind, bool doorOperable, bool lowerAccepted)
+    public ULS_GroupPassageState(ULS_PassageGroupKind kind, bool doorDriveReady, bool lowerAccepted)
     {
         this.kind = kind;
-        this.doorOperable = doorOperable;
+        this.doorDriveReady = doorDriveReady;
         this.lowerAccepted = lowerAccepted;
     }
 }
@@ -146,6 +146,10 @@ public readonly struct ULS_CellPassage
 
     public readonly bool halfOpen;
 
+    public readonly bool passThroughOnly;
+
+    public readonly bool noStanding;
+
     public readonly ULS_PassageGroupKind groupKind;
 
     public readonly ULS_StructureClass structureClass;
@@ -154,23 +158,33 @@ public readonly struct ULS_CellPassage
 
     public readonly bool closedPortal;
 
-    public readonly bool doorOperable;
+    internal readonly Building_Door standingDoor;
+    internal ULS_CellPassage General => standingDoor == null ? this : default;
+
+    internal bool TakesOverDoor(Pawn pawn, bool doorBlocks) =>
+        closedPortal && (doorBlocks || DoorBlocks(standingDoor, pawn)) &&
+        ForPawn(pawn).kind != ULS_PawnPassageKind.Blocked;
+
+    internal static bool DoorBlocks(Building_Door door, Pawn pawn) =>
+        !door.CanPhysicallyPass(pawn) || door.IsForbiddenToPass(pawn);
+
+    public readonly bool doorDriveReady;
 
     public readonly bool inTransitDoor;
 
     public readonly bool openDoorInTransit;
 
+    public readonly bool loweredDoorOpen;
+
     public readonly bool held;
 
     public readonly float structureHeight;
 
-    public readonly float wallRemaining01;
+    public readonly int costBandKey;
 
-    public readonly bool inPillarSegment;
+    public bool inPillarSegment => costBandKey > CostBands;
 
-    public readonly float pillarSink01;
-
-    private readonly ULS_AutoGroupMapComponent autoComp;
+    internal readonly ULS_AutoGroupMapComponent autoComp;
 
     public const int HoldPawnPremium = 2000;
 
@@ -183,34 +197,83 @@ public readonly struct ULS_CellPassage
         ULS_StructureClass structureClass,
         int ownPathCost,
         bool closedPortal,
-        bool doorOperable,
+        bool doorDriveReady,
         bool inTransitDoor,
-        bool openDoorInTransit,
+        bool loweredDoorOpen,
         bool held,
         float structureHeight,
-        float wallRemaining01,
-        bool inPillarSegment,
-        float pillarSink01,
-        ULS_AutoGroupMapComponent autoComp)
+        int costBandKey,
+        ULS_AutoGroupMapComponent autoComp,
+        bool passThroughOnly,
+        Building_Door standingDoor = null,
+        bool noStanding = false)
     {
+        this.standingDoor = standingDoor;
         this.controller = controller;
         this.phase = phase;
         this.raising = raising;
         this.halfOpen = halfOpen;
+        this.passThroughOnly = passThroughOnly;
+        this.noStanding = noStanding;
         this.groupKind = groupKind;
         this.structureClass = structureClass;
         this.ownPathCost = ownPathCost;
         this.closedPortal = closedPortal;
-        this.doorOperable = doorOperable;
+        this.doorDriveReady = doorDriveReady;
         this.inTransitDoor = inTransitDoor;
-        this.openDoorInTransit = openDoorInTransit;
+        openDoorInTransit = inTransitDoor && loweredDoorOpen;
+        this.loweredDoorOpen = loweredDoorOpen;
         this.held = held;
         this.structureHeight = structureHeight;
-        this.wallRemaining01 = wallRemaining01;
-        this.inPillarSegment = inPillarSegment;
-        this.pillarSink01 = pillarSink01;
+        this.costBandKey = costBandKey;
         this.autoComp = autoComp;
     }
+
+    private readonly bool vehicleBlocked;
+
+    internal ULS_CellPassage ForVehicleStructure(bool impassable)
+    {
+        if (!impassable)
+        {
+            return structureClass == ULS_StructureClass.Passable ? this : default;
+        }
+
+        return loweredDoorOpen || structureClass == ULS_StructureClass.Passable
+            ? new ULS_CellPassage(this)
+            : this;
+    }
+
+    private ULS_CellPassage(in ULS_CellPassage source)
+    {
+        this = source;
+        vehicleBlocked = structureClass == ULS_StructureClass.Passable;
+        loweredDoorOpen = openDoorInTransit = false;
+        if (inTransitDoor)
+        {
+            halfOpen = Building_LiftController.HalfOpenAt(controller.PassageProgress);
+        }
+    }
+
+    internal bool Matches(in ULS_CellPassage other) =>
+        standingDoor == other.standingDoor &&
+        controller == other.controller &&
+        phase == other.phase &&
+        raising == other.raising &&
+        halfOpen == other.halfOpen &&
+        passThroughOnly == other.passThroughOnly &&
+        noStanding == other.noStanding &&
+        groupKind == other.groupKind &&
+        structureClass == other.structureClass &&
+        ownPathCost == other.ownPathCost &&
+        closedPortal == other.closedPortal &&
+        doorDriveReady == other.doorDriveReady &&
+        inTransitDoor == other.inTransitDoor &&
+        openDoorInTransit == other.openDoorInTransit &&
+        loweredDoorOpen == other.loweredDoorOpen &&
+        held == other.held &&
+        structureHeight == other.structureHeight &&
+        costBandKey == other.costBandKey &&
+        autoComp == other.autoComp;
 
     public bool PhysicallyOpen
     {
@@ -241,7 +304,7 @@ public readonly struct ULS_CellPassage
 
             return phase switch
             {
-                ULS_PassagePhase.Open => !doorOperable,
+                ULS_PassagePhase.Open => !doorDriveReady,
                 ULS_PassagePhase.Closed => false,
                 ULS_PassagePhase.Moving => halfOpen && (held || openDoorInTransit),
                 _ => halfOpen
@@ -298,22 +361,22 @@ public readonly struct ULS_CellPassage
             {
                 if (inPillarSegment)
                 {
-                    return Banded(SunkDeckCost, pillarSink01);
+                    return Banded(SunkDeckCost, costBandKey - CostBands - 1);
                 }
 
                 if (structureClass == ULS_StructureClass.Passable)
                 {
-                    return Banded(ownPathCost, wallRemaining01);
+                    return Banded(ownPathCost, costBandKey);
                 }
 
-                float h = halfOpen ? wallRemaining01 : 1f - ULS_AutoGroupPathing.PassThroughThreshold01;
-                return Banded(FullHeightStructureCost * structureHeight, h);
+                int band = halfOpen ? costBandKey : BandOf(1f - ULS_AutoGroupPathing.PassThroughThreshold01);
+                return Banded(FullHeightStructureCost * structureHeight, band);
             }
 
             if (phase == ULS_PassagePhase.Closed && closedPortal)
             {
                 return Banded(FullHeightStructureCost * structureHeight,
-                    1f - ULS_AutoGroupPathing.PassThroughThreshold01);
+                    BandOf(1f - ULS_AutoGroupPathing.PassThroughThreshold01));
             }
 
             return 0;
@@ -325,8 +388,8 @@ public readonly struct ULS_CellPassage
             ? 0
             : Math.Clamp((int)MathF.Ceiling(remaining01 * CostBands - 0.001f), 0, CostBands);
 
-    private static int Banded(float fullCost, float remaining01) =>
-        (int)MathF.Round(fullCost * BandOf(remaining01) / CostBands);
+    private static int Banded(float fullCost, int band) =>
+        (int)MathF.Round(fullCost * band / CostBands);
 
     internal static int CostBandKey(bool inPillarSegment, float wallRemaining01, float pillarSink01)
     {
@@ -355,11 +418,6 @@ public readonly struct ULS_CellPassage
             return ClampPlanCost(passage.waitTicks);
         }
 
-        if (phase == ULS_PassagePhase.Closed && closedPortal)
-        {
-            return ClampPlanCost(controller.PassageLiftTicksEstimate);
-        }
-
         return PaysHoldPremium(pawn) ? (ushort)HoldPawnPremium : (ushort)0;
     }
 
@@ -385,7 +443,7 @@ public readonly struct ULS_CellPassage
     private bool ShutOutOfTemporaryOpening(Pawn pawn, bool match)
     {
         return groupKind == ULS_PassageGroupKind.Door &&
-               doorOperable &&
+               doorDriveReady &&
                !match &&
                structureClass == ULS_StructureClass.Partition &&
                !FreePassage &&
@@ -446,6 +504,11 @@ public readonly struct ULS_CellPassage
 
     public ULS_PawnPassage ForPawn(Pawn pawn)
     {
+        if (vehicleBlocked)
+        {
+            return ULS_PawnPassage.Blocked();
+        }
+
         if (phase == ULS_PassagePhase.Ignored || structureClass == ULS_StructureClass.Passable ||
             (phase == ULS_PassagePhase.Open && FreePassage))
         {
@@ -458,7 +521,9 @@ public readonly struct ULS_CellPassage
 
         if (phase == ULS_PassagePhase.Closed)
         {
-            return closedPortal && match ? ULS_PawnPassage.Pass() : ULS_PawnPassage.Blocked();
+            return closedPortal && match
+                ? ULS_PawnPassage.Wait(Math.Max(1, controller.PassageLiftTicksEstimate))
+                : ULS_PawnPassage.Blocked();
         }
 
         if (ShutOutOfTemporaryOpening(pawn, match))
@@ -502,13 +567,47 @@ public readonly struct ULS_CellPassage
 
 public static class ULS_PassageRules
 {
-    public static bool SkipInGridCost(Map map, IntVec3 cell, Thing thing)
+    public static bool SkipInGridCost(PathGrid grid, IntVec3 cell, Thing thing)
     {
-        return thing is Building building && building is not Building_LiftController && map != null &&
-               map.edificeGrid[cell] == building && Evaluate(map, cell).Grid == ULS_GridVerdict.Walkable;
+        return thing is Building building && building is not Building_LiftController &&
+               (grid.def.fencePassable || !building.def.IsFence) && grid.map.edificeGrid[cell] == building &&
+               Evaluate(grid.map, cell).Grid == ULS_GridVerdict.Walkable;
     }
 
-    public static ULS_CellPassage Evaluate(Map map, IntVec3 cell)
+    public static ULS_CellPassage Evaluate(Map map, IntVec3 cell) => EvaluateAsWall(map, cell).General;
+
+    internal static ULS_CellPassage EvaluateFor(Map map, IntVec3 cell, Pawn pawn)
+    {
+        ULS_CellPassage wall = EvaluateAsWall(map, cell);
+        if (wall.controller == null || pawn == null)
+        {
+            return wall.General;
+        }
+
+        Building own = wall.controller.PassageStructureOnMap;
+        if (ULS_VehicleCompatHooks.IsVehicle?.Invoke(pawn) == true)
+        {
+            if (map.edificeGrid[cell] is { } other && other != own &&
+                ULS_VehicleCompatHooks.Impassable(pawn, other.def))
+            {
+                return default;
+            }
+
+            ThingDef def = own?.def ?? wall.controller.PassageLoweredDef;
+            return def == null || (own == null && !def.IsDoor)
+                ? wall
+                : wall.ForVehicleStructure(ULS_VehicleCompatHooks.Impassable(pawn, def));
+        }
+
+        if (own != null && own.def.IsFence && pawn.FenceBlocked)
+        {
+            return default;
+        }
+
+        return wall.standingDoor == null || wall.TakesOverDoor(pawn, doorBlocks: false) ? wall : default;
+    }
+
+    internal static ULS_CellPassage EvaluateAsWall(Map map, IntVec3 cell)
     {
         if (map == null ||
             !cell.InBounds(map) ||
@@ -524,25 +623,63 @@ public static class ULS_PassageRules
             return default;
         }
 
+        if (controller.CachedPassage is { } cached)
+        {
+            return cached.wall;
+        }
+
+        ULS_CellPassage passage = Compute(map, cell, controller, autoComp);
+        if (UnityData.IsInMainThread)
+        {
+            controller.CachedPassage = new Building_LiftController.PassageResult(passage);
+        }
+
+        return passage;
+    }
+
+    internal static object ResultToken(Building_LiftController controller) => controller?.CachedPassage;
+
+    internal static bool PassThroughOnlyAt(Map map, IntVec3 cell)
+    {
+        return ULS_MapComps.TryGet(map, out ULS_ControllerGroupMapComponent groupComp, out _) &&
+               groupComp.PassThroughCandidateAt(cell, out Building_LiftController controller) &&
+               (controller.CachedPassage is { } cached
+                   ? cached.value.passThroughOnly
+                   : Evaluate(map, cell).passThroughOnly);
+    }
+
+    internal static bool NoStandingAt(Map map, IntVec3 cell)
+    {
+        return ULS_MapComps.TryGet(map, out ULS_ControllerGroupMapComponent groupComp, out _) &&
+               groupComp.LiftRuns.HasAnyLiftRun && groupComp.PassageControllerAt(cell) is { } controller &&
+               (controller.CachedPassage is { } cached
+                   ? cached.value.noStanding
+                   : Evaluate(map, cell).noStanding);
+    }
+
+    internal static bool IsBlockingEdifice(ThingDef def) =>
+        def.passability == Traversability.Impassable || def.IsDoor || def.IsFence;
+
+    internal static ULS_CellPassage Compute(Map map, IntVec3 cell, Building_LiftController controller,
+        ULS_AutoGroupMapComponent autoComp)
+    {
         bool inTransit = controller.InLiftProcess;
         ThingDef structureDef = controller.PassageLoweredDef;
+        Building building = map.edificeGrid[cell];
+        if (building != null && ((inTransit && structureDef == null) ||
+            (building != controller.PassageStructureOnMap && IsBlockingEdifice(building.def))))
+        {
+            return default;
+        }
+
         bool inTransitDoor = inTransit && structureDef != null && structureDef.IsDoor;
-        if (!inTransitDoor && VanillaDoorOwnsCell(map, cell))
-        {
-            return default;
-        }
-
-        if (inTransit && structureDef == null && map.edificeGrid[cell] != null)
-        {
-            return default;
-        }
-
+        Building_Door standingDoor = !inTransitDoor ? building as Building_Door : null;
         ULS_PassagePhase phase;
         if (inTransit)
         {
             phase = controller.IsLiftFrozen ? ULS_PassagePhase.Frozen : ULS_PassagePhase.Moving;
         }
-        else if (controller.PassageHasLowered)
+        else if (standingDoor == null && controller.PassageHasLowered)
         {
             phase = ULS_PassagePhase.Open;
         }
@@ -553,15 +690,11 @@ public static class ULS_PassageRules
 
         bool raising = (phase is ULS_PassagePhase.Moving or ULS_PassagePhase.Frozen) &&
                        controller.IsRaisingProcess;
-        bool openDoorInTransit = phase is (ULS_PassagePhase.Moving or ULS_PassagePhase.Frozen) &&
-                                 controller.PassageLoweredDoorOpen;
-        bool halfOpen = openDoorInTransit ||
-                        controller.PassageOpenness01() >= ULS_AutoGroupPathing.PassThroughThreshold01;
-
-        float structureHeight = controller.PassageStructureHeight;
-        float wallRemaining01 = inTransit ? 1f - controller.PassageStructureOpenness01() : 0f;
-        bool inPillarSegment = inTransit && controller.IsInPillarSegment;
-        float pillarSink01 = inTransit ? controller.GetPillarSink01() : 0f;
+        bool loweredDoorOpen = phase != ULS_PassagePhase.Closed && controller.PassageLoweredDoorOpen;
+        int progress = inTransit ? controller.PassageProgress : 0;
+        bool halfOpen = (inTransitDoor && loweredDoorOpen) || (inTransit
+            ? Building_LiftController.HalfOpenAt(progress)
+            : (controller.PassageHasLowered ? 1f : 0f) >= ULS_AutoGroupPathing.PassThroughThreshold01);
 
         ULS_GroupPassageState group = ULS_GroupPassageState.Manual;
         if (autoComp != null)
@@ -577,15 +710,31 @@ public static class ULS_PassageRules
         bool closedPortal = phase == ULS_PassagePhase.Closed &&
                             group.lowerAccepted &&
                             structureClass == ULS_StructureClass.Partition &&
-                            map.edificeGrid[cell] is { } edifice &&
-                            ULS_LoweredContents.WouldCollectDef(edifice.def);
+                            building != null && ULS_LoweredContents.WouldCollectDef(building.def);
 
         bool held = phase == ULS_PassagePhase.Moving && controller.IsLiftHeld;
 
         return new ULS_CellPassage(
             controller, phase, raising, halfOpen, groupKind, structureClass, ownPathCost, closedPortal,
-            group.doorOperable, inTransitDoor, openDoorInTransit, held, structureHeight, wallRemaining01, inPillarSegment,
-            pillarSink01, autoComp);
+            group.doorDriveReady, inTransitDoor, loweredDoorOpen, held, controller.PassageStructureHeight,
+            Building_LiftController.BandKeyAt(progress), autoComp, controller.PassagePassThroughCandidate, standingDoor,
+            controller.PassageNoStanding);
+    }
+
+    internal static bool IsOpeningCell(Map map, IntVec3 cell, Pawn pawn, bool anyPawn = false)
+    {
+        ULS_CellPassage passage = !anyPawn && ULS_VehicleCompatHooks.IsVehicle?.Invoke(pawn) == true
+            ? EvaluateFor(map, cell, pawn)
+            : EvaluateAsWall(map, cell);
+        if (passage.phase == ULS_PassagePhase.Closed)
+        {
+            return passage.closedPortal && (passage.standingDoor == null || anyPawn ||
+                (pawn != null && (ULS_VehicleCompatHooks.IsVehicle?.Invoke(pawn) == true ||
+                                  ULS_CellPassage.DoorBlocks(passage.standingDoor, pawn))));
+        }
+
+        return passage.phase != ULS_PassagePhase.Ignored &&
+               passage.structureClass != ULS_StructureClass.Passable && !passage.loweredDoorOpen;
     }
 
     public static bool TryGetPortalCell(Region region, out IntVec3 cell)
@@ -632,7 +781,7 @@ public static class ULS_PassageRules
 
     public static bool VanillaDoorOwnsCell(Map map, IntVec3 cell)
     {
-        return map != null && cell.InBounds(map) && cell.GetDoor(map) != null;
+        return map != null && cell.InBounds(map) && map.edificeGrid[cell] is Building_Door;
     }
 
     public static bool DefWouldPartitionRooms(ThingDef def)
@@ -706,7 +855,7 @@ public static class ULS_PassageRules
         return map.edificeGrid[cell]?.def;
     }
 
-    private static void ClassifyStructure(ThingDef def, out ULS_StructureClass structureClass, out int ownPathCost)
+    internal static void ClassifyStructure(ThingDef def, out ULS_StructureClass structureClass, out int ownPathCost)
     {
         ownPathCost = def != null ? def.pathCost : 0;
         if (def == null)

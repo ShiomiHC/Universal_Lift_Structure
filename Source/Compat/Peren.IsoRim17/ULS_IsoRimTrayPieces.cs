@@ -63,18 +63,18 @@ internal sealed class ULS_IsoRimTrayPieces
         Matrix4x4 matrix = Matrix4x4.Translate(context.motion.offset);
         using (new ULS_IsoRimLiftScope(0f))
         {
-            DrawBatch(state.blockBatch, matrix);
+            DrawBatch(state.blockBatch, matrix, state.trayRise);
         }
 
         float plate = ULS_IsoRimPlateSurface.Thickness(covered: false);
         using (new ULS_IsoRimLiftScope(plate))
         {
-            DrawBatch(state.modelBatch, matrix);
+            DrawBatch(state.modelBatch, matrix, state.trayRise);
         }
 
         using (new ULS_IsoRimLiftScope(Bridges.Deck + plate))
         {
-            DrawBatch(state.modelBatchRaised, matrix);
+            DrawBatch(state.modelBatchRaised, matrix, state.trayRise);
         }
     }
 
@@ -108,11 +108,12 @@ internal sealed class ULS_IsoRimTrayPieces
         modelRaisedScratch.Clear();
     }
 
-    private static void DrawBatch(List<(Mesh mesh, Material material)> batch, Matrix4x4 matrix)
+    private static void DrawBatch(List<(Mesh mesh, Material material)> batch, Matrix4x4 matrix, float trayRise)
     {
         foreach ((Mesh mesh, Material material) in batch)
         {
-            ULS_IsoRimLiftBake.DrawPart(mesh, matrix, material);
+            ULS_IsoRimLiftBake.DrawPart(mesh,
+                material == R3DMaterials.GroundShadow ? ULS_IsoRimLiftBake.RaisedBy(matrix, trayRise) : matrix, material);
         }
     }
 
@@ -194,12 +195,12 @@ internal sealed class ULS_IsoRimTrayPieces
 
         if (!state.bakes.TryGetValue(thing, out ULS_IsoRimLiftBake.Baked baked) || baked == null)
         {
-            return context.run.contentInContainer && TryDrawLiveItemInContainer(context, state, thing, rootCell, rot);
+            return context.run.InContainer(thing) && TryDrawLiveItemInContainer(context, state, thing, rootCell, rot);
         }
 
         if (thing.def.seeThroughFog || !context.map.fogGrid.IsFogged(rootCell))
         {
-            baked.Draw(context.motion.offset);
+            baked.Draw(context.motion.offset, state.trayRise);
             Patch_IsoRimFlameLift.DrawStaged(context.map, thing, rootCell, rot, context.motion.offset);
         }
 

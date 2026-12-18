@@ -173,21 +173,6 @@ public partial class Comp_ULS_ControllerDeck : ThingComp
         }
     }
 
-
-    public void OnLowerCompleted()
-    {
-        OnLowerCompleted(parent.Map);
-    }
-
-    internal void OnLowerCompleted(Map map)
-    {
-        if (ExposesWaterWhenLowered)
-        {
-            RemoveDeck(map, parent.Position);
-        }
-    }
-
-
     public void SyncToLoweredState()
     {
         SyncToLoweredState(parent.Map);

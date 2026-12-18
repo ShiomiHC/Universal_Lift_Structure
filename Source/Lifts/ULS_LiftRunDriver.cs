@@ -146,6 +146,7 @@ internal sealed class ULS_LiftRunDriver
 
         SetRunSegments(run, pillar / (float)total, cover / (float)total, ULS_GroupLiftRun.CoverLiftTicks / (float)cover);
         run.ticksTotal = total;
+        UpdatePassageProgress(run, Find.TickManager.TicksGame);
         float newFactor = run.baseStructureTicks / (float)wall;
         if (newFactor != run.speedFactor)
         {
@@ -189,8 +190,9 @@ internal sealed class ULS_LiftRunDriver
             return null;
         }
 
-        int baseWall = Math.Max(1, baseStructureTicks);
-        int floorWall = Math.Max(1, floorStructureTicks);
+        int trayCount = ULS_GroupTrays.Build(members).trayCount;
+        int baseWall = ULS_LiftDuration.ApplyTrayFactor(Math.Max(1, baseStructureTicks), trayCount);
+        int floorWall = ULS_LiftDuration.ApplyTrayFactor(Math.Max(1, floorStructureTicks), trayCount);
 
         ULS_GroupLiftRun run = new ULS_GroupLiftRun
         {
@@ -226,6 +228,7 @@ internal sealed class ULS_LiftRunDriver
 
         ApplyRunRate(run);
 
+        groupComp.RenderView.MarkInFlightPending(run);
         groupComp.LiftRuns.liftRunsByGroupId[groupId] = run;
         groupComp.RenderView.NotifyLiftRunChanged(run);
 
@@ -240,6 +243,7 @@ internal sealed class ULS_LiftRunDriver
             }
         }
 
+        run.SyncExposure(run.anchorTick, null, null);
         SyncCoverSeal(run, run.anchorTick);
 
         groupComp.RenderView.DirtyRunPresentation(run, narrow: true);
@@ -280,11 +284,7 @@ internal sealed class ULS_LiftRunDriver
                 continue;
             }
 
-            if (!run.contentInContainer)
-            {
-                run.structureByHolder[holder] = structure;
-            }
-
+            run.structureByHolder[holder] = structure;
             AddStructureRecord(run, structure, holder.LoweredAnchor);
         }
 
@@ -354,6 +354,7 @@ internal sealed class ULS_LiftRunDriver
             return;
         }
 
+        OwnerOf(run).RenderView.MarkInFlightPending(run);
         run.structureRecords.Add(structure, new ULS_LiftStructureRecord
         {
             expectedPosition = expectedPosition,
@@ -383,6 +384,23 @@ internal sealed class ULS_LiftRunDriver
         }
     }
 
+    private static void InvalidateRunPassage(ULS_GroupLiftRun run)
+    {
+        foreach (Building_LiftController member in run.members)
+        {
+            member?.InvalidatePassage();
+        }
+    }
+
+    internal static void UpdatePassageProgress(ULS_GroupLiftRun run, int now, bool? switchingToContainer = null)
+    {
+        int progress = Building_LiftController.ComputePassageProgress(run, now, switchingToContainer);
+        foreach (Building_LiftController member in run.members)
+        {
+            member?.UpdatePassageProgress(progress);
+        }
+    }
+
     private void TickRun(ULS_GroupLiftRun run)
     {
         if (run.settled)
@@ -399,20 +417,27 @@ internal sealed class ULS_LiftRunDriver
         int now = Find.TickManager.TicksGame;
         int remaining = run.RemainingTicks(now);
 
+        TickStructureIntegrity(run);
+        if (run.settled)
+        {
+            return;
+        }
+
         if (!run.frozen && remaining > 0)
         {
             bool powerCut = AnyMemberLiftPowerCut(run);
             if (powerCut || groupComp.IsGroupDisabled(run.groupId))
             {
                 FreezeRun(run, now - 1, powerCut);
+                groupComp.CoverDrop.TickCoverExposure(run, now);
                 return;
             }
         }
 
         if (run.frozen)
         {
-            TickStructureIntegrity(run);
-            if (run.settled || !ResumeRun(run))
+            groupComp.CoverDrop.TickCoverExposure(run, now);
+            if (!ResumeRun(run))
             {
                 return;
             }
@@ -427,20 +452,33 @@ internal sealed class ULS_LiftRunDriver
             remaining = run.RemainingTicks(now);
         }
 
+        UpdatePassageProgress(run, now);
         SyncCoverSeal(run, now);
-        groupComp.CoverDrop.TickCoverExposure(run, now);
+        bool raising = run.direction == ULS_LiftDirection.Raising;
+        if (raising)
+        {
+            groupComp.CoverDrop.TickCoverExposure(run, now);
+        }
 
-        TickStructureIntegrity(run);
         bool pathingCurrent = groupComp.LiftContent.ThresholdSwitchLiftSide(run, now);
+        if (run.settled)
+        {
+            return;
+        }
+
+        if (!raising)
+        {
+            groupComp.CoverDrop.TickCoverExposure(run, now);
+        }
+
         remaining = run.RemainingTicks(now);
 
-        float openness01 = run.Openness01(now);
         for (int i = 0; i < run.members.Count; i++)
         {
             Building_LiftController member = run.members[i];
             if (member is { Spawned: true })
             {
-                member.TickLiftView(openness01, pathingCurrent);
+                member.TickLiftView(pathingCurrent);
             }
         }
 
@@ -496,7 +534,7 @@ internal sealed class ULS_LiftRunDriver
 
     private void TickStructureIntegrity(ULS_GroupLiftRun run)
     {
-        if (run.contentInContainer || run.structureByHolder.Count == 0)
+        if (run.structureByHolder.Count == 0)
         {
             return;
         }
@@ -532,7 +570,12 @@ internal sealed class ULS_LiftRunDriver
 
     private bool IsStructureStillInPlace(ULS_GroupLiftRun run, Building structure)
     {
-        if (structure == null || structure.Destroyed || !structure.Spawned || structure.Map != groupComp.map)
+        if (run.InContainer(structure))
+        {
+            return true;
+        }
+
+        if (!run.OnMap(structure))
         {
             return false;
         }
@@ -549,6 +592,8 @@ internal sealed class ULS_LiftRunDriver
         }
 
         run.held = held;
+        InvalidateRunPassage(run);
+        UpdatePassageProgress(run, Find.TickManager.TicksGame);
         if (held)
         {
             groupComp.LiftSound.StopRunSound(run, playStop: true);
@@ -632,62 +677,14 @@ internal sealed class ULS_LiftRunDriver
             return;
         }
 
-        ULS_RestPosition restPosition = RestForSide(run);
-        float platformDepth = SettledPlatformDepth(run, restPosition);
-        if (restPosition == ULS_RestPosition.Lowered)
-        {
-            groupComp.CoverDrop.LowerInExposedCandidates(run);
-        }
-
-        run.settled = true;
-        groupComp.NotifyControllerSurfaceChanged();
-        ULS_LiftPresenter.NotifyShaftFixturesChanged(run);
-
         groupComp.LiftDust.EmitLiftDust(run, ULS_LiftDustKind.End, run.direction == ULS_LiftDirection.Lowering ? 1f : 0f);
-
-        groupComp.RenderView.FlushDeferredMeshDirty(run);
-        List<Building_LiftController> members = new List<Building_LiftController>(run.members);
-        List<Building_LiftController> holders = new List<Building_LiftController>(run.holders);
-        ULS_LiftDirection direction = run.direction;
-        int groupId = run.groupId;
-
-        run.members.Clear();
-        run.holders.Clear();
-        RemoveRun(run);
-        groupComp.LiftSound.StopRunSound(run, playStop: true);
-
-        foreach (Building_LiftController member in members)
+        SettleRun(run);
+        if (run.direction == ULS_LiftDirection.Lowering)
         {
-            SettleRest(member, restPosition, platformDepth);
+            groupComp.AutoComp?.NotifyDoorGroupOpened(run.groupId);
         }
 
-        foreach (Building_LiftController member in members)
-        {
-            member?.DetachLiftView();
-        }
-
-        run.structureByHolder.Clear();
-        run.structureRecords.Clear();
-
-        if (direction == ULS_LiftDirection.Lowering)
-        {
-            foreach (Building_LiftController member in members)
-            {
-                member?.TryGetComp<Comp_ULS_ControllerDeck>()?.OnLowerCompleted();
-            }
-
-            groupComp.AutoComp?.NotifyDoorGroupOpened(groupId);
-        }
-
-        if (restPosition == ULS_RestPosition.Raised)
-        {
-            foreach (Building_LiftController holder in holders)
-            {
-                holder?.ClearLoweredLinkMaskCache();
-            }
-        }
-
-        groupComp.NotifyLiftPhysicalChanged(groupId);
+        groupComp.NotifyLiftPhysicalChanged(run.groupId);
     }
 
     internal static ULS_RestPosition RestForSide(ULS_GroupLiftRun run)
@@ -702,6 +699,12 @@ internal sealed class ULS_LiftRunDriver
             return;
         }
 
+        SettleRun(run);
+        groupComp.NotifyLiftPhysicalChanged(run.groupId);
+    }
+
+    private void SettleRun(ULS_GroupLiftRun run)
+    {
         ULS_RestPosition restPosition = RestForSide(run);
         float platformDepth = SettledPlatformDepth(run, restPosition);
         if (restPosition == ULS_RestPosition.Lowered)
@@ -709,13 +712,14 @@ internal sealed class ULS_LiftRunDriver
             groupComp.CoverDrop.LowerInExposedCandidates(run);
         }
 
+        groupComp.RenderView.MarkInFlightPending(run);
         run.settled = true;
+        InvalidateRunPassage(run);
         groupComp.NotifyControllerSurfaceChanged();
         ULS_LiftPresenter.NotifyShaftFixturesChanged(run);
 
         groupComp.RenderView.FlushDeferredMeshDirty(run);
         List<Building_LiftController> members = new List<Building_LiftController>(run.members);
-        int groupId = run.groupId;
         run.members.Clear();
         run.holders.Clear();
         RemoveRun(run);
@@ -728,19 +732,20 @@ internal sealed class ULS_LiftRunDriver
 
         foreach (Building_LiftController member in members)
         {
+            member?.DetachLiftView();
+        }
+
+        run.structureByHolder.Clear();
+        groupComp.RenderView.MarkInFlightPending(run);
+        run.structureRecords.Clear();
+
+        foreach (Building_LiftController member in members)
+        {
             if (member is { Spawned: true })
             {
                 member.TryGetComp<Comp_ULS_ControllerDeck>()?.SyncToLoweredState();
             }
         }
-
-        foreach (Building_LiftController member in members)
-        {
-            member?.DetachLiftView();
-        }
-
-        run.structureByHolder.Clear();
-        run.structureRecords.Clear();
 
         if (restPosition == ULS_RestPosition.Raised)
         {
@@ -749,12 +754,11 @@ internal sealed class ULS_LiftRunDriver
                 member?.ClearLoweredLinkMaskCache();
             }
         }
-
-        groupComp.NotifyLiftPhysicalChanged(groupId);
     }
 
     internal bool ReverseRun(ULS_GroupLiftRun run)
     {
+        using var attachmentBatch = new ULS_StructureTransit.AttachmentBatch();
         if (run == null || run.settled || run.frozen && !ResumeRun(run))
         {
             return false;
@@ -771,6 +775,8 @@ internal sealed class ULS_LiftRunDriver
 
         Reanchor(run, now);
         run.direction = toRaising ? ULS_LiftDirection.Raising : ULS_LiftDirection.Lowering;
+        InvalidateRunPassage(run);
+        UpdatePassageProgress(run, now);
         SetRunHeld(run, false);
         RecomputeEndTick(run);
 
@@ -784,6 +790,13 @@ internal sealed class ULS_LiftRunDriver
                     member.TryGetComp<Comp_ULS_ControllerDeck>()?.OnRaiseStarted();
                 }
             }
+        }
+
+        if (toRaising)
+        {
+            TickStructureIntegrity(run);
+            run.retryExposed = true;
+            groupComp.CoverDrop.TickCoverExposure(run, now);
         }
 
         if (ULS_LiftRunSound.SoundTierFor(run.RemainingTicks(now)) == ULS_LiftSoundTier.Full)
@@ -804,6 +817,8 @@ internal sealed class ULS_LiftRunDriver
 
         Reanchor(run, freezeTick);
         run.frozen = true;
+        InvalidateRunPassage(run);
+        UpdatePassageProgress(run, freezeTick);
 
         Building_LiftController messageTarget = null;
         foreach (Building_LiftController member in run.members)
@@ -842,6 +857,7 @@ internal sealed class ULS_LiftRunDriver
 
         run.anchorTick = Find.TickManager.TicksGame;
         run.frozen = false;
+        InvalidateRunPassage(run);
         ApplyRunRate(run);
 
         foreach (Building_LiftController member in run.members)
@@ -861,6 +877,7 @@ internal sealed class ULS_LiftRunDriver
 
     internal bool DetachMemberFromRun(Building_LiftController member)
     {
+        using var attachmentBatch = new ULS_StructureTransit.AttachmentBatch();
         ULS_GroupLiftRun run = member?.AttachedLiftRun;
         if (run == null || run.settled)
         {
@@ -892,6 +909,7 @@ internal sealed class ULS_LiftRunDriver
 
     internal void DetachHolderFromRun(Building_LiftController holder)
     {
+        using var attachmentBatch = new ULS_StructureTransit.AttachmentBatch();
         ULS_GroupLiftRun run = holder?.AttachedLiftRun;
         if (run == null || run.settled || !run.holders.Remove(holder))
         {
@@ -906,10 +924,15 @@ internal sealed class ULS_LiftRunDriver
         {
             CompleteRun(run);
         }
+        else
+        {
+            ULS_LiftPresenter.NotifyShaftFixturesChanged(run);
+        }
     }
 
     private void RefreshRunMembersPassage(ULS_GroupLiftRun run)
     {
+        using ULS_AutoGroupPathing.DeferredDirtyScope deferred = ULS_AutoGroupPathing.JoinDeferDirty(groupComp.map);
         for (int i = 0; i < run.members.Count; i++)
         {
             Building_LiftController member = run.members[i];
@@ -927,6 +950,7 @@ internal sealed class ULS_LiftRunDriver
             : holder.LoweredEdifice;
         if (structure != null && !run.structureByHolder.ContainsValue(structure))
         {
+            groupComp.RenderView.MarkInFlightPending(run);
             run.structureRecords.Remove(structure);
         }
 
@@ -937,9 +961,8 @@ internal sealed class ULS_LiftRunDriver
     {
         structure = null;
         ULS_GroupLiftRun run = holder?.AttachedLiftRun;
-        if (run == null || run.settled || run.contentInContainer ||
-            !run.structureByHolder.TryGetValue(holder, out structure) ||
-            structure == null || structure.Destroyed)
+        if (run == null || run.settled || !run.structureByHolder.TryGetValue(holder, out structure) ||
+            !run.OnMap(structure))
         {
             return false;
         }
@@ -963,9 +986,11 @@ internal sealed class ULS_LiftRunDriver
             }
         }
 
+        groupComp.RenderView.MarkInFlightPending(run);
         run.structureRecords.Remove(structure);
         groupComp.RenderView.NotifyLiftRunChanged(run);
         RefreshRunMembersPassage(run);
+        ULS_LiftPresenter.NotifyShaftFixturesChanged(run);
         return true;
     }
 
@@ -973,14 +998,17 @@ internal sealed class ULS_LiftRunDriver
     {
         ULS_PlatformContentDraw.RetireRunCaptures(run);
         groupComp.RenderView.CellIndex.Unregister(run.drawPlan);
+        groupComp.RenderView.CellIndex.Unregister(run.cracks);
         groupComp.RenderView.ForgetShadowReachReader(run);
         groupComp.RenderView.ForgetNeighborCastCandidates(run);
         groupComp.RenderView.CellIndex.Unregister(run.neighborSourceMemo);
         if (groupComp.LiftRuns.liftRunsByGroupId.TryGetValue(run.groupId, out ULS_GroupLiftRun current) &&
             ReferenceEquals(current, run))
         {
+            groupComp.RenderView.MarkInFlightPending(run);
             groupComp.LiftRuns.liftRunsByGroupId.Remove(run.groupId);
             groupComp.RenderView.NotifyLiftRunChanged(run);
+            groupComp.RenderView.CheckInFlightAfterRemoval(run);
         }
 
         if (run.frozen)

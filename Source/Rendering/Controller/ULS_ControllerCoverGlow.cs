@@ -182,18 +182,19 @@ internal static class ULS_ControllerCoverGlow
     }
 
     internal static Mesh HaloMesh(Map map, in CellBury bury, ReadOnlySpan<EdgeKind> edges,
-        ReadOnlySpan<CornerKind> corners, bool bands, in ULS_ControllerCoverHeat.Sources heat)
+        ReadOnlySpan<CornerKind> corners, bool bands, in ULS_ControllerCoverHeat.Sources heat, bool includeLamp = true)
     {
         IntVec3 cell = bury.cell;
         int panelBits = PanelBits(cell, heat);
-        bool lamp = panelBits != 0;
+        bool lamp = includeLamp && panelBits != 0;
         if (!bury.AnyScattering || (!bands && !lamp))
         {
             return null;
         }
 
         var key = new MeshKey(map.uniqueID, cell, Part.Halo,
-            ULS_ControllerFrame.PackShape(edges, corners) | (bands ? 1 << 16 : 0) | panelBits, bury.packed);
+            ULS_ControllerFrame.PackShape(edges, corners) | (bands ? 1 << 16 : 0) | panelBits |
+            (includeLamp ? 0 : 1 << 24), bury.packed);
         if (meshes.TryGet(key, out Mesh mesh))
         {
             return mesh;

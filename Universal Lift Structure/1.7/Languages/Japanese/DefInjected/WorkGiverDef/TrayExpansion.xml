@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_ExpandTray.label>プラットフォーム増設</ULS_ExpandTray.label>
+    <ULS_ExpandTray.verb>にプラットフォームを増設</ULS_ExpandTray.verb>
+    <ULS_ExpandTray.gerund>にプラットフォームを増設する</ULS_ExpandTray.gerund>
+    <ULS_RemoveTray.label>プラットフォーム解体</ULS_RemoveTray.label>
+    <ULS_RemoveTray.verb>のプラットフォームを解体</ULS_RemoveTray.verb>
+    <ULS_RemoveTray.gerund>のプラットフォームを解体する</ULS_RemoveTray.gerund>
+</LanguageData>

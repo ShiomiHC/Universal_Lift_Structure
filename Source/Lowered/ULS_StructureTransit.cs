@@ -7,6 +7,108 @@ internal static class ULS_StructureTransit
     [ULS_ScratchBuffer]
     internal static Building_LiftController LoweringInHolder;
 
+    private static int attachmentBatchDepth;
+    [ULS_ScratchBuffer]
+    private static readonly List<Thing> PendingAttachments = new();
+
+    internal readonly ref struct AttachmentBatch
+    {
+        public AttachmentBatch()
+        {
+            attachmentBatchDepth++;
+        }
+
+        public void Dispose()
+        {
+            if (attachmentBatchDepth > 1)
+            {
+                attachmentBatchDepth--;
+                return;
+            }
+
+            try
+            {
+                for (int i = 0; i < PendingAttachments.Count; i++)
+                {
+                    CheckAttachment(PendingAttachments[i]);
+                }
+            }
+            finally
+            {
+                PendingAttachments.Clear();
+                attachmentBatchDepth = 0;
+            }
+        }
+    }
+
+    internal static bool TryDeferDetachment(Thing attached)
+    {
+        if (attachmentBatchDepth == 0)
+        {
+            ULS_LogText.Report("ULS_Log_Error_Gameplay_StructureTransit_MissingAttachmentBatch", attached.LabelCap, attached.Position);
+            return false;
+        }
+
+        PendingAttachments.Add(attached);
+        return true;
+    }
+
+    private static void RegisterRaisedAttachment(Thing structure)
+    {
+        if (GenConstruct.BuiltDefOf(structure.def) is not ThingDef { building.isAttachment: true })
+        {
+            return;
+        }
+
+        if (attachmentBatchDepth > 0)
+        {
+            PendingAttachments.Add(structure);
+        }
+        else
+        {
+            CheckAttachment(structure);
+        }
+    }
+
+    private static void CheckAttachment(Thing attached)
+    {
+        if (!attached.Spawned)
+        {
+            return;
+        }
+
+        Map map = attached.Map;
+        IntVec3 cell = attached.Position;
+        IntVec3 wallCell = cell + GenAdj.CardinalDirections[attached.Rotation.AsInt];
+        if (wallCell.InBounds(map))
+        {
+            foreach (Thing wall in wallCell.GetThingList(map))
+            {
+                if ((attached is Frame || wall is not (Blueprint or Frame)) &&
+                    GenConstruct.BuiltDefOf(wall.def) is ThingDef { building.supportsWallAttachments: true })
+                {
+                    return;
+                }
+            }
+        }
+
+        if (attached.def.Minifiable)
+        {
+            MinifiedThing minified = attached.MakeMinified();
+            if (minified == null)
+            {
+                ULS_LogText.Report("ULS_Log_Error_Loss_StructureTransit_MinifyFailed", map, attached.LabelCap, cell);
+                return;
+            }
+
+            GenSpawn.Spawn(minified, cell, map);
+        }
+        else if (attached.def.destroyable)
+        {
+            attached.Destroy(DestroyMode.Deconstruct);
+        }
+    }
+
     private static readonly AccessTools.FieldRef<Thing, bool> GravshipTransportField =
         AccessTools.FieldRefAccess<Thing, bool>("beingTransportedOnGravship");
 
@@ -101,7 +203,8 @@ internal static class ULS_StructureTransit
         (thing as Pawn ?? (thing as Corpse)?.InnerPawn)?.Drawer.renderer.renderTree.SetDirty();
     }
 
-    internal static bool RaiseOutLoose(Thing thing, ULS_LoweredRecord record, IntVec3 cell, Map map)
+    internal static bool RaiseOutLoose(Thing thing, ULS_LoweredRecord record, IntVec3 cell, Map map,
+        bool originalCellOnly = false)
     {
         if (ULS_LoweredContents.KindOf(thing) == ULS_LoweredKind.OtherCollectible)
         {
@@ -111,7 +214,27 @@ internal static class ULS_StructureTransit
 
         Rot4 rotation = record?.rotation ?? thing.Rotation;
         IntVec3 spawnCell = ULS_LoweredThingWorker.For(thing).SpawnCell(thing, cell, rotation);
-        if (!GenPlace.TryPlaceThing(thing, spawnCell, map, ThingPlaceMode.Near, out _, rot: rotation))
+        Predicate<IntVec3> fits = ULS_LandingConflict.IsVehicle(thing)
+            ? at => VehicleFits(thing, map, at, rotation)
+            : null;
+        if (originalCellOnly)
+        {
+            if (thing is Pawn mover && !spawnCell.WalkableBy(map, mover) ||
+                thing is Corpse && !map.pathing.Normal.pathGrid.Walkable(spawnCell) ||
+                fits != null && !fits(spawnCell))
+            {
+                return false;
+            }
+
+            if (thing.def.category == ThingCategory.Item && thing.def.stackLimit <= 1 &&
+                spawnCell.GetItemCount(map) >= spawnCell.GetMaxItemsAllowedInCell(map))
+            {
+                return false;
+            }
+        }
+
+        ThingPlaceMode mode = originalCellOnly ? ThingPlaceMode.Direct : ThingPlaceMode.Near;
+        if (!GenPlace.TryPlaceThing(thing, spawnCell, map, mode, out _, extraValidator: fits, rot: rotation))
         {
             return false;
         }
@@ -138,12 +261,26 @@ internal static class ULS_StructureTransit
         return true;
     }
 
+    private static bool VehicleFits(Thing vehicle, Map map, IntVec3 at, Rot4 rotation)
+    {
+        foreach (IntVec3 cell in GenAdj.OccupiedRect(at, rotation, vehicle.def.size))
+        {
+            if (!cell.InBounds(map) || map.edificeGrid[cell] is { } building &&
+                ULS_LandingConflict.Blocks(building.def, false, vehicle))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private static void RaiseOutOtherCollectible(Thing thing, ULS_LoweredRecord record, IntVec3 cell, Map map)
     {
         if (ULS_LoweredElapsed.Settle(record, thing, Find.TickManager.TicksGame) || !cell.InBounds(map) ||
             ImpassableAt(cell, map))
         {
-            thing.Destroy();
+            ULS_LoweredDisposal.DestroyLowered(thing, map);
             return;
         }
 
@@ -152,7 +289,7 @@ internal static class ULS_StructureTransit
             if (cell.GetPlant(map) != null ||
                 record is { onPlantGrower: true } && cell.GetEdifice(map) is not Building_PlantGrower)
             {
-                thing.Destroy();
+                ULS_LoweredDisposal.DestroyLowered(thing, map);
                 return;
             }
 
@@ -169,13 +306,13 @@ internal static class ULS_StructureTransit
                     existing.ThickenFilth();
                 }
 
-                thing.Destroy();
+                ULS_LoweredDisposal.DestroyLowered(thing, map);
                 return;
             }
 
             if (!FilthMaker.TerrainAcceptsFilth(cell.GetTerrain(map), thing.def, FilthSourceFlags.None))
             {
-                thing.Destroy();
+                ULS_LoweredDisposal.DestroyLowered(thing, map);
                 return;
             }
         }
@@ -183,7 +320,7 @@ internal static class ULS_StructureTransit
         if (thing.def.category == ThingCategory.PsychicEmitter &&
             map.thingGrid.ThingsListAtFast(cell).Any(other => other.def.category == ThingCategory.PsychicEmitter))
         {
-            thing.Destroy();
+            ULS_LoweredDisposal.DestroyLowered(thing, map);
             return;
         }
 
@@ -233,6 +370,7 @@ internal static class ULS_StructureTransit
         {
             SetGravshipTransport(structure, false);
             GenSpawn.Spawn(structure, anchor, map, rotation, wipeMode);
+            RegisterRaisedAttachment(structure);
             return;
         }
 
@@ -285,6 +423,8 @@ internal static class ULS_StructureTransit
             DeepDrillProgressField(drill) = record.deepDrillProgress;
             DeepDrillYieldPctField(drill) = record.deepDrillYieldPct;
         }
+
+        RegisterRaisedAttachment(structure);
     }
 
     internal static void RaiseOutMinified(Thing structure, ULS_LoweredRecord record, IntVec3 near, Map map)

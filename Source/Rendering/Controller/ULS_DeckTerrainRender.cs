@@ -2,25 +2,18 @@ namespace Universal_Lift_Structure;
 
 internal static class ULS_DeckTerrainRender
 {
-    internal static bool PresentsDeckAbsent(Map map, IntVec3 c, out Comp_ULS_ControllerDeck deck)
+    internal static bool PresentsDeckAbsent(Map map, IntVec3 c)
     {
-        deck = null;
         return c.InBounds(map) && map.terrainGrid.FoundationAt(c) == ULS_TerrainDefOf.ULS_LiftBase &&
-               PresentsDeckAbsentOnDeck(map, c, out deck);
+               PresentsDeckAbsentOnDeck(map, c);
     }
 
-    private static bool PresentsDeckAbsentOnDeck(Map map, IntVec3 c, out Comp_ULS_ControllerDeck deck)
+    private static bool PresentsDeckAbsentOnDeck(Map map, IntVec3 c)
     {
-        deck = null;
-        if (ULS_LiftPresentation.AnimationActive ||
-            !ULS_Utility.TryGetControllerAt(map, c, out Building_LiftController controller) ||
-            !controller.InLiftProcess || controller.PresentedPhase != ULS_LiftPhase.Lowered)
-        {
-            return false;
-        }
-
-        deck = controller.TryGetComp<Comp_ULS_ControllerDeck>();
-        return deck is { ExposesWaterWhenLowered: true };
+        return !ULS_LiftPresentation.AnimationActive &&
+               ULS_Utility.TryGetControllerAt(map, c, out Building_LiftController controller) &&
+               controller.InLiftProcess && controller.PresentedPhase == ULS_LiftPhase.Lowered &&
+               Comp_ULS_ControllerDeck.IsWaterVariant(controller);
     }
 
     internal static TerrainDef RenderTerrainAt(TerrainGrid grid, IntVec3 c, Map map)
@@ -30,12 +23,15 @@ internal static class ULS_DeckTerrainRender
             return grid.TerrainAt(c);
         }
 
-        if (PresentsDeckAbsentOnDeck(map, c, out _))
+        if (PresentsDeckAbsentOnDeck(map, c))
         {
             return grid.TopTerrainAt(c);
         }
 
-        return DeckAt(map, c) is { ExposesWaterWhenLowered: true } ? grid.TopTerrainAt(c) : grid.TerrainAt(c);
+        return ULS_Utility.TryGetControllerAt(map, c, out Building_LiftController controller) &&
+               Comp_ULS_ControllerDeck.IsWaterVariant(controller)
+            ? grid.TopTerrainAt(c)
+            : grid.TerrainAt(c);
     }
 
     internal static ColorDef RenderColorAt(TerrainGrid grid, IntVec3 c, Map map)
@@ -53,7 +49,7 @@ internal static class ULS_DeckTerrainRender
 
     internal static TerrainDef RenderNeighborTerrainAt(TerrainGrid grid, IntVec3 c, Map map)
     {
-        if (IsDeckCell(grid, c) && PresentsDeckAbsentOnDeck(map, c, out _))
+        if (IsDeckCell(grid, c) && PresentsDeckAbsentOnDeck(map, c))
         {
             return grid.TopTerrainAt(c);
         }
@@ -63,7 +59,7 @@ internal static class ULS_DeckTerrainRender
 
     internal static ColorDef RenderNeighborColorAt(TerrainGrid grid, IntVec3 c, Map map)
     {
-        if (IsDeckCell(grid, c) && PresentsDeckAbsentOnDeck(map, c, out _))
+        if (IsDeckCell(grid, c) && PresentsDeckAbsentOnDeck(map, c))
         {
             return null;
         }
@@ -75,7 +71,7 @@ internal static class ULS_DeckTerrainRender
     {
         TerrainDef foundation = grid.FoundationAt(c);
         if (foundation == ULS_TerrainDefOf.ULS_LiftBase &&
-            PresentsDeckAbsentOnDeck(map, c, out _))
+            PresentsDeckAbsentOnDeck(map, c))
         {
             return null;
         }
@@ -90,7 +86,7 @@ internal static class ULS_DeckTerrainRender
             return false;
         }
 
-        if (PresentsDeckAbsent(map, c, out _))
+        if (PresentsDeckAbsent(map, c))
         {
             TerrainDef top = map.terrainGrid.TopTerrainAt(c);
             return top.passability == Traversability.Impassable ||
@@ -104,13 +100,6 @@ internal static class ULS_DeckTerrainRender
 
         return map.terrainGrid.TerrainAt(c).passability == Traversability.Impassable ||
                c.SupportsStructureType(map, TerrainDefOf.Bridge.terrainAffordanceNeeded);
-    }
-
-    private static Comp_ULS_ControllerDeck DeckAt(Map map, IntVec3 c)
-    {
-        return ULS_Utility.TryGetControllerAt(map, c, out Building_LiftController controller)
-            ? controller.TryGetComp<Comp_ULS_ControllerDeck>()
-            : null;
     }
 
     private static bool IsDeckCell(TerrainGrid grid, IntVec3 c)

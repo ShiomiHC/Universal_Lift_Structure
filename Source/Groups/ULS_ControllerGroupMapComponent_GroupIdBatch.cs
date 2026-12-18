@@ -283,13 +283,11 @@ public partial class ULS_ControllerGroupMapComponent
                 }
             }
 
-            lookCells.UnionWith(panelCells);
-
             foreach (IntVec3 cell in lookCells)
             {
                 if (groupIdByControllerCell.ContainsKey(cell))
                 {
-                    DirtyControllerLookCell(cell);
+                    Dirty.Look(cell, ULS_LookEvent.Membership);
                 }
             }
 
@@ -302,7 +300,7 @@ public partial class ULS_ControllerGroupMapComponent
 
                 if (!lookCells.Contains(cell))
                 {
-                    DirtyControllerLookCell(cell);
+                    Dirty.Look(cell, ULS_LookEvent.Membership);
                 }
 
                 ULS_LiftPresenter.NotifyControllerLinksChanged(map, cell);
@@ -312,8 +310,7 @@ public partial class ULS_ControllerGroupMapComponent
             {
                 if (cell.InBounds(map))
                 {
-                    map.mapDrawer.MapMeshDirty(cell, ULS_MapMeshFlagDefOf.ULS_ControllerLook, regenAdjacentCells: true,
-                        regenAdjacentSections: false);
+                    Dirty.Look(cell, ULS_LookEvent.Panel);
                 }
             }
         }

@@ -160,7 +160,7 @@ internal sealed class ULS_IsoRimLoweredFigures
         using var anchor = new ULS_DrawAnchorScope(cell);
         using var aboveView = new ULS_AnchorAboveViewScope(true);
         settledRecordScratch.Clear();
-        ULS_ControllerContainers.RecordsAnchoredAt(map, cell, settledRecordScratch);
+        ULS_ControllerContainers.RecordsAnchoredAt(map, cell, ULS_TrayScope.Current, settledRecordScratch);
         try
         {
             foreach (ULS_LoweredRecord record in settledRecordScratch)

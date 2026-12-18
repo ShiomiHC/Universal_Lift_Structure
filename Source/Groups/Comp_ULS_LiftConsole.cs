@@ -47,7 +47,7 @@ public class Comp_ULS_LiftConsole : ThingComp
                 continue;
             }
 
-            groupComp.Intents.AuthorizeGroupIntent(groupId);
+            groupComp.Intents.AuthorizeTraySwitch(groupId);
             if (!groupComp.Intents.TryExecuteGroupIntentWithVerdict(groupId, showMessage: false, out ULS_GroupLiftVerdict verdict))
             {
                 if (verdict != null)

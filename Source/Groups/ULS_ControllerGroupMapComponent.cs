@@ -35,6 +35,8 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
     private readonly Dictionary<IntVec3, int> groupIdByControllerCell = new();
 
     private Building_LiftController[] controllerByCellIndex;
+    private bool[] passThroughByCellIndex;
+    private int passThroughCellCount;
 
     private readonly Dictionary<int, int> membershipRevisionByGroupId = new();
     internal int membershipClock;
@@ -71,6 +73,9 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
 
     internal ULS_GroupLiftIntents Intents { get; }
 
+    internal ULS_TrayTabCache TrayTab { get; private set; } = new();
+    internal ULS_TrayExpansionRegistry TrayExpansion { get; } = new();
+
     internal ULS_LoweredSettlement LoweredSettlement { get; }
 
     internal ULS_LiftRenderView RenderView { get; }
@@ -95,8 +100,11 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
 
     internal ULS_RegionTopologyReconcile RegionReconcile { get; }
 
+    internal ULS_RenderDirty Dirty { get; }
+
     public ULS_ControllerGroupMapComponent(Map map) : base(map)
     {
+        Dirty = new(this);
         Intents = new ULS_GroupLiftIntents(this);
         LoweredSettlement = new ULS_LoweredSettlement(this);
         RenderView = new ULS_LiftRenderView(this);
@@ -137,6 +145,8 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
         }
 
         Intents.ExposeData();
+        Scribe_Collections.Look(ref trayOrderByGroupId, "trayOrderByGroupId", LookMode.Value, LookMode.Deep);
+        Scribe_Collections.Look(ref trayNamesByGroupId, "trayNamesByGroupId", LookMode.Value, LookMode.Deep);
         Scribe_Collections.Look(ref disabledGroupIds, "disabledGroupIds", LookMode.Value);
 
         LiftRuns.ExposeDataLiftRuns();
@@ -144,6 +154,8 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
         if (Scribe.mode is LoadSaveMode.PostLoadInit)
         {
             indexBuilt = false;
+            trayOrderByGroupId ??= new();
+            trayNamesByGroupId ??= new();
             disabledGroupIds ??= new();
         }
     }
@@ -173,7 +185,7 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
         }
 
         AutoComp?.NotifyGroupDisabledChanged(groupId, disabled);
-        NotifyGroupLookChanged(groupId);
+        NotifyGroupLookChanged(groupId, ULS_LookEvent.Availability);
         SyncGroupDisabledOverlays(groupId);
     }
 
@@ -205,6 +217,8 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
         DiscardGroupKeyedStateNotInIndex(reportFound: false);
 
         MigrateMemberLiftIntentsAfterLoad();
+
+        Intents.RepairTrayRows();
         Intents.RestoreAuthorizedGroupIntents();
         if (UniversalLiftStructureMod.Settings?.liftControlMode == ULS_LiftControlMode.Remote)
         {
@@ -223,11 +237,20 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
 
         LiftRuns.RestoreLoadedLiftRuns();
 
+        if (LiftRuns.HasAnyLiftRun)
+        {
+            ULS_AutoGroupPathing.ClearReachability(map);
+        }
+
+        Intents.RepairTraySwitchTimers();
+
         PowerSupply.InitializeAfterLoad();
     }
 
     public override void MapComponentTick()
     {
+        RenderView.FlushPendingInFlight();
+        using var attachmentBatch = new ULS_StructureTransit.AttachmentBatch();
         base.MapComponentTick();
 
         PowerSupply.FlushIfDirty();
@@ -244,6 +267,11 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
     public override void MapComponentUpdate()
     {
         base.MapComponentUpdate();
+        if (Intents.AnyTraySwitching)
+        {
+            SectionLayer_ULS_ControllerGlow.UpdateWarningLights();
+        }
+
         DrawIntentIcons();
     }
 
@@ -356,6 +384,7 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
 
         using GroupIdBatchScope _batch = OpenGroupIdBatch();
         allControllers.Add(controller);
+        TrayExpansion.Update(controller);
         LoweredSettlement.AddCandidate(controller);
         NotifyControllerSurfaceChanged();
         PowerSupply.MarkTopologyDirty();
@@ -367,6 +396,7 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
         }
 
         controllerByCellIndex ??= new Building_LiftController[map.cellIndices.NumGridCells];
+        passThroughByCellIndex ??= new bool[map.cellIndices.NumGridCells];
 
         int groupId = controller.ControllerGroupId;
 
@@ -411,6 +441,7 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
             }
 
             slot = controller;
+            controller.InvalidatePassage();
             bool hadCell = groupIdByControllerCell.TryGetValue(covered, out int previousGroupId);
             if (hadCell && previousGroupId == groupId)
             {
@@ -458,16 +489,57 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
         return span;
     }
 
-    private void RefreshGroupPassageFacts(int groupId)
+    private readonly Dictionary<int, (int revision, int trays, int count)> trayCountByGroupId = new();
+
+    private int trayRevision;
+
+    internal void NotifyTraysChanged() => trayRevision++;
+
+    internal int GroupTrayCount(int groupId)
+    {
+        if (!TryGetGroupControllerCells(groupId, out ULS_ReadOnlyListView<IntVec3> cells))
+        {
+            return 0;
+        }
+
+        int revision = membershipRevisionByGroupId.TryGetValue(groupId, out int current) ? current : 0;
+        if (!rebuildInProgress && trayCountByGroupId.TryGetValue(groupId, out (int revision, int trays, int count) cached) &&
+            cached.revision == revision && cached.trays == trayRevision)
+        {
+            return cached.count;
+        }
+
+        using var _ = new PooledHashSet<int>(out var trays);
+        foreach (IntVec3 cell in cells)
+        {
+            if (ULS_Utility.TryGetControllerAt(map, cell, out Building_LiftController member) && member.Spawned)
+            {
+                foreach (int tray in member.Trays)
+                {
+                    trays.Add(tray);
+                }
+            }
+        }
+
+        if (!rebuildInProgress)
+        {
+            trayCountByGroupId[groupId] = (revision, trayRevision, trays.Count);
+        }
+
+        return trays.Count;
+    }
+
+    internal void RefreshGroupPassageFacts(int groupId)
     {
         if (!controllerCellsByGroupId.TryGetValue(groupId, out List<IntVec3> list))
         {
             return;
         }
 
+        int trayCount = ULS_GroupTrays.TryGetState(map, groupId, out var state) ? state.trayCount : 1;
         foreach (IntVec3 cell in list)
         {
-            if (PassageControllerAt(cell) is { } controller && controller.RefreshPassageFacts())
+            if (PassageControllerAt(cell) is { } controller && controller.RefreshPassageFacts(trayCount))
             {
                 ULS_AutoGroupPathing.NotifyPassageChangedForController(map, controller);
             }
@@ -486,7 +558,9 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
             int index = map.cellIndices.CellToIndex(cell);
             if (controllerByCellIndex[index] == controller)
             {
+                SetPassThroughCandidate(index, false);
                 controllerByCellIndex[index] = null;
+                controller.InvalidatePassage();
                 passageCellCount--;
             }
         }
@@ -504,6 +578,7 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
     private void DirtyControllerPresenceChanged(IntVec3 cell)
     {
         ULS_SoftShadowReach.DirtyAround(map, cell);
+        Dirty.Registration(cell);
         HeldReprint.DirtyHeldShadowFootprint(cell);
     }
 
@@ -537,6 +612,44 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
 
     internal bool HasPassageCells => passageCellCount > 0;
 
+    internal bool HasPassThroughCells => passThroughCellCount > 0;
+
+    internal bool PassThroughCandidateAt(IntVec3 cell, out Building_LiftController controller)
+    {
+        if (passThroughCellCount > 0)
+        {
+            int index = map.cellIndices.CellToIndex(cell);
+            if (passThroughByCellIndex[index])
+            {
+                controller = controllerByCellIndex[index];
+                return controller != null;
+            }
+        }
+
+        controller = null;
+        return false;
+    }
+
+    internal void SetPassThroughCandidate(Building_LiftController controller, bool candidate)
+    {
+        int index = map.cellIndices.CellToIndex(controller.Position);
+        if (controllerByCellIndex?[index] == controller)
+        {
+            SetPassThroughCandidate(index, candidate);
+        }
+    }
+
+    private void SetPassThroughCandidate(int index, bool candidate)
+    {
+        if (passThroughByCellIndex[index] == candidate)
+        {
+            return;
+        }
+
+        passThroughByCellIndex[index] = candidate;
+        passThroughCellCount += candidate ? 1 : -1;
+    }
+
     internal Building_LiftController PassageControllerAt(IntVec3 cell)
     {
         Building_LiftController[] cells = controllerByCellIndex;
@@ -553,6 +666,8 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
         EnsureIndex();
         return groupIdByControllerCell.ContainsKey(cell);
     }
+
+    internal bool HasControllerAtIndex(int index) => controllerByCellIndex?[index] != null;
 
     private void BumpMembershipRevision(int groupId)
     {
@@ -602,6 +717,7 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
         CellRect occupied = controller.OccupiedRect();
         int groupId = groupIdByControllerCell.TryGetValue(controller.Position, out int id) ? id : 0;
         allControllers.Remove(controller);
+        TrayExpansion.Remove(controller);
         LoweredSettlement.Remove(controller);
         NotifyControllerSurfaceChanged();
         PowerSupply.MarkTopologyDirty();
@@ -615,6 +731,7 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
         if (groupId >= 1)
         {
             AutoComp?.NotifyGroupMembershipChanged(groupId);
+            ULS_AutoGroupPathing.NotifyPassageChanged(map, groupId);
         }
     }
 
@@ -742,12 +859,6 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
         }
     }
 
-    public bool AssignControllerCellsToGroup(List<IntVec3> controllerCells, int groupId)
-    {
-        return AssignControllerCellsToGroup(controllerCells, groupId, out _);
-    }
-
-
     public bool AssignControllerCellsToGroup(List<IntVec3> controllerCells, int groupId, out string rejectKey)
     {
         rejectKey = null;
@@ -757,6 +868,7 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
         }
 
         using var _ = new PooledList<Building_LiftController>(out var selected);
+        using var _0 = new PooledHashSet<Building_LiftController>(out var seen);
         foreach (IntVec3 cell in controllerCells)
         {
             if (!cell.IsValid || !cell.InBounds(map))
@@ -764,7 +876,7 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
                 continue;
             }
 
-            if (ULS_Utility.TryGetControllerAt(map, cell, out Building_LiftController controller))
+            if (ULS_Utility.TryGetControllerAt(map, cell, out Building_LiftController controller) && seen.Add(controller))
             {
                 selected.Add(controller);
             }
@@ -795,6 +907,17 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
             rejectKey = ULS_GroupMembershipRules.BusyKey;
             return false;
         }
+
+        foreach (var controller in selected)
+        {
+            if (controller.ControllerGroupId != groupId)
+            {
+                Intents.DiscardTraySwitch(controller.ControllerGroupId);
+                Intents.DiscardTraySwitch(groupId);
+            }
+        }
+
+        ULS_GroupTrays.AlignJoiners(map, selected, groupId);
 
         using var _1 = new PooledHashSet<int>(out var touchedGroupIds);
         using GroupIdBatchScope _batch = OpenGroupIdBatch();
@@ -837,34 +960,29 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
         foreach (int touched in touchedGroupIds)
         {
             SyncGroupDisabledOverlays(touched);
+            ULS_AutoGroupPathing.NotifyPassageChanged(map, touched);
         }
 
-        ULS_AutoGroupPathing.NotifyPassageChanged(map, groupId);
         return true;
     }
 
-    public void MergeGroups(int targetGroupId, int sourceGroupId)
+    public bool MergeGroups(int targetGroupId, IReadOnlyList<int> sourceGroupIds, out string rejectKey)
     {
-        if (targetGroupId < 1 || sourceGroupId < 1 || targetGroupId == sourceGroupId)
-        {
-            return;
-        }
-
+        rejectKey = null;
         EnsureIndex();
-        if (!ULS_AutoGroupUtility.CanMergeGroups(map, targetGroupId, sourceGroupId, out _))
+
+        List<IntVec3> cells = new List<IntVec3>();
+        for (int i = 0; i < sourceGroupIds.Count; i++)
         {
-            return;
+            int sourceGroupId = sourceGroupIds[i];
+            if (sourceGroupId >= 1 && sourceGroupId != targetGroupId &&
+                controllerCellsByGroupId.TryGetValue(sourceGroupId, out List<IntVec3> sourceCells))
+            {
+                cells.AddRange(sourceCells);
+            }
         }
 
-        if (!controllerCellsByGroupId.TryGetValue(sourceGroupId, out List<IntVec3> sourceCells) ||
-            sourceCells.Count == 0)
-        {
-            return;
-        }
-
-        using var _1 = new PooledList<IntVec3>(out var copy);
-        copy.AddRange(sourceCells);
-        AssignControllerCellsToGroup(copy, targetGroupId);
+        return cells.Count == 0 || AssignControllerCellsToGroup(cells, targetGroupId, out rejectKey);
     }
 
     private void RebuildIndexFromMap()
@@ -877,10 +995,12 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
         controllerCellsByGroupId.Clear();
         groupIdByControllerCell.Clear();
         allControllers.Clear();
+        TrayTab = new();
         LoweredSettlement.Clear();
         NotifyControllerSurfaceChanged();
         membershipRevisionByGroupId.Clear();
         coverSpanByGroupId.Clear();
+        trayCountByGroupId.Clear();
         problemCellCacheByGroupId.Clear();
         foreach (ULS_CoverCloseCache coverClose in RenderView.coverCloseByGroupId.Values)
         {
@@ -915,6 +1035,7 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
             RegisterOrUpdateController(controller);
         }
 
+        TrayExpansion.Trim(allControllers);
         rebuildInProgress = false;
         indexBuilt = true;
         foreach (int id in controllerCellsByGroupId.Keys)

@@ -35,8 +35,7 @@ internal sealed class ULS_GroupLanding
             return;
         }
 
-        if (!pending.progress.contentInContainer &&
-            structure is { Destroyed: false, Spawned: true } && row.structureRecord != null)
+        if (structure is { Destroyed: false, Spawned: true } && row.structureRecord != null)
         {
             row.structureRecord.expectedPosition = structure.Position;
         }
@@ -87,11 +86,6 @@ internal sealed class ULS_GroupLanding
                     continue;
                 }
 
-                if (!pending.progress.contentInContainer)
-                {
-                    continue;
-                }
-
                 holders.Add(root);
                 memberSet.Add(root);
                 foreach (IntVec3 footprintCell in root.GetLoweredFootprintRect())
@@ -134,9 +128,14 @@ internal sealed class ULS_GroupLanding
             groupComp.LiftRuns.RestoreRunStructures(run, pending.holderEntries, reanchorMultiCell: true, warnDropped: false);
 
             groupComp.LiftDriver.ApplyRunRate(run);
+            run.SyncExposure(run.anchorTick, null, null);
+            run.retryExposed = true;
+            run.reconcileLanding = true;
+            groupComp.RenderView.MarkInFlightPending(run);
             groupComp.LiftRuns.liftRunsByGroupId[groupId] = run;
             groupComp.RenderView.NotifyLiftRunChanged(run);
             groupComp.LiftDriver.AttachMemberViews(run);
+            groupComp.NotifyLiftPhysicalChanged(groupId);
             groupComp.RenderView.DirtyRunPresentation(run);
         }
     }
@@ -200,15 +199,16 @@ internal sealed class ULS_GroupLanding
         {
             int groupId = controller.ControllerGroupId;
             if (groupId < 1 ||
-                !crate.Consume(controller.thingIDNumber,
-                    out ULS_PassageGroupKind mode, out string pawnFilterUid, out bool disabled))
+                !crate.Consume(controller.thingIDNumber, out var row))
             {
                 continue;
             }
 
-            groupComp.AutoComp?.Config.ApplyTransferredConfig(groupId, mode, pawnFilterUid);
+            groupComp.AutoComp?.Config.ApplyTransferredConfig(groupId, row.mode, row.pawnFilterUid);
+            if (row.trayOrder != null) groupComp.trayOrderByGroupId[groupId] = row.trayOrder;
+            if (row.trayNames != null) groupComp.trayNamesByGroupId[groupId] = row.trayNames;
             landingConfigGroupIds.Add(groupId);
-            if (disabled)
+            if (row.disabled)
             {
                 groupComp.disabledGroupIds ??= new();
                 groupComp.disabledGroupIds.Add(groupId);

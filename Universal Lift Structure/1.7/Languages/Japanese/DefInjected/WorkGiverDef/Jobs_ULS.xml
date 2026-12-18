@@ -3,4 +3,7 @@
     <ULS_OperateLiftController.label>昇降構造</ULS_OperateLiftController.label>
     <ULS_OperateLiftController.verb>を操作</ULS_OperateLiftController.verb>
     <ULS_OperateLiftController.gerund>を操作する</ULS_OperateLiftController.gerund>
+    <ULS_RepairLowered.label>下降した建物の修理</ULS_RepairLowered.label>
+    <ULS_RepairLowered.verb>を修理</ULS_RepairLowered.verb>
+    <ULS_RepairLowered.gerund>を修理する</ULS_RepairLowered.gerund>
 </LanguageData>

@@ -5,9 +5,7 @@ public class SectionLayer_ULS_OverviewCellMarks : SectionLayer
     public SectionLayer_ULS_OverviewCellMarks(Section section)
         : base(section)
     {
-        relevantChangeTypes = (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerLook |
-                              (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerGlow |
-                              (ulong)ULS_MapMeshFlagDefOf.ULS_LoweredGhosts | (ulong)MapMeshFlagDefOf.Buildings;
+        relevantChangeTypes = (ulong)ULS_MapMeshFlagDefOf.ULS_OverviewCellMarks | (ulong)MapMeshFlagDefOf.Buildings;
         Dirty = true;
     }
 

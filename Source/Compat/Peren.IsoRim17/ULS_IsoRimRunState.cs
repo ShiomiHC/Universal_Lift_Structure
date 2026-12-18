@@ -39,6 +39,7 @@ internal sealed class ULS_IsoRimRunState
 
     internal readonly List<(Mesh mesh, Material material)> platformMarks = new();
     internal float platformTop;
+    internal float trayRise;
 
     internal readonly List<(Mesh mesh, Material material)> blockBatch = new();
     internal readonly List<(Mesh mesh, Material material)> modelBatch = new();
@@ -48,6 +49,9 @@ internal sealed class ULS_IsoRimRunState
     internal Mesh wallShade;
     internal Mesh wallShadeRaised;
     internal ulong wallShadeKey;
+
+    internal readonly List<(float height, Mesh mesh)> rimShade = new();
+    internal ulong rimShadeKey;
 
     internal readonly Dictionary<IntVec3, ULS_IsoRimLiftBake.Baked> coverPlates = new();
     internal readonly Dictionary<IntVec3, ULS_IsoRimLiftBake.Baked> coverRibs = new();

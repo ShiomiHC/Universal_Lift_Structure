@@ -319,7 +319,7 @@ public partial class Building_LiftController
         legacyRecords = null;
         legacyContainer = null;
         legacyHolder = null;
-        restPosition = ULS_RestPosition.Raised;
+        SetRestPosition(ULS_RestPosition.Raised);
         restPlatformDepth = -1f;
         loweredLinkMaskOffsets?.Clear();
         loweredLinkMaskValues?.Clear();

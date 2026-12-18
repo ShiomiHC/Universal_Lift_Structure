@@ -96,8 +96,8 @@ internal sealed class ULS_IsoRimLitMark
 
     internal void Draw(Mesh mesh, Matrix4x4 matrix, Material baseMaterial)
     {
-        ULS_MeshDraw.Draw(mesh, matrix, baseMaterial);
-        ULS_MeshDraw.Draw(mesh, matrix, MarkOf(baseMaterial));
+        ULS_MeshDraw.Draw(mesh, matrix, baseMaterial, ULS_ClipBuffer.None);
+        ULS_MeshDraw.Draw(mesh, matrix, MarkOf(baseMaterial), ULS_ClipBuffer.None);
     }
 
     private static void Sync(Material baseMaterial, Material mark)

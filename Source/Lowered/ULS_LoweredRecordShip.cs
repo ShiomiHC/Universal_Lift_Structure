@@ -15,7 +15,27 @@ internal static class ULS_LoweredRecordShip
         }
 
         record.rotation = RotatedForShip(def, record.rotation, deltaInt);
+        RotateLinkMasks(record.stowedLinkMaskOffsets, record.stowedLinkMaskValues, deltaInt);
         RotateDrawPose(record, deltaInt);
+    }
+
+    internal static void RotateLinkMasks(List<IntVec3> offsets, List<byte> values, int deltaInt)
+    {
+        if (deltaInt == 0 || offsets is not { Count: > 0 })
+        {
+            return;
+        }
+
+        Rot4 deltaRot = new Rot4(deltaInt);
+        for (int i = 0; i < offsets.Count; i++)
+        {
+            offsets[i] = offsets[i].RotatedBy(deltaRot);
+            if (values != null && i < values.Count)
+            {
+                int mask = values[i];
+                values[i] = (byte)(RotateLinkNibble(mask & 0xF, deltaInt) | (RotateLinkNibble(mask >> 4, deltaInt) << 4));
+            }
+        }
     }
 
     internal static IntVec3 LandedOffset(ThingDef def, IntVec3 offset, Rot4 shipRotation)

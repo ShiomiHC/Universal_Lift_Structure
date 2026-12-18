@@ -369,7 +369,7 @@ internal static class ULS_OverlayDraw
                 continue;
             }
 
-            ULS_MeshDraw.Draw(mesh, matrix, OverhangFlashMaterial(part.material));
+            ULS_MeshDraw.Draw(mesh, matrix, OverhangFlashMaterial(part.material), ULS_ClipBuffer.None);
         }
 
         TmpFlashParts.Clear();
@@ -447,7 +447,7 @@ internal static class ULS_OverlayDraw
 
         if (matrices.Count <= InstanceBatchLimit)
         {
-            ULS_MeshDraw.DrawInstanced(MeshPool.plane10, mat, matrices);
+            ULS_MeshDraw.DrawInstanced(MeshPool.plane10, mat, matrices, ULS_ClipBuffer.None);
         }
         else
         {
@@ -455,7 +455,7 @@ internal static class ULS_OverlayDraw
             {
                 int count = Math.Min(InstanceBatchLimit, matrices.Count - start);
                 ULS_MeshDraw.DrawInstanced(MeshPool.plane10, mat,
-                    CollectionsMarshal.AsSpan(matrices).Slice(start, count));
+                    CollectionsMarshal.AsSpan(matrices).Slice(start, count), ULS_ClipBuffer.None);
             }
         }
     }

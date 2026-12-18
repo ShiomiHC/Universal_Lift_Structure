@@ -74,6 +74,8 @@ internal static class ULS_LoweredPresenceTargets
             AccessTools.Method(typeof(MentalBreakWorker), nameof(MentalBreakWorker.BreakCanOccur)),
             AccessTools.Method(typeof(SocialCardUtility), "DrawPawnRow"),
             AccessTools.EnumeratorMoveNext(AccessTools.Method(typeof(Selector), "SelectableObjectsUnderMouse")),
+            AccessTools.Method(typeof(ReachabilityImmediate), nameof(ReachabilityImmediate.CanReachImmediate),
+                new[] { typeof(IntVec3), typeof(LocalTargetInfo), typeof(Map), typeof(PathEndMode), typeof(Pawn) }),
         };
 
         for (int i = 0; i < list.Count; i++)

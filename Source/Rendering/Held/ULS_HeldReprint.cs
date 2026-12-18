@@ -14,39 +14,6 @@ internal sealed class ULS_HeldReprint
     internal SectionLayer_ThingsGeneral HeldPrintDraft =>
         heldPrintDraft ??= new SectionLayer_ThingsGeneral(groupComp.map.mapDrawer.SectionAt(IntVec3.Zero));
 
-    internal void DirtyAllHeldCells()
-    {
-        ulong flags = (ulong)MapMeshFlagDefOf.Things;
-        foreach (Building_LiftController controller in groupComp.allControllers)
-        {
-            if (controller is not { Spawned: true })
-            {
-                continue;
-            }
-
-            foreach (IntVec3 cell in controller.OccupiedRect())
-            {
-                groupComp.map.mapDrawer.MapMeshDirty(cell, flags | (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerLook,
-                    regenAdjacentCells: false, regenAdjacentSections: false);
-                groupComp.map.mapDrawer.MapMeshDirty(cell, (ulong)MapMeshFlagDefOf.Buildings, regenAdjacentCells: true,
-                    regenAdjacentSections: false);
-            }
-
-            if (groupComp.map.edificeGrid[controller.Position] is { } edifice && edifice.Position == controller.Position)
-            {
-                foreach (IntVec3 cell in edifice.OccupiedRect())
-                {
-                    if (cell.InBounds(groupComp.map))
-                    {
-                        groupComp.map.mapDrawer.MapMeshDirty(cell, flags, regenAdjacentCells: false, regenAdjacentSections: false);
-                        groupComp.map.mapDrawer.MapMeshDirty(cell, (ulong)MapMeshFlagDefOf.Buildings, regenAdjacentCells: true,
-                            regenAdjacentSections: false);
-                    }
-                }
-            }
-        }
-    }
-
     internal void DirtyHeldShadowFootprint(IntVec3 controllerPosition)
     {
         if (!ULS_LiftPresentation.AnimationActive || !controllerPosition.InBounds(groupComp.map) ||
@@ -59,8 +26,7 @@ internal sealed class ULS_HeldReprint
         {
             if (cell.InBounds(groupComp.map))
             {
-                groupComp.map.mapDrawer.MapMeshDirty(cell, (ulong)MapMeshFlagDefOf.Buildings, regenAdjacentCells: true,
-                    regenAdjacentSections: false);
+                groupComp.Dirty.HeldShadow(cell);
             }
         }
     }
@@ -147,17 +113,6 @@ internal sealed class ULS_HeldReprint
         }
     }
 
-    internal void QueueHeldNeighborhood(CellRect cells)
-    {
-        foreach (IntVec3 cell in cells.ExpandedBy(1))
-        {
-            if (cell.InBounds(groupComp.map) && groupComp.PassageControllerAt(cell) is { } controller)
-            {
-                QueueHeldReprint(controller);
-            }
-        }
-    }
-
     internal void FlushHeldReprints()
     {
         if (heldReprintQueue.Count == 0)
@@ -190,35 +145,19 @@ internal sealed class ULS_HeldReprint
                     section.botLeft));
             }
 
-            bool rebuildPending = layer.Dirty || (section.dirtyFlags & (ulong)MapMeshFlagDefOf.Things) != 0UL;
-            if (ReferenceEquals(owner, layer))
-            {
-                if (rebuildPending)
-                {
-                    continue;
-                }
-
-                layer.Reprint(groupComp, thing);
-                heldSpliceScratch.Add(layer);
-                continue;
-            }
-
-            if (owner != null)
+            bool rebuildPending = layer.Dirty || (section.dirtyFlags & layer.relevantChangeTypes) != 0UL;
+            if (owner != null && !ReferenceEquals(owner, layer))
             {
                 owner.RemovePiece(thing);
                 heldPieceLayers.Remove(thing);
                 heldSpliceScratch.Add(owner);
             }
 
-            if (rebuildPending || thing is Building building && groupComp.RenderView.IsInFlightStructure(building) &&
-                groupComp.RenderView.HasDeferredThingsDirty(section))
+            if (!rebuildPending)
             {
-                continue;
+                layer.Reprint(groupComp, thing);
+                heldSpliceScratch.Add(layer);
             }
-
-            ULS_LogText.Report("ULS_Log_Error_Visual_HeldLayer_PieceMissing", thing.LabelCap, thing.Position);
-            groupComp.map.mapDrawer.MapMeshDirty(thing.Position, (ulong)MapMeshFlagDefOf.Things, regenAdjacentCells: false,
-                regenAdjacentSections: false);
         }
 
         heldReprintQueue.Clear();
@@ -229,31 +168,5 @@ internal sealed class ULS_HeldReprint
         }
 
         heldSpliceScratch.Clear();
-    }
-
-    internal void DriveDetachedHeld(CellRect cells, Building heldStructure, bool thingsAdjacent)
-    {
-        QueueHeldNeighborhood(cells);
-        groupComp.RenderView.CellIndex.Report(thingsAdjacent ? cells.ExpandedBy(1) : cells, ULS_CellChangeKind.Things);
-        if (heldStructure != null)
-        {
-            QueueHeldReprint(heldStructure);
-        }
-
-        if (ULS_HeldSet.CellsHaveUnheldPrint(groupComp.map, cells))
-        {
-            DirtyThingsCells(cells, thingsAdjacent);
-        }
-    }
-
-    internal void DirtyThingsCells(CellRect cells, bool adjacent)
-    {
-        foreach (IntVec3 cell in cells)
-        {
-            if (cell.InBounds(groupComp.map))
-            {
-                groupComp.map.mapDrawer.MapMeshDirty(cell, (ulong)MapMeshFlagDefOf.Things, adjacent, regenAdjacentSections: false);
-            }
-        }
     }
 }

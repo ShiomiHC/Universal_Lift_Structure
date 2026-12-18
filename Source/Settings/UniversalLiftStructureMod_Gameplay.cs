@@ -26,6 +26,13 @@ public partial class UniversalLiftStructureMod
         DrawPassThroughSlider(listing);
         listing.Gap(6f);
         DrawCheckIntervalSlider(listing);
+        DrawTraySliders(listing);
+        listing.Gap(6f);
+        DrawIndentedCheckbox(listing, "ULS_Settings_Controller_WellBlocksShots",
+            ref Settings.wellBlocksShots, "ULS_Settings_Controller_WellBlocksShots_Desc");
+        ULS_CompatSettings.DrawSlot(ULS_CompatSettingsSlot.WellBlocksShots, listing);
+        DrawIndentedCheckbox(listing, "ULS_Settings_Controller_LiftsInterruptEnemyPathing",
+            ref Settings.liftsInterruptEnemyPathing, "ULS_Settings_Controller_LiftsInterruptEnemyPathing_Desc");
 
         DrawSectionTitle(listing, "ULS_Settings_Controller_Section_ConfirmDialog".Translate());
         DrawIndentedCheckbox(listing, "ULS_Settings_Controller_ConfirmLowerRoofCollapse",
@@ -74,6 +81,29 @@ public partial class UniversalLiftStructureMod
         }
 
         TooltipHandler.TipRegion(passRow, "ULS_Settings_Controller_PassThroughHeight_Desc".Translate());
+    }
+
+    private static void DrawTraySliders(Listing_Standard listing)
+    {
+        listing.Gap(6f);
+        Rect row = IndentedRow(listing);
+        int percent = (int)MathF.Round(Settings.trayLiftSlowdownPerTray * 100f);
+        string label = "ULS_Settings_Controller_TrayLiftDuration".Translate((percent / 100f).ToStringPercent());
+        int nextPercent = (int)MathF.Round(Widgets.HorizontalSlider(row, percent,
+            UniversalLiftStructureSettings.TrayLiftSlowdownPerTrayMin * 100f,
+            UniversalLiftStructureSettings.TrayLiftSlowdownPerTrayMax * 100f, false, label, roundTo: 1f));
+        if (nextPercent != percent) Settings.trayLiftSlowdownPerTray = nextPercent / 100f;
+        TooltipHandler.TipRegion(row, "ULS_Settings_Controller_TrayLiftDuration_Desc".Translate());
+
+        listing.Gap(6f);
+        row = IndentedRow(listing);
+        int ticks = (int)MathF.Round(Settings.traySwitchTicksPerTray / 6f) * 6;
+        label = "ULS_Settings_Controller_TraySwitchDuration".Translate((ticks / 60f).ToString("F1"));
+        int nextTicks = (int)MathF.Round(Widgets.HorizontalSlider(row, ticks,
+            UniversalLiftStructureSettings.TraySwitchTicksPerTrayMin,
+            UniversalLiftStructureSettings.TraySwitchTicksPerTrayMax, false, label, roundTo: 6f));
+        if (nextTicks != ticks) Settings.traySwitchTicksPerTray = nextTicks;
+        TooltipHandler.TipRegion(row, "ULS_Settings_Controller_TraySwitchDuration_Desc".Translate());
     }
 
     private static void DrawCheckIntervalSlider(Listing_Standard listing)

@@ -8,9 +8,75 @@ public class ULS_ControllerContainerMapComponent : MapComponent, IThingHolder
 
     private readonly Dictionary<IntVec3, List<ULS_LoweredRecord>> coveringIndex = new();
 
+    private readonly Dictionary<IntVec3, List<ULS_LoweredRecord>> stowedIndex = new();
+
     private readonly Dictionary<ULS_LoweredRecord, (IntVec3 anchor, CellRect footprint)> indexed = new();
 
+    internal int ContentRevision { get; private set; }
     private bool indexDirty = true;
+
+    private readonly HashSet<ULS_LoweredRecord> damaged = new();
+
+    private readonly HashSet<ULS_LoweredRecord> repairPending = new();
+
+    internal IReadOnlySet<ULS_LoweredRecord> Damaged
+    {
+        get
+        {
+            EnsureIndex();
+            if (repairPending.Count > 0)
+            {
+                foreach (ULS_LoweredRecord record in repairPending)
+                {
+                    CheckRepair(record, true);
+                }
+
+                repairPending.Clear();
+            }
+
+            return damaged;
+        }
+    }
+
+    internal void RefreshRepairs()
+    {
+        EnsureIndex();
+        foreach (ULS_LoweredRecord record in indexed.Keys)
+        {
+            if (record.thing is Building)
+            {
+                CheckRepair(record, true);
+            }
+        }
+
+        repairPending.Clear();
+    }
+
+    internal void CheckRepair(ULS_LoweredRecord record, bool immediate)
+    {
+        Thing thing = record.thing;
+        if (immediate)
+        {
+            record.repairable = thing.def.useHitPoints && thing.def.building.repairable;
+            record.repairMaxHp = record.repairable ? thing.MaxHitPoints : 0;
+        }
+
+        bool needed = record.repairable && thing.HitPoints < record.repairMaxHp;
+        if (needed == record.needsRepair)
+        {
+            return;
+        }
+
+        record.needsRepair = needed;
+        if (needed)
+        {
+            damaged.Add(record);
+        }
+        else
+        {
+            damaged.Remove(record);
+        }
+    }
 
     private bool mapRemoved;
 
@@ -143,17 +209,10 @@ public class ULS_ControllerContainerMapComponent : MapComponent, IThingHolder
         }
 
         indexed.Remove(record);
-        foreach (IntVec3 cell in footprint)
-        {
-            if (coveringIndex.TryGetValue(cell, out List<ULS_LoweredRecord> list))
-            {
-                list.Remove(record);
-                if (list.Count == 0)
-                {
-                    coveringIndex.Remove(cell);
-                }
-            }
-        }
+        ContentRevision++;
+        damaged.Remove(record);
+        repairPending.Remove(record);
+        RemoveFrom(TableFor(record), record, footprint);
     }
 
     internal void NotifyContentChanged(IntVec3 anchor, CellRect footprint)
@@ -175,6 +234,12 @@ public class ULS_ControllerContainerMapComponent : MapComponent, IThingHolder
         }
 
         RefreshAnchor(anchor);
+        ULS_RenderDirty dirty = map.GetComponent<ULS_ControllerGroupMapComponent>()?.Dirty;
+        foreach (IntVec3 cell in footprint)
+        {
+            dirty?.Coverage(cell);
+        }
+
         ULS_ControllerContainers.RefreshCoverage(map, footprint);
     }
 
@@ -212,8 +277,10 @@ public class ULS_ControllerContainerMapComponent : MapComponent, IThingHolder
                 RefreshAnchor(anchor);
             }
 
+            ULS_RenderDirty dirty = map.GetComponent<ULS_ControllerGroupMapComponent>()?.Dirty;
             foreach (IntVec3 cell in pendingCoverage)
             {
+                dirty?.Coverage(cell);
                 if (cell.InBounds(map) && ULS_Utility.TryGetControllerAt(map, cell, out Building_LiftController controller))
                 {
                     controller.NotifyPassageCoverageChanged();
@@ -249,9 +316,49 @@ public class ULS_ControllerContainerMapComponent : MapComponent, IThingHolder
         return coveringIndex.TryGetValue(cell, out List<ULS_LoweredRecord> list) ? list : null;
     }
 
-    internal bool CoveredByMultiCell(IntVec3 cell)
+    internal List<ULS_LoweredRecord> StowedAt(IntVec3 cell)
     {
-        List<ULS_LoweredRecord> list = CoveringAt(cell);
+        EnsureIndex();
+        return stowedIndex.TryGetValue(cell, out List<ULS_LoweredRecord> list) ? list : null;
+    }
+
+    internal void SetStowedTray(ULS_LoweredRecord record, int tray)
+    {
+        if (record.stowedTray == tray)
+        {
+            return;
+        }
+
+        if (!mapRemoved)
+        {
+            EnsureIndex();
+        }
+
+        int previous = record.stowedTray;
+        record.stowedTray = tray;
+        ContentRevision++;
+        if (mapRemoved || !indexed.TryGetValue(record, out (IntVec3 anchor, CellRect footprint) entry))
+        {
+            return;
+        }
+
+        bool wasStowed = previous >= 0;
+        bool isStowed = tray >= 0;
+        if (wasStowed == isStowed)
+        {
+            return;
+        }
+
+        RemoveFrom(wasStowed ? stowedIndex : coveringIndex, record, entry.footprint);
+        AddTo(isStowed ? stowedIndex : coveringIndex, record, entry.footprint);
+        NotifyContentChanged(entry.anchor, entry.footprint);
+    }
+
+    internal bool CoveredByMultiCell(IntVec3 cell, ULS_TrayScope scope) =>
+        AnyMultiCell(CoveringAt(cell)) || (scope == ULS_TrayScope.All && AnyMultiCell(StowedAt(cell)));
+
+    private bool AnyMultiCell(List<ULS_LoweredRecord> list)
+    {
         if (list == null)
         {
             return false;
@@ -292,7 +399,10 @@ public class ULS_ControllerContainerMapComponent : MapComponent, IThingHolder
 
         indexDirty = false;
         coveringIndex.Clear();
+        stowedIndex.Clear();
         indexed.Clear();
+        damaged.Clear();
+        repairPending.Clear();
         List<Thing_ULS_ControllerContainer> all = containers.InnerListForReading;
         for (int i = 0; i < all.Count; i++)
         {
@@ -333,18 +443,48 @@ public class ULS_ControllerContainerMapComponent : MapComponent, IThingHolder
         }
 
         indexed[record] = (anchor, footprint);
+        ContentRevision++;
+        AddTo(TableFor(record), record, footprint);
+        if (record.thing is Building building)
+        {
+            building.Rotation = ULS_LoweredPlacement.Rotation(record);
+            record.needsRepair = false;
+            repairPending.Add(record);
+        }
+
+        return true;
+    }
+
+    private Dictionary<IntVec3, List<ULS_LoweredRecord>> TableFor(ULS_LoweredRecord record) =>
+        record.stowedTray < 0 ? coveringIndex : stowedIndex;
+
+    private static void AddTo(Dictionary<IntVec3, List<ULS_LoweredRecord>> table, ULS_LoweredRecord record, CellRect footprint)
+    {
         foreach (IntVec3 cell in footprint)
         {
-            if (!coveringIndex.TryGetValue(cell, out List<ULS_LoweredRecord> list))
+            if (!table.TryGetValue(cell, out List<ULS_LoweredRecord> list))
             {
                 list = new List<ULS_LoweredRecord>();
-                coveringIndex[cell] = list;
+                table[cell] = list;
             }
 
             list.Add(record);
         }
+    }
 
-        return true;
+    private static void RemoveFrom(Dictionary<IntVec3, List<ULS_LoweredRecord>> table, ULS_LoweredRecord record, CellRect footprint)
+    {
+        foreach (IntVec3 cell in footprint)
+        {
+            if (table.TryGetValue(cell, out List<ULS_LoweredRecord> list))
+            {
+                list.Remove(record);
+                if (list.Count == 0)
+                {
+                    table.Remove(cell);
+                }
+            }
+        }
     }
 
     private void ValidateCoverage(ULS_LoweredRecord record)
@@ -393,7 +533,10 @@ public class ULS_ControllerContainerMapComponent : MapComponent, IThingHolder
         base.MapRemoved();
         mapRemoved = true;
         coveringIndex.Clear();
+        stowedIndex.Clear();
         indexed.Clear();
+        damaged.Clear();
+        repairPending.Clear();
         List<Thing_ULS_ControllerContainer> snapshot = new List<Thing_ULS_ControllerContainer>(containers.InnerListForReading);
         for (int i = 0; i < snapshot.Count; i++)
         {

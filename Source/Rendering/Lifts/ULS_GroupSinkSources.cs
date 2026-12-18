@@ -67,58 +67,38 @@ internal static class ULS_GroupSinkSources
         }
 
         Map map = membersScratch[0].Map;
-        if (run.contentInContainer)
+        foreach (Building_LiftController member in membersScratch)
         {
-            foreach (Building_LiftController member in membersScratch)
+            recordsScratch.Clear();
+            ULS_ControllerContainers.RecordsAnchoredAt(map, member.Position, ULS_TrayScope.Current, recordsScratch);
+            foreach (ULS_LoweredRecord record in recordsScratch)
             {
-                recordsScratch.Clear();
-                ULS_ControllerContainers.RecordsAnchoredAt(map, member.Position, recordsScratch);
-                foreach (ULS_LoweredRecord record in recordsScratch)
+                float sink = LoweredSink(map, record.thing, record, ULS_LoweredPlacement.Anchor(record),
+                    ULS_LoweredPlacement.Rotation(record), out int depthCells);
+                Merge(sink, depthCells, ref result, ref maxDepthCells);
+            }
+        }
+
+        recordsScratch.Clear();
+
+        run.CollectMemberCells(cellsScratch);
+        foreach (IntVec3 cell in cellsScratch)
+        {
+            List<Thing> things = map.thingGrid.ThingsListAtFast(cell);
+            for (int i = 0; i < things.Count; i++)
+            {
+                Thing thing = things[i];
+                if (thing.Position == cell && run.owner.CoverDrop.IsDropCandidate(thing, run))
                 {
-                    float sink = LoweredSink(map, record.thing, record, ULS_LoweredPlacement.Anchor(record),
-                        ULS_LoweredPlacement.Rotation(record), out int depthCells);
+                    float sink = thing is Pawn
+                        ? MapSideSink(map, run, thing, cellsScratch, out int depthCells)
+                        : CandidateSink(map, thing, out depthCells);
                     Merge(sink, depthCells, ref result, ref maxDepthCells);
                 }
             }
-
-            recordsScratch.Clear();
-
-            run.CollectMemberCells(cellsScratch);
-            foreach (IntVec3 cell in cellsScratch)
-            {
-                List<Thing> things = map.thingGrid.ThingsListAtFast(cell);
-                for (int i = 0; i < things.Count; i++)
-                {
-                    Thing thing = things[i];
-                    if (thing.Position == cell && run.owner.CoverDrop.IsDropCandidate(thing, run))
-                    {
-                        float sink = CandidateSink(map, thing, out int depthCells);
-                        Merge(sink, depthCells, ref result, ref maxDepthCells);
-                    }
-                }
-            }
-
-            cellsScratch.Clear();
         }
-        else
-        {
-            run.CollectMemberCells(cellsScratch);
-            foreach (IntVec3 cell in cellsScratch)
-            {
-                List<Thing> things = map.thingGrid.ThingsListAtFast(cell);
-                for (int i = 0; i < things.Count; i++)
-                {
-                    Thing thing = things[i];
-                    if (thing.Position == cell)
-                    {
-                        float sink = MapSideSink(map, run, thing, cellsScratch, out int depthCells);
-                        Merge(sink, depthCells, ref result, ref maxDepthCells);
-                    }
-                }
-            }
 
-            cellsScratch.Clear();
-        }
+        cellsScratch.Clear();
 
         membersScratch.Clear();
         return result;
@@ -133,7 +113,7 @@ internal static class ULS_GroupSinkSources
         }
     }
 
-    private static float CandidateSink(Map map, Thing thing, out int depthCells)
+    internal static float CandidateSink(Map map, Thing thing, out int depthCells)
     {
         switch (ULS_LoweredContents.KindOf(thing))
         {
@@ -184,14 +164,9 @@ internal static class ULS_GroupSinkSources
         depthCells = 1;
         ULS_LiftClipRenderer.CollectThingParts(thing, rootCell, rot, pose, ULS_ShaftBounds.Standalone(map), 0f,
             partsScratch);
-        if (partsScratch.Count == 0)
-        {
-            return 0f;
-        }
-
-        Rect union = ULS_LiftOverhang.OpaqueUnion(partsScratch, out bool measured);
+        bool any = ULS_LiftOverhang.TryOpaqueUnion(partsScratch, out Rect union, out bool measured);
         partsScratch.Clear();
-        if (!measured)
+        if (!any || !measured)
         {
             return 0f;
         }

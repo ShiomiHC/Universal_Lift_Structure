@@ -92,14 +92,26 @@ internal sealed partial class ULS_AutoGroupConfig
 
         if (autoComp.recordByGroupId.TryGetValue(groupId, out ULS_AutoGroupRecord record))
         {
-            ApplyRecordFilter(groupId, record);
+            ApplyRecordFilter(groupId, record, out bool colorChanged);
+            NotifyFilterChanged(groupId, colorChanged);
         }
 
         autoComp.PassageFacts.PublishPassageFacts(groupId, notifyPassageChanged: true);
-        autoComp.GroupComp?.NotifyGroupLookChanged(groupId);
     }
 
-    internal bool ApplyRecordFilter(int groupId, ULS_AutoGroupRecord record)
+    private void NotifyFilterChanged(int groupId, bool colorChanged)
+    {
+        if (colorChanged)
+        {
+            autoComp.GroupComp?.NotifyGroupLookChanged(groupId, ULS_LookEvent.Color);
+        }
+        else
+        {
+            autoComp.GroupComp?.InvalidateGroupVerdicts(groupId);
+        }
+    }
+
+    internal bool ApplyRecordFilter(int groupId, ULS_AutoGroupRecord record, out bool colorChanged)
     {
         ULS_PawnFilter filter = null;
         bool followsDefault = true;
@@ -124,12 +136,14 @@ internal sealed partial class ULS_AutoGroupConfig
 
         ULS_PawnFilterRule rule = filter?.rule ?? default;
         Color color = filter?.color ?? default;
+        int slot = filter == null ? -1 : ULS_TargetColors.SlotOf(color);
+        colorChanged = record.filterColor != color || record.filterColorSlot != slot;
         bool changed = record.filterUid != filter?.uid || !record.filterRule.Equals(rule) ||
-                       record.filterColor != color || record.filterFollowsDefault != followsDefault;
+                       colorChanged || record.filterFollowsDefault != followsDefault;
         record.filterUid = filter?.uid;
         record.filterRule = rule;
         record.filterColor = color;
-        record.filterColorSlot = filter == null ? -1 : ULS_TargetColors.SlotOf(color);
+        record.filterColorSlot = slot;
         record.filterFollowsDefault = followsDefault;
         return changed;
     }
@@ -138,19 +152,19 @@ internal sealed partial class ULS_AutoGroupConfig
 
     internal void NotifyPawnFiltersChanged()
     {
-        using var pooled = new PooledList<int>(out var changedGroups);
+        using var pooled = new PooledList<(int, bool)>(out var changedGroups);
         foreach (KeyValuePair<int, ULS_AutoGroupRecord> entry in autoComp.recordByGroupId)
         {
-            if (ApplyRecordFilter(entry.Key, entry.Value))
+            if (ApplyRecordFilter(entry.Key, entry.Value, out bool colorChanged))
             {
-                changedGroups.Add(entry.Key);
+                changedGroups.Add((entry.Key, colorChanged));
             }
         }
 
-        foreach (int groupId in changedGroups)
+        foreach ((int groupId, bool colorChanged) in changedGroups)
         {
             autoComp.PassageFacts.PublishPassageFacts(groupId, notifyPassageChanged: true);
-            autoComp.GroupComp?.NotifyGroupLookChanged(groupId);
+            NotifyFilterChanged(groupId, colorChanged);
             autoComp.ReevaluateGroupNow(groupId);
         }
     }
@@ -221,17 +235,23 @@ internal sealed partial class ULS_AutoGroupConfig
         groupModeByGroupId[groupId] = kind;
 
         bool lookChanged = false;
+        bool colorChanged = false;
         if (autoComp.recordByGroupId.TryGetValue(groupId, out ULS_AutoGroupRecord record))
         {
             bool wasManual = record.kind == ULS_PassageGroupKind.Manual;
             autoComp.SetRecordKind(groupId, record, kind);
-            lookChanged = ApplyRecordFilter(groupId, record) || wasManual != (kind == ULS_PassageGroupKind.Manual);
+            ApplyRecordFilter(groupId, record, out colorChanged);
+            lookChanged = wasManual != (kind == ULS_PassageGroupKind.Manual);
         }
 
         autoComp.PassageFacts.PublishPassageFacts(groupId, notifyPassageChanged: true);
         if (lookChanged)
         {
             autoComp.GroupComp?.NotifyGroupLookChanged(groupId);
+        }
+        else
+        {
+            NotifyFilterChanged(groupId, colorChanged);
         }
     }
 
@@ -272,7 +292,11 @@ internal sealed partial class ULS_AutoGroupConfig
             ? chosen
             : null;
         bool disabled = autoComp.GroupComp?.IsGroupDisabled(groupId) == true;
-        crate.Put(member.thingIDNumber, mode, pawnFilterUid, disabled);
+        crate.Put(member.thingIDNumber, new ULS_TransferCrateRow(mode, pawnFilterUid, disabled)
+        {
+            trayOrder = autoComp.GroupComp?.trayOrderByGroupId.GetValueOrDefault(groupId)?.Copy(),
+            trayNames = autoComp.GroupComp?.trayNamesByGroupId.GetValueOrDefault(groupId)?.Copy()
+        });
     }
 
     internal void ApplyGroupKeyedRows(ULS_GroupKeyedOp op, int from, int to, HashSet<int> keys)

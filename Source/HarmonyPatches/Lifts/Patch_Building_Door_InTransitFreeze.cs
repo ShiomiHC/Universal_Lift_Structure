@@ -51,7 +51,7 @@ internal static class Patch_Building_Door_InTransitFreeze
 
     [HarmonyPatch(typeof(Building_Door), nameof(Building_Door.BlocksPawn))]
     [HarmonyPrefix]
-    public static bool BlocksPawn_Prefix(Building_Door __instance, Pawn p, ref bool __result)
+    public static bool BlocksPawn_Prefix(Building_Door __instance, ref bool __result)
     {
         ULS_CellPassage passage = ULS_PassageRules.Evaluate(__instance.Map, __instance.Position);
         if (!passage.inTransitDoor)
@@ -59,7 +59,7 @@ internal static class Patch_Building_Door_InTransitFreeze
             return true;
         }
 
-        __result = passage.ForPawn(p).kind == ULS_PawnPassageKind.Blocked;
+        __result = !passage.openDoorInTransit;
         return false;
     }
 

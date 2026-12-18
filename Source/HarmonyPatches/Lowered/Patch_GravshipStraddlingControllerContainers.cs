@@ -76,11 +76,6 @@ public static class Patch_GravshipStraddlingControllerContainers
         List<Building_LiftController> holders = new List<Building_LiftController>();
         foreach (ULS_GroupLiftRun run in groupComp.LiftRuns.InFlightLiftRuns)
         {
-            if (run.contentInContainer)
-            {
-                continue;
-            }
-
             foreach (KeyValuePair<Building_LiftController, Building> pair in run.structureByHolder)
             {
                 Building structure = pair.Value;

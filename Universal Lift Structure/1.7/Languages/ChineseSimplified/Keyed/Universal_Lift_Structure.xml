@@ -57,6 +57,8 @@
     <ULS_Gizmo_Drive_Overdrive_Desc>拖动设定此驱动设备的超载加速档。控制器的升降加速由动力片区内的全部驱动设备共同提供。</ULS_Gizmo_Drive_Overdrive_Desc>
 
 
+    <ULS_Map_Repair_Lowered>{0}（降下）</ULS_Map_Repair_Lowered>
+
     <ULS_Map_LiftOverview_Toggle_Desc>开关升降总览显示。\n\n显示设置中启用的覆盖层信息，如组范围与编号或被降下建筑的虚影。</ULS_Map_LiftOverview_Toggle_Desc>
 
     <ULS_Map_GroupLabel_NoMode>[{0}]{1}</ULS_Map_GroupLabel_NoMode>
@@ -67,8 +69,62 @@
     <ULS_Map_GroupShortLabel_Manual>M#{0}</ULS_Map_GroupShortLabel_Manual>
 
 
+    <ULS_Inspect_TrayTab_Edit>编辑</ULS_Inspect_TrayTab_Edit>
+    <ULS_Inspect_TrayTab_EditDone>完成</ULS_Inspect_TrayTab_EditDone>
+    <ULS_Inspect_TrayTab_Edit_Desc>调整托盘的次序与名称或拆除托盘。</ULS_Inspect_TrayTab_Edit_Desc>
+    <ULS_Inspect_TrayTab_Drag_Desc>拖动以排序</ULS_Inspect_TrayTab_Drag_Desc>
+    <ULS_Inspect_TrayTab_MoveUp_Desc>上移</ULS_Inspect_TrayTab_MoveUp_Desc>
+    <ULS_Inspect_TrayTab_MoveDown_Desc>下移</ULS_Inspect_TrayTab_MoveDown_Desc>
+    <ULS_Inspect_TrayTab_Remove_Desc>拆除此托盘并回收部分资源。</ULS_Inspect_TrayTab_Remove_Desc>
+    <ULS_Inspect_TrayTab_RemoveUnfinished_Desc>取消未完成的扩建计划。</ULS_Inspect_TrayTab_RemoveUnfinished_Desc>
+    <ULS_Inspect_TrayTab_RemoveRejected_Occupied>只能拆除空托盘。</ULS_Inspect_TrayTab_RemoveRejected_Occupied>
+    <ULS_Inspect_TrayTab_RemoveRejected_Current>不能拆除当前托盘：需先切换到其他托盘。</ULS_Inspect_TrayTab_RemoveRejected_Current>
+    <ULS_Inspect_TrayTab_RemoveRejected_SwitchTarget>不能拆除切换中的托盘。</ULS_Inspect_TrayTab_RemoveRejected_SwitchTarget>
+    <ULS_Inspect_TrayTab_Removing>（拆除中）</ULS_Inspect_TrayTab_Removing>
+    <ULS_Inspect_TrayTab_RemovalRemaining>待拆除：{0}台</ULS_Inspect_TrayTab_RemovalRemaining>
+    <ULS_Inspect_TrayTab_CancelRemoval_Desc>取消拆除计划。\n已完成拆除的控制器不受影响。</ULS_Inspect_TrayTab_CancelRemoval_Desc>
+    <ULS_Inspect_TrayTab_Raised>（已升起）</ULS_Inspect_TrayTab_Raised>
+    <ULS_Inspect_TrayTab_DefaultName>托盘{0}</ULS_Inspect_TrayTab_DefaultName>
+    <ULS_Inspect_TrayTab_Count>{0}件</ULS_Inspect_TrayTab_Count>
+    <ULS_Inspect_TrayTab_MoreKinds>+{0}</ULS_Inspect_TrayTab_MoreKinds>
+    <ULS_Inspect_TrayTab_Switch>切换</ULS_Inspect_TrayTab_Switch>
+    <ULS_Inspect_TrayTab_Fill>补齐</ULS_Inspect_TrayTab_Fill>
+    <ULS_Inspect_TrayTab_BuildCount>{0} / {1}台</ULS_Inspect_TrayTab_BuildCount>
+    <ULS_Inspect_TrayTab_Status_WaitingOperator>等待操作</ULS_Inspect_TrayTab_Status_WaitingOperator>
+    <ULS_Inspect_TrayTab_Status_WaitingLower>等待当前托盘降下</ULS_Inspect_TrayTab_Status_WaitingLower>
+    <ULS_Inspect_TrayTab_Status_Switching>切换中</ULS_Inspect_TrayTab_Status_Switching>
+    <ULS_Inspect_TrayTab_Row_Desc>点击跳转到所在的控制器</ULS_Inspect_TrayTab_Row_Desc>
+    <ULS_Inspect_TrayTab_SummaryLine>{0} x {1}</ULS_Inspect_TrayTab_SummaryLine>
+    <ULS_Inspect_TrayTab_Switch_Desc>切换到此托盘。</ULS_Inspect_TrayTab_Switch_Desc>
+    <ULS_Inspect_TrayTab_CancelSwitch_Desc>取消切换。</ULS_Inspect_TrayTab_CancelSwitch_Desc>
+    <ULS_Inspect_TrayTab_Current_Desc>当前托盘</ULS_Inspect_TrayTab_Current_Desc>
+    <ULS_Inspect_TrayTab_SwitchRejected>无法切换：{0}</ULS_Inspect_TrayTab_SwitchRejected>
+    <ULS_Inspect_TrayTab_Locked_Desc>此托盘暂不可用：{0}台控制器的可用托盘不足。</ULS_Inspect_TrayTab_Locked_Desc>
+    <ULS_Inspect_TrayTab_Expand_Desc>扩建托盘{0}\n为该组控制器扩建新托盘，全部完成后可用。</ULS_Inspect_TrayTab_Expand_Desc>
+    <ULS_Inspect_TrayTab_Fill_Desc>补齐此托盘\n为缺少它的{0}台控制器扩建托盘。</ULS_Inspect_TrayTab_Fill_Desc>
+    <ULS_Inspect_TrayTab_ExpandCost>需要：{0}台×{1} = {2}{3}</ULS_Inspect_TrayTab_ExpandCost>
+    <ULS_Inspect_TrayTab_ExpandRejected_MaxTrays>已达到层数上限（{0}）。</ULS_Inspect_TrayTab_ExpandRejected_MaxTrays>
+    <ULS_Inspect_TrayTab_ExpandRejected_ResearchMissing>需要研究：{0}</ULS_Inspect_TrayTab_ExpandRejected_ResearchMissing>
+    <ULS_Inspect_TrayTab_CancelOrders_Desc>取消扩建计划。\n已完成扩建的控制器不受影响。</ULS_Inspect_TrayTab_CancelOrders_Desc>
+    <ULS_Inspect_TrayTab_NoOrder>其中{0}台缺少扩建计划。</ULS_Inspect_TrayTab_NoOrder>
+    <ULS_Inspect_TrayTab_Delivered>包含资源：\n　{0}：{1} / {2}</ULS_Inspect_TrayTab_Delivered>
+    <ULS_Inspect_TrayTab_Blocked>扩建计划受阻：</ULS_Inspect_TrayTab_Blocked>
+    <ULS_Inspect_TrayTab_Blocked_NoMaterial>　缺少材料（{0}台）</ULS_Inspect_TrayTab_Blocked_NoMaterial>
+    <ULS_Inspect_TrayTab_Blocked_NoReach>　建造者无法到达（{0}台）</ULS_Inspect_TrayTab_Blocked_NoReach>
+
+
+    <ULS_Inspect_Removal_Work>拆除托盘：{0}</ULS_Inspect_Removal_Work>
+    <ULS_Inspect_Removal_NoReach>拆除托盘受阻：无法到达</ULS_Inspect_Removal_NoReach>
+    <ULS_Inspect_Tray_Current>当前托盘：{0}</ULS_Inspect_Tray_Current>
+    <ULS_Inspect_Tray_Available>可用托盘数：{0} / {1}</ULS_Inspect_Tray_Available>
+    <ULS_Inspect_Expansion_Material>扩建托盘：{2} {0} / {1}</ULS_Inspect_Expansion_Material>
+    <ULS_Inspect_Expansion_Work>扩建托盘：施工{0}</ULS_Inspect_Expansion_Work>
+    <ULS_Inspect_Expansion_NoMaterial>扩建托盘：缺少材料</ULS_Inspect_Expansion_NoMaterial>
+    <ULS_Inspect_Expansion_NoReach>扩建托盘：无法到达</ULS_Inspect_Expansion_NoReach>
+
     <ULS_Inspect_Group_Number>组{0}</ULS_Inspect_Group_Number>
-    <ULS_Inspect_Operation_Pending>等待手动操作：{0}</ULS_Inspect_Operation_Pending>
+    <ULS_Inspect_Operation_Pending>等待操作：{0}</ULS_Inspect_Operation_Pending>
+    <ULS_Inspect_Operation_TraySwitch>切换托盘</ULS_Inspect_Operation_TraySwitch>
 
     <ULS_Inspect_Position_Raised>已升起</ULS_Inspect_Position_Raised>
     <ULS_Inspect_Position_Lowered>已降下</ULS_Inspect_Position_Lowered>
@@ -103,6 +159,8 @@
 
 
     <ULS_Reason_Group_Disabled>组已禁用</ULS_Reason_Group_Disabled>
+    <ULS_Reason_Group_TrayRemoving>托盘正在拆除</ULS_Reason_Group_TrayRemoving>
+    <ULS_Reason_Group_TrayNotReady>控制器可用托盘不足</ULS_Reason_Group_TrayNotReady>
     <ULS_Reason_Group_PowerInsufficient>动力不足</ULS_Reason_Group_PowerInsufficient>
     <ULS_Reason_Group_MultiCellNeedControllerEveryCell>多格结构的占格内必须填满升降控制器</ULS_Reason_Group_MultiCellNeedControllerEveryCell>
     <ULS_Reason_Group_MultiCellCrossGroup>结构跨越多个组</ULS_Reason_Group_MultiCellCrossGroup>
@@ -113,6 +171,8 @@
     <ULS_Reason_Console_GroupsCannotLift>有{0}个组无法升降</ULS_Reason_Console_GroupsCannotLift>
 
 
+    <ULS_Message_Tray_StowedDeconstruct>此操作将拆除后台托盘上的以下建筑：{0}。</ULS_Message_Tray_StowedDeconstruct>
+
     <ULS_Message_Lift_RaiseRejected>升起被拒：{0}</ULS_Message_Lift_RaiseRejected>
     <ULS_Message_Lift_LowerRejected>降下被拒：{0}</ULS_Message_Lift_LowerRejected>
     <ULS_Message_Lift_RaiseIncomplete>该组可能因{0}无法完全升起</ULS_Message_Lift_RaiseIncomplete>
@@ -121,6 +181,7 @@
     <ULS_Message_Console_GroupsRaiseIncomplete>有{0}个组可能无法完全升起</ULS_Message_Console_GroupsRaiseIncomplete>
 
     <ULS_Message_GroupAssign_Lifting>该组正在升降</ULS_Message_GroupAssign_Lifting>
+    <ULS_Message_GroupAssign_TraySwitching>该组正在切换托盘</ULS_Message_GroupAssign_TraySwitching>
     <ULS_Message_GroupAssign_LiftStateMismatch>升降状态不同的控制器不能合并为同一组</ULS_Message_GroupAssign_LiftStateMismatch>
     <ULS_Message_GroupAssign_WaterMismatch>水面版控制器与普通版不能合并为同一组</ULS_Message_GroupAssign_WaterMismatch>
     <ULS_Message_GroupAssign_SplitsLowered>降下了多格东西的控制器不能拆分</ULS_Message_GroupAssign_SplitsLowered>
@@ -196,10 +257,19 @@
 
     <ULS_Settings_Controller_Section_LiftParameters>升降参数</ULS_Settings_Controller_Section_LiftParameters>
     <ULS_Settings_Controller_LiftDurationScale>升降耗时倍率：{0}</ULS_Settings_Controller_LiftDurationScale>
-    <ULS_Settings_Controller_PassThroughHeight>可通过所需高度：{0}%</ULS_Settings_Controller_PassThroughHeight>
-    <ULS_Settings_Controller_PassThroughHeight_Desc>不可通过结构在升降中高度达到该百分比即可通过（100%要求完全降下）。\n此选项同时决定托盘上东西的升降判定。</ULS_Settings_Controller_PassThroughHeight_Desc>
+    <ULS_Settings_Controller_PassThroughHeight>可通行所需高度：{0}%</ULS_Settings_Controller_PassThroughHeight>
+    <ULS_Settings_Controller_PassThroughHeight_Desc>不可通行结构在升降中高度达到该百分比即可通行（100%要求完全降下）。\n此选项同时决定托盘上东西的升降判定。</ULS_Settings_Controller_PassThroughHeight_Desc>
     <ULS_Settings_Controller_AutoGroupCheckInterval>自动组接近模式的检测间隔：{0} tick</ULS_Settings_Controller_AutoGroupCheckInterval>
     <ULS_Settings_Controller_AutoGroupCheckInterval_Desc>更短间隔在提升响应速度时占用更高的性能。</ULS_Settings_Controller_AutoGroupCheckInterval_Desc>
+    <ULS_Settings_Controller_TrayLiftDuration>托盘升降耗时：+{0}/每托盘</ULS_Settings_Controller_TrayLiftDuration>
+    <ULS_Settings_Controller_TrayLiftDuration_Desc>组内托盘数多于一个时，每个额外托盘增加一定比例的升降时长。</ULS_Settings_Controller_TrayLiftDuration_Desc>
+    <ULS_Settings_Controller_TraySwitchDuration>托盘切换耗时：{0}秒/每托盘</ULS_Settings_Controller_TraySwitchDuration>
+    <ULS_Settings_Controller_TraySwitchDuration_Desc>切换托盘时，每个已有托盘消耗的时长。</ULS_Settings_Controller_TraySwitchDuration_Desc>
+    <ULS_Settings_Controller_WellBlocksShots>井壁阻碍射击线</ULS_Settings_Controller_WellBlocksShots>
+    <ULS_Settings_Controller_WellBlocksShots_Desc>托盘上的单位与炮塔等低于地面一定深度时，无法向外射击，也无法被外面射击。</ULS_Settings_Controller_WellBlocksShots_Desc>
+    <ULS_Settings_Controller_LiftsInterruptEnemyPathing>升降打断敌方寻路</ULS_Settings_Controller_LiftsInterruptEnemyPathing>
+    <ULS_Settings_Controller_LiftsInterruptEnemyPathing_Desc>开启后，升起的不可通行结构将打断敌方寻路。\n关闭后，已决定从此经过的敌方将在结构升起后的短时间内仍然尝试使用暴力行为穿过。</ULS_Settings_Controller_LiftsInterruptEnemyPathing_Desc>
+
 
     <ULS_Settings_Controller_Section_ConfirmDialog>确认弹窗</ULS_Settings_Controller_Section_ConfirmDialog>
     <ULS_Settings_Controller_ConfirmLowerRoofCollapse>降下会导致屋顶坍塌时确认</ULS_Settings_Controller_ConfirmLowerRoofCollapse>
@@ -361,6 +431,13 @@
     <ULS_Dev_Group_ForcePower>强制提供动力</ULS_Dev_Group_ForcePower>
     <ULS_Dev_Group_Raise>整组升起</ULS_Dev_Group_Raise>
     <ULS_Dev_Group_Lower>整组降下</ULS_Dev_Group_Lower>
+
+    <ULS_Dev_Group_TrayMenu>开发工具...</ULS_Dev_Group_TrayMenu>
+    <ULS_Dev_Group_AddTray>托盘+</ULS_Dev_Group_AddTray>
+    <ULS_Dev_Group_FillTrays>立即补齐</ULS_Dev_Group_FillTrays>
+    <ULS_Dev_Group_FinishTrayRemoval>立即完成拆除</ULS_Dev_Group_FinishTrayRemoval>
+    <ULS_Dev_Group_StartTraySwitch>立即开始切换</ULS_Dev_Group_StartTraySwitch>
+    <ULS_Dev_Group_TrayRejected>托盘操作被拒：{0}</ULS_Dev_Group_TrayRejected>
 
 
     <ULS_Legacy_PawnFilter_Name_Friendly>友方（旧版）</ULS_Legacy_PawnFilter_Name_Friendly>

@@ -14,10 +14,18 @@ public partial class UniversalLiftStructureSettings : ModSettings
     public bool liftPowerWithoutDrive;
 
     public const float LiftDurationScaleMin = 0.1f;
+    public const float TrayLiftSlowdownPerTrayMin = 0f;
+    public const int TraySwitchTicksPerTrayMin = 0;
     public const float LiftDurationScaleMax = 5f;
+    public const float TrayLiftSlowdownPerTrayMax = 0.5f;
+    public const int TraySwitchTicksPerTrayMax = 600;
     public const float LiftDurationScaleDefault = 1f;
+    public const float TrayLiftSlowdownPerTrayDefault = 0.10f;
+    public const int TraySwitchTicksPerTrayDefault = 120;
 
     public float liftDurationScale = LiftDurationScaleDefault;
+    public float trayLiftSlowdownPerTray = TrayLiftSlowdownPerTrayDefault;
+    public int traySwitchTicksPerTray = TraySwitchTicksPerTrayDefault;
 
     public const int AutoGroupCheckIntervalTicksMin = 1;
     public const int AutoGroupCheckIntervalTicksMax = 300;
@@ -62,6 +70,10 @@ public partial class UniversalLiftStructureSettings : ModSettings
     public bool requireOverhangSupport = true;
 
     public bool requireWaterDeckSupport = true;
+
+    public bool wellBlocksShots = true;
+
+    public bool liftsInterruptEnemyPathing;
 
     public const ULS_GroupLabelStyle OverlayLabelOverviewDefault = ULS_GroupLabelStyle.Short;
     public const ULS_GroupLabelStyle OverlayLabelSelectedDefault = ULS_GroupLabelStyle.Full;
@@ -121,6 +133,8 @@ public partial class UniversalLiftStructureSettings : ModSettings
             liftControlMode = ParseLiftControlMode(modeName);
         }
         Scribe_Values.Look(ref liftDurationScale, "liftDurationScale", LiftDurationScaleDefault);
+        Scribe_Values.Look(ref trayLiftSlowdownPerTray, "trayLiftSlowdownPerTray", TrayLiftSlowdownPerTrayDefault);
+        Scribe_Values.Look(ref traySwitchTicksPerTray, "traySwitchTicksPerTray", TraySwitchTicksPerTrayDefault);
         Scribe_Values.Look(ref detectCheckIntervalTicks, "autoGroupCheckIntervalTicks",
             AutoGroupCheckIntervalTicksDefault);
         Scribe_Values.Look(ref liftPassThroughPercent, "autoGroupPassThroughPercent",
@@ -147,6 +161,8 @@ public partial class UniversalLiftStructureSettings : ModSettings
         Scribe_Values.Look(ref tickLoweredContents, "tickLoweredContents", true);
         Scribe_Values.Look(ref requireOverhangSupport, "requireOverhangSupport", true);
         Scribe_Values.Look(ref requireWaterDeckSupport, "requireWaterDeckSupport", true);
+        Scribe_Values.Look(ref wellBlocksShots, "wellBlocksShots", true);
+        Scribe_Values.Look(ref liftsInterruptEnemyPathing, "liftsInterruptEnemyPathing", false);
         Scribe_Values.Look(ref liftPowerWithoutDrive, "liftPowerWithoutDrive", false);
         Scribe_Values.Look(ref overlayLabelOverview, "overlayLabelOverview", OverlayLabelOverviewDefault);
         Scribe_Values.Look(ref overlayLabelSelected, "overlayLabelSelected", OverlayLabelSelectedDefault);
@@ -176,6 +192,8 @@ public partial class UniversalLiftStructureSettings : ModSettings
             liftPassThroughPercent = Math.Clamp(liftPassThroughPercent,
                 AutoGroupPassThroughPercentMin, AutoGroupPassThroughPercentMax);
             liftDurationScale = Math.Clamp(liftDurationScale, LiftDurationScaleMin, LiftDurationScaleMax);
+            trayLiftSlowdownPerTray = Math.Clamp(trayLiftSlowdownPerTray, TrayLiftSlowdownPerTrayMin, TrayLiftSlowdownPerTrayMax);
+            traySwitchTicksPerTray = Math.Clamp(traySwitchTicksPerTray, TraySwitchTicksPerTrayMin, TraySwitchTicksPerTrayMax);
 
             pawnFilters ??= new();
             int dropped = pawnFilters.RemoveAll(f => f == null || f.uid.NullOrEmpty());
@@ -263,6 +281,8 @@ public partial class UniversalLiftStructureSettings : ModSettings
         tickLoweredContents = true;
         requireOverhangSupport = true;
         requireWaterDeckSupport = true;
+        wellBlocksShots = true;
+        liftsInterruptEnemyPathing = false;
         liftPowerWithoutDrive = false;
 
         hideControllerWhenLowered = false;
@@ -288,6 +308,8 @@ public partial class UniversalLiftStructureSettings : ModSettings
         overlayPowerLink = true;
 
         liftDurationScale = LiftDurationScaleDefault;
+        trayLiftSlowdownPerTray = TrayLiftSlowdownPerTrayDefault;
+        traySwitchTicksPerTray = TraySwitchTicksPerTrayDefault;
         detectCheckIntervalTicks = AutoGroupCheckIntervalTicksDefault;
         liftPassThroughPercent = AutoGroupPassThroughPercentDefault;
     }

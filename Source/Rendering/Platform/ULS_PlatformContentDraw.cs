@@ -240,7 +240,7 @@ internal static class ULS_PlatformContentDraw
             ? RandomRotatedAngle(thing, randomRotated, readRack: true)
             : 0f;
         int linkMask = thing is Building building && thing.Graphic is Graphic_Linked &&
-                       thing.def.Size == IntVec2.One
+                       !ULS_LoweredContents.IsMultiCell(thing.def)
             ? ULS_LiftClipRenderer.ComputeLinkMask(building, thing.Position, thing.Map, thing.Position) & 0xF
             : 0;
         return new ULS_ContentDrawPose(true, offset, scale, extraAngle, linkMask);
@@ -373,15 +373,18 @@ internal static class ULS_PlatformContentDraw
         {
             RetireRecordCapture(record);
             record.capturedPrint = print;
-            return;
         }
-
-        if (run.capturedPrints.Remove(thing, out CapturedPrint old))
+        else
         {
-            RetirePrint(old);
+            if (run.capturedPrints.Remove(thing, out CapturedPrint old))
+            {
+                RetirePrint(old);
+            }
+
+            run.capturedPrints[thing] = print;
         }
 
-        run.capturedPrints[thing] = print;
+        run.drawContext.InvalidateEdgeStarts();
     }
 
     internal static bool TryGetCapture(Thing thing, ULS_GroupLiftRun run, ULS_LoweredRecord record,
@@ -506,7 +509,7 @@ internal static class ULS_PlatformContentDraw
         Matrix4x4 matrix = Matrix4x4.Translate(new Vector3(center.x, 0f, center.z));
         for (int i = 0; i < print.pieces.Count; i++)
         {
-            ULS_MeshDraw.Draw(print.pieces[i].mesh, matrix, print.pieces[i].material);
+            ULS_MeshDraw.Draw(print.pieces[i].mesh, matrix, print.pieces[i].material, ULS_ClipBuffer.None);
         }
 
         return true;
@@ -577,11 +580,6 @@ internal static class ULS_PlatformContentDraw
             }
         }
 
-        if (!run.contentInContainer)
-        {
-            return;
-        }
-
         for (int m = 0; m < members.Count; m++)
         {
             CollectLoweredContent(members[m], map, into);
@@ -591,7 +589,7 @@ internal static class ULS_PlatformContentDraw
     internal static void CollectLoweredContent(Building_LiftController member, Map map, List<ULS_PlatformContentItem> into)
     {
         recordsScratch.Clear();
-        ULS_ControllerContainers.RecordsAnchoredAt(map, member.Position, recordsScratch);
+        ULS_ControllerContainers.RecordsAnchoredAt(map, member.Position, ULS_TrayScope.Current, recordsScratch);
         for (int i = 0; i < recordsScratch.Count; i++)
         {
             ULS_LoweredRecord record = recordsScratch[i];
@@ -629,7 +627,7 @@ internal static class ULS_PlatformContentDraw
 
         if (DrawsDynamicInContainer(thing))
         {
-            ULS_PlatformPawnDraw.Entry entry = ContentEntry(thing, rootCell, rot, pose, context, bounds);
+            ULS_PlatformPawnDraw.Entry entry = ContentEntry(thing, rootCell, rot, pose, context, bounds, record);
             using (ULS_PlatformPawnDraw.PushContent(thing, entry))
             {
                 Vector3 center = FootprintCenter(rootCell, rot, thing.def.Size) + pose.centerOffset;
@@ -661,7 +659,7 @@ internal static class ULS_PlatformContentDraw
 
     internal static bool DrawsDynamicInContainer(Thing thing)
     {
-        return DynamicRewriteReady && thing is not Frame && thing.def.category == ThingCategory.Item &&
+        return DynamicRewriteReady && thing is not Frame && ULS_LoweredContents.KindOf(thing) == ULS_LoweredKind.Item &&
                thing.def.drawerType is DrawerType.RealtimeOnly or DrawerType.MapMeshAndRealTime;
     }
 
@@ -671,20 +669,50 @@ internal static class ULS_PlatformContentDraw
             viewRect);
     }
 
+    private static bool TrySharedSouthRel(Thing thing, IntVec3 rootCell, Rot4 rot, ULS_LoweredRecord record,
+        ULS_ContentDrawPose? pose, ULS_GroupDrawContext context, ULS_ShaftBounds bounds, float centerZ,
+        out CapturedPrint print, out float southRel)
+    {
+        print = null;
+        southRel = default;
+        if (!DrawsStatic(thing, record != null) || !TryGetCapture(thing, context.run, record, out print) ||
+            record != null && thing is ThingWithComps withComps && (ULS_OwnDrawers.Of(withComps) & ULS_OwnDraw.Draw) != 0)
+        {
+            return false;
+        }
+
+        if (!print.opaqueSouthRel.HasValue)
+        {
+            ULS_ContentDrawPose current = pose ?? (record != null ? PoseOf(record, thing) : default);
+            print.opaqueSouthRel = ReplicaSouthZ(thing, rootCell, rot,
+                current.captured || !thing.Spawned ? current : CapturePose(thing), bounds) - centerZ;
+        }
+
+        southRel = print.opaqueSouthRel.Value;
+        return true;
+    }
+
+    private static float ContentSouthZ(Thing thing, IntVec3 rootCell, Rot4 rot, ULS_LoweredRecord record,
+        ULS_ContentDrawPose? pose, ULS_GroupDrawContext context, ULS_ShaftBounds bounds)
+    {
+        float centerZ = FootprintCenter(rootCell, rot, thing.def.Size).z;
+        if (TrySharedSouthRel(thing, rootCell, rot, record, pose, context, bounds, centerZ, out _, out float southRel))
+        {
+            return centerZ + southRel;
+        }
+
+        return ReplicaSouthZ(thing, rootCell, rot, pose ?? (record != null ? PoseOf(record, thing) : CapturePose(thing)), bounds);
+    }
+
     private static void DrawStatic(ULS_GroupDrawContext context, ULS_ShaftBounds bounds, Thing thing,
         IntVec3 rootCell, Rot4 rot, ULS_LoweredRecord record, in ULS_ContentDrawPose pose)
     {
         CellRect clipRect = ClipRect(thing, rootCell, rot);
         Vector3 center = FootprintCenter(rootCell, rot, thing.def.Size);
         float southRel = ULS_LiftOverhang.SouthBoundary(clipRect, bounds) - center.z;
-        float opaqueSouthRel;
-        bool ownDraws = record != null && thing is ThingWithComps withComps &&
-                        (ULS_OwnDrawers.Of(withComps) & ULS_OwnDraw.Draw) != 0;
-        if (!ownDraws && TryGetCapture(thing, context.run, record, out CapturedPrint print))
+        if (TrySharedSouthRel(thing, rootCell, rot, record, pose, context, bounds, center.z,
+                out CapturedPrint print, out float opaqueSouthRel))
         {
-            print.opaqueSouthRel ??= ReplicaSouthZ(thing, rootCell, rot, pose.captured || !thing.Spawned ? pose : CapturePose(thing),
-                bounds) - center.z;
-            opaqueSouthRel = print.opaqueSouthRel.Value;
             partsScratch.Clear();
             for (int i = 0; i < print.pieces.Count; i++)
             {
@@ -695,9 +723,9 @@ internal static class ULS_PlatformContentDraw
         else
         {
             ULS_LiftClipRenderer.CollectThingParts(thing, rootCell, rot, pose, bounds, southRel, partsScratch);
-            opaqueSouthRel = partsScratch.Count == 0
-                ? float.PositiveInfinity
-                : ULS_LiftOverhang.OpaqueUnion(partsScratch, out _).yMin;
+            opaqueSouthRel = ULS_LiftOverhang.TryOpaqueUnion(partsScratch, out Rect union, out _)
+                ? union.yMin
+                : float.PositiveInfinity;
         }
 
         float startOffset = context.EdgeStarts.StartOffset(clipRect, bounds,
@@ -722,14 +750,14 @@ internal static class ULS_PlatformContentDraw
     }
 
     internal static ULS_PlatformPawnDraw.Entry ContentEntry(Thing thing, IntVec3 rootCell, Rot4 rot,
-        in ULS_ContentDrawPose pose, ULS_GroupDrawContext context, ULS_ShaftBounds bounds)
+        in ULS_ContentDrawPose pose, ULS_GroupDrawContext context, ULS_ShaftBounds bounds, ULS_LoweredRecord record = null)
     {
         CellRect clipRect = ClipRect(thing, rootCell, rot);
         ULS_PlatformPawnDraw.Entry entry = ULS_PlatformPawnDraw.EntryFor(clipRect, MapSideSink(context), bounds,
                 MapSideVisible01(context))
             .Presented(context.motion);
         float ownOffset = ULS_LiftClipRenderer.SouthStartOffset(entry.lines.south,
-            ReplicaSouthZ(thing, rootCell, rot, pose, bounds), pinned: false);
+            ContentSouthZ(thing, rootCell, rot, record, pose, context, bounds), pinned: false);
         return entry.WithSouthStartOffset(context.EdgeStarts.StartOffset(clipRect, bounds, ownOffset,
             ownPinned: false));
     }
@@ -750,8 +778,7 @@ internal static class ULS_PlatformContentDraw
                 continue;
             }
 
-            ULS_ContentDrawPose pose = item.record != null ? PoseOf(item.record, item.thing) : CapturePose(item.thing);
-            float south = ReplicaSouthZ(item.thing, item.rootCell, item.rot, pose, bounds);
+            float south = ContentSouthZ(item.thing, item.rootCell, item.rot, item.record, null, context, bounds);
             into.Add(ClipRect(item.thing, item.rootCell, item.rot), bounds, south, pinned: false);
         }
     }
@@ -760,15 +787,9 @@ internal static class ULS_PlatformContentDraw
         ULS_ShaftBounds bounds)
     {
         ULS_LiftClipRenderer.CollectThingParts(thing, rootCell, rot, pose, bounds, 0f, southPartsScratch);
-        if (southPartsScratch.Count == 0)
-        {
-            return float.PositiveInfinity;
-        }
-
-        float south = FootprintCenter(rootCell, rot, thing.def.Size).z +
-                      ULS_LiftOverhang.OpaqueUnion(southPartsScratch, out _).yMin;
+        bool any = ULS_LiftOverhang.TryOpaqueUnion(southPartsScratch, out Rect union, out _);
         southPartsScratch.Clear();
-        return south;
+        return any ? FootprintCenter(rootCell, rot, thing.def.Size).z + union.yMin : float.PositiveInfinity;
     }
 
     [ULS_ScratchBuffer]
@@ -835,4 +856,3 @@ internal static class ULS_PlatformContentDraw
 }
 
 internal readonly record struct ULS_PlatformContentItem(Thing thing, ULS_LoweredRecord record, IntVec3 rootCell, Rot4 rot);
-

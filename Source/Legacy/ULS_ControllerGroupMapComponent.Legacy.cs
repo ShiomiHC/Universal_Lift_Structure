@@ -659,8 +659,11 @@ public partial class ULS_ControllerGroupMapComponent
             run.holders.AddRange(holders);
             run.members.AddRange(members);
             LiftDriver.FillRunStructures(run, null);
+            RenderView.MarkInFlightPending(run);
             LiftRuns.liftRunsByGroupId[groupId] = run;
             LiftDriver.ApplyRunRate(run);
+            run.SyncExposure(run.anchorTick, null, null);
+            run.retryExposed = true;
             RenderView.NotifyLiftRunChanged(run);
             LiftDriver.AttachMemberViews(run, loading: true);
 
@@ -673,7 +676,7 @@ public partial class ULS_ControllerGroupMapComponent
         using var _ = new PooledList<Building_LiftController>(out var holders);
         foreach (Building_LiftController controller in allControllers)
         {
-            if (controller is { Spawned: true, HasAnyLowered: true })
+            if (controller is { Spawned: true, HasAnyLoweredAllTrays: true })
             {
                 holders.Add(controller);
             }
@@ -775,6 +778,11 @@ public partial class ULS_ControllerGroupMapComponent
             record.thing is not Building { Destroyed: false } structure)
         {
             ForgetLegacyConversion(record);
+            return;
+        }
+
+        if (record.stowedTray >= 0)
+        {
             return;
         }
 
@@ -896,11 +904,7 @@ public partial class ULS_ControllerGroupMapComponent
         {
             foreach (IntVec3 cell in controllers[i].OccupiedRect())
             {
-                map.mapDrawer.MapMeshDirty(cell,
-                    (ulong)MapMeshFlagDefOf.Things | (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerLook,
-                    regenAdjacentCells: true, regenAdjacentSections: true);
-                map.mapDrawer.MapMeshDirty(cell, MapMeshFlagDefOf.Buildings, regenAdjacentCells: true,
-                    regenAdjacentSections: true);
+                Dirty.Legacy(cell);
             }
         }
 

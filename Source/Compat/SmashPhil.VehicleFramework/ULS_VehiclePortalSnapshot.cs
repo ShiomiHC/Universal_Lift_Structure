@@ -17,7 +17,7 @@ internal static class ULS_VehiclePortalSnapshot
     internal static bool Stale(Map map, IntVec3 cell)
     {
         return !PortalsByMap.TryGetValue(map, out bool[] portals) ||
-               portals[map.cellIndices.CellToIndex(cell)] != ULS_PassageRules.Evaluate(map, cell).Portal;
+               portals[map.cellIndices.CellToIndex(cell)] != ULS_PassageRules.EvaluateAsWall(map, cell).Portal;
     }
 
     internal static string Describe(Map map, IntVec3 cell)
@@ -35,7 +35,7 @@ internal static class ULS_VehiclePortalSnapshot
             return;
         }
 
-        portals[map.cellIndices.CellToIndex(cell)] = ULS_PassageRules.Evaluate(map, cell).Portal;
+        portals[map.cellIndices.CellToIndex(cell)] = ULS_PassageRules.EvaluateAsWall(map, cell).Portal;
     }
 
     internal static void Build(Map map)
@@ -43,7 +43,7 @@ internal static class ULS_VehiclePortalSnapshot
         var portals = new bool[map.cellIndices.NumGridCells];
         foreach (IntVec3 cell in map.AllCells)
         {
-            portals[map.cellIndices.CellToIndex(cell)] = ULS_PassageRules.Evaluate(map, cell).Portal;
+            portals[map.cellIndices.CellToIndex(cell)] = ULS_PassageRules.EvaluateAsWall(map, cell).Portal;
         }
 
         PortalsByMap.AddOrUpdate(map, portals);

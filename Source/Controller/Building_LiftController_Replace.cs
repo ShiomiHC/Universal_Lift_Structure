@@ -2,9 +2,10 @@ namespace Universal_Lift_Structure;
 
 public partial class Building_LiftController
 {
-    private bool TakeOverInPlace(Map map, out bool oldWasSelected)
+    private bool TakeOverInPlace(Map map, out bool oldWasSelected, out int replacedGroupId)
     {
         oldWasSelected = false;
+        replacedGroupId = 0;
         if (map == null || controllerGroupId >= 1 || HasLegacyLowered)
         {
             return false;
@@ -40,6 +41,7 @@ public partial class Building_LiftController
         }
 
         oldWasSelected = Find.Selector.IsSelected(old);
+        replacedGroupId = old.ControllerGroupId;
         old.ThresholdSwitchInPlaceTo(this);
 
         ULS_ControllerReplace.Replacing = old;
@@ -66,6 +68,8 @@ public partial class Building_LiftController
         target.plateSand = plateSand;
         target.coverOpenedTick = coverOpenedTick;
         TransferLoweredLinkMaskTo(target);
+        TransferTraysTo(target);
+        TransferTrayExpansionTo(target);
     }
 
     internal void TransferLoweredLinkMaskTo(Building_LiftController target)

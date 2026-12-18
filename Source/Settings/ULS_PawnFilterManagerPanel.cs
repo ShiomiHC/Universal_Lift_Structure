@@ -285,6 +285,7 @@ internal sealed class ULS_PawnFilterManagerPanel
             GUI.DrawTexture(rect, icon);
         }
 
+        ULS_DisabledButton.RejectClick(rect);
         return false;
     }
 
@@ -666,11 +667,7 @@ internal sealed class ULS_PawnFilterManagerPanel
         if (readOnly)
         {
             TooltipHandler.TipRegion(button, "ULS_PawnFilter_Preset_ReadOnly".Translate());
-            using (new TextBlock(Color.gray))
-            {
-                Widgets.ButtonText(button, "ULS_PawnFilter_Editor_Color".Translate(), active: false);
-            }
-
+            ULS_DisabledButton.Text(button, "ULS_PawnFilter_Editor_Color".Translate());
             return;
         }
 

@@ -21,10 +21,10 @@ public sealed class ULS_AutoGroupTransferCrate : GameComponent
     public static ULS_AutoGroupTransferCrate Crate =>
         Current.Game?.components.OfType<ULS_AutoGroupTransferCrate>().FirstOrDefault();
 
-    public void Put(int memberThingId, ULS_PassageGroupKind mode, string pawnFilterUid, bool disabled)
+    internal void Put(int memberThingId, ULS_TransferCrateRow row)
     {
         rowsByMemberThingId ??= new Dictionary<int, ULS_TransferCrateRow>();
-        rowsByMemberThingId[memberThingId] = new ULS_TransferCrateRow(mode, pawnFilterUid, disabled);
+        rowsByMemberThingId[memberThingId] = row;
     }
 
     internal void CollectPawnFilterUids(HashSet<string> into)
@@ -59,21 +59,16 @@ public sealed class ULS_AutoGroupTransferCrate : GameComponent
         }
     }
 
-    public bool Consume(int memberThingId, out ULS_PassageGroupKind mode, out string pawnFilterUid, out bool disabled)
+    internal bool Consume(int memberThingId, out ULS_TransferCrateRow row)
     {
-        mode = ULS_PassageGroupKind.Door;
-        pawnFilterUid = null;
-        disabled = false;
+        row = null;
         if (rowsByMemberThingId == null ||
-            !rowsByMemberThingId.TryGetValue(memberThingId, out ULS_TransferCrateRow row))
+            !rowsByMemberThingId.TryGetValue(memberThingId, out row))
         {
             return false;
         }
 
         rowsByMemberThingId.Remove(memberThingId);
-        mode = row.mode;
-        pawnFilterUid = row.pawnFilterUid;
-        disabled = row.disabled;
         return true;
     }
 
@@ -138,6 +133,8 @@ public sealed class ULS_TransferCrateRow : IExposable
     public string pawnFilterUid;
 
     public bool disabled;
+    internal ULS_TrayOrder trayOrder;
+    internal ULS_TrayNames trayNames;
 
     public ULS_TransferCrateRow()
     {
@@ -159,6 +156,8 @@ public sealed class ULS_TransferCrateRow : IExposable
             mode = ULS_PassageGroupKind.Door;
         }
         Scribe_Values.Look(ref pawnFilterUid, "pawnFilterUid");
+        Scribe_Deep.Look(ref trayOrder, "trayOrder");
+        Scribe_Deep.Look(ref trayNames, "trayNames");
         Scribe_Values.Look(ref disabled, "disabled", defaultValue: false);
     }
 }

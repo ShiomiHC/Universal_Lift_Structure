@@ -206,6 +206,7 @@ internal static class ULS_GroupLiftDraw
                 ULS_LiftSunShadowDraw.Draw(context);
             }
 
+            presenter.DrawCracks(context, bounds, viewRect);
             presenter.DrawLoweredPawns(context, viewRect);
             if (aboveView)
             {
@@ -366,7 +367,7 @@ internal static class ULS_GroupLiftDraw
 
             var position = new Vector3(cell.x + 0.5f, ULS_ControllerFrame.WellBandAltitude + ShaftWallShadeLift,
                 cell.z + 0.5f);
-            ULS_MeshDraw.Draw(mesh, position, Quaternion.identity, MatBases.EdgeShadow);
+            ULS_MeshDraw.Draw(mesh, position, Quaternion.identity, MatBases.EdgeShadow, ULS_ClipBuffer.None);
         }
     }
 

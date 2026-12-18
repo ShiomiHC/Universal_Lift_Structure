@@ -7,6 +7,7 @@ public sealed class SectionLayer_ULS_HeldEdgeShadows : SectionLayer_EdgeShadows
     public SectionLayer_ULS_HeldEdgeShadows(Section section)
         : base(section)
     {
+        relevantChangeTypes |= ULS_MapMeshFlagDefOf.ULS_HeldEdgeShadows;
     }
 
     public override void Regenerate()

@@ -29,8 +29,35 @@ internal static class ULS_VehicleCompat
         ULS_VehicleCompatHooks.ReconcileRegionTypeAt = ReconcileRegionTypeAt;
         ULS_VehicleCompatHooks.ClearReachability = ClearReachability;
 
+        ULS_VehicleCompatHooks.IsVehicle = static pawn => pawn is VehiclePawn;
+        ULS_VehicleCompatHooks.Impassable = static (pawn, def) =>
+            pawn is VehiclePawn vehicle && Impassable(vehicle.VehicleDef, def);
         ULS_VehicleCompatHooks.PathPeek = (path, index) => ((VehiclePath)path).Peek(index);
         ULS_VehicleCompatHooks.PathNodesLeft = path => path is VehiclePath { IsValid: true } found ? found.NodesLeft : 0;
+        ULS_VehicleCompatHooks.StepCells = ULS_VehicleStepGate.StepCells;
+        ULS_VehicleCompatHooks.RosterCells = ULS_VehicleStepGate.RosterCells;
+    }
+
+    internal static bool Impassable(VehicleDef vehicle, ThingDef def)
+    {
+        if (vehicle.properties.customThingCosts.TryGetValue(def, out int cost))
+        {
+            if (cost >= VehiclePathGrid.ImpassableCost)
+            {
+                return true;
+            }
+        }
+        else
+        {
+            if ((vehicle.properties.defaultImpassable & DefaultImpassable.Things) != 0 || def.ImpassableForVehicles())
+            {
+                return true;
+            }
+
+            cost = def.pathCost;
+        }
+
+        return (ushort)cost >= VehiclePathGrid.ImpassableCost;
     }
 
     private static void DirtyPathCost(Map map, IntVec3 cell)
@@ -57,7 +84,7 @@ internal static class ULS_VehicleCompat
 
         string detail = ULS_VehiclePortalSnapshot.Stale(map, cell)
             ? ULS_LogText.Format("ULS_Log_Frag_Vehicle_PortalMismatch", ULS_VehiclePortalSnapshot.Describe(map, cell),
-                ULS_PassageRules.Evaluate(map, cell).Portal)
+                ULS_PassageRules.EvaluateAsWall(map, cell).Portal)
             : ReconcileRegionTypeAt(mapping, cell, dirty: false);
         if (detail == null)
         {

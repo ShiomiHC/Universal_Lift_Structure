@@ -24,14 +24,20 @@ internal static class ULS_IsoRimLiftBake
         private readonly List<LayerSubMesh> subMeshes;
         private bool finalized;
 
-        internal Baked(List<LayerSubMesh> subMeshes)
+        internal int marks;
+        internal int marksStamp;
+
+        internal readonly List<ULS_IsoRimRimShade.Piece> rimShade;
+
+        internal Baked(List<LayerSubMesh> subMeshes, List<ULS_IsoRimRimShade.Piece> rimShade = null)
         {
             this.subMeshes = subMeshes;
+            this.rimShade = rimShade;
         }
 
         internal IReadOnlyList<LayerSubMesh> SubMeshes => subMeshes;
 
-        internal void Draw(Vector3 offset)
+        internal void Draw(Vector3 offset, float trayRise = 0f)
         {
             if (!finalized)
             {
@@ -46,8 +52,26 @@ internal static class ULS_IsoRimLiftBake
             Matrix4x4 matrix = Matrix4x4.Translate(offset);
             foreach (LayerSubMesh subMesh in subMeshes)
             {
-                DrawPart(subMesh.mesh, matrix, subMesh.material);
+                DrawPart(subMesh.mesh, subMesh.material == R3DMaterials.GroundShadow ? RaisedBy(matrix, trayRise) : matrix,
+                    subMesh.material);
             }
+        }
+
+        internal bool MarksChanged(Thing thing)
+        {
+            int stamp = Patch_IsoRimDamage.Stamp(thing);
+            if (stamp == marksStamp)
+            {
+                return false;
+            }
+
+            if (Patch_IsoRimDamage.Count(thing) != marks)
+            {
+                return true;
+            }
+
+            marksStamp = stamp;
+            return false;
         }
 
         internal void Dispose()
@@ -59,6 +83,11 @@ internal static class ULS_IsoRimLiftBake
 
             subMeshes.Clear();
         }
+    }
+
+    internal static Matrix4x4 RaisedBy(Matrix4x4 matrix, float rise)
+    {
+        return Matrix4x4.Translate(new Vector3(0f, rise / View3D.Squash, 0f)) * matrix;
     }
 
     internal static void DrawPart(Mesh mesh, Matrix4x4 matrix, Material material)
@@ -74,7 +103,7 @@ internal static class ULS_IsoRimLiftBake
         }
         else
         {
-            ULS_MeshDraw.Draw(mesh, matrix, material);
+            ULS_MeshDraw.Draw(mesh, matrix, material, ULS_ClipBuffer.None);
         }
     }
 
@@ -204,7 +233,8 @@ internal static class ULS_IsoRimLiftBake
         return thing.def.category == ThingCategory.Item ? Forms.BaseUnder(thing, storageOnly: true) : 0f;
     }
 
-    internal static Baked TryBake(ULS_GroupLiftRun run, Thing thing, ULS_LoweredRecord record = null, bool cutTags = true)
+    internal static Baked TryBake(ULS_GroupLiftRun run, Thing thing, ULS_LoweredRecord record = null, bool cutTags = true,
+        HashSet<IntVec3> trayCells = null, int marks = 0)
     {
         ThingForm form = Forms.For(thing.def);
         bool block = BakesBlock(thing);
@@ -216,6 +246,7 @@ internal static class ULS_IsoRimLiftBake
 
         bool tube = model && record != null && form.model.def.shape == ModelShape.Tube && TubeMembersPresent();
         HostLayer host = new HostLayer(thing.Map.mapDrawer.SectionAt(thing.Position));
+        List<ULS_IsoRimRimShade.Piece> rimShade = null;
 
         IntVec3 savedOwner = WallBoxes.prismOwner;
         int savedFlags = WallBoxes.prismFlags;
@@ -234,6 +265,11 @@ internal static class ULS_IsoRimLiftBake
             if (block)
             {
                 GroundShadows.AroundBlock(host, thing);
+                if (trayCells != null)
+                {
+                    rimShade = ULS_IsoRimRimShade.Detach(host, trayCells);
+                }
+
                 WallBoxes.PrintBlock(host, thing, WallBoxes.HeightFor(thing, form.height));
                 CutTags.Finish(host);
             }
@@ -246,6 +282,11 @@ internal static class ULS_IsoRimLiftBake
                 bool realtime = thing.def.drawerType == DrawerType.RealtimeOnly;
                 WriteModel(host, thing, form.model, noFire: realtime && !SectionLayer_IsoRimBodies.Lit(thing),
                     noFlame: realtime && Effects.Animates(thing.def));
+            }
+
+            if (marks > 0)
+            {
+                Patch_IsoRimDamage.Append(host, (Building)thing, marks);
             }
         }
         finally
@@ -262,7 +303,11 @@ internal static class ULS_IsoRimLiftBake
         }
 
         List<LayerSubMesh> parts = host.Bake();
-        return parts.Count == 0 ? null : new Baked(parts);
+        return parts.Count == 0 ? null : new Baked(parts, rimShade)
+        {
+            marks = marks,
+            marksStamp = Patch_IsoRimDamage.Stamp(thing)
+        };
     }
 
     internal static bool WriteModel(SectionLayer host, Thing thing, ModelEntry model, bool noFire, bool noFlame)
@@ -458,6 +503,23 @@ internal static class ULS_IsoRimLiftBake
 
     internal static void StageTray(ULS_GroupLiftRun run, Map map, IEnumerable<IntVec3> cells, List<StagedThing> staged)
     {
+        using var _ = new PooledList<(int index, Thing thing)>(out var pieces);
+        CollectTray(run, map, cells, pieces);
+        StageTray(map, pieces, staged);
+    }
+
+    internal static void StageTray(Map map, List<(int index, Thing thing)> pieces, List<StagedThing> staged)
+    {
+        foreach ((int index, Thing thing) in pieces)
+        {
+            ULS_IsoRimStagedCells.Add(map, index, thing);
+            staged.Add(new StagedThing(thing, new List<int> { index }, posed: false));
+        }
+    }
+
+    internal static void CollectTray(ULS_GroupLiftRun run, Map map, IEnumerable<IntVec3> cells,
+        List<(int index, Thing thing)> into)
+    {
         CellIndices indices = map.cellIndices;
         HashSet<Building> structures = run.StructureSet;
         foreach (IntVec3 c in cells)
@@ -474,8 +536,7 @@ internal static class ULS_IsoRimLiftBake
                 Thing thing = things[i];
                 if (thing is Building building && structures.Contains(building) || run.owner.CoverDrop.IsDropCandidate(thing, run))
                 {
-                    ULS_IsoRimStagedCells.Add(map, index, thing);
-                    staged.Add(new StagedThing(thing, new List<int> { index }, posed: false));
+                    into.Add((index, thing));
                 }
             }
         }

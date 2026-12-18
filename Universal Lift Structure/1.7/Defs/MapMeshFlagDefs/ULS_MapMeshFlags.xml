@@ -7,6 +7,24 @@
         <defName>ULS_LoweredGhosts</defName>
     </MapMeshFlagDef>
     <MapMeshFlagDef>
-        <defName>ULS_ControllerLook</defName>
+        <defName>ULS_HeldThings</defName>
+    </MapMeshFlagDef>
+    <MapMeshFlagDef>
+        <defName>ULS_HeldSunShadows</defName>
+    </MapMeshFlagDef>
+    <MapMeshFlagDef>
+        <defName>ULS_HeldEdgeShadows</defName>
+    </MapMeshFlagDef>
+    <MapMeshFlagDef>
+        <defName>ULS_ControllerCover</defName>
+    </MapMeshFlagDef>
+    <MapMeshFlagDef>
+        <defName>ULS_WaterDeckUnderside</defName>
+    </MapMeshFlagDef>
+    <MapMeshFlagDef>
+        <defName>ULS_OverviewCellMarks</defName>
+    </MapMeshFlagDef>
+    <MapMeshFlagDef>
+        <defName>ULS_LayerWake</defName>
     </MapMeshFlagDef>
 </Defs>

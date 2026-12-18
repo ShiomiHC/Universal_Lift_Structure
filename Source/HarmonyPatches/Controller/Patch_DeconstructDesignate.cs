@@ -32,6 +32,7 @@ public static class Patch_DeconstructDesignate
         }
 
         ULS_LinkedRange range = ULS_LinkedRange.Compute(controller);
+        ULS_DeconstructNoticeBatch.AddStowedRefund(range);
         if (range.Count <= 1)
         {
             return;

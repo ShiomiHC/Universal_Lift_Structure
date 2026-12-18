@@ -107,7 +107,8 @@ public class PlaceWorker_ULS_LiftController : PlaceWorker
         }
 
         int mergeGroupId = ULS_AutoGroupUtility.FindMergeGroupId(map, center, ULS_AutoGroupUtility.IsAutoControllerDef(def),
-            Comp_ULS_ControllerDeck.IsWaterVariantDef(def), incoming, leaving);
+            Comp_ULS_ControllerDeck.IsWaterVariantDef(def), incoming, leaving,
+            leaving == null ? incoming?.ControllerGroupId ?? 0 : 0);
         if (mergeGroupId >= 1)
         {
             map.GetComponent<ULS_ControllerGroupMapComponent>().CopyGroupControllerCells(mergeGroupId, into);

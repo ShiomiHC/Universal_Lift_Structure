@@ -11,6 +11,11 @@ public partial class Building_LiftController
             bool surfaceEligibilityChanged = (controllerGroupId >= 1) != (value >= 1);
             InvalidateGizmoCache();
             controllerGroupId = value;
+            if (changed)
+            {
+                InvalidatePassage();
+            }
+
             InvalidateGizmoCache();
 
             if (changed && Spawned && surfaceEligibilityChanged)

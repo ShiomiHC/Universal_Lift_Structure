@@ -26,7 +26,7 @@ internal static class ULS_LoweredThreats
             return true;
         }
 
-        if (!controller.LowerInThing(entity, container, IntVec3.Invalid, out ULS_LoweredRecord record))
+        if (!controller.LowerInThing(entity, container, IntVec3.Invalid, out ULS_LoweredRecord record, stowedTray: ULS_LoweredNewThings.StowedTrayOf(platform)))
         {
             return true;
         }

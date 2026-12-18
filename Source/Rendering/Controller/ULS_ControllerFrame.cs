@@ -424,8 +424,18 @@ internal static partial class ULS_ControllerFrame
     }
 
     internal static ULS_Materials.ControllerIndicators IndicatorsFor(ControllerLook look, int colorSlot,
-        bool usable, bool lit)
+        bool usable, bool lit, bool switching = false)
     {
+        if (usable && switching)
+        {
+            var bands = IndicatorsFor(look, colorSlot, true, lit);
+            var lamps = IndicatorsFor(look, colorSlot, true, true);
+            return new ULS_Materials.ControllerIndicators(bands.bandHalo, bands.bandCore,
+                SectionLayer_ULS_ControllerGlow.WarningLight(lamps.lampHalo),
+                SectionLayer_ULS_ControllerGlow.WarningLight(lamps.lampFace),
+                SectionLayer_ULS_ControllerGlow.WarningLight(lamps.lampHighlight));
+        }
+
         if (!usable)
         {
             return default;
@@ -804,20 +814,20 @@ internal static partial class ULS_ControllerFrame
         center.y = cellAltitude;
         ULS_MeshDraw.Draw(Clipped(MeshPool.plane10, clip), Matrix4x4.TRS(center, Quaternion.identity, Vector3.one),
             MaterialAtlasPool.SubMaterialFromAtlas(inlayAtlas,
-                (LinkDirections)MaskWhere(edges, EdgeKind.Linked, EdgeKind.Seam)));
+                (LinkDirections)MaskWhere(edges, EdgeKind.Linked, EdgeKind.Seam)), ULS_ClipBuffer.None);
 
         SeamMaterials(map, cell, shaftGroupId, edges, corners, materials, out Material seam, out Material seamCorner);
         center.y = cellAltitude + ShaftSeamLift;
         if (seam != null)
         {
             ULS_MeshDraw.Draw(Clipped(MeshPool.plane10, clip), Matrix4x4.TRS(center, Quaternion.identity, Vector3.one),
-                seam);
+                seam, ULS_ClipBuffer.None);
         }
 
         if (seamCorner != null)
         {
             ULS_MeshDraw.Draw(Clipped(MeshPool.plane10, clip), Matrix4x4.TRS(center, Quaternion.identity, Vector3.one),
-                seamCorner);
+                seamCorner, ULS_ClipBuffer.None);
         }
 
         center.y = cellAltitude + ShaftFrameLift;
@@ -826,7 +836,7 @@ internal static partial class ULS_ControllerFrame
             if (edges[side] == EdgeKind.Exposed)
             {
                 ULS_MeshDraw.Draw(Clipped(StripMeshFor(edges, corners, side), clip),
-                    Matrix4x4.TRS(center, Quaternion.identity, Vector3.one), materials.frame);
+                    Matrix4x4.TRS(center, Quaternion.identity, Vector3.one), materials.frame, ULS_ClipBuffer.None);
             }
         }
 
@@ -861,7 +871,7 @@ internal static partial class ULS_ControllerFrame
         {
             center.y = cellAltitude + ShaftPanelLift;
             ULS_MeshDraw.Draw(Clipped(PanelMeshes[panelSide], clip),
-                Matrix4x4.TRS(center, Quaternion.identity, Vector3.one), materials.panel);
+                Matrix4x4.TRS(center, Quaternion.identity, Vector3.one), materials.panel, ULS_ClipBuffer.None);
         }
 
         if (indicators.Any && coverable)
@@ -901,7 +911,8 @@ internal static partial class ULS_ControllerFrame
         ControllerLook look = ResolveLook(map, comp, controller.def, groupId, out int colorSlot,
             out bool usable);
         bool lit = IsGroupLit(map, comp, look, groupId, usable);
-        ULS_Materials.ControllerIndicators indicators = IndicatorsFor(look, colorSlot, usable, lit);
+        bool switching = usable && comp.Intents.ShowTrayWarning(groupId);
+        ULS_Materials.ControllerIndicators indicators = IndicatorsFor(look, colorSlot, usable, lit, switching);
         if (!indicators.Any)
         {
             return;
@@ -915,6 +926,6 @@ internal static partial class ULS_ControllerFrame
 
         EmitLitIndicators(layer, map, cell, edges, corners,
             new Vector3(cell.x + 0.5f, ULS_LiftPresenter.RestPrintBase, cell.z + 0.5f),
-            StaticIndicatorLifts, indicators, lit, LitColor(look, colorSlot), panelCell, panelSide);
+            StaticIndicatorLifts, indicators, lit, LitColor(look, colorSlot), panelCell, panelSide, switching);
     }
 }

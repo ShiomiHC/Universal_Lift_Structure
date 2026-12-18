@@ -17,12 +17,14 @@ internal static class ULS_HeldSet
         Map map = building.Map;
         return map.edificeGrid[building.Position] == building &&
                ULS_MapComps.TryGet(map, out ULS_ControllerGroupMapComponent groupComp, out _) &&
-               groupComp.HasControllerAt(building.Position);
+               groupComp.HasControllerAt(building.Position) &&
+               (ULS_LoweredContents.WouldCollectDef(building.def) || groupComp.RenderView.IsInFlightStructure(building));
     }
 
     internal static bool PrintsInHeldLayer(ULS_ControllerGroupMapComponent groupComp, Building building)
     {
-        return building is Building_LiftController || !groupComp.RenderView.IsInFlightStructure(building);
+        return building is Building_LiftController ||
+               !groupComp.RenderView.IsInFlightStructure(building) && !ULS_DrawSuppression.PillarRider(building);
     }
 
     internal static bool PassesThingsLayerFilter(Thing thing, Map map, bool requireAddToMapMesh)

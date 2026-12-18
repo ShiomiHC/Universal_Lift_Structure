@@ -98,7 +98,8 @@ public partial class Building_LiftController
     }
 
     internal bool LowerInThing(Thing thing, Thing_ULS_ControllerContainer target, IntVec3 sourceCell,
-        out ULS_LoweredRecord loweredRecord, List<ULS_LoweredRecord> nestedRecords = null, List<Pawn> pendingCommits = null)
+        out ULS_LoweredRecord loweredRecord, List<ULS_LoweredRecord> nestedRecords = null, List<Pawn> pendingCommits = null,
+        int stowedTray = -1)
     {
         loweredRecord = null;
         if (thing == null || thing.Destroyed)
@@ -129,6 +130,13 @@ public partial class Building_LiftController
         Map map = unspawnedLoose ? Map : thing.Map;
         bool edifice = ULS_LoweredContents.IsEdificeThing(thing);
 
+        if (edifice && stowedTray >= 0)
+        {
+            ULS_LogText.Report("ULS_Log_Error_Gameplay_LiftController_LowerInStowedEdifice", map, this, stowedTray,
+                thing.LabelCap);
+            return false;
+        }
+
         if (edifice && (HasLoweredEdifice || CoveringLoweredEdifice != null))
         {
             return false;
@@ -146,6 +154,7 @@ public partial class Building_LiftController
         ULS_LoweredRecord record = structure
             ? ULS_StructureTransit.Capture(thing, target)
             : ULS_StructureTransit.CaptureLoose(thing, target);
+        record.stowedTray = stowedTray;
         if (unspawnedLoose)
         {
             record.rotation = Rot4.South;
@@ -161,7 +170,7 @@ public partial class Building_LiftController
         else if (!unspawnedLoose)
         {
             if (thing is Pawn { carryTracker: { CarriedThing: { } carried } carryTracker } carrier &&
-                !LowerInThing(carried, target, IntVec3.Invalid, out carriedRecord, pendingCommits: commits) && carryTracker.CarriedThing == carried &&
+                !LowerInThing(carried, target, IntVec3.Invalid, out carriedRecord, pendingCommits: commits, stowedTray: stowedTray) && carryTracker.CarriedThing == carried &&
                 !carryTracker.TryDropCarriedThing(carrier.Position, ThingPlaceMode.Near, out _))
             {
                 ULS_LogText.Report("ULS_Log_Warning_Gameplay_LiftController_CarriedItemKeptInHand", map, carrier.LabelCap,
@@ -177,11 +186,14 @@ public partial class Building_LiftController
             thing.Position = cell;
         }
 
-        bool accepted = target.Accept(thing, record, map);
+        bool accepted = target.Accept(thing, record, map, reportRejected: false);
         if (!accepted)
         {
-            ULS_LogText.Report("ULS_Log_Error_Gameplay_LiftController_LowerInRejected", map,
-                thing.LabelCap, ULS_LogText.Fragment("ULS_Log_Frag_LiftController_ControllerContainer"), Position);
+            if (nestedRecords == null)
+            {
+                ULS_LogText.Report("ULS_Log_Error_Gameplay_LiftController_LowerInRejected", map,
+                    thing.LabelCap, ULS_LogText.Fragment("ULS_Log_Frag_LiftController_ControllerContainer"), Position);
+            }
             if (structure)
             {
                 ULS_StructureTransit.RaiseOut(thing, record, cell, map, originalRotation, WipeMode.Vanish);
@@ -196,7 +208,8 @@ public partial class Building_LiftController
             }
             else
             {
-                if (!ULS_StructureTransit.RaiseOutLoose(thing, record, cell, map))
+                if (!ULS_StructureTransit.RaiseOutLoose(thing, record, cell, map, originalCellOnly: true) &&
+                    !ULS_StructureTransit.RaiseOutLoose(thing, record, cell, map))
                 {
                     ULS_LogText.Report("ULS_Log_Error_Loss_LiftController_LowerInRejectedNotBackToCell", map, thing.LabelCap, cell);
                 }

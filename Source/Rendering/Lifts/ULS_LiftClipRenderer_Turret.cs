@@ -54,7 +54,7 @@ public static partial class ULS_LiftClipRenderer
         Matrix4x4 world = Matrix4x4.Translate(center);
         foreach (ULS_LiftPart part in parts)
         {
-            ULS_MeshDraw.Draw(part.mesh, world * part.localToCenter, part.material);
+            ULS_MeshDraw.Draw(part.mesh, world * part.localToCenter, part.material, ULS_ClipBuffer.None);
         }
 
         parts.Clear();
@@ -111,7 +111,8 @@ public static partial class ULS_LiftClipRenderer
     private static bool TurretTopReach(Building_TurretGun turret, out float reach)
     {
         reach = 0f;
-        if (turret.Top == null || turret.TurretTopMaterial is not { } material)
+        if (turret.Top == null || turret.TurretTopMaterial is not { } material ||
+            ULS_LiftMeshKernel.IsFullyTransparent(material))
         {
             return false;
         }

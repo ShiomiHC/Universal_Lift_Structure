@@ -15,6 +15,10 @@ internal sealed class ULS_ShadowFragment
 
     internal long Stamp { get; private set; }
 
+    internal List<ULS_LiftClipLines> pieceLines;
+
+    internal void SealCracks() => Stamp = ++lastStamp;
+
     internal void Fill(List<Vector3> sourceVerts, List<Color32> sourceColors, List<int> sourceTris)
     {
         verts.Clear();

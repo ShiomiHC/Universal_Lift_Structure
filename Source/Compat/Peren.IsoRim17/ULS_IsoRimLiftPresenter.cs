@@ -46,6 +46,8 @@ internal sealed class ULS_IsoRimLiftPresenter : ULS_LiftPresenter
 
     internal readonly ULS_IsoRimTrayPieces TrayPieces;
 
+    private readonly ULS_IsoRimRimShade rimShade;
+
     internal readonly ULS_IsoRimLoweredFigures LoweredFigures;
 
     internal readonly ULS_IsoRimPrintCapture PrintCapture;
@@ -90,6 +92,7 @@ internal sealed class ULS_IsoRimLiftPresenter : ULS_LiftPresenter
         CoverDraw = new ULS_IsoRimCoverDraw(this);
         PlatformDraw = new ULS_IsoRimPlatformDraw(this);
         TrayPieces = new ULS_IsoRimTrayPieces(this);
+        rimShade = new ULS_IsoRimRimShade(this);
         LoweredFigures = new ULS_IsoRimLoweredFigures(this);
         PrintCapture = new ULS_IsoRimPrintCapture(this);
     }
@@ -154,7 +157,8 @@ internal sealed class ULS_IsoRimLiftPresenter : ULS_LiftPresenter
     internal override void DrawPlatformPlates(ULS_GroupDrawContext context, CellRect viewRect)
     {
         ULS_IsoRimRunState state = StateFor(context.run);
-        state.platformTop = ULS_IsoRimPlateSurface.Thickness(covered: false);
+        state.trayRise = ULS_IsoRimSinkDepth.TrayRise(context.map, context.members[0].Position, context.platformWellDepth);
+        state.platformTop = ULS_IsoRimPlateSurface.Thickness(covered: false) + state.trayRise;
         PlatformDraw.DrawPlatformModels(context, state, viewRect);
     }
 
@@ -287,6 +291,7 @@ internal sealed class ULS_IsoRimLiftPresenter : ULS_LiftPresenter
 
     internal override void DrawContactShadowBatch(ULS_GroupDrawContext context, CellRect viewRect)
     {
+        rimShade.Draw(context, viewRect);
     }
 
     internal override bool TryDrawPlatformContent(ULS_GroupDrawContext context, Thing thing, IntVec3 rootCell, Rot4 rot)
@@ -826,6 +831,7 @@ internal sealed class ULS_IsoRimLiftPresenter : ULS_LiftPresenter
         ULS_IsoRimPlatformDraw.DisposePlatformModels(state);
         ULS_IsoRimTrayPieces.DisposeStructureBatch(state);
         ULS_IsoRimPlatformDraw.DisposeWallShade(state);
+        ULS_IsoRimRimShade.Dispose(state);
         ULS_IsoRimCoverDraw.DisposeCoverClose(state);
     }
 

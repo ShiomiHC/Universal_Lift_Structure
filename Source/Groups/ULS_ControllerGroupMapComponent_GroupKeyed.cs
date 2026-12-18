@@ -15,11 +15,14 @@ public partial class ULS_ControllerGroupMapComponent
     internal void ApplyGroupKeyedRows(ULS_GroupKeyedOp op, int from, int to, HashSet<int> keys = null)
     {
         Intents.ApplyGroupKeyedRows(op, from, to, keys);
+        ApplyRow(op, trayOrderByGroupId, from, to, keys, row => row.Copy());
+        ApplyRow(op, trayNamesByGroupId, from, to, keys, row => row.Copy());
         ApplyRow(op, disabledGroupIds, from, to, keys);
         AutoComp?.Config.ApplyGroupKeyedRows(op, from, to, keys);
     }
 
-    internal static void ApplyRow<T>(ULS_GroupKeyedOp op, Dictionary<int, T> table, int from, int to, HashSet<int> keys)
+    internal static void ApplyRow<T>(ULS_GroupKeyedOp op, Dictionary<int, T> table, int from, int to, HashSet<int> keys,
+        Func<T, T> copy = null)
     {
         if (table == null)
         {
@@ -35,7 +38,7 @@ public partial class ULS_ControllerGroupMapComponent
                 table.Remove(to);
                 if (table.TryGetValue(from, out T copied))
                 {
-                    table[to] = copied;
+                    table[to] = copy == null ? copied : copy(copied);
                 }
 
                 break;
@@ -99,8 +102,10 @@ public partial class ULS_ControllerGroupMapComponent
             return;
         }
 
+        TrayTab.Discard(groupId);
         membershipRevisionByGroupId.Remove(groupId);
         coverSpanByGroupId.Remove(groupId);
+        trayCountByGroupId.Remove(groupId);
         verdictsByGroupId.Remove(groupId);
         problemCellCacheByGroupId.Remove(groupId);
 

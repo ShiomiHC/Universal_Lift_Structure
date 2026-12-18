@@ -84,6 +84,11 @@ internal static partial class ULS_PlatformPawnDraw
             return;
         }
 
+        if (pending.depth >= token.depth)
+        {
+            ClearSubmission();
+        }
+
         if (scopes.Count != token.depth)
         {
             ULS_LogText.ReportOnce("ULS_Log_Warning_Visual_PlatformPawnDraw_ScopeMismatch",
@@ -148,14 +153,97 @@ internal static partial class ULS_PlatformPawnDraw
         return true;
     }
 
+    private struct Submission
+    {
+        internal int depth;
+        internal int nested;
+        internal ULS_LiftClipLines lines;
+        internal bool sunCast;
+        internal bool used;
+    }
+
+    private static Submission pending;
+
+    internal static bool HasClip => pending.depth != 0;
+
+    internal static void EndSubmission()
+    {
+        if (!HasClip)
+        {
+            return;
+        }
+
+        if (pending.nested > 0)
+        {
+            pending.nested--;
+            return;
+        }
+
+        ClearSubmission();
+    }
+
+    private static void ClearSubmission()
+    {
+        Submission last = pending;
+        pending = default;
+        if (!last.used)
+        {
+            Thing thing = scopes[last.depth - 1].thing;
+            ULS_LogText.ReportOnce("ULS_Log_Error_Visual_PlatformPawnDraw_UnusedClip", thing?.thingIDNumber ?? 0, thing);
+        }
+    }
+
+    internal static bool SubmitClipped(ref Mesh mesh, ref Matrix4x4 matrix, Material material, int layer,
+        int submeshIndex, MaterialPropertyBlock properties, int renderQueue)
+    {
+        pending.used = true;
+        if (mesh == null || material == null)
+        {
+            return true;
+        }
+
+        Material copy = ULS_InstancedShaders.ClipMaterial(material, ULS_InstancedShaders.Fetch.Single);
+        if (copy == null)
+        {
+            ClipMesh(ref mesh, ref matrix, pending.lines, pending.sunCast);
+            return true;
+        }
+
+        ULS_MeshDraw.DrawSubmitted(mesh, matrix, copy, layer, submeshIndex, properties, renderQueue,
+            new ULS_ClipBuffer(pending.lines));
+        return false;
+    }
+
+    internal static void DrawBubble(Mesh mesh, Matrix4x4 matrix, Material material)
+    {
+        RewriteCore(ref mesh, ref matrix, material, true, false, out ULS_LiftClipLines? clip, direct: true);
+        if (clip is { } lines)
+        {
+            Material copy = ULS_InstancedShaders.ClipMaterial(material, ULS_InstancedShaders.Fetch.Single);
+            if (copy != null)
+            {
+                ULS_MeshDraw.Draw(mesh, matrix, copy, new ULS_ClipBuffer(lines));
+                return;
+            }
+
+            ClipMesh(ref mesh, ref matrix, lines, false);
+        }
+
+        ULS_MeshDraw.Draw(mesh, matrix, material, ULS_ClipBuffer.None);
+    }
+
     internal static void Rewrite(ref Mesh mesh, ref Matrix4x4 matrix, Material material, bool applySink)
     {
         RewriteCore(ref mesh, ref matrix, material, applySink, bakeSunCast: false, out _);
     }
 
-    internal static void RewriteViaGenDraw(ref Mesh mesh, ref Matrix4x4 matrix, Material material)
+    internal static void RewriteViaGenDraw(ref Mesh mesh, ref Matrix4x4 matrix, Material material, bool drawNow)
     {
-        RewriteCore(ref mesh, ref matrix, material, applySink: false, bakeSunCast: false, out _);
+        RewriteCore(ref mesh, ref matrix, material, false, false, out ULS_LiftClipLines? clip, direct: drawNow);
+        if (drawNow && clip is { } lines)
+        {
+            ClipMesh(ref mesh, ref matrix, lines, false);
+        }
     }
 
     internal static void RewritePlacement(ref Mesh mesh, ref Vector3 position, ref Quaternion rotation,
@@ -186,22 +274,23 @@ internal static partial class ULS_PlatformPawnDraw
         }
 
         Matrix4x4 matrix = Matrix4x4.TRS(position, rotation, Vector3.one);
-        if (!RewriteCore(ref mesh, ref matrix, material, applySink, bakeSunCast, out bool rebaked, unredirected))
+        if (!RewriteCore(ref mesh, ref matrix, material, applySink, bakeSunCast, out _, unredirected))
         {
             return;
         }
 
         position = new Vector3(matrix.m03, matrix.m13, matrix.m23);
-        if (rebaked)
-        {
-            rotation = Quaternion.identity;
-        }
     }
 
     private static bool RewriteCore(ref Mesh mesh, ref Matrix4x4 matrix, Material material, bool applySink,
-        bool bakeSunCast, out bool rebaked, bool unredirected = false)
+        bool bakeSunCast, out ULS_LiftClipLines? clip, bool unredirected = false, bool direct = false)
     {
-        rebaked = false;
+        clip = null;
+        if (HasClip && !direct)
+        {
+            pending.nested++;
+            return false;
+        }
         if (mesh == null || scopes.Count == 0 || ULS_DrawCapture.Active)
         {
             return false;
@@ -226,26 +315,52 @@ internal static partial class ULS_PlatformPawnDraw
             MeasureSouth(mesh, matrix, material, sink, entry.sink);
         }
 
-        Bounds before = WorldBounds(mesh.bounds, matrix);
-        Bounds placed = before;
-        placed.center -= new Vector3(0f, 0f, sink);
-        if (!entry.clip || !bakeSunCast && !NeedsClip(placed, entry.lines))
+        if (shifted || view != Vector3.zero)
         {
-            if (shifted || view != Vector3.zero)
-            {
-                matrix.m03 += offset.x + view.x;
-                matrix.m13 += offset.y + view.y;
-                matrix.m23 += offset.z - sink + view.z;
-            }
+            matrix.m03 += offset.x + view.x;
+            matrix.m13 += offset.y + view.y;
+            matrix.m23 += offset.z - sink + view.z;
+        }
 
+        if (!entry.clip)
+        {
             return shifted || view != Vector3.zero;
         }
 
-        if (!bakeSunCast && IsDiscarded(placed, entry.lines))
+        Vector3 shift = entry.Displacement + view;
+        ULS_LiftClipLines lines = new(entry.lines.south + shift.z, entry.lines.west + shift.x,
+            entry.lines.east + shift.x, entry.lines.bandTop + shift.z);
+        if (!bakeSunCast)
+        {
+            Bounds placed = WorldBounds(mesh.bounds, matrix);
+            if (!NeedsClip(placed, lines))
+            {
+                return shifted || view != Vector3.zero;
+            }
+
+            if (IsDiscarded(placed, lines))
+            {
+                ClipMesh(ref mesh, ref matrix, lines, false, empty: true);
+                return true;
+            }
+        }
+
+        clip = lines;
+        if (!direct)
+        {
+            pending = new Submission { depth = scopes.Count, lines = lines, sunCast = bakeSunCast };
+        }
+
+        return true;
+    }
+
+    private static void ClipMesh(ref Mesh mesh, ref Matrix4x4 matrix, ULS_LiftClipLines world, bool bakeSunCast,
+        bool empty = false)
+    {
+        if (empty)
         {
             mesh = EmptyMesh();
-            rebaked = true;
-            return true;
+            return;
         }
 
         Vector3 origin = new Vector3(matrix.m03, matrix.m13, matrix.m23);
@@ -253,22 +368,13 @@ internal static partial class ULS_PlatformPawnDraw
         local.m03 = 0f;
         local.m13 = 0f;
         local.m23 = 0f;
-        ULS_LiftClipLines lines = new ULS_LiftClipLines(entry.lines.south - origin.z,
-            entry.lines.west - origin.x, entry.lines.east - origin.x, entry.lines.bandTop - origin.z);
+        ULS_LiftClipLines lines = new(world.south - origin.z, world.west - origin.x,
+            world.east - origin.x, world.bandTop - origin.z);
         Mesh target = BorrowMesh();
         ULS_LiftMeshKernel.BuildInto(target, new ULS_LiftPart(mesh, local, null, 0, 0f, "uls_platform_pawn_clip"),
-            sink, lines, bakeSunCast ? ULS_LiftClipRenderer.CurrentShadowCastVector() : null);
-        if (target.EngineMesh.VertexCount == 0)
-        {
-            mesh = target;
-            rebaked = true;
-            return true;
-        }
-
+            0f, lines, bakeSunCast ? ULS_LiftClipRenderer.CurrentShadowCastVector() : null);
         mesh = target;
-        matrix = Matrix4x4.TRS(origin + offset + view, Quaternion.identity, Vector3.one);
-        rebaked = true;
-        return true;
+        matrix = Matrix4x4.Translate(origin);
     }
 
     private static void MeasureSouth(Mesh mesh, in Matrix4x4 matrix, Material material, float sinkHere,
@@ -295,7 +401,7 @@ internal static partial class ULS_PlatformPawnDraw
             }
         }
 
-        if (owner == null)
+        if (owner == null || ULS_LiftMeshKernel.IsFullyTransparent(material))
         {
             return;
         }
@@ -313,14 +419,12 @@ internal static partial class ULS_PlatformPawnDraw
 
     private static bool NeedsClip(in Bounds bounds, in ULS_LiftClipLines lines)
     {
-        return !(bounds.min.z >= lines.south &&
-                 (bounds.min.z >= lines.bandTop || bounds.min.x >= lines.west && bounds.max.x <= lines.east));
+        return !ULS_WellClip.Inside(bounds, lines);
     }
 
     private static bool IsDiscarded(in Bounds bounds, in ULS_LiftClipLines lines)
     {
-        return bounds.max.z < lines.south ||
-               bounds.max.z < lines.bandTop && (bounds.max.x < lines.west || bounds.min.x > lines.east);
+        return ULS_WellClip.Outside(bounds, lines);
     }
 
     private static Bounds WorldBounds(Bounds local, in Matrix4x4 matrix)

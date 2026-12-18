@@ -36,6 +36,8 @@ internal sealed class ULS_AutoGroupRecord
 
     public int nextToggleAllowedTick;
 
+    public bool lastLowerFailed;
+
     public int nextCheckTick;
 
     public int doorDueTick = int.MaxValue;

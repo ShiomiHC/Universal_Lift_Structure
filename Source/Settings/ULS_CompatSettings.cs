@@ -2,7 +2,9 @@ namespace Universal_Lift_Structure;
 
 internal enum ULS_CompatSettingsSlot
 {
-    OverhangSupport
+    OverhangSupport,
+
+    WellBlocksShots
 }
 
 internal abstract class ULS_CompatSettingsSection

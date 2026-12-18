@@ -16,8 +16,7 @@ internal sealed class ULS_IsoRimRaisedDeck
                                             (ulong)MapMeshFlagDefOf.Buildings | (ulong)MapMeshFlagDefOf.Snow |
                                             (ulong)MapMeshFlagDefOf.Sand | (ulong)MapMeshFlagDefOf.Zone |
                                             (ulong)MapMeshFlagDefOf.Plan | (ulong)MapMeshFlagDefOf.PowerGrid |
-                                            (ulong)MapMeshFlagDefOf.Gas |
-                                            (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerLook;
+                                            (ulong)MapMeshFlagDefOf.Gas;
 
     private static readonly Action RedirtyOverlays = ResolveRedirtyOverlays();
 
@@ -245,6 +244,7 @@ internal sealed class ULS_IsoRimRaisedDeck
     private static void DirtyLiftReaders(Map map, IntVec3 cell)
     {
         map.mapDrawer.MapMeshDirty(cell, LiftReaderFlags);
+        map.GetComponent<ULS_ControllerGroupMapComponent>().Dirty.RaisedDeck(cell);
         IsoCellMap.Dirty(map, CellRect.CenteredOn(cell, 1).ClipInsideMap(map));
     }
 }

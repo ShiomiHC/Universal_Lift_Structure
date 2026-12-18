@@ -269,7 +269,7 @@ internal static class ULS_VehicleBlockedPathOffsets
             return false;
         }
 
-        ULS_CellPassage passage = ULS_PassageRules.Evaluate(vehicle.Map, cell);
+        ULS_CellPassage passage = ULS_PassageRules.EvaluateFor(vehicle.Map, cell, vehicle);
         return passage.ForPawn(vehicle).kind == ULS_PawnPassageKind.Blocked &&
                !(breach && passage.StandingDiggable(vehicle.Map, cell, in BreachDig));
     }

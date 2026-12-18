@@ -4,7 +4,7 @@
 
     <ULS_Log_Error_Gameplay_Vehicle_PathRequestMissing>{0}; repathing checks when a vehicle encounters a cell blocked by an auto group are disabled.</ULS_Log_Error_Gameplay_Vehicle_PathRequestMissing>
     <ULS_Log_Error_Gameplay_Vehicle_LookAheadMissing>{0}; repathing checks when a vehicle encounters a cell blocked by an auto group are disabled.</ULS_Log_Error_Gameplay_Vehicle_LookAheadMissing>
-    <ULS_Log_Error_Gameplay_Vehicle_PathSearchMissing>{0}; passage handling for breachable lift structures ahead of hostile vehicles is disabled.</ULS_Log_Error_Gameplay_Vehicle_PathSearchMissing>
+    <ULS_Log_Error_Gameplay_Vehicle_PathSearchMissing>{0}; letting hostile vehicles through closed auto groups they can run over is disabled.</ULS_Log_Error_Gameplay_Vehicle_PathSearchMissing>
     <ULS_Log_Warning_Visual_Vehicle_RiderCacheMissing>{0}; shaft clipping for passengers on platform vehicles when zoomed out is disabled.</ULS_Log_Warning_Visual_Vehicle_RiderCacheMissing>
     <ULS_Log_Warning_Visual_Vehicle_BracketTargetMissing>{0}; sinking handling for selection brackets of vehicles on the platform is disabled.</ULS_Log_Warning_Visual_Vehicle_BracketTargetMissing>
     <ULS_Log_Warning_Visual_Vehicle_BracketSites>{0}; sinking handling for selection brackets of vehicles on the platform is disabled.</ULS_Log_Warning_Visual_Vehicle_BracketSites>

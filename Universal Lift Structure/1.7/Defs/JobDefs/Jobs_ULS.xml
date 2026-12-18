@@ -28,4 +28,20 @@
         <prioritizeSustains>true</prioritizeSustains>
     </WorkGiverDef>
 
+    <WorkGiverDef>
+        <defName>ULS_RepairLowered</defName>
+        <label />
+        <giverClass>Universal_Lift_Structure.WorkGiver_ULS_RepairLowered</giverClass>
+        <scanThings>false</scanThings>
+        <scanCells>true</scanCells>
+        <workType>Construction</workType>
+        <priorityInType>39</priorityInType>
+        <verb />
+        <gerund />
+        <requiredCapacities>
+            <li>Manipulation</li>
+        </requiredCapacities>
+        <nonColonistsCanDo>true</nonColonistsCanDo>
+    </WorkGiverDef>
+
 </Defs>

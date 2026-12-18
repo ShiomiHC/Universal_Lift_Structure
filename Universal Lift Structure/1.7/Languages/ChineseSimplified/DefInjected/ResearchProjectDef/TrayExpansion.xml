@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_MultiTray.label>多层托盘</ULS_MultiTray.label>
+    <ULS_MultiTray.description>允许为组扩建托盘，在升降控制器的井内存放多组独立的结构和物品。</ULS_MultiTray.description>
+    <ULS_MultiTray.generalRules.rulesStrings>
+        <li>subject-&gt;多层托盘</li>
+        <li>subject_story-&gt;改进了公司的地下停车场</li>
+        <li>subject_story-&gt;建造了巨大的地下仓库</li>
+        <li>subject_story-&gt;解决了电梯数量太少的问题</li>
+        <li>subject_gerund-&gt;扩建托盘</li>
+    </ULS_MultiTray.generalRules.rulesStrings>
+</LanguageData>

@@ -63,7 +63,7 @@ internal static class Patch_LoweredInventoryDrop
 
         IntVec3 cell = t.PositionHeld;
         Map map = t.MapHeld;
-        if (ULS_LoweredNewThings.PutIn(t, container, cell, map, out _))
+        if (ULS_LoweredNewThings.PutIn(t, container, cell, map, ULS_LoweredNewThings.StowedTrayOf(t), out _))
         {
             t.def.soundDrop?.PlayOneShot(new TargetInfo(cell, map));
         }

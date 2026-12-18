@@ -50,8 +50,7 @@ internal static class ULS_PlatformShieldDraw
         Matrix4x4 matrix = Matrix4x4.TRS(position, Quaternion.AngleAxis(angle, Vector3.up),
             new Vector3(size, 1f, size));
         Mesh mesh = MeshPool.plane10;
-        ULS_PlatformPawnDraw.Rewrite(ref mesh, ref matrix, BubbleMat, applySink: true);
-        ULS_MeshDraw.Draw(mesh, matrix, BubbleMat);
+        ULS_PlatformPawnDraw.DrawBubble(mesh, matrix, BubbleMat);
     }
 
     private static bool ShouldDisplay(Pawn pawn, ULS_LoweredRecord record, CompShield comp)

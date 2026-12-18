@@ -5,7 +5,7 @@ public class SectionLayer_ULS_WaterDeckUnderside : SectionLayer
     public SectionLayer_ULS_WaterDeckUnderside(Section section)
         : base(section)
     {
-        relevantChangeTypes = (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerLook | (ulong)MapMeshFlagDefOf.Terrain |
+        relevantChangeTypes = (ulong)ULS_MapMeshFlagDefOf.ULS_WaterDeckUnderside | (ulong)MapMeshFlagDefOf.Terrain |
                               (ulong)MapMeshFlagDefOf.Buildings | (ulong)MapMeshFlagDefOf.FogOfWar;
     }
 

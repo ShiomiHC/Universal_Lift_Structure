@@ -10,7 +10,7 @@ public enum ULS_GroupComposition
 public static class ULS_AutoGroupUtility
 {
     public static int FindMergeGroupId(Map map, IntVec3 cell, bool auto, bool water, Building_LiftController incoming,
-        List<Building_LiftController> leaving = null)
+        List<Building_LiftController> leaving = null, int replacedGroupId = 0)
     {
         bool carries = leaving == null && (incoming is { HasAnyLowered: true } || incoming is { HasLegacyLowered: true });
         bool pinned = carries || (water && Comp_ULS_ControllerDeck.LowerWouldStrand(map, cell, incoming));
@@ -25,7 +25,7 @@ public static class ULS_AutoGroupUtility
             {
                 int neighborGroupId = neighborController.ControllerGroupId;
                 if (neighborGroupId >= 1 && neighborGroupId < minNeighborGroupId &&
-                    ULS_GroupMembershipRules.CanJoinOnSpawn(map, auto, water, carriedRest, neighborGroupId))
+                    ULS_GroupMembershipRules.CanJoinOnSpawn(map, auto, water, carriedRest, neighborGroupId, replacedGroupId))
                 {
                     minNeighborGroupId = neighborGroupId;
                 }
@@ -93,44 +93,6 @@ public static class ULS_AutoGroupUtility
         return true;
     }
 
-    public static bool CanMergeGroups(Map map, int targetGroupId, int sourceGroupId, out string rejectKey)
-    {
-        rejectKey = null;
-        if (map == null || targetGroupId < 1 || sourceGroupId < 1 || targetGroupId == sourceGroupId)
-        {
-            return true;
-        }
-
-        ULS_ControllerGroupMapComponent groupComp = map.GetComponent<ULS_ControllerGroupMapComponent>();
-        if (!groupComp.TryGetGroupControllerCells(sourceGroupId, out ULS_ReadOnlyListView<IntVec3> sourceCells) ||
-            sourceCells.Count == 0)
-        {
-            return true;
-        }
-
-        using var _ = new PooledList<Building_LiftController>(out var sourceMembers);
-        foreach (IntVec3 cell in sourceCells)
-        {
-            if (ULS_Utility.TryGetControllerAt(map, cell, out Building_LiftController member))
-            {
-                sourceMembers.Add(member);
-            }
-        }
-
-        if (!ULS_GroupMembershipRules.CanJoin(map, sourceMembers, targetGroupId, out rejectKey))
-        {
-            return false;
-        }
-
-        if (!GroupsWithinReach(map, targetGroupId, sourceGroupId))
-        {
-            rejectKey = "ULS_Message_GroupAssign_TooFar";
-            return false;
-        }
-
-        return true;
-    }
-
     private static bool SplitsLoweredFootprint(Map map, IReadOnlyList<Building_LiftController> selectedControllers,
         int targetGroupId)
     {
@@ -152,7 +114,7 @@ public static class ULS_AutoGroupUtility
         foreach (Building_LiftController mover in movers)
         {
             records.Clear();
-            ULS_ControllerContainers.MultiCellRecordsCovering(map, mover.Position, records);
+            ULS_ControllerContainers.MultiCellRecordsCovering(map, mover.Position, ULS_TrayScope.All, records);
             foreach (ULS_LoweredRecord record in records)
             {
                 foreach (IntVec3 cell in ULS_LoweredPlacement.Footprint(record))
@@ -215,32 +177,6 @@ public static class ULS_AutoGroupUtility
         }
 
         return pending.Count == 0;
-    }
-
-    private static bool GroupsWithinReach(Map map, int targetGroupId, int sourceGroupId)
-    {
-        ULS_ControllerGroupMapComponent groupComp = map.GetComponent<ULS_ControllerGroupMapComponent>();
-        using var _1 = new PooledList<IntVec3>(out var targetCells);
-        using var _2 = new PooledList<IntVec3>(out var sourceCells);
-        groupComp.CopyGroupControllerCells(targetGroupId, targetCells);
-        groupComp.CopyGroupControllerCells(sourceGroupId, sourceCells);
-        if (targetCells.Count == 0 || sourceCells.Count == 0)
-        {
-            return true;
-        }
-
-        foreach (IntVec3 source in sourceCells)
-        {
-            foreach (IntVec3 target in targetCells)
-            {
-                if (WithinReach(source, target))
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     public const int ExecutorRetryIntervalTicks = 45;

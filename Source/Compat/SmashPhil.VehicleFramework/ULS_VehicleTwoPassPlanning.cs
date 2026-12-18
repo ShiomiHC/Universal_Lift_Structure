@@ -106,7 +106,7 @@ internal sealed class ULS_VehicleTwoPassPromise : IPathPromise
 
     private void PinGroupAt(Map map, IntVec3 cell)
     {
-        if (cell.InBounds(map) && ULS_PassageRules.Evaluate(map, cell).controller is { } controller)
+        if (cell.InBounds(map) && ULS_PassageRules.EvaluateAsWall(map, cell).controller is { } controller)
         {
             pinnedGroups.Add(controller.ControllerGroupId);
         }
@@ -186,7 +186,7 @@ internal sealed class ULS_VehicleTwoPassPromise : IPathPromise
                     continue;
                 }
 
-                ULS_CellPassage passage = ULS_PassageRules.Evaluate(map, bodyCell);
+                ULS_CellPassage passage = ULS_PassageRules.EvaluateFor(map, bodyCell, vehicle);
                 if (passage.controller == null)
                 {
                     continue;
@@ -199,6 +199,11 @@ internal sealed class ULS_VehicleTwoPassPromise : IPathPromise
                 }
 
                 int ticks = passage.VehiclePlanTicks(vehicle);
+                if (ticks == 0)
+                {
+                    continue;
+                }
+
                 StepGroups[group] = StepGroups.TryGetValue(group, out int known) && known > ticks ? known : ticks;
             }
 

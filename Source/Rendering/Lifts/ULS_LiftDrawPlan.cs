@@ -20,6 +20,9 @@ internal sealed partial class ULS_LiftDrawPlan : IULS_CellReader
         internal int walls;
         internal ULS_TransitCoverDraw.CoverHandle cover;
         internal int frameSerial = int.MinValue;
+        internal Mesh placed;
+        internal ULS_LiftPart framePart;
+        internal ULS_LiftClipLines lines;
         internal Mesh frameMesh;
         internal bool frameSunk;
 
@@ -238,7 +241,7 @@ internal sealed partial class ULS_LiftDrawPlan : IULS_CellReader
                 if (mesh != null)
                 {
                     ULS_LiftPartBatch.Defer(ULS_LiftPartBatch.Slot.ShaftWallShade, mesh, MatBases.EdgeShadow, null,
-                        shaft.frame, 0f);
+                        shaft.frame, 0f, null);
                 }
             }
         }
@@ -306,9 +309,8 @@ internal sealed partial class ULS_LiftDrawPlan : IULS_CellReader
             Bucket bucket = buckets[b];
             if (bucket.frame.Count > 0)
             {
-                Mesh mesh = ShapeMesh(context, bucket.shape, structureVisible, structureSink, 0, out bool sunk);
-                ULS_LiftClipRenderer.DrawLiftPartsMerged(ULS_LiftPartBatch.Slot.Body, mesh, bucket.material, null,
-                    bucket.frame, sunk ? structureSink : 0f, batch);
+                SubmitShape(context, bucket, ULS_LiftPartBatch.Slot.Body, structureVisible, structureSink, 0,
+                    bucket.material, null, batch);
             }
         }
 
@@ -369,7 +371,7 @@ internal sealed partial class ULS_LiftDrawPlan : IULS_CellReader
             Mesh mesh = ULS_LiftClipRenderer.ContactShadowMesh(shape.open, visibleStep, sinkPerHiddenUnit,
                 shape.clipZ, bucket.fadeQ, ULS_ContactShadowPieces.All);
             ULS_LiftClipRenderer.DrawLiftPartsMerged(ULS_LiftPartBatch.Slot.Contact, mesh, MatBases.EdgeShadow, null,
-                bucket.frame, 0f, null);
+                bucket.frame, 0f, null, null);
         }
     }
 
@@ -384,38 +386,54 @@ internal sealed partial class ULS_LiftDrawPlan : IULS_CellReader
                 continue;
             }
 
-            Mesh mesh = ShapeMesh(context, bucket.shape, context.visible01, sink, wallShadeLevel, out bool sunk);
-            if (mesh == null)
-            {
-                continue;
-            }
-
-            float meshSink = sunk ? sink : 0f;
-            if (!shaded)
-            {
-                ULS_LiftClipRenderer.DrawLiftPartsMerged(slot, mesh, bucket.material, null, bucket.frame, meshSink, null);
-                continue;
-            }
-
-            Material submitted = context.presenter.PlatformMaterial(
-                ULS_LiftClipRenderer.PlatformShadeMaterial(bucket.material, brightness));
-            ULS_LiftClipRenderer.DrawLiftPartsMerged(slot, mesh, submitted,
-                context.presenter.PlatformLightMark(submitted), bucket.frame, meshSink, null);
+            Material material = shaded
+                ? context.presenter.PlatformMaterial(ULS_LiftClipRenderer.PlatformShadeMaterial(bucket.material, brightness))
+                : bucket.material;
+            SubmitShape(context, bucket, slot, context.visible01, sink, wallShadeLevel, material,
+                shaded ? context.presenter.PlatformLightMark(material) : null, null);
         }
     }
 
-    private Mesh ShapeMesh(ULS_GroupDrawContext context, int index, float visible, float sink, int wallShadeLevel,
-        out bool sunk)
+    private void SubmitShape(ULS_GroupDrawContext context, Bucket bucket, ULS_LiftPartBatch.Slot slot,
+        float visible, float sink, int wallShadeLevel, Material material, Material companion, ULS_LiftPartBatch batch)
     {
-        Shape shape = shapes[index];
+        Shape shape = shapes[bucket.shape];
+        PrepareShape(context, shape, visible, sink, wallShadeLevel);
+        if (shape.placed == null)
+        {
+            return;
+        }
+
+        if (ULS_InstancedShaders.ClipMaterial(material, ULS_InstancedShaders.Fetch.Instances, companion: companion) != null)
+        {
+            ULS_LiftClipRenderer.DrawLiftPartsMerged(slot, shape.placed, material, companion, bucket.frame, sink,
+                batch, shape.lines);
+            return;
+        }
+
+        if (shape.frameMesh == null)
+        {
+            ULS_LiftPart part = shape.framePart;
+            shape.frameSunk = sink != 0f && ULS_LiftMeshKernel.Unclipped(part.mesh, part.localToCenter, sink, shape.lines);
+            shape.frameMesh = shape.frameSunk ? shape.placed : ULS_LiftMeshKernel.Build(part, sink, shape.lines);
+        }
+
+        if (shape.frameMesh != null && ULS_EngineMeshReader.VertexCount(shape.frameMesh) != 0)
+        {
+            ULS_LiftClipRenderer.DrawLiftPartsMerged(slot, shape.frameMesh, material, companion, bucket.frame,
+                shape.frameSunk ? sink : 0f, batch, null);
+        }
+    }
+
+    private void PrepareShape(ULS_GroupDrawContext context, Shape shape, float visible, float sink, int wallShadeLevel)
+    {
         int mapId = context.map.uniqueID;
         bool shaftClip = context.motion.shaftClip;
         if (shape.source == ShapeSource.Cover)
         {
             if (shape.frameSerial == frameSerial)
             {
-                sunk = shape.frameSunk;
-                return shape.frameMesh;
+                return;
             }
 
             shape.frameSerial = frameSerial;
@@ -427,8 +445,7 @@ internal sealed partial class ULS_LiftDrawPlan : IULS_CellReader
                 shape.memoMapId == mapId && shape.memoVisible == visible && shape.memoSink == sink &&
                 shape.memoWallShadeLevel == wallShadeLevel && shape.memoShaftClip == shaftClip)
             {
-                sunk = shape.frameSunk;
-                return shape.frameMesh;
+                return;
             }
 
             shape.memoFrame = frame;
@@ -440,7 +457,7 @@ internal sealed partial class ULS_LiftDrawPlan : IULS_CellReader
             shape.memoShaftClip = shaftClip;
         }
 
-        sunk = false;
+        shape.placed = null;
         shape.frameMesh = null;
         shape.frameSunk = false;
         ULS_LiftPart part = shape.part;
@@ -452,7 +469,7 @@ internal sealed partial class ULS_LiftDrawPlan : IULS_CellReader
             case ShapeSource.WallShade:
                 if (wallShadeLevel == 0)
                 {
-                    return null;
+                    return;
                 }
 
                 part = part with { mesh = ULS_TransitCoverDraw.WallShadeMesh(context.map, shape.walls, wallShadeLevel) };
@@ -461,24 +478,25 @@ internal sealed partial class ULS_LiftDrawPlan : IULS_CellReader
 
         if (part.mesh == null)
         {
-            return null;
+            return;
         }
 
         float south = ULS_LiftClipRenderer.SouthClipLineRel(part.southLineRel, shape.startOffset, sink);
         ULS_LiftClipLines lines = shaftClip ? shape.side.Lines(south, visible) : ULS_LiftClipLines.Unbounded;
-        bool translate = sink != 0f && ULS_LiftMeshKernel.Unclipped(part.mesh, part.localToCenter, sink, lines);
-        Mesh mesh = translate
-            ? ULS_LiftMeshKernel.Build(part, 0f, ULS_LiftClipLines.Unbounded)
-            : ULS_LiftMeshKernel.Build(part, sink, lines);
-        if (mesh == null || ULS_EngineMeshReader.VertexCount(mesh) == 0)
+        Mesh placed = ULS_LiftMeshKernel.Build(part, 0f, ULS_LiftClipLines.Unbounded);
+        if (placed == null || ULS_EngineMeshReader.VertexCount(placed) == 0)
         {
-            return null;
+            return;
         }
 
-        shape.frameMesh = mesh;
-        shape.frameSunk = translate;
-        sunk = translate;
-        return mesh;
+        Bounds bounds = placed.bounds;
+        bounds.center -= new Vector3(0f, 0f, sink);
+        if (!ULS_WellClip.Outside(bounds, lines))
+        {
+            shape.placed = placed;
+            shape.framePart = part;
+            shape.lines = lines;
+        }
     }
 
     private bool RefetchCovers()

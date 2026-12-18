@@ -71,12 +71,12 @@ internal sealed class ULS_GroupDrawContext
             ULS_PlatformContentDraw.CollectContent(run, map, memberCells, members, platformContent);
             contentCollected = true;
 
-            if (!run.contentInContainer && run.SinkEvaluated)
+            if (run.SinkEvaluated)
             {
                 for (int i = 0; i < platformContent.Count; i++)
                 {
                     Thing thing = platformContent[i].thing;
-                    if (thing.TickSpawned >= run.sinkEvaluatedTick && run.contentSinkMerged.Add(thing))
+                    if (run.OnMap(thing) && thing.TickSpawned >= run.sinkEvaluatedTick && run.contentSinkMerged.Add(thing))
                     {
                         ULS_LiftClipRenderer.RaiseGroupSinkForContent(run, map, thing, memberCells);
                     }

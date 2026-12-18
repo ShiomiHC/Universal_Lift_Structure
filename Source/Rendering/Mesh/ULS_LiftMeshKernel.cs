@@ -86,17 +86,17 @@ internal static class ULS_LiftMeshKernel
             maxZ = Math.Max(maxZ, point.z - sink);
         }
 
-        float south = lines.south <= minZ ? float.NegativeInfinity : lines.south;
-        if ((lines.west <= minX && lines.east >= maxX) || lines.bandTop <= minZ)
+        float south = ULS_WellClip.South.Contains(minZ, maxZ, lines) ? float.NegativeInfinity : lines.south;
+        if ((ULS_WellClip.West.Contains(minX, maxX, lines) && ULS_WellClip.East.Contains(minX, maxX, lines)) || ULS_WellClip.North.Contains(minZ, maxZ, lines))
         {
             return new ULS_LiftClipLines(south, float.NegativeInfinity, float.PositiveInfinity,
                 float.NegativeInfinity);
         }
 
         return new ULS_LiftClipLines(south,
-            lines.west <= minX ? float.NegativeInfinity : lines.west,
-            lines.east >= maxX ? float.PositiveInfinity : lines.east,
-            lines.bandTop >= maxZ ? float.PositiveInfinity : lines.bandTop);
+            ULS_WellClip.West.Contains(minX, maxX, lines) ? float.NegativeInfinity : lines.west,
+            ULS_WellClip.East.Contains(minX, maxX, lines) ? float.PositiveInfinity : lines.east,
+            ULS_WellClip.Band.Contains(minZ, maxZ, lines) ? float.PositiveInfinity : lines.bandTop);
     }
 
     internal static bool Unclipped(Mesh source, Matrix4x4 localToCenter, float sink, in ULS_LiftClipLines lines)
@@ -155,6 +155,16 @@ internal static class ULS_LiftMeshKernel
         }
 
         FillMesh(target, part, sink, lines, sunCast, null);
+    }
+
+    internal static bool IsFullyTransparent(Material material)
+    {
+        return material?.mainTexture is Texture2D texture && ULS_TextureOpaqueBounds.IsFullyTransparent(texture);
+    }
+
+    internal static bool IsInvisible(in ULS_LiftPart part)
+    {
+        return IsFullyTransparent(part.material) && (part.companion == null || IsFullyTransparent(part.companion));
     }
 
     internal static bool MeasureOpaqueRect(in ULS_LiftPart part, out Rect worldRect)
@@ -272,13 +282,18 @@ internal static class ULS_LiftMeshKernel
                 continue;
             }
 
-            ULS_HalfPlaneClip.Clip(triangle, clipped, lines.south, alongX: false, keepGreater: true);
-            ULS_HalfPlaneClip.Clip(clipped, upper, lines.bandTop, alongX: false, keepGreater: true);
-            ULS_HalfPlaneClip.Clip(clipped, lower, lines.bandTop, alongX: false, keepGreater: false);
-            ULS_HalfPlaneClip.Clip(lower, clipped, lines.west, alongX: true, keepGreater: true);
-            ULS_HalfPlaneClip.Clip(clipped, lower, lines.east, alongX: true, keepGreater: false);
-            AppendFan(upper);
-            AppendFan(lower);
+            for (int region = 0; region < 2; region++)
+            {
+                var input = triangle;
+                for (int step = 0; step < ULS_WellClip.Count(region == 0); step++)
+                {
+                    var plane = ULS_WellClip.At(region == 0, step);
+                    var output = input == clipped ? lower : clipped;
+                    ULS_HalfPlaneClip.Clip(input, output, plane.Value(lines), plane.alongX, plane.greater);
+                    input = output;
+                }
+                AppendFan(input);
+            }
         }
 
         ULS_EngineMeshWriter.Rename(mesh, part.meshName);
@@ -289,19 +304,21 @@ internal static class ULS_LiftMeshKernel
 
     private static bool Untouched(Vector3 a, Vector3 b, Vector3 c, in ULS_LiftClipLines lines)
     {
-        if (a.z < lines.south || b.z < lines.south || c.z < lines.south)
+        for (int region = 0; region < 2; region++)
         {
-            return false;
+            bool kept = true;
+            for (int step = 0; step < ULS_WellClip.Count(region == 0); step++)
+            {
+                var plane = ULS_WellClip.At(region == 0, step);
+                if (!plane.Contains(a, lines) || !plane.Contains(b, lines) || !plane.Contains(c, lines))
+                {
+                    kept = false;
+                    break;
+                }
+            }
+            if (kept) return true;
         }
-
-        if (a.z > lines.bandTop && b.z > lines.bandTop && c.z > lines.bandTop)
-        {
-            return true;
-        }
-
-        return a.z < lines.bandTop && b.z < lines.bandTop && c.z < lines.bandTop &&
-               a.x >= lines.west && b.x >= lines.west && c.x >= lines.west &&
-               a.x <= lines.east && b.x <= lines.east && c.x <= lines.east;
+        return false;
     }
 
     private static Color CastBaked(Color color, bool baked)
@@ -603,8 +620,6 @@ internal static class ULS_LiftMeshKernel
     private static readonly List<KernelVertex> triangle = new List<KernelVertex>(3);
     [ULS_ScratchBuffer]
     private static readonly List<KernelVertex> clipped = new List<KernelVertex>(8);
-    [ULS_ScratchBuffer]
-    private static readonly List<KernelVertex> upper = new List<KernelVertex>(8);
     [ULS_ScratchBuffer]
     private static readonly List<KernelVertex> lower = new List<KernelVertex>(8);
 

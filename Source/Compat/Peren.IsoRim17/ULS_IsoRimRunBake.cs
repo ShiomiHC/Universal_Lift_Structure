@@ -16,13 +16,18 @@ internal sealed class ULS_IsoRimRunBake
 
     private readonly List<ULS_IsoRimLiftBake.StagedThing> trayStagedScratch = new();
 
+    private readonly Dictionary<Thing, int> marksScratch = new();
+
+    private static bool NeedsBake(ULS_IsoRimRunState state, Thing thing) =>
+        !state.bakes.TryGetValue(thing, out ULS_IsoRimLiftBake.Baked baked) || baked != null && baked.MarksChanged(thing);
+
     internal void BakeMissing(ULS_GroupLiftRun run, ULS_IsoRimRunState state)
     {
         run.CollectDrawStructures(structureScratch);
         for (int i = 0; i < structureScratch.Count; i++)
         {
             Building structure = structureScratch[i];
-            if (structure.Spawned && (!state.bakes.ContainsKey(structure) ||
+            if (structure.Spawned && (NeedsBake(state, structure) ||
                                       state.bakedLit.TryGetValue(structure, out bool lit) &&
                                       lit != SectionLayer_IsoRimBodies.Lit(structure)))
             {
@@ -34,27 +39,24 @@ internal sealed class ULS_IsoRimRunBake
         for (int i = 0; i < contentScratch.Count; i++)
         {
             Thing thing = contentScratch[i].thing;
-            if (thing.Spawned && !state.bakes.ContainsKey(thing) && !mapSideBakeScratch.Contains(thing))
+            if (thing.Spawned && NeedsBake(state, thing) && !mapSideBakeScratch.Contains(thing))
             {
                 mapSideBakeScratch.Add(thing);
             }
         }
 
-        if (run.contentInContainer)
+        run.CollectMemberCells(candidateCellScratch);
+        foreach (IntVec3 cell in candidateCellScratch)
         {
-            run.CollectMemberCells(candidateCellScratch);
-            foreach (IntVec3 cell in candidateCellScratch)
+            List<Thing> things = run.owner.map.thingGrid.ThingsListAtFast(cell);
+            for (int i = 0; i < things.Count; i++)
             {
-                List<Thing> things = run.owner.map.thingGrid.ThingsListAtFast(cell);
-                for (int i = 0; i < things.Count; i++)
+                Thing thing = things[i];
+                if (thing.Position == cell && ULS_LoweredContents.IsContentKind(thing) &&
+                    NeedsBake(state, thing) && !mapSideBakeScratch.Contains(thing) &&
+                    run.owner.CoverDrop.IsDropCandidate(thing, run))
                 {
-                    Thing thing = things[i];
-                    if (thing.Position == cell && ULS_LoweredContents.IsContentKind(thing) &&
-                        !state.bakes.ContainsKey(thing) && !mapSideBakeScratch.Contains(thing) &&
-                        run.owner.CoverDrop.IsDropCandidate(thing, run))
-                    {
-                        mapSideBakeScratch.Add(thing);
-                    }
+                    mapSideBakeScratch.Add(thing);
                 }
             }
         }
@@ -69,9 +71,15 @@ internal sealed class ULS_IsoRimRunBake
 
             try
             {
+                foreach (Thing thing in mapSideBakeScratch)
+                {
+                    marksScratch[thing] = Patch_IsoRimDamage.Count(thing);
+                }
+
                 ULS_IsoRimLiftBake.StageTray(run, map, candidateCellScratch, trayStagedScratch);
                 foreach (Thing thing in mapSideBakeScratch)
                 {
+                    int marks = marksScratch[thing];
                     if (thing is Building structure && run.StructureSet.Contains(structure))
                     {
                         if (state.bakes.TryGetValue(structure, out ULS_IsoRimLiftBake.Baked stale))
@@ -80,12 +88,12 @@ internal sealed class ULS_IsoRimRunBake
                             ULS_IsoRimTrayPieces.DisposeStructureBatch(state);
                         }
 
-                        state.bakes[structure] = ULS_IsoRimLiftBake.TryBake(run, structure);
+                        state.bakes[structure] = ULS_IsoRimLiftBake.TryBake(run, structure, trayCells: candidateCellScratch, marks: marks);
                         TrackLit(state, structure);
                     }
                     else
                     {
-                        BakeContent(run, state, thing);
+                        BakeContent(run, state, thing, candidateCellScratch, marks);
                     }
                 }
             }
@@ -93,6 +101,7 @@ internal sealed class ULS_IsoRimRunBake
             {
                 ULS_IsoRimLiftBake.Unstage(map, trayStagedScratch);
                 mapSideBakeScratch.Clear();
+                marksScratch.Clear();
             }
         }
 
@@ -120,10 +129,16 @@ internal sealed class ULS_IsoRimRunBake
         }
     }
 
-    private static void BakeContent(ULS_GroupLiftRun run, ULS_IsoRimRunState state, Thing thing, ULS_LoweredRecord record = null)
+    private static void BakeContent(ULS_GroupLiftRun run, ULS_IsoRimRunState state, Thing thing, HashSet<IntVec3> trayCells,
+        int marks, ULS_LoweredRecord record = null)
     {
+        if (state.bakes.TryGetValue(thing, out ULS_IsoRimLiftBake.Baked stale))
+        {
+            stale?.Dispose();
+        }
+
         bool bakes = ULS_IsoRimLiftBake.BakesContent(thing);
-        state.bakes[thing] = bakes ? ULS_IsoRimLiftBake.TryBake(run, thing, record) : null;
+        state.bakes[thing] = bakes ? ULS_IsoRimLiftBake.TryBake(run, thing, record, trayCells: trayCells, marks: marks) : null;
         state.heights[thing] = bakes ? ULS_IsoRimSinkDepth.HeightOf(thing) : 0f;
         if (LiveItems.Is(thing.def))
         {
@@ -139,7 +154,12 @@ internal sealed class ULS_IsoRimRunBake
         {
             Building structure = structureScratch[i];
             map ??= structure.MapHeld;
-            pending |= !structure.Spawned && !state.bakes.ContainsKey(structure);
+            if (!structure.Spawned && NeedsBake(state, structure))
+            {
+                pending = true;
+                marksScratch[structure] = Patch_IsoRimDamage.Count(structure);
+            }
+
             if (!structure.Spawned && run.TryGetStructureDrawPose(structure, out IntVec3 cell, out Rot4 rot))
             {
                 placementScratch.Add(new ULS_IsoRimLiftBake.Placement(structure, cell, rot));
@@ -152,7 +172,13 @@ internal sealed class ULS_IsoRimRunBake
             map ??= item.thing.MapHeld;
             if (!item.thing.Spawned)
             {
-                pending |= !state.bakes.ContainsKey(item.thing) || NeedsCapture(run, item.thing);
+                if (NeedsBake(state, item.thing))
+                {
+                    pending = true;
+                    marksScratch[item.thing] = Patch_IsoRimDamage.Count(item.thing);
+                }
+
+                pending |= NeedsCapture(run, item.thing);
                 placementScratch.Add(new ULS_IsoRimLiftBake.Placement(item.thing, item.rootCell, item.rot));
             }
         }
@@ -160,31 +186,39 @@ internal sealed class ULS_IsoRimRunBake
         if (!pending || map == null || !ULS_IsoRimLiftBake.CanStage())
         {
             placementScratch.Clear();
+            marksScratch.Clear();
             return;
         }
 
+        run.CollectMemberCells(candidateCellScratch);
+        using var _ = new PooledList<(int index, Thing thing)>(out var trayPieces);
+        ULS_IsoRimLiftBake.CollectTray(run, map, candidateCellScratch, trayPieces);
         try
         {
             ULS_IsoRimLiftBake.Stage(map, placementScratch, stagedScratch);
             placementScratch.Clear();
-            run.CollectMemberCells(candidateCellScratch);
-            ULS_IsoRimLiftBake.StageTray(run, map, candidateCellScratch, trayStagedScratch);
-            candidateCellScratch.Clear();
+            ULS_IsoRimLiftBake.StageTray(map, trayPieces, trayStagedScratch);
             foreach (ULS_IsoRimLiftBake.StagedThing staged in stagedScratch)
             {
-                if (state.bakes.ContainsKey(staged.thing))
+                if (!marksScratch.Remove(staged.thing, out int marks))
                 {
                     continue;
                 }
 
                 if (staged.thing is Building structure && run.structureRecords.ContainsKey(structure))
                 {
-                    state.bakes[structure] = ULS_IsoRimLiftBake.TryBake(run, structure);
+                    if (state.bakes.TryGetValue(structure, out ULS_IsoRimLiftBake.Baked stale))
+                    {
+                        stale?.Dispose();
+                        ULS_IsoRimTrayPieces.DisposeStructureBatch(state);
+                    }
+
+                    state.bakes[structure] = ULS_IsoRimLiftBake.TryBake(run, structure, trayCells: candidateCellScratch, marks: marks);
                     TrackLit(state, structure);
                 }
                 else
                 {
-                    BakeContent(run, state, staged.thing, ContentRecordOf(staged.thing));
+                    BakeContent(run, state, staged.thing, candidateCellScratch, marks, ContentRecordOf(staged.thing));
                 }
             }
 
@@ -198,6 +232,8 @@ internal sealed class ULS_IsoRimRunBake
         }
         finally
         {
+            candidateCellScratch.Clear();
+            marksScratch.Clear();
             ULS_IsoRimLiftBake.Unstage(map, trayStagedScratch);
             ULS_IsoRimLiftBake.Unstage(map, stagedScratch);
         }

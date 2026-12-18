@@ -2,6 +2,15 @@ namespace Universal_Lift_Structure;
 
 public static class ULS_DefAdjuster
 {
+    internal static void CheckTrayExpansion()
+    {
+        foreach (ThingDef def in ControllerDefs())
+        {
+            if (def.GetModExtension<ULS_TrayExpansionExtension>() == null)
+                ULS_LogText.Report("ULS_Log_Error_Gameplay_TrayExpansion_MissingExtension", def.defName);
+        }
+    }
+
     private static IEnumerable<ThingDef> ControllerDefs()
     {
         foreach (ThingDef def in DefDatabase<ThingDef>.AllDefsListForReading)
@@ -38,6 +47,13 @@ public static class ULS_DefAdjuster
         }
 
         ApplyToDef(ULS_ThingDefOf.ULS_LiftConsole, !(protectController && protectConsole));
+        if (Current.Game != null)
+        {
+            foreach (Map map in Find.Maps)
+            {
+                ULS_ControllerContainerMapComponent.For(map)?.RefreshRepairs();
+            }
+        }
     }
 
     private static void ApplyToDef(ThingDef def, bool useHitPoints)
@@ -58,6 +74,7 @@ public static class ULS_DefAdjuster
         }
 
         RestoreHpOnMap(ULS_ThingDefOf.ULS_LiftConsole, map);
+        ULS_ControllerContainerMapComponent.For(map)?.RefreshRepairs();
     }
 
     private static void TryRestoreHpAllMaps(ThingDef def)
@@ -80,6 +97,22 @@ public static class ULS_DefAdjuster
             if (thing.HitPoints <= 0)
             {
                 thing.HitPoints = thing.MaxHitPoints;
+            }
+        }
+
+        if (ULS_ControllerContainerMapComponent.For(map) is not { } component)
+        {
+            return;
+        }
+
+        foreach (Thing_ULS_ControllerContainer container in component.AllContainers)
+        {
+            foreach (ULS_LoweredRecord record in container.Records)
+            {
+                if (record.thing is { HitPoints: <= 0 } thing && thing.def == def)
+                {
+                    thing.HitPoints = thing.MaxHitPoints;
+                }
             }
         }
     }

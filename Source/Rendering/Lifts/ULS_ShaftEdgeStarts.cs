@@ -8,12 +8,13 @@ internal sealed class ULS_ShaftEdgeStarts
         int doorOpenBits, int doorStateBits, int graphicId, int linkMask);
 
     private ULS_GroupLiftRun cachedRun;
-    private bool cachedInContainer;
+    private int cachedViewVersion;
 
     private readonly Dictionary<StructureSouthKey, (float south, float pinSouth)> structureSouth = new();
 
     private readonly Dictionary<IntVec3, float> offsets = new();
     private readonly HashSet<IntVec3> pinned = new();
+    private readonly HashSet<Building> pinnedStructures = new();
     private bool built;
     private bool building;
 
@@ -24,7 +25,7 @@ internal sealed class ULS_ShaftEdgeStarts
     [ULS_ScratchBuffer]
     private static readonly List<ULS_LiftPart> partsScratch = new List<ULS_LiftPart>();
 
-    internal bool IsEmpty => cachedRun == null && structureSouth.Count == 0 && offsets.Count == 0 && pinned.Count == 0;
+    internal bool IsEmpty => cachedRun == null && structureSouth.Count == 0 && offsets.Count == 0 && pinned.Count == 0 && pinnedStructures.Count == 0;
 
     internal void Invalidate()
     {
@@ -38,6 +39,7 @@ internal sealed class ULS_ShaftEdgeStarts
         structureSouth.Clear();
         offsets.Clear();
         pinned.Clear();
+        pinnedStructures.Clear();
     }
 
     internal void EnsureBuilt(ULS_GroupDrawContext context)
@@ -56,15 +58,16 @@ internal sealed class ULS_ShaftEdgeStarts
         try
         {
             if (!ReferenceEquals(cachedRun, context.run) ||
-                context.run != null && context.run.contentInContainer != cachedInContainer)
+                context.run != null && context.run.viewVersion != cachedViewVersion)
             {
                 structureSouth.Clear();
                 cachedRun = context.run;
-                cachedInContainer = context.run?.contentInContainer ?? false;
+                cachedViewVersion = context.run?.viewVersion ?? 0;
             }
 
             offsets.Clear();
             pinned.Clear();
+            pinnedStructures.Clear();
             if (context.run != null && !context.inPillarSegment)
             {
                 ULS_ShaftBounds bounds = ULS_ShaftBounds.FromContext(context);
@@ -93,6 +96,8 @@ internal sealed class ULS_ShaftEdgeStarts
             textureSouthOverhang);
     }
 
+    internal bool Pinned(Building structure) => pinnedStructures.Contains(structure);
+
     private void AddStructures(ULS_GroupDrawContext context, ULS_ShaftBounds bounds)
     {
         for (int i = 0; i < context.StructureCount; i++)
@@ -104,6 +109,11 @@ internal sealed class ULS_ShaftEdgeStarts
                 : CachedStructureSouth(item, rect, bounds);
             bool pinned = StructurePinned(item.structure, rect, bounds,
                 ULS_LiftOverhang.SouthBoundary(rect, bounds) - pinSouth);
+            if (pinned)
+            {
+                pinnedStructures.Add(item.structure);
+            }
+
             Add(rect, bounds, south, pinned);
         }
     }
@@ -187,8 +197,13 @@ internal sealed class ULS_ShaftEdgeStarts
         }
     }
 
-    internal float StartOffset(CellRect rect, ULS_ShaftBounds bounds, float ownOffset, bool ownPinned)
+    internal float StartOffset(CellRect rect, ULS_ShaftBounds bounds, float ownOffset, bool ownPinned) =>
+        StartOffset(rect, bounds, ownOffset, ownPinned, out _);
+
+    internal float StartOffset(CellRect rect, ULS_ShaftBounds bounds, float ownOffset, bool ownPinned,
+        out bool pinnedStart)
     {
+        pinnedStart = ownPinned;
         if (!built)
         {
             throw new InvalidOperationException(ULS_LogText.ThrowText("ULS_Log_Throw_Visual_ShaftEdgeStarts_QueryBeforeBuild"));
@@ -205,6 +220,7 @@ internal sealed class ULS_ShaftEdgeStarts
             var key = new IntVec3(x, 0, bounds.SouthZ(x, rect.minZ));
             if (pinned.Contains(key))
             {
+                pinnedStart = true;
                 return 0f;
             }
 

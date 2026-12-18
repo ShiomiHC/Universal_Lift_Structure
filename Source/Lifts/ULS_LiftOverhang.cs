@@ -102,7 +102,7 @@ internal static class ULS_LiftOverhang
         return true;
     }
 
-    internal static Rect OpaqueUnion(List<ULS_LiftPart> parts, out bool measured)
+    internal static bool TryOpaqueUnion(List<ULS_LiftPart> parts, out Rect union, out bool measured)
     {
         measured = false;
         float minX = float.MaxValue;
@@ -112,7 +112,7 @@ internal static class ULS_LiftOverhang
         bool any = false;
         foreach (ULS_LiftPart part in parts)
         {
-            if (part.mesh == null)
+            if (part.mesh == null || ULS_LiftMeshKernel.IsInvisible(part))
             {
                 continue;
             }
@@ -126,7 +126,8 @@ internal static class ULS_LiftOverhang
             any = true;
         }
 
-        return any ? new Rect(minX, minZ, maxX - minX, maxZ - minZ) : new Rect(0f, 0f, 0f, 0f);
+        union = any ? new Rect(minX, minZ, maxX - minX, maxZ - minZ) : new Rect(0f, 0f, 0f, 0f);
+        return any;
     }
 
     internal static bool CollectUncovered(Building lowered, Rot4 rot, IntVec3 rootCell, ULS_ShaftBounds bounds,
@@ -234,13 +235,12 @@ internal static class ULS_LiftOverhang
     internal static OverhangSides MeasureParts(List<ULS_LiftPart> parts, Rot4 rot, IntVec3 rootCell,
         IntVec2 size, ULS_ShaftBounds bounds, out Rect opaqueUnion)
     {
-        if (parts.Count == 0)
+        if (!TryOpaqueUnion(parts, out opaqueUnion, out _))
         {
             opaqueUnion = default;
             return default;
         }
 
-        opaqueUnion = OpaqueUnion(parts, out _);
         return SidesOf(opaqueUnion, GenAdj.OccupiedRect(rootCell, rot, size), bounds);
     }
 

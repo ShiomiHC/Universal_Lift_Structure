@@ -14,7 +14,7 @@ namespace Universal_Lift_Structure.Compat.WithVehicleFramework;
 [HarmonyPatch(typeof(VehiclePathGrid), nameof(VehiclePathGrid.CalculatedCostAt))]
 public static class Patch_VehiclePathGrid_CalculatedCostAt
 {
-    public static void Postfix(Map ___map, IntVec3 cell, ref int __result)
+    public static void Postfix(Map ___map, VehicleDef ___createdFor, IntVec3 cell, ref int __result)
     {
         Map map = ___map;
         if (map == null || !cell.InBounds(map))
@@ -22,7 +22,7 @@ public static class Patch_VehiclePathGrid_CalculatedCostAt
             return;
         }
 
-        ULS_CellPassage passage = ULS_PassageRules.Evaluate(map, cell);
+        ULS_CellPassage passage = Patch_PathGridCalculator_ThingCostAt.GridPassage(map, cell, ___createdFor);
         if (passage.Grid == ULS_GridVerdict.Vanilla)
         {
             return;
@@ -49,6 +49,32 @@ public static class Patch_PathGridCalculator_ThingCostAt
         return AccessTools.Method("Vehicles.PathGridCalculator:ThingCostAt");
     }
 
+    internal static ULS_CellPassage GridPassage(Map map, IntVec3 cell, VehicleDef vehicle)
+    {
+        ULS_CellPassage passage = ULS_PassageRules.EvaluateAsWall(map, cell);
+        if (passage.controller == null || map.edificeGrid[cell] is not { } building)
+        {
+            return passage;
+        }
+
+        bool blocked = ULS_VehicleCompat.Impassable(vehicle, building.def);
+        if (building != passage.controller.PassageStructureOnMap)
+        {
+            return blocked ? default : passage;
+        }
+
+        if (blocked && passage.structureClass == ULS_StructureClass.Passable)
+        {
+            return default;
+        }
+
+        return passage.ForVehicleStructure(blocked);
+    }
+
+    private static bool SkipInVehicleGridCost(Map map, IntVec3 cell, Thing thing, VehicleDef vehicle) =>
+        thing is Building building && building is not Building_LiftController && map.edificeGrid[cell] == building &&
+        GridPassage(map, cell, vehicle).Grid == ULS_GridVerdict.Walkable;
+
     public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
     {
         List<CodeInstruction> codes = new(instructions);
@@ -66,8 +92,9 @@ public static class Patch_PathGridCalculator_ThingCostAt
             new CodeInstruction(OpCodes.Ldarg_0),
             new CodeInstruction(OpCodes.Ldarg_1),
             CodeInstruction.LoadLocal(codes[vehicleAt - 1].LocalIndex()),
+            new CodeInstruction(OpCodes.Ldarg_2),
             new CodeInstruction(OpCodes.Call,
-                AccessTools.Method(typeof(ULS_PassageRules), nameof(ULS_PassageRules.SkipInGridCost))),
+                AccessTools.Method(typeof(Patch_PathGridCalculator_ThingCostAt), nameof(SkipInVehicleGridCost))),
             new CodeInstruction(OpCodes.Brtrue, codes[vehicleAt + 1].operand),
         });
         return codes;
@@ -138,7 +165,10 @@ public static class Patch_VehicleRegion_Allows
         }
 
         CellRect extents = __instance.extentsClose;
-        ULS_CellPassage passage = ULS_PassageRules.Evaluate(__instance.Map, new IntVec3(extents.minX, 0, extents.minZ));
+        IntVec3 cell = new(extents.minX, 0, extents.minZ);
+        ULS_CellPassage passage = traverseParms.pawn == null
+            ? ULS_PassageRules.EvaluateAsWall(__instance.Map, cell)
+            : ULS_PassageRules.EvaluateFor(__instance.Map, cell, traverseParms.pawn);
         if (!passage.Portal)
         {
             return;

@@ -34,13 +34,7 @@ internal sealed class ULS_LiftRunStore
         }
 
         ULS_GroupLiftRun run = holder.AttachedLiftRun;
-        if (run != null && !run.contentInContainer &&
-            run.structureByHolder.TryGetValue(holder, out Building structure))
-        {
-            return structure;
-        }
-
-        return holder.LoweredEdifice;
+        return run != null ? run.StructureHeldBy(holder) : holder.LoweredEdifice;
     }
 
     internal IEnumerable<ULS_GroupLiftRun> InFlightLiftRuns => liftRunsByGroupId.Values;
@@ -118,10 +112,7 @@ internal sealed class ULS_LiftRunStore
             List<ULS_LiftHolderEntry> holderEntries = new List<ULS_LiftHolderEntry>(run.holders.Count);
             foreach (Building_LiftController holder in run.holders)
             {
-                Building structure = !run.contentInContainer &&
-                                     run.structureByHolder.TryGetValue(holder, out Building mapped)
-                    ? mapped
-                    : holder.LoweredEdifice;
+                Building structure = run.StructureHeldBy(holder);
                 if (structure == null)
                 {
                     continue;
@@ -205,11 +196,16 @@ internal sealed class ULS_LiftRunStore
         run.speedFactor = wall > 0f ? run.baseStructureTicks / wall : 1f;
         ULS_LiftRunDriver.RecomputeEndTick(run);
 
-        if (run.contentInContainer && record.holderEntries != null)
+        if (record.holderEntries != null)
         {
             foreach (ULS_LiftHolderEntry entry in record.holderEntries)
             {
                 Building_LiftController holder = entry?.holder;
+                if (run.OnMap(entry?.structure))
+                {
+                    continue;
+                }
+
                 if (holder == null || holder.Destroyed || !holder.Spawned || holder.Map != groupComp.map ||
                     holder.LoweredEdifice == null)
                 {
@@ -230,6 +226,9 @@ internal sealed class ULS_LiftRunStore
 
         run.members.AddRange(members);
         RestoreRunStructures(run, record.holderEntries, reanchorMultiCell: false, warnDropped: true);
+        run.SyncExposure(run.anchorTick, null, null);
+        run.retryExposed = true;
+        groupComp.RenderView.MarkInFlightPending(run);
         liftRunsByGroupId[record.groupId] = run;
         groupComp.RenderView.NotifyLiftRunChanged(run);
         groupComp.LiftDriver.AttachMemberViews(run, loading: true);
@@ -259,13 +258,18 @@ internal sealed class ULS_LiftRunStore
     internal void RestoreRunStructures(ULS_GroupLiftRun run, List<ULS_LiftHolderEntry> entries,
         bool reanchorMultiCell, bool warnDropped)
     {
-        if (!run.contentInContainer && entries != null)
+        if (entries != null)
         {
             using var _ = new PooledHashSet<Building>(out var recordTaken);
             foreach (ULS_LiftHolderEntry entry in entries)
             {
                 Building_LiftController holder = entry?.holder;
                 Building structure = entry?.structure;
+                if (run.InContainer(structure))
+                {
+                    continue;
+                }
+
                 if (holder == null || holder.Destroyed || !holder.Spawned || holder.Map != groupComp.map ||
                     structure == null || structure.Destroyed || !structure.Spawned || structure.Map != groupComp.map)
                 {
@@ -300,6 +304,7 @@ internal sealed class ULS_LiftRunStore
                 {
                     if (recordTaken.Add(structure))
                     {
+                        groupComp.RenderView.MarkInFlightPending(run);
                         run.structureRecords[structure] = entry.record;
                     }
                 }
@@ -310,19 +315,16 @@ internal sealed class ULS_LiftRunStore
             }
         }
 
-        if (run.contentInContainer)
-        {
-            groupComp.LiftDriver.FillRunStructures(run, null);
-        }
-
-        if (run.contentInContainer && entries != null)
+        groupComp.LiftDriver.FillRunStructures(run, null);
+        if (entries != null)
         {
             using var _ = new PooledHashSet<Building>(out var overlaid);
             foreach (ULS_LiftHolderEntry entry in entries)
             {
-                if (entry?.structure is { } structure && entry.record != null &&
+                if (entry?.structure is { } structure && run.InContainer(structure) && entry.record != null &&
                     run.structureRecords.ContainsKey(structure) && overlaid.Add(structure))
                 {
+                    groupComp.RenderView.MarkInFlightPending(run);
                     run.structureRecords[structure] = entry.record;
                 }
             }

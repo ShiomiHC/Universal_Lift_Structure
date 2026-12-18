@@ -225,7 +225,7 @@ internal static partial class ULS_PlatformPawnDraw
 
     internal static bool IsEmpty =>
         table.Count == 0 && loweredDraws.Count == 0 && edgeSouths.Count == 0 && loweredChains.Count == 0 &&
-        loweredNext.Count == 0 && edgeSouthChains.Count == 0 && edgeSouthNext.Count == 0 && scopes.Count == 0 && freeMeshes.Count == 0 && borrowedByFrame[0].Count == 0 &&
+        loweredNext.Count == 0 && edgeSouthChains.Count == 0 && edgeSouthNext.Count == 0 && scopes.Count == 0 && !HasClip && freeMeshes.Count == 0 && borrowedByFrame[0].Count == 0 &&
         borrowedByFrame[1].Count == 0 &&
         ridersByRun.Count == 0 &&
         shownByThing.Count == 0 && bodyZByPawn.Count == 0 && southBelowFrame.Count == 0 &&
@@ -236,6 +236,7 @@ internal static partial class ULS_PlatformPawnDraw
         table.Clear();
         filledMap = null;
         scopes.Clear();
+        pending = default;
         cellEntries.Clear();
         clipByRun.Clear();
         cellRuns.Clear();
@@ -583,10 +584,7 @@ internal static partial class ULS_PlatformPawnDraw
                 }
             }
 
-            if (run.contentInContainer)
-            {
-                CollectLowered(map, run, context, clip);
-            }
+            CollectLowered(map, run, context, clip);
         }
     }
 
@@ -652,7 +650,7 @@ internal static partial class ULS_PlatformPawnDraw
         foreach (Building_LiftController member in context.members)
         {
             recordScratch.Clear();
-            ULS_ControllerContainers.RecordsAnchoredAt(map, member.Position, recordScratch);
+            ULS_ControllerContainers.RecordsAnchoredAt(map, member.Position, ULS_TrayScope.Current, recordScratch);
             for (int i = 0; i < recordScratch.Count; i++)
             {
                 ULS_LoweredRecord record = recordScratch[i];
@@ -960,7 +958,7 @@ internal static partial class ULS_PlatformPawnDraw
 
     private static bool RaisesGroupSink(ULS_GroupLiftRun run, Thing thing)
     {
-        return !run.contentInContainer && (thing is not Pawn || run.direction == ULS_LiftDirection.Lowering);
+        return run.OnMap(thing) && (thing is not Pawn || run.direction == ULS_LiftDirection.Lowering);
     }
 
     private static float RestBodyZ(Thing thing, Pawn drawPawn) =>

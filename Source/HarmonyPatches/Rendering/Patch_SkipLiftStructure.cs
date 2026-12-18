@@ -88,9 +88,42 @@ internal static class Patch_Thing_DynamicDrawPhase_SkipLiftStructure
 [HarmonyPatch(typeof(SectionLayer_BuildingsDamage), "PrintDamageVisualsFrom")]
 internal static class Patch_SectionLayer_BuildingsDamage_SkipLiftStructure
 {
-    public static bool Prefix(Building b)
+    public static bool Prefix(SectionLayer_BuildingsDamage __instance, Building b, out ULS_CrackPrinting.StaticPrint __state)
     {
-        return !ULS_DrawSuppression.InFlight(b) && !ULS_DrawSuppression.PillarRider(b);
+        __state = default;
+        if (ULS_CrackPrinting.IsDraft(__instance) ||
+            !ULS_MapComps.TryGet(b.Map, out ULS_ControllerGroupMapComponent groups, out _) ||
+            !groups.LiftRuns.HasAnyLiftRun)
+        {
+            return true;
+        }
+
+        if (ULS_DrawSuppression.PillarRider(b))
+        {
+            return false;
+        }
+
+        bool stationary = !ULS_DrawSuppression.InFlight(b);
+        if (ULS_DrawCompatHooks.StaticView3DActive?.Invoke() == true)
+        {
+            return stationary;
+        }
+
+        var owners = ULS_CrackPrinting.OwnersFor(b.Map, b, b.Position);
+        bool east = owners.east == null ? stationary : ULS_CrackPrinting.Stationary(owners.east);
+        bool north = owners.north == null ? stationary : ULS_CrackPrinting.Stationary(owners.north);
+        if (stationary == east && stationary == north)
+        {
+            return stationary;
+        }
+
+        __state = new(__instance, owners, stationary, east, north);
+        return true;
+    }
+
+    public static void Postfix(SectionLayer_BuildingsDamage __instance, Building b, ULS_CrackPrinting.StaticPrint __state)
+    {
+        __state.Apply(__instance, b.Position);
     }
 }
 

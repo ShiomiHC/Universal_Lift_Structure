@@ -8,7 +8,52 @@ internal static class Patch_EdificeGrid_Register
 
     public static void Postfix(Building ed, EdificeGrid __instance)
     {
-        InvalidateGroupsUnder(GridMap(__instance), ed);
+        Map map = GridMap(__instance);
+        InvalidatePassageUnder(map, ed, leaving: false);
+        InvalidateGroupsUnder(map, ed);
+    }
+
+    internal static void InvalidatePassageUnder(Map map, Building ed, bool leaving)
+    {
+        if (!ULS_MapComps.TryGet(map, out var groups, out _))
+        {
+            return;
+        }
+
+        bool playing = Current.ProgramState == ProgramState.Playing;
+        bool affected = false;
+        foreach (IntVec3 cell in ed.OccupiedRect())
+        {
+            if (groups.PassageControllerAt(cell) is not { } controller)
+            {
+                continue;
+            }
+
+            affected = true;
+            controller.InvalidatePassage();
+            if (playing)
+            {
+                controller.RefreshPassageFacts();
+            }
+        }
+
+        if (!affected || !playing)
+        {
+            return;
+        }
+
+        if (leaving || (ULS_VehicleCompatHooks.DirtyPathCost != null && ULS_PassageRules.IsBlockingEdifice(ed.def)))
+        {
+            foreach (IntVec3 cell in ed.OccupiedRect())
+            {
+                if (groups.PassageControllerAt(cell) != null)
+                {
+                    ULS_AutoGroupPathing.DirtyPathCostAt(map, cell);
+                }
+            }
+        }
+
+        ULS_AutoGroupPathing.ClearReachability(map);
     }
 
     internal static void InvalidateGroupsUnder(Map map, Building building)
@@ -47,6 +92,11 @@ internal static class Patch_EdificeGrid_Register
 [HarmonyPatch(typeof(EdificeGrid), nameof(EdificeGrid.DeRegister))]
 internal static class Patch_EdificeGrid_DeRegister
 {
+    public static void Postfix(Building ed, EdificeGrid __instance)
+    {
+        Patch_EdificeGrid_Register.InvalidatePassageUnder(Patch_EdificeGrid_Register.GridMap(__instance), ed, leaving: true);
+    }
+
     public static void Prefix(Building ed, EdificeGrid __instance)
     {
         Patch_EdificeGrid_Register.InvalidateGroupsUnder(

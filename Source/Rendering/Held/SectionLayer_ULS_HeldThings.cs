@@ -74,6 +74,11 @@ public sealed class SectionLayer_ULS_HeldThings : SectionLayer_ThingsGeneral
     public SectionLayer_ULS_HeldThings(Section section)
         : base(section)
     {
+        relevantChangeTypes = ULS_MapMeshFlagDefOf.ULS_HeldThings;
+        if (!ULS_RenderDirty.CanFilterHeld)
+        {
+            relevantChangeTypes |= MapMeshFlagDefOf.Things;
+        }
     }
 
     public override CellRect GetBoundaryRect() => bounds;
@@ -135,8 +140,25 @@ public sealed class SectionLayer_ULS_HeldThings : SectionLayer_ThingsGeneral
         Piece piece = Find(thing);
         if (piece == null)
         {
-            throw new InvalidOperationException(ULS_LogText.ThrowText("ULS_Log_Throw_Visual_HeldLayer_ReprintNotOwned",
-                thing, section.botLeft));
+            IntVec3 cell = thing.Position;
+            List<Thing> things = Map.thingGrid.ThingsListAtFast(cell);
+            int order = things.IndexOf(thing);
+            int index = 0;
+            for (; index < pieces.Count; index++)
+            {
+                Thing other = pieces[index].thing;
+                IntVec3 pos = other.Position;
+                if (pos.z > cell.z || pos.z == cell.z && pos.x > cell.x ||
+                    pos == cell && things.IndexOf(other) > order)
+                {
+                    break;
+                }
+            }
+
+            piece = Rent(thing);
+            pieces.Insert(index, piece);
+            groupComp.HeldReprint.NoteHeldPiece(thing, this);
+            bounds = bounds.Encapsulate(thing.OccupiedDrawRect());
         }
 
         if (unsliceable)
@@ -397,8 +419,7 @@ public sealed class SectionLayer_ULS_HeldThings : SectionLayer_ThingsGeneral
         }
 
         wholeRegenRequested = true;
-        Map.mapDrawer.MapMeshDirty(section.botLeft, (ulong)MapMeshFlagDefOf.Things, regenAdjacentCells: false,
-            regenAdjacentSections: false);
+        Map.GetComponent<ULS_ControllerGroupMapComponent>().Dirty.WholeHeld(section.botLeft);
     }
 
     private Piece Rent(Thing thing)

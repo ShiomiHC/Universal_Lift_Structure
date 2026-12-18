@@ -15,6 +15,25 @@ internal static class ULS_DeconstructNoticeBatch
     [ULS_ScratchBuffer]
     internal static readonly List<string> RuinReasons = new();
 
+    private static readonly HashSet<int> StowedRangeIds = new();
+    [ULS_ScratchBuffer]
+    private static readonly Dictionary<Building_LiftController, List<string>> StowedRefunds = new();
+
+    internal static void AddStowedRefund(ULS_LinkedRange range)
+    {
+        Begin();
+        if (range.controllers.Any(c => StowedRangeIds.Contains(c.thingIDNumber))) return;
+        List<string> names = new();
+        foreach (var record in range.records)
+        {
+            if (record.stowedTray >= 0 && record.thing is Building building && !building.def.Minifiable)
+                names.Add(building.LabelCap);
+        }
+        if (names.Count == 0) return;
+        foreach (var controller in range.controllers) StowedRangeIds.Add(controller.thingIDNumber);
+        StowedRefunds.Add(range.controllers[0], names);
+    }
+
     private static void Begin()
     {
         int currentFrame = RealTime.frameCount;
@@ -78,6 +97,18 @@ internal static class ULS_DeconstructNoticeBatch
                 new LookTargets(linkedTargets), MessageTypeDefOf.CautionInput, historical: false);
         }
 
+        if (StowedRefunds.Count > 0)
+        {
+            List<Thing> targets = StowedRefunds.Keys.Where(c => c.Spawned).Cast<Thing>().ToList();
+            if (targets.Count > 0)
+            {
+                string names = StowedRefunds.Where(pair => pair.Key.Spawned)
+                    .SelectMany(pair => pair.Value).Distinct().ToCommaList();
+                Messages.Message("ULS_Message_Tray_StowedDeconstruct".Translate(names), new LookTargets(targets),
+                    MessageTypeDefOf.CautionInput, historical: false);
+            }
+        }
+
         List<string> reasons = new List<string>();
         List<List<Thing>> targetsByReason = new List<List<Thing>>();
         for (int i = 0; i < Ruins.Count; i++)
@@ -110,6 +141,7 @@ internal static class ULS_DeconstructNoticeBatch
     private static void ClearPending()
     {
         LinkedControllers.Clear();
+        StowedRefunds.Clear();
         Ruins.Clear();
         RuinReasons.Clear();
     }
@@ -118,14 +150,17 @@ internal static class ULS_DeconstructNoticeBatch
     {
         ClearPending();
         ClickedIds.Clear();
+        StowedRangeIds.Clear();
         frame = -1;
     }
 
     internal static void ClearStaticCaches()
     {
+        ClearPending();
         ClickedIds.Clear();
+        StowedRangeIds.Clear();
         frame = -1;
     }
 
-    internal static bool IsEmpty => ClickedIds.Count == 0;
+    internal static bool IsEmpty => ClickedIds.Count == 0 && StowedRangeIds.Count == 0;
 }

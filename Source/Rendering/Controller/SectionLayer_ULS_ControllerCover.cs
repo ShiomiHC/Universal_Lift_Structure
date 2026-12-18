@@ -5,7 +5,7 @@ public class SectionLayer_ULS_ControllerCover : SectionLayer
     public SectionLayer_ULS_ControllerCover(Section section)
         : base(section)
     {
-        relevantChangeTypes = (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerLook | (ulong)MapMeshFlagDefOf.Snow |
+        relevantChangeTypes = (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerCover | (ulong)MapMeshFlagDefOf.Snow |
                               (ulong)MapMeshFlagDefOf.Sand | (ulong)MapMeshFlagDefOf.Pollution |
                               (ulong)MapMeshFlagDefOf.Buildings | (ulong)MapMeshFlagDefOf.FogOfWar |
                               (ulong)MapMeshFlagDefOf.Terrain;

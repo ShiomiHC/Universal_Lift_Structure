@@ -37,14 +37,14 @@ internal static class ULS_MeshDraw
 
     internal static bool AnchorAboveView;
 
-    internal static void Draw(Mesh mesh, Matrix4x4 matrix, Material material)
+    internal static void Draw(Mesh mesh, Matrix4x4 matrix, Material material, ULS_ClipBuffer clip)
     {
-        Submit(mesh, matrix, material, 0f);
+        Submit(mesh, matrix, material, 0f, clip);
     }
 
-    internal static void DrawSunk(Mesh mesh, Matrix4x4 matrix, Material material, float sink)
+    internal static void DrawSunk(Mesh mesh, Matrix4x4 matrix, Material material, float sink, ULS_ClipBuffer clip)
     {
-        Submit(mesh, matrix, material, sink);
+        Submit(mesh, matrix, material, sink, clip);
     }
 
     internal static bool TryProject(ref Matrix4x4 matrix)
@@ -53,7 +53,7 @@ internal static class ULS_MeshDraw
         return ULS_DrawCompatHooks.ProjectMatrix == null || ULS_DrawCompatHooks.ProjectMatrix(ref matrix);
     }
 
-    private static void Submit(Mesh mesh, Matrix4x4 matrix, Material material, float sink)
+    private static void Submit(Mesh mesh, Matrix4x4 matrix, Material material, float sink, ULS_ClipBuffer clip)
     {
         if (mesh == null || material == null)
         {
@@ -76,7 +76,8 @@ internal static class ULS_MeshDraw
         EngineMesh engineMesh = mesh.EngineMesh;
         byte passId = LayerPassRouter.Resolve(0);
         System.Numerics.Matrix4x4 numericsMatrix = Matrix4x4.ToNumerics(matrix);
-        MeshDrawSubmission.Enqueue(new MeshDrawCommand(engineMesh, material.engineMaterial, default, numericsMatrix, 0, passId, null, 0, 0));
+        MeshDrawSubmission.Enqueue(new MeshDrawCommand(engineMesh, material.engineMaterial, default, numericsMatrix, 0, passId, null, 0, 0,
+            clip.Bind(material, null)));
 
         if (material.passCount > 1 && ExtraPassMaterials != null)
         {
@@ -88,7 +89,7 @@ internal static class ULS_MeshDraw
     }
 
     internal static void DrawSubmitted(Mesh mesh, Matrix4x4 matrix, Material material, int layer, int submeshIndex,
-        UnityEngine.MaterialPropertyBlock properties, int renderQueue)
+        UnityEngine.MaterialPropertyBlock properties, int renderQueue, ULS_ClipBuffer clip)
     {
         ThrowIfPrinting();
         if (mesh == null || material == null)
@@ -97,7 +98,7 @@ internal static class ULS_MeshDraw
         }
 
         DrawPropertyRange propertyRange = MeshDrawSubmission.CopyProperties(properties);
-        InstanceStorageBinding[] storage = MeshDrawSubmission.CollectDrawStorage(properties);
+        InstanceStorageBinding[] storage = clip.Bind(material, MeshDrawSubmission.CollectDrawStorage(properties));
         byte passId = LayerPassRouter.Resolve(layer);
         System.Numerics.Matrix4x4 numericsMatrix = Matrix4x4.ToNumerics(matrix);
         EngineMesh engineMesh = mesh.EngineMesh;
@@ -120,9 +121,9 @@ internal static class ULS_MeshDraw
         return sink == 0f ? matrix : matrix * Matrix4x4.Translate(new Vector3(0f, 0f, -sink));
     }
 
-    internal static void Draw(Mesh mesh, Vector3 position, Quaternion rotation, Material material)
+    internal static void Draw(Mesh mesh, Vector3 position, Quaternion rotation, Material material, ULS_ClipBuffer clip)
     {
-        Draw(mesh, Matrix4x4.TRS(position, rotation, Vector3.one), material);
+        Draw(mesh, Matrix4x4.TRS(position, rotation, Vector3.one), material, clip);
     }
 
     private static void ThrowIfPrinting()
@@ -134,7 +135,7 @@ internal static class ULS_MeshDraw
         }
     }
 
-    internal static void DrawInstanced(Mesh mesh, Material material, List<Matrix4x4> matrices)
+    internal static void DrawInstanced(Mesh mesh, Material material, List<Matrix4x4> matrices, ULS_ClipBuffer clip)
     {
         ThrowIfPrinting();
         if (matrices == null)
@@ -142,10 +143,10 @@ internal static class ULS_MeshDraw
             return;
         }
 
-        DrawInstanced(mesh, material, CollectionsMarshal.AsSpan(matrices));
+        DrawInstanced(mesh, material, CollectionsMarshal.AsSpan(matrices), clip);
     }
 
-    internal static void DrawInstanced(Mesh mesh, Material material, ReadOnlySpan<Matrix4x4> matrices)
+    internal static void DrawInstanced(Mesh mesh, Material material, ReadOnlySpan<Matrix4x4> matrices, ULS_ClipBuffer clip)
     {
         ThrowIfPrinting();
         if (mesh == null || material == null || matrices.Length == 0)
@@ -153,10 +154,12 @@ internal static class ULS_MeshDraw
             return;
         }
 
+        using var rentedLines = new PooledList<ULS_LiftClipLines>(out var kept);
         ReadOnlySpan<Matrix4x4> source = matrices;
         if (ULS_DrawCompatHooks.ProjectMatrix != null || ULS_CoverDepth.Active)
         {
             ProjectedMatrices.Clear();
+            int index = 0;
             foreach (Matrix4x4 matrix in matrices)
             {
                 Matrix4x4 projected = matrix;
@@ -164,7 +167,12 @@ internal static class ULS_MeshDraw
                 if (ULS_DrawCompatHooks.ProjectMatrix == null || ULS_DrawCompatHooks.ProjectMatrix(ref projected))
                 {
                     ProjectedMatrices.Add(projected);
+                    if (clip.Instances)
+                    {
+                        kept.Add(clip[index]);
+                    }
                 }
+                index++;
             }
 
             if (ProjectedMatrices.Count == 0)
@@ -173,21 +181,24 @@ internal static class ULS_MeshDraw
             }
 
             source = CollectionsMarshal.AsSpan(ProjectedMatrices);
+            if (clip.Instances)
+            {
+                clip = ULS_ClipBuffer.ForInstances(kept, 0, kept.Count);
+            }
         }
 
         int count = source.Length;
         InstanceDataBuffer instanceData = MeshDrawSubmission.RentInstanceDataBuffer();
         int generation = instanceData.Write(MemoryMarshal.AsBytes(source), 64, count);
-        InstanceStorageBinding[] bindings =
-        {
-            new InstanceStorageBinding(Shader.PropertyToID("_InstanceTransforms"), instanceData, generation)
-        };
+        using var rented = new PooledList<InstanceStorageBinding>(out var bindings);
+        bindings.Add(new InstanceStorageBinding(Shader.PropertyToID("_InstanceTransforms"), instanceData, generation));
+        clip.BindInstances(material, bindings);
 
         EngineMaterial engineMaterial = material.engineMaterial;
         System.Numerics.Vector3? sortCentre = engineMaterial.RenderQueue > OpaqueQueueMax && InstancesSortCentre != null
             ? InstancesSortCentre(mesh.EngineMesh.Bounds, source)
             : null;
-        InstancedDrawInfo instancing = InstancedDrawInfo.Direct(count, bindings, sortCentre);
+        InstancedDrawInfo instancing = MeshDrawSubmission.RentInstancedDirect(count, bindings, sortCentre);
         MeshDrawSubmission.Enqueue(new MeshDrawCommand(mesh.EngineMesh, engineMaterial, default,
             System.Numerics.Matrix4x4.Identity, 0, LayerPassRouter.Resolve(0), instancing, 0, 0));
     }

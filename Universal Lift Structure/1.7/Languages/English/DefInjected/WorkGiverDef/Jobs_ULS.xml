@@ -3,4 +3,7 @@
     <ULS_OperateLiftController.label>operate lift structures</ULS_OperateLiftController.label>
     <ULS_OperateLiftController.verb>operate</ULS_OperateLiftController.verb>
     <ULS_OperateLiftController.gerund>operating</ULS_OperateLiftController.gerund>
+    <ULS_RepairLowered.label>repair damaged lowered buildings</ULS_RepairLowered.label>
+    <ULS_RepairLowered.verb>repair</ULS_RepairLowered.verb>
+    <ULS_RepairLowered.gerund>repairing</ULS_RepairLowered.gerund>
 </LanguageData>

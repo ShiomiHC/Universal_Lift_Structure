@@ -9,4 +9,6 @@ public static class ULS_JobDefOf
     }
 
     public static JobDef ULS_OperateLiftController;
+    public static JobDef ULS_ExpandTray;
+    public static JobDef ULS_RemoveTray;
 }

@@ -17,6 +17,9 @@ internal static class ULS_IsoRimLoweredPrint
     private static readonly List<ULS_PlatformContentItem> contentScratch = new();
 
     [ULS_ScratchBuffer]
+    private static readonly HashSet<IntVec3> trayCellScratch = new();
+
+    [ULS_ScratchBuffer]
     private static readonly List<ULS_IsoRimLiftBake.Placement> placementScratch = new();
 
     [ULS_ScratchBuffer]
@@ -81,6 +84,7 @@ internal static class ULS_IsoRimLoweredPrint
 
         float platformBase = PlatformBase(map, above, upper, storey);
         Vector3 rowShift = new Vector3(0f, 0f, below.z - above.z);
+        CollectTrayCells(map, upper);
         Section section = map.mapDrawer.SectionAt(above);
         int reach = 0;
         bool cutTags = CutTags.Enabled;
@@ -97,7 +101,8 @@ internal static class ULS_IsoRimLoweredPrint
                     continue;
                 }
 
-                ULS_IsoRimLiftBake.Baked baked = ULS_IsoRimLiftBake.TryBake(null, thing, RecordOf(thing), cutTags: false);
+                ULS_IsoRimLiftBake.Baked baked = ULS_IsoRimLiftBake.TryBake(null, thing, RecordOf(thing), cutTags: false,
+                    trayCells: trayCellScratch);
                 if (baked == null && thing.def.drawerType != DrawerType.RealtimeOnly)
                 {
                     baked = ULS_IsoRimLiftBake.BakeParts(section,
@@ -130,10 +135,28 @@ internal static class ULS_IsoRimLoweredPrint
             ULS_IsoRimLiftBake.Unstage(map, stagedScratch);
             contentScratch.Clear();
             neighborScratch.Clear();
+            trayCellScratch.Clear();
             CutTags.Enabled = cutTags;
         }
 
         return reach;
+    }
+
+    private static void CollectTrayCells(Map map, Building_LiftController upper)
+    {
+        trayCellScratch.Clear();
+        trayCellScratch.Add(upper.Position);
+        int groupId = upper.ControllerGroupId;
+        if (groupId < 1 || !ULS_MapComps.TryGet(map, out ULS_ControllerGroupMapComponent groupComp, out _) ||
+            !groupComp.TryGetGroupControllerCells(groupId, out ULS_ReadOnlyListView<IntVec3> cells))
+        {
+            return;
+        }
+
+        foreach (IntVec3 cell in cells)
+        {
+            trayCellScratch.Add(cell);
+        }
     }
 
     private static void AddGroupNeighbors(Map map, Building_LiftController upper)
@@ -193,12 +216,10 @@ internal static class ULS_IsoRimLoweredPrint
             return;
         }
 
-        float platformBase = PlatformBase(map, above, upper, storey);
-        if (platformBase + ULS_IsoRimPlateSurface.Thickness(covered: false) > ULS_IsoRimWallColumn.BottomLift)
-        {
-            ULS_IsoRimControllerModel.WriteCellParts(layer, upper, ULS_IsoRimControllerModel.Center(below), edges,
-                seamCorners, covered: false, platformBase, auto);
-        }
+        float trayRise = ULS_IsoRimSinkDepth.TrayRise(map, above, ULS_IsoRimSinkDepth.RestPlatformDepth(upper));
+        ULS_IsoRimControllerModel.WriteCellParts(layer, upper, ULS_IsoRimControllerModel.Center(below), edges,
+            seamCorners, covered: false, PlatformBase(map, above, upper, storey) + trayRise, auto);
+        Vector3 shadeRise = new Vector3(0f, trayRise / View3D.Squash, 0f);
 
         foreach ((ULS_IsoRimLiftBake.Baked baked, Vector3 offset) in pieces)
         {
@@ -206,7 +227,8 @@ internal static class ULS_IsoRimLoweredPrint
             {
                 if (source.verts.Count > 0)
                 {
-                    ULS_IsoRimLiftBake.AppendTranslated(MeshWriter.Sub(layer, source.material), source, offset);
+                    ULS_IsoRimLiftBake.AppendTranslated(MeshWriter.Sub(layer, source.material), source,
+                        source.material == R3DMaterials.GroundShadow ? offset + shadeRise : offset);
                 }
             }
         }

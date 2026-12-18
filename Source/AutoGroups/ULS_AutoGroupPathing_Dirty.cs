@@ -58,6 +58,7 @@ public static partial class ULS_AutoGroupPathing
     private static Map s_DeferMap;
     [ULS_ScratchBuffer] private static readonly Dictionary<IntVec3, bool> s_DeferredCells = new();
     [ULS_ScratchBuffer] private static readonly List<IntVec3> s_DeferredOrder = new();
+    [ULS_ScratchBuffer] private static readonly HashSet<IntVec3> s_DeferredStructureCells = new();
     private static bool s_DeferredClearReachability;
 
     public readonly struct DeferredDirtyScope : IDisposable
@@ -95,6 +96,9 @@ public static partial class ULS_AutoGroupPathing
         return new DeferredDirtyScope(map);
     }
 
+    public static DeferredDirtyScope JoinDeferDirty(Map map) =>
+        map != null && map == s_DeferMap ? default : DeferDirty(map);
+
     private static bool TryDeferCell(Map map, IntVec3 cell, bool full)
     {
         if (map != s_DeferMap)
@@ -118,6 +122,33 @@ public static partial class ULS_AutoGroupPathing
         return true;
     }
 
+    internal static bool TryDeferPortalStructure(Thing thing)
+    {
+        Map map = thing.Map;
+        if (s_DeferMap == null || map != s_DeferMap)
+        {
+            return false;
+        }
+
+        CellRect rect = thing.OccupiedRect();
+        foreach (IntVec3 cell in rect)
+        {
+            if (!cell.InBounds(map) ||
+                map.regionGrid.GetValidRegionAt_NoRebuild(cell) is not { type: RegionType.Portal, door: null })
+            {
+                return false;
+            }
+        }
+
+        foreach (IntVec3 cell in rect)
+        {
+            TryDeferCell(map, cell, full: true);
+            s_DeferredStructureCells.Add(cell);
+        }
+
+        return true;
+    }
+
     private static void FlushDeferredDirty(Map map)
     {
         s_DeferMap = null;
@@ -128,7 +159,7 @@ public static partial class ULS_AutoGroupPathing
             for (int i = 0; i < s_DeferredOrder.Count; i++)
             {
                 IntVec3 cell = s_DeferredOrder[i];
-                if (s_DeferredCells[cell] && !RegionTypeUnchanged(map, cell))
+                if (s_DeferredCells[cell])
                 {
                     DirtyPathingAt(map, cell);
                 }
@@ -137,9 +168,15 @@ public static partial class ULS_AutoGroupPathing
                     DirtyPathCostAt(map, cell);
                 }
             }
+
+            if (s_DeferredStructureCells.Count > 0)
+            {
+                RefreshWallEqualizeAround(map, s_DeferredStructureCells);
+            }
         }
         finally
         {
+            s_DeferredStructureCells.Clear();
             s_DeferredOrder.Clear();
             s_DeferredCells.Clear();
         }
@@ -147,6 +184,23 @@ public static partial class ULS_AutoGroupPathing
         if (clear)
         {
             ClearReachability(map);
+        }
+    }
+
+    private static void RefreshWallEqualizeAround(Map map, HashSet<IntVec3> cells)
+    {
+        FlushDirtyRegions(map);
+        using var pooled = new PooledHashSet<Room>(out var rooms);
+        foreach (IntVec3 cell in cells)
+        {
+            foreach (IntVec3 direction in GenAdj.CardinalDirections)
+            {
+                IntVec3 beside = cell + direction;
+                if (beside.InBounds(map) && beside.GetRoom(map) is { } room && rooms.Add(room))
+                {
+                    room.TempTracker.RoofChanged();
+                }
+            }
         }
     }
 
@@ -186,9 +240,24 @@ public static partial class ULS_AutoGroupPathing
             return;
         }
 
-        map.pathing.RecalculatePerceivedPathCostAt(cell);
-        DirtyRegionAt(map, cell);
+        Patch_PathFinderMapData_CostOnlyDelta.Recalculate(map, cell, keepFacts: false);
+        DirtyRegionAtIfRetyped(map, cell);
         ULS_VehicleCompatHooks.DirtyPathCost?.Invoke(map, cell);
+    }
+
+    private static void DirtyRegionAtIfRetyped(Map map, IntVec3 cell)
+    {
+        if (!RegionTypeUnchanged(map, cell))
+        {
+            DirtyRegionAt(map, cell);
+            return;
+        }
+
+        if (map.Biome.inVacuum &&
+            map.regionGrid.GetValidRegionAt_NoRebuild(cell) is { type: RegionType.Portal, door: null })
+        {
+            map.GetComponent<VacuumComponent>().Dirty();
+        }
     }
 
     public static void DirtyPathCostAt(Map map, IntVec3 cell)
@@ -237,7 +306,13 @@ public static partial class ULS_AutoGroupPathing
 
         foreach (IntVec3 cell in controller.OccupiedRect())
         {
-            DirtyPathCostAt(map, cell);
+            if (!cell.InBounds(map) || TryDeferCell(map, cell, full: false))
+            {
+                continue;
+            }
+
+            Patch_PathFinderMapData_CostOnlyDelta.Recalculate(map, cell, keepFacts: true);
+            ULS_VehicleCompatHooks.DirtyPathCost?.Invoke(map, cell);
         }
     }
 
@@ -296,6 +371,7 @@ public static partial class ULS_AutoGroupPathing
     private static void ClearReachabilityCaches(Map map)
     {
         map.reachability?.ClearCache();
+        map.GetComponent<ULS_ControllerGroupMapComponent>()?.TrayExpansion.ExpireReach();
         ULS_VehicleCompatHooks.ClearReachability?.Invoke(map);
     }
 

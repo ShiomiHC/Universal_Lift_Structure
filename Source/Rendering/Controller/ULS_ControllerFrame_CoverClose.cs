@@ -48,7 +48,7 @@ internal static partial class ULS_ControllerFrame
             {
                 ULS_MeshDraw.Draw(CoverCloseRibMesh(keep),
                     Matrix4x4.Translate(new Vector3(centerX, altitude - CoverCloseRibDrop, rib.cell.z + 0.5f)),
-                    CoverCloseRibMaterial(controller));
+                    CoverCloseRibMaterial(controller), ULS_ClipBuffer.None);
             }
         }
 
@@ -67,19 +67,19 @@ internal static partial class ULS_ControllerFrame
                 ClassifyController(map, comp, plate.cell, context.groupId, edges, corners);
                 ULS_MeshDraw.Draw(CoverClosePlateMesh(keep),
                     Matrix4x4.Translate(new Vector3(plate.cell.x + 0.5f, altitude, plate.cell.z + 0.5f + offset)),
-                    CoverClosePlateMaterial(controller, edges));
+                    CoverClosePlateMaterial(controller, edges), ULS_ClipBuffer.None);
                 CoverCloseSeamMaterials(map, controller, plate.cell, context.groupId, edges, corners, out Material seam,
                     out Material seamCorner);
                 Matrix4x4 seamMatrix = Matrix4x4.Translate(new Vector3(plate.cell.x + 0.5f, altitude + CoverCloseSeamLift,
                     plate.cell.z + 0.5f + offset));
                 if (seam != null)
                 {
-                    ULS_MeshDraw.Draw(CoverClosePlateMesh(keep), seamMatrix, seam);
+                    ULS_MeshDraw.Draw(CoverClosePlateMesh(keep), seamMatrix, seam, ULS_ClipBuffer.None);
                 }
 
                 if (seamCorner != null)
                 {
-                    ULS_MeshDraw.Draw(CoverClosePlateMesh(keep), seamMatrix, seamCorner);
+                    ULS_MeshDraw.Draw(CoverClosePlateMesh(keep), seamMatrix, seamCorner, ULS_ClipBuffer.None);
                 }
             }
 
@@ -125,7 +125,7 @@ internal static partial class ULS_ControllerFrame
         for (int i = 0; i < count; i++)
         {
             ULS_MeshDraw.Draw(ULS_TransitCoverDraw.Results[i].mesh, matrix,
-                OverWater(ULS_TransitCoverDraw.Results[i].material, overWater));
+                OverWater(ULS_TransitCoverDraw.Results[i].material, overWater), ULS_ClipBuffer.None);
         }
     }
 

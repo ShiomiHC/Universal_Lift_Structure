@@ -5,6 +5,7 @@ using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 using CoreLib;
 using HarmonyLib;
+using RimWorld;
 using Unity.Mathematics;
 using Universal_Lift_Structure;
 using UnityEngine;
@@ -14,6 +15,29 @@ using Verse;
 using Verse.AI;
 
 namespace Universal_Lift_Structure.Compat.WithVehicleFramework;
+
+[HarmonyPatch]
+internal static class Patch_VehiclePassThroughStandable
+{
+    [HarmonyTargetMethods]
+    internal static IEnumerable<MethodBase> Targets()
+    {
+        foreach (Type type in new[] { typeof(VehiclePawn), typeof(VehicleDef) })
+        {
+            yield return AccessTools.Method(typeof(GenGridVehicles), nameof(GenGridVehicles.Standable),
+                new[] { typeof(IntVec3), type, typeof(Map) })
+                ?? throw new MissingMethodException(typeof(GenGridVehicles).FullName, nameof(GenGridVehicles.Standable));
+        }
+    }
+
+    internal static void Postfix(IntVec3 cell, Map map, ref bool __result)
+    {
+        if (__result && ULS_PassageRules.Evaluate(map, cell).noStanding)
+        {
+            __result = false;
+        }
+    }
+}
 
 internal static class ULS_VehicleStepGate
 {
@@ -62,7 +86,7 @@ internal static class ULS_VehicleStepGate
         int max = 0;
         foreach (IntVec3 cell in Current(follower, vehicle).cells)
         {
-            max = Math.Max(max, ULS_PassageRules.Evaluate(vehicle.Map, cell).VehicleEntryPhysical);
+            max = Math.Max(max, ULS_PassageRules.EvaluateFor(vehicle.Map, cell, vehicle).VehicleEntryPhysical);
         }
 
         return max;
@@ -84,7 +108,76 @@ internal static class ULS_VehicleStepGate
         follower.StartPath(destination, PathEndMode.OnCell);
     }
 
-    internal static int HeadLead(VehiclePawn vehicle) => vehicle.VehicleDef.Size.z / 2;
+    private static EntityRect Body(VehiclePawn vehicle, IntVec3 cell, Rot8 rotation)
+    {
+        IntVec2 size = vehicle.VehicleDef.Size;
+        return new EntityRect(cell.x, cell.z, size.x, size.z, new Orientation(rotation.AsInt));
+    }
+
+    private static void AddBody(EntityRect body, HashSet<IntVec3> cells)
+    {
+        foreach (int2 c in body)
+        {
+            cells.Add(new IntVec3(c.x, 0, c.y));
+        }
+    }
+
+    internal static bool RosterCells(Pawn mover, HashSet<IntVec3> cells)
+    {
+        if (mover is not VehiclePawn vehicle)
+        {
+            return false;
+        }
+
+        IntVec3 from = vehicle.Position;
+        AddBody(Body(vehicle, from, vehicle.FullRotation), cells);
+        if (vehicle.vehiclePather is { Moving: true } follower && follower.nextCell.IsValid && follower.nextCell != from)
+        {
+            AddBody(Body(vehicle, follower.nextCell, StepRotation(vehicle, from, follower.nextCell)), cells);
+        }
+
+        return true;
+    }
+
+    internal static bool StepCells(Pawn mover, IntVec3 from, IntVec3 next, bool newOnly, List<IntVec3> cells)
+    {
+        if (mover is not VehiclePawn vehicle)
+        {
+            return false;
+        }
+
+        if (!next.IsValid || next == from)
+        {
+            cells.Add(next);
+            return true;
+        }
+
+        EntityRect target = Body(vehicle, next, StepRotation(vehicle, from, next));
+        if (newOnly)
+        {
+            using var body = new PooledHashSet<IntVec3>(out var occupied);
+            AddBody(Body(vehicle, from, vehicle.FullRotation), occupied);
+            AppendStep(target, cells, occupied);
+        }
+        else
+        {
+            AppendStep(target, cells, null);
+        }
+
+        return true;
+    }
+
+    private static void AppendStep(EntityRect target, List<IntVec3> cells, HashSet<IntVec3> occupied)
+    {
+        foreach (int2 c in target)
+        {
+            IntVec3 cell = new IntVec3(c.x, 0, c.y);
+            if (occupied == null || !occupied.Contains(cell))
+            {
+                cells.Add(cell);
+            }
+        }
+    }
 
     internal static bool IsHeld(VehiclePathFollower follower, VehiclePawn vehicle)
     {
@@ -113,18 +206,16 @@ internal static class ULS_VehicleStepGate
         }
 
         Map map = vehicle.Map;
-        CellRect occupied = vehicle.OccupiedRect();
-        IntVec2 size = vehicle.VehicleDef.Size;
-        foreach (int2 c in new EntityRect(step.next.x, step.next.z, size.x, size.z,
-                     new Orientation(StepRotation(vehicle, step.from, step.next).AsInt)))
+        using var buffer = new PooledList<IntVec3>(out var entering);
+        StepCells(vehicle, step.from, step.next, true, entering);
+        foreach (IntVec3 cell in entering)
         {
-            IntVec3 cell = new IntVec3(c.x, 0, c.y);
-            if (!cell.InBounds(map) || occupied.Contains(cell))
+            if (!cell.InBounds(map))
             {
                 continue;
             }
 
-            ULS_CellPassage passage = ULS_PassageRules.Evaluate(map, cell);
+            ULS_CellPassage passage = ULS_PassageRules.EvaluateFor(map, cell, vehicle);
             if (passage.phase != ULS_PassagePhase.Ignored && passage.controller != null)
             {
                 step.cells.Add(cell);
@@ -142,18 +233,7 @@ internal static class ULS_VehicleStepGate
             return Rot8.North;
         }
 
-        Rot4 rotation;
-        if (!def.rotatable)
-        {
-            rotation = def.defaultPlacingRot;
-        }
-        else
-        {
-            IntVec3 delta = next - from;
-            rotation = delta.x > 0 ? Rot4.East : delta.x < 0 ? Rot4.West : delta.z > 0 ? Rot4.North : Rot4.South;
-        }
-
-        return new Rot8(rotation, vehicle.Angle);
+        return def.rotatable ? Rot8.DirectionFromCells(from, next) : new Rot8(def.defaultPlacingRot, 0f);
     }
 
     private static readonly AccessTools.FieldRef<VehiclePathFollower, PathSettings.GridSetting> PathSearch = BindPathSearch();
@@ -182,11 +262,165 @@ internal static class ULS_VehicleStepGate
 
     private static ULS_EntryKind Judge(VehiclePathFollower follower, VehiclePawn vehicle, Step step, bool pushApproach)
     {
-        ULS_EntryKind result = ULS_EntryKind.Pass;
         bool breach = IsBreachPather(follower);
-        foreach (IntVec3 cell in step.cells)
+        ULS_EntryKind result = JudgeCells(vehicle, step.cells, breach, pushApproach);
+        if (result != ULS_EntryKind.Pass || !vehicle.Spawned || !step.next.IsValid || step.next == step.from ||
+            !ULS_MapComps.TryGet(vehicle.Map, out var groups, out _) || !groups.HasPassThroughCells)
         {
-            if (breach && ULS_PassageRules.Evaluate(vehicle.Map, cell) is var passage &&
+            return result;
+        }
+
+        ULS_RemainingPath path = ULS_RemainingPath.FromVehiclePath(follower.curPath);
+        if (path.NodesLeft == 0 || path.Peek(0) != step.next)
+        {
+            return result;
+        }
+
+        using var buffer = new PooledList<IntVec3>(out var cells);
+        StepCells(vehicle, step.from, step.next, true, cells);
+        foreach (IntVec3 cell in cells)
+        {
+            if (cell.InBounds(vehicle.Map) && ULS_PassageRules.PassThroughOnlyAt(vehicle.Map, cell))
+            {
+                result = JudgeExit(vehicle, step, path, breach);
+                break;
+            }
+        }
+
+        return result == ULS_EntryKind.Pass && WaitForCover(vehicle, step, path) ? ULS_EntryKind.Wait : result;
+    }
+
+    private static Rot4 TrayRotation(VehiclePawn vehicle, IntVec3 from, IntVec3 to)
+    {
+        if (!vehicle.VehicleDef.rotatable)
+        {
+            return vehicle.VehicleDef.defaultPlacingRot;
+        }
+
+        return to.x != from.x ? (to.x > from.x ? Rot4.East : Rot4.West) :
+            (to.z > from.z ? Rot4.North : Rot4.South);
+    }
+
+    private static bool WaitForCover(VehiclePawn vehicle, Step step, ULS_RemainingPath path)
+    {
+        if (CanCollect(vehicle, vehicle.Position, vehicle.VehicleRect()))
+        {
+            return false;
+        }
+
+        Rot4 incoming = TrayRotation(vehicle, step.from, step.next);
+        for (int i = 0; i < path.NodesLeft; i++)
+        {
+            IntVec3 node = path.Peek(i);
+            Rot4 outgoing = i + 1 < path.NodesLeft ? TrayRotation(vehicle, node, path.Peek(i + 1)) : incoming;
+            CellRect arrival = vehicle.VehicleRect(node, incoming);
+            CellRect departure = outgoing == incoming ? arrival : vehicle.VehicleRect(node, outgoing);
+            if ((CanCollect(vehicle, node, arrival) || departure != arrival && CanCollect(vehicle, node, departure)) &&
+                !IgnoresCover(vehicle, ULS_PassageRules.Evaluate(vehicle.Map, node).controller))
+            {
+                return true;
+            }
+
+            if (!TouchesPassThrough(vehicle.Map, arrival) &&
+                (departure == arrival || !TouchesPassThrough(vehicle.Map, departure)))
+            {
+                break;
+            }
+
+            incoming = outgoing;
+        }
+
+        return false;
+    }
+
+    private static bool CanCollect(VehiclePawn vehicle, IntVec3 node, CellRect footprint)
+    {
+        if (ULS_PassageRules.Evaluate(vehicle.Map, node).controller?.AttachedLiftRun is not { Closing: true } run)
+        {
+            return false;
+        }
+
+        bool exposed = false;
+        foreach (IntVec3 cell in footprint)
+        {
+            if (!run.MemberCells.Contains(cell))
+            {
+                return false;
+            }
+
+            exposed |= run.WasExposed(cell);
+        }
+
+        return exposed && !run.owner.CoverDrop.IsLandingConflict(vehicle, footprint);
+    }
+
+    private static bool TouchesPassThrough(Map map, CellRect footprint)
+    {
+        foreach (IntVec3 cell in footprint)
+        {
+            if (cell.InBounds(map) && ULS_PassageRules.PassThroughOnlyAt(map, cell))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static ULS_EntryKind JudgeExit(VehiclePawn vehicle, Step step, ULS_RemainingPath path, bool breach)
+    {
+        Map map = vehicle.Map;
+        EntityRect previous = Body(vehicle, step.next, StepRotation(vehicle, step.from, step.next));
+        for (int i = 1; i < path.NodesLeft; i++)
+        {
+            IntVec3 next = path.Peek(i);
+            EntityRect target = Body(vehicle, next, StepRotation(vehicle, path.Peek(i - 1), next));
+            using var body = new PooledHashSet<IntVec3>(out var occupied);
+            using var buffer = new PooledList<IntVec3>(out var entering);
+            AddBody(previous, occupied);
+            AppendStep(target, entering, occupied);
+            ULS_EntryKind result = JudgeCells(vehicle, entering, breach, pushApproach: true);
+            if (result != ULS_EntryKind.Pass || !TouchesPassThrough(map, target))
+            {
+                return result;
+            }
+
+            previous = target;
+        }
+
+        return TouchesPassThrough(map, previous, vehicle) ? ULS_EntryKind.Wait : ULS_EntryKind.Pass;
+    }
+
+    private static bool IgnoresCover(VehiclePawn vehicle, Building_LiftController controller) =>
+        vehicle.HostileTo(controller);
+
+    private static bool TouchesPassThrough(Map map, EntityRect body, VehiclePawn terminalVehicle = null)
+    {
+        foreach (int2 c in body)
+        {
+            IntVec3 cell = new IntVec3(c.x, 0, c.y);
+            if (cell.InBounds(map) && ULS_PassageRules.PassThroughOnlyAt(map, cell) &&
+                (terminalVehicle == null || ULS_PassageRules.Evaluate(map, cell) is
+                    { raising: false, controller: { } terminal } && !IgnoresCover(terminalVehicle, terminal)))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static ULS_EntryKind JudgeCells(VehiclePawn vehicle, List<IntVec3> cells, bool breach, bool pushApproach)
+    {
+        ULS_EntryKind result = ULS_EntryKind.Pass;
+        foreach (IntVec3 cell in cells)
+        {
+            if (!cell.InBounds(vehicle.Map))
+            {
+                continue;
+            }
+
+            if (breach && ULS_PassageRules.EvaluateFor(vehicle.Map, cell, vehicle) is var passage &&
                 passage.ForPawn(vehicle).kind == ULS_PawnPassageKind.Blocked &&
                 passage.StandingDiggable(vehicle.Map, cell, in ULS_VehicleBlockedPathOffsets.BreachDig))
             {
@@ -246,7 +480,7 @@ public static class Patch_VehiclePathFollower_SetupMoveIntoNextCell
 
         ChargeEntryPhysical(__instance, ___vehicle);
         ULS_AutoGroupPathing.NotifySetupMove(___vehicle, __instance.nextCell,
-            ULS_RemainingPath.FromVehiclePath(__instance.curPath), ULS_VehicleStepGate.HeadLead(___vehicle));
+            ULS_RemainingPath.FromVehiclePath(__instance.curPath));
     }
 
     private static void ChargeEntryPhysical(VehiclePathFollower follower, VehiclePawn vehicle)
@@ -435,7 +669,7 @@ public static class Patch_VehiclePathFollower_NeedNewPath
         for (int i = start; i < end; i++)
         {
             IntVec3 cell = path.Peek(i);
-            ULS_CellPassage passage = ULS_PassageRules.Evaluate(map, cell);
+            ULS_CellPassage passage = ULS_PassageRules.EvaluateFor(map, cell, vehicle);
             if (passage.ForPawn(vehicle).kind == ULS_PawnPassageKind.Blocked &&
                 !ULS_VehicleStepGate.BreachRams(follower, map, cell, in passage))
             {

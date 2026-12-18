@@ -86,7 +86,7 @@ public static class ULS_GhostRenderer
         for (int i = 0; i < parts.Count; i++)
         {
             ULS_LiftPart part = parts[i];
-            if (part.material?.mainTexture is not Texture2D texture)
+            if (part.material?.mainTexture is not { } texture)
             {
                 continue;
             }
@@ -98,13 +98,14 @@ public static class ULS_GhostRenderer
                 GhostPartAltitudeStep * (part.altitudeLevel + 2) + GhostPartOrderStep * i, 0f);
             Matrix4x4 local = part.localToCenter;
             local.m13 = 0f;
-            ULS_MeshDraw.Draw(part.mesh, lift * Matrix4x4.Translate(position) * local, material);
+            ULS_MeshDraw.Draw(part.mesh, lift * Matrix4x4.Translate(position) * local, material, ULS_ClipBuffer.None);
         }
     }
 
     private static (Texture atlas, Material blueprint) LinkedBlueprint(Building lowered)
     {
-        if (lowered.def.building?.blueprintGraphicData == null || lowered.Graphic is not Graphic_Linked body ||
+        if (lowered.def.building?.blueprintGraphicData == null || lowered.def.blueprintDef == null ||
+            lowered.Graphic is not Graphic_Linked body ||
             LoweredGhostGraphicFor(lowered.def, lowered.Stuff) is not Graphic_Linked blueprint)
         {
             return default;
@@ -123,7 +124,7 @@ public static class ULS_GhostRenderer
         if (graphic is Graphic_RandomRotated randomRotated)
         {
             ULS_MeshDraw.Draw(randomRotated.MeshAt(rot), Matrix4x4.TRS(loc, Quaternion.identity, Vector3.one),
-                randomRotated.MatSingleFor(null));
+                randomRotated.MatSingleFor(null), ULS_ClipBuffer.None);
             return;
         }
 
@@ -134,7 +135,7 @@ public static class ULS_GhostRenderer
         }
 
         loc += graphic.DrawOffset(rot);
-        ULS_MeshDraw.Draw(graphic.MeshAt(rot), Matrix4x4.TRS(loc, quat, Vector3.one), graphic.MatAt(rot, null));
+        ULS_MeshDraw.Draw(graphic.MeshAt(rot), Matrix4x4.TRS(loc, quat, Vector3.one), graphic.MatAt(rot, null), ULS_ClipBuffer.None);
     }
 
     internal static void DrawLoweredFrameGhost(Frame frame, IntVec3 cell, Rot4 rot)
@@ -190,13 +191,13 @@ public static class ULS_GhostRenderer
         for (int i = 0; i < pawnPartsScratch.Count; i++)
         {
             (Mesh mesh, Matrix4x4 matrix, Material source) = pawnPartsScratch[i];
-            if (source?.mainTexture is not Texture2D texture)
+            if (source?.mainTexture is not { } texture)
             {
                 continue;
             }
 
             matrix.m13 = altitude + PawnGhostPartAltitudeStep * i;
-            ULS_MeshDraw.Draw(mesh, matrix, PartGhostMaterial(source, texture, LoweredGhostColor));
+            ULS_MeshDraw.Draw(mesh, matrix, PartGhostMaterial(source, texture, LoweredGhostColor), ULS_ClipBuffer.None);
         }
 
         pawnPartsScratch.Clear();
@@ -208,7 +209,7 @@ public static class ULS_GhostRenderer
     [ULS_ScratchBuffer]
     private static readonly List<(Mesh mesh, Matrix4x4 matrix, Material material)> pawnPartsScratch = new();
 
-    private static Material PartGhostMaterial(Material source, Texture2D texture, Color color)
+    private static Material PartGhostMaterial(Material source, Texture texture, Color color)
     {
         return AtlasSlice(MaterialPool.MatFrom(new MaterialRequest(texture, ShaderTypeDefOf.EdgeDetect.Shader, color)),
             source);
@@ -239,7 +240,7 @@ public static class ULS_GhostRenderer
     private static float ContentGhostAltitude(Thing thing)
     {
         return AltitudeLayer.Blueprint.AltitudeFor() -
-               ContentGhostAltitudeStep * (thing.def.category == ThingCategory.Item ? 2f : 1f);
+               ContentGhostAltitudeStep * (ULS_LoweredContents.KindOf(thing) == ULS_LoweredKind.Item ? 2f : 1f);
     }
 
     private const float ContentGhostAltitudeStep = 0.01f;

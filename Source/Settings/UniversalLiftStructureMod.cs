@@ -24,6 +24,8 @@ public partial class UniversalLiftStructureMod : Mod
 
         LongEventHandler.ExecuteWhenFinished(() =>
         {
+            ULS_RenderDirty.Check(ULS_RenderDirty.CoreFlags);
+            ULS_DefAdjuster.CheckTrayExpansion();
             ULS_DefAdjuster.InjectWaterOrBridgeableAffordance();
             ULS_DefAdjuster.ApplyImmunity(
                 Settings.liftControllerDamageImmune,

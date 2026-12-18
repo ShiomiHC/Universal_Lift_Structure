@@ -51,7 +51,7 @@ internal sealed class ULS_LinkedRange
             }
 
             coveringRecords.Clear();
-            ULS_ControllerContainers.MultiCellRecordsCovering(map, controller.Position, coveringRecords);
+            ULS_ControllerContainers.MultiCellRecordsCovering(map, controller.Position, ULS_TrayScope.All, coveringRecords);
             for (int i = 0; i < coveringRecords.Count; i++)
             {
                 ULS_LoweredRecord record = coveringRecords[i];
@@ -65,7 +65,7 @@ internal sealed class ULS_LinkedRange
             }
 
             ULS_GroupLiftRun run = controller.AttachedLiftRun;
-            if (loweredOnly || run == null || run.contentInContainer || run.direction != ULS_LiftDirection.Lowering)
+            if (loweredOnly || run == null || run.direction != ULS_LiftDirection.Lowering)
             {
                 continue;
             }
@@ -75,7 +75,13 @@ internal sealed class ULS_LinkedRange
                 computeRun = run;
                 run.CollectMemberCells(computeRunCells);
                 computeRunEdifices.Clear();
-                computeRunEdifices.UnionWith(run.structureByHolder.Values);
+                foreach (Building structure in run.structureByHolder.Values)
+                {
+                    if (run.OnMap(structure))
+                    {
+                        computeRunEdifices.Add(structure);
+                    }
+                }
             }
 
             List<Thing> things = map.thingGrid.ThingsListAtFast(controller.Position);
@@ -83,7 +89,8 @@ internal sealed class ULS_LinkedRange
             {
                 Thing thing = things[i];
                 if (!ULS_LoweredContents.IsMultiCell(thing.def) || range.onMapObjects.Contains(thing) ||
-                    !ULS_LoweredContents.ShouldCollect(thing, computeRunCells, computeRunEdifices))
+                    !ULS_LoweredContents.ShouldCollect(thing, computeRunCells, computeRunEdifices) ||
+                    !run.owner.CoverDrop.OnExposedPlatform(thing, run))
                 {
                     continue;
                 }
@@ -98,7 +105,7 @@ internal sealed class ULS_LinkedRange
             for (int i = 0; i < range.controllers.Count; i++)
             {
                 coveringRecords.Clear();
-                ULS_ControllerContainers.RecordsAnchoredAt(map, range.controllers[i].Position, coveringRecords);
+                ULS_ControllerContainers.RecordsAnchoredAt(map, range.controllers[i].Position, ULS_TrayScope.All, coveringRecords);
                 for (int j = 0; j < coveringRecords.Count; j++)
                 {
                     if (computeSeen.Add(coveringRecords[j]))
@@ -168,8 +175,13 @@ internal sealed class ULS_LinkedRange
         };
     }
 
+    private static bool IsCurrent(ULS_LoweredRecord record) => record.stowedTray < 0;
+
+    private static bool IsStowed(ULS_LoweredRecord record) => record.stowedTray >= 0;
+
     internal static void HandleDestroy(Building_LiftController origin, DestroyMode mode)
     {
+        using var attachmentBatch = new ULS_StructureTransit.AttachmentBatch();
         Map map = origin.Map;
         if (IsInActiveScope(origin))
         {
@@ -189,8 +201,10 @@ internal sealed class ULS_LinkedRange
                     range.DestroyOthers(origin, DestroyMode.KillFinalize);
                     break;
                 case ULS_HostLeaveMode.Deconstruct:
-                    range.DisposeRecords(map, ULS_LoweredDisposition.RaiseOutAtRecord, structures: true);
-                    range.DisposeRecords(map, ULS_LoweredDisposition.RaiseOutAtRecord, structures: false);
+                    range.DisposeRecords(map, ULS_LoweredDisposition.RaiseOutAtRecord, structures: true, IsCurrent);
+                    range.DisposeRecords(map, ULS_LoweredDisposition.RaiseOutAtRecord, structures: false, IsCurrent);
+                    range.DisposeRecords(map, ULS_LoweredDisposition.MinifyOrRefund, structures: true, IsStowed);
+                    range.DisposeRecords(map, ULS_LoweredDisposition.RaiseOutAtRecord, structures: false, IsStowed);
                     range.DestroyOthers(origin, DestroyMode.Deconstruct);
                     break;
                 default:
@@ -198,8 +212,14 @@ internal sealed class ULS_LinkedRange
                     Predicate<ULS_LoweredRecord> leaving = record =>
                         ULS_LoweredPlacement.Anchor(record) == originCell || ULS_LoweredContents.IsMultiCell(record.thing.def);
                     range.DestroyOnMapObjects(origin);
-                    range.DisposeRecords(map, ULS_LoweredDisposition.RaiseOutAtRecord, structures: true, leaving);
-                    range.DisposeRecords(map, ULS_LoweredDisposition.RaiseOutAtRecord, structures: false, leaving);
+                    range.DisposeRecords(map, ULS_LoweredDisposition.RaiseOutAtRecord, structures: true,
+                        record => leaving(record) && IsCurrent(record));
+                    range.DisposeRecords(map, ULS_LoweredDisposition.RaiseOutAtRecord, structures: false,
+                        record => leaving(record) && IsCurrent(record));
+                    range.DisposeRecords(map, ULS_LoweredDisposition.MinifyOrRefund, structures: true,
+                        record => leaving(record) && IsStowed(record));
+                    range.DisposeRecords(map, ULS_LoweredDisposition.RaiseOutAtRecord, structures: false,
+                        record => leaving(record) && IsStowed(record));
                     break;
             }
         }
@@ -211,6 +231,7 @@ internal sealed class ULS_LinkedRange
 
     internal static void HandleUninstall(Building_LiftController origin)
     {
+        using var attachmentBatch = new ULS_StructureTransit.AttachmentBatch();
         Map map = origin.Map;
         IntVec3 near = origin.Position;
         ULS_LinkedRange range = Compute(origin);
@@ -218,8 +239,10 @@ internal sealed class ULS_LinkedRange
         active = range;
         try
         {
-            range.UninstallStructures(map, near);
-            range.DisposeRecords(map, ULS_LoweredDisposition.RaiseOutAtRecord, structures: false);
+            range.UninstallStructures(map, near, IsCurrent);
+            range.DisposeRecords(map, ULS_LoweredDisposition.RaiseOutAtRecord, structures: false, IsCurrent);
+            range.UninstallStructures(map, near, IsStowed);
+            range.DisposeRecords(map, ULS_LoweredDisposition.RaiseOutAtRecord, structures: false, IsStowed);
             range.DestroyOthers(origin, DestroyMode.Deconstruct);
         }
         finally
@@ -228,24 +251,25 @@ internal sealed class ULS_LinkedRange
         }
     }
 
-    private void UninstallStructures(Map map, IntVec3 near)
+    private void UninstallStructures(Map map, IntVec3 near, Predicate<ULS_LoweredRecord> only)
     {
         for (int i = 0; i < records.Count; i++)
         {
             ULS_LoweredRecord record = records[i];
             if (ULS_ControllerContainers.ContainerOf(record) is not { } container || !container.Holds(record) ||
-                record.thing is not { } thing || !ULS_LoweredContents.IsStructure(thing))
+                record.thing is not { } thing || !ULS_LoweredContents.IsStructure(thing) || !only(record))
             {
                 continue;
             }
 
             if (!thing.def.Minifiable)
             {
-                container.DisposeRecord(record, map, ULS_LoweredDisposition.RaiseOutAtRecord);
+                container.DisposeRecord(record, map,
+                    IsCurrent(record) ? ULS_LoweredDisposition.RaiseOutAtRecord : ULS_LoweredDisposition.MinifyOrRefund);
                 continue;
             }
 
-            if (ULS_LoweredContents.IsEdificeThing(thing) &&
+            if (IsCurrent(record) && ULS_LoweredContents.IsEdificeThing(thing) &&
                 ULS_Utility.TryGetControllerAt(map, ULS_LoweredPlacement.Anchor(record), out Building_LiftController anchorController))
             {
                 map.GetComponent<ULS_ControllerGroupMapComponent>()?.LiftDriver.DetachHolderFromRun(anchorController);
@@ -343,7 +367,7 @@ internal sealed class ULS_LinkedRange
         int multiplier = range.Count;
         for (int i = 0; i < range.controllers.Count; i++)
         {
-            if (range.controllers[i].HasAnyLowered)
+            if (range.controllers[i].HasAnyLoweredAllTrays)
             {
                 return multiplier * 2;
             }
@@ -361,7 +385,7 @@ internal sealed class ULS_LinkedRange
         for (int i = 0; i < range.records.Count; i++)
         {
             ULS_LoweredRecord record = range.records[i];
-            if (record.thing is { } content && ULS_LoweredContents.IsStructure(content))
+            if (IsCurrent(record) && record.thing is { } content && ULS_LoweredContents.IsStructure(content))
             {
                 lowered.Add((content, ULS_LoweredPlacement.Anchor(record), ULS_LoweredPlacement.Rotation(record)));
             }

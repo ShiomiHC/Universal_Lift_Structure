@@ -6,6 +6,9 @@ public partial class ULS_ControllerGroupMapComponent
 
     private readonly Dictionary<int, (IntVec3 cell, int side)> panelPlacementByGroupId = new();
 
+    internal bool HasPrintedPanelAt(int groupId, IntVec3 cell) =>
+        panelPlacementByGroupId.TryGetValue(groupId, out (IntVec3 cell, int side) placement) && placement.cell == cell;
+
     internal bool TryGetPanelPlacement(int groupId, out IntVec3 cell, out int side)
     {
         if (!panelPlacementByGroupId.TryGetValue(groupId, out (IntVec3 cell, int side) placement))
@@ -98,16 +101,14 @@ public partial class ULS_ControllerGroupMapComponent
             IntVec3 near = i < 0 ? cell : cell + GenAdj.AdjacentCells[i];
             if (groupIdByControllerCell.ContainsKey(near))
             {
-                DirtyControllerLookCell(near);
+                Dirty.Look(near, ULS_LookEvent.Membership);
                 ULS_LiftPresenter.NotifyControllerLinksChanged(map, near);
             }
         }
 
         foreach (IntVec3 panelCell in panelCells)
         {
-            DirtyControllerLookCell(panelCell);
-            map.mapDrawer.MapMeshDirty(panelCell, ULS_MapMeshFlagDefOf.ULS_ControllerLook, regenAdjacentCells: true,
-                regenAdjacentSections: false);
+            Dirty.Look(panelCell, ULS_LookEvent.Panel);
         }
     }
 
@@ -140,10 +141,13 @@ public partial class ULS_ControllerGroupMapComponent
         return Commands.EvaluateGroupLevel(groupId).ok;
     }
 
-    internal void NotifyGroupLookChanged(int groupId)
+    internal void NotifyGroupLookChanged(int groupId, ULS_LookEvent change = ULS_LookEvent.Mode)
     {
         InvalidateGroupVerdicts(groupId);
-        groupUsableById.Remove(groupId);
+        if (change != ULS_LookEvent.Color)
+        {
+            groupUsableById.Remove(groupId);
+        }
         if (groupIdBatchDepth > 0)
         {
             if (!batchGroupBefore.ContainsKey(groupId))
@@ -154,7 +158,7 @@ public partial class ULS_ControllerGroupMapComponent
             return;
         }
 
-        DirtyGroupCells(groupId);
+        DirtyGroupCells(groupId, change);
     }
 
     internal void RefreshGroupUsable(int groupId)
@@ -171,7 +175,7 @@ public partial class ULS_ControllerGroupMapComponent
         groupUsableById[groupId] = after;
         if (after != before)
         {
-            DirtyGroupCells(groupId);
+            DirtyGroupCells(groupId, ULS_LookEvent.Availability);
         }
     }
 
@@ -205,7 +209,7 @@ public partial class ULS_ControllerGroupMapComponent
         AutoComp?.DoorVerdicts.MarkDoorVerdictDirty(groupId);
     }
 
-    private void DirtyGroupCells(int groupId)
+    private void DirtyGroupCells(int groupId, ULS_LookEvent change = ULS_LookEvent.Membership)
     {
         if (rebuildInProgress || Current.ProgramState != ProgramState.Playing ||
             !controllerCellsByGroupId.TryGetValue(groupId, out List<IntVec3> cells))
@@ -215,24 +219,7 @@ public partial class ULS_ControllerGroupMapComponent
 
         foreach (IntVec3 cell in cells)
         {
-            DirtyControllerLookCell(cell);
-        }
-    }
-
-    private void DirtyControllerLookCell(IntVec3 cell)
-    {
-        if (ULS_LiftPresentation.AnimationActive &&
-            ULS_Utility.TryGetControllerAt(map, cell, out Building_LiftController controller) &&
-            ULS_HeldSet.IsHeld(controller))
-        {
-            HeldReprint.QueueHeldReprint(controller);
-            RenderView.CellIndex.Report(controller.OccupiedRect(), ULS_CellChangeKind.Things);
-            map.mapDrawer.MapMeshDirty(cell, ULS_MapMeshFlagDefOf.ULS_ControllerLook);
-        }
-        else
-        {
-            map.mapDrawer.MapMeshDirty(cell,
-                (ulong)MapMeshFlagDefOf.Things | (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerLook);
+            Dirty.Look(cell, change);
         }
     }
 }

@@ -12,7 +12,7 @@ public static class Patch_RCellFinder_DoorCellDestination
 
         Map map = pawn.Map;
         ULS_CellPassage passage = ULS_PassageRules.Evaluate(map, c);
-        if (!passage.Portal || passage.ForPawn(pawn).kind == ULS_PawnPassageKind.Blocked)
+        if (passage.noStanding || !passage.Portal || passage.ForPawn(pawn).kind == ULS_PawnPassageKind.Blocked)
         {
             return;
         }
@@ -49,8 +49,14 @@ public static class Patch_DraftedMove_DoorCellClick
     {
         Pawn pawn = context.FirstSelectedPawn;
         IntVec3 clicked = context.ClickedCell;
-        if (context.IsMultiselect || pawn is not { Spawned: true } || !clicked.IsValid ||
-            !PortalPassableFor(context.map, clicked, pawn))
+        if (context.IsMultiselect || pawn is not { Spawned: true } || !clicked.IsValid)
+        {
+            return true;
+        }
+
+        ULS_CellPassage passage = ULS_PassageRules.Evaluate(context.map, clicked);
+        bool inTransit = passage.phase is ULS_PassagePhase.Moving or ULS_PassagePhase.Frozen;
+        if (!inTransit && (!passage.Portal || passage.ForPawn(pawn).kind == ULS_PawnPassageKind.Blocked))
         {
             return true;
         }
@@ -61,7 +67,10 @@ public static class Patch_DraftedMove_DoorCellClick
             return false;
         }
 
-        AcceptanceReport report = FloatMenuOptionProvider_DraftedMove.PawnCanGoto(pawn, clicked);
+        AcceptanceReport report = inTransit && !(ModsConfig.BiotechActive && pawn.IsColonyMech &&
+            !MechanitorUtility.InMechanitorCommandRange(pawn, clicked))
+            ? AcceptanceReport.WasAccepted
+            : FloatMenuOptionProvider_DraftedMove.PawnCanGoto(pawn, clicked);
         if (!report.Accepted)
         {
             __result = new FloatMenuOption(report.Reason, null);
@@ -71,18 +80,12 @@ public static class Patch_DraftedMove_DoorCellClick
         FloatMenuOption option = new FloatMenuOption("GoHere".Translate(), delegate
         {
             FloatMenuOptionProvider_DraftedMove.PawnGotoAction(clicked, pawn,
-                RCellFinder.BestOrderedGotoDestNear(clicked, pawn));
+                inTransit ? clicked : RCellFinder.BestOrderedGotoDestNear(clicked, pawn));
         }, MenuOptionPriority.GoHere);
         option.isGoto = true;
         option.autoTakeable = true;
         option.autoTakeablePriority = 10f;
         __result = option;
         return false;
-    }
-
-    private static bool PortalPassableFor(Map map, IntVec3 cell, Pawn pawn)
-    {
-        ULS_CellPassage passage = ULS_PassageRules.Evaluate(map, cell);
-        return passage.Portal && passage.ForPawn(pawn).kind != ULS_PawnPassageKind.Blocked;
     }
 }

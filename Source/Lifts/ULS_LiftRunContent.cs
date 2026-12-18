@@ -1,6 +1,6 @@
 namespace Universal_Lift_Structure;
 
-internal sealed class ULS_LiftRunContent
+internal sealed partial class ULS_LiftRunContent
 {
     private readonly ULS_ControllerGroupMapComponent groupComp;
 
@@ -22,6 +22,7 @@ internal sealed class ULS_LiftRunContent
             ULS_ControllerContainerMapComponent.For(groupComp.map)?.BeginContentBatch() ?? default;
         if (wantsContainer)
         {
+            ULS_LiftRunDriver.UpdatePassageProgress(run, now, switchingToContainer: true);
             if (!TryLowerInRunContent(run, out string failPoint, out int leftovers))
             {
                 contentBatch.Dispose();
@@ -50,44 +51,65 @@ internal sealed class ULS_LiftRunContent
         }
 
         run.contentInContainer = wantsContainer;
+        ULS_LiftRunDriver.InvalidateGroupSink(run);
+        RefreshContent(run, sideFlipped: true);
+        groupComp.RenderView.DirtyRunPresentation(run, handOver: true);
+        return true;
+    }
+
+    internal void RefreshContent(ULS_GroupLiftRun run, bool sideFlipped = false)
+    {
         groupComp.RenderView.NotifyLiftRunChanged(run);
 
-        groupComp.RenderView.DirtyRunPresentation(run, handOver: true);
-
-        for (int i = 0; i < run.members.Count; i++)
+        if (sideFlipped)
         {
-            if (run.members[i] is { Spawned: true } member)
+            for (int i = 0; i < run.members.Count; i++)
             {
-                member.RefreshPassageFacts();
+                if (run.members[i] is { Spawned: true } member)
+                {
+                    member.RefreshPassageFacts();
+                }
             }
+
+            ULS_AutoGroupPathing.NotifyPassageChanged(groupComp.map, run.groupId);
         }
 
-        ULS_AutoGroupPathing.NotifyPassageChanged(groupComp.map, run.groupId);
-        deferred.Dispose();
-
-        ULS_LiftRunDriver.InvalidateGroupSink(run);
         groupComp.NotifyLiftPhysicalChanged(run.groupId);
         groupComp.LiftSound.ReselectRunSoundAnchor(run);
-        return true;
     }
 
     private bool TryLowerInRunContent(ULS_GroupLiftRun run, out string failPoint, out int leftovers)
     {
+        using var _1 = new PooledList<Thing>(out var contents);
+        using var _2 = new PooledList<ULS_ContentDrawPose>(out var poses);
+        CollectThresholdContents(run, contents);
+        foreach (Thing thing in contents)
+        {
+            poses.Add(ULS_LoweredContents.IsContentKind(thing) ? ULS_PlatformContentDraw.CapturePose(thing) : default);
+        }
+
+        Thing_ULS_ControllerContainer batch = Thing_ULS_ControllerContainer.Create();
+        using var hold = batch.HoldOpen();
+        if (!TryLowerBatch(run, contents, poses, batch, out failPoint, out leftovers))
+        {
+            return false;
+        }
+
+        ULS_LoweredContents.DestroyLooseFires(groupComp.map, run.members);
+        return true;
+    }
+
+    private bool TryLowerBatch(ULS_GroupLiftRun run, List<Thing> contents, List<ULS_ContentDrawPose> poses,
+        Thing_ULS_ControllerContainer batch, out string failPoint, out int leftovers)
+    {
         failPoint = null;
         leftovers = 0;
         using var _1 = new PooledList<Building>(out var structures);
-        using var _2 = new PooledHashSet<Building>(out var seen);
-        foreach (KeyValuePair<Building_LiftController, Building> pair in run.structureByHolder)
+        foreach (Thing thing in contents)
         {
-            Building structure = pair.Value;
-            if (structure == null || structure.def == null || structure.Destroyed || !structure.Spawned)
+            if (ULS_LoweredContents.IsEdificeThing(thing))
             {
-                continue;
-            }
-
-            if (seen.Add(structure))
-            {
-                structures.Add(structure);
+                structures.Add((Building)thing);
             }
         }
 
@@ -123,22 +145,9 @@ internal sealed class ULS_LiftRunContent
             runEdifices.Add(structure);
         }
 
-        using var _4 = new PooledList<Thing>(out var contents);
-        ULS_LoweredContents.CollectRunContents(groupComp.map, run.members, runEdifices, contents);
-
-        using var _6 = new PooledList<ULS_ContentDrawPose>(out var poses);
-        for (int i = 0; i < contents.Count; i++)
-        {
-            poses.Add(ULS_LoweredContents.IsContentKind(contents[i])
-                ? ULS_PlatformContentDraw.CapturePose(contents[i])
-                : default);
-        }
-
         using var _5 = new PooledList<(Building_LiftController holder, ULS_LoweredRecord record)>(out var lowered);
         using var _7 = new PooledList<ULS_LoweredRecord>(out var nested);
         using var _8 = new PooledList<Pawn>(out var pendingCommits);
-        Thing_ULS_ControllerContainer batch = Thing_ULS_ControllerContainer.Create();
-        using Thing_ULS_ControllerContainer.HoldOpenScope _9 = batch.HoldOpen();
         using ULS_LiftRenderView.ThresholdMeshDirtyScope _10 = groupComp.RenderView.BeginThresholdMeshDirtyScope(run);
         for (int i = 0; i < contents.Count; i++)
         {
@@ -152,15 +161,28 @@ internal sealed class ULS_LiftRunContent
                 ? HolderForStructure(run, edifice)
                 : ULS_Utility.TryGetControllerAt(groupComp.map, content.Position, out Building_LiftController atCell) ? atCell : null;
             nested.Clear();
-            if (holder == null || !holder.LowerInThing(content, batch, IntVec3.Invalid, out ULS_LoweredRecord loweredRecord, nested, pendingCommits))
+            ULS_LoweredRecord loweredRecord = null;
+            bool accepted;
+            using (new ULS_SettleFacts.Transfer(groupComp.Dirty.ActiveTransfer, content))
+            {
+                accepted = holder != null && holder.LowerInThing(content, batch, IntVec3.Invalid, out loweredRecord, nested, pendingCommits);
+            }
+            if (!accepted)
             {
                 for (int j = lowered.Count - 1; j >= 0; j--)
                 {
                     ULS_PlatformContentDraw.MoveCaptureToRun(lowered[j].record, run);
+                    using var rollback = new ULS_SettleFacts.Transfer(groupComp.Dirty.ActiveTransfer,
+                        lowered[j].record.thing, lowered[j].record);
                     if (!lowered[j].holder.RaiseOutRecord(lowered[j].record, groupComp.map))
                     {
                         ULS_PlatformContentDraw.MoveCaptureToRecord(run, lowered[j].record.thing, lowered[j].record);
                         leftovers++;
+                    }
+                    else if (lowered[j].record.thing is Building { Spawned: true, def.blockLight: true } building &&
+                             run.structureRecords.ContainsKey(building))
+                    {
+                        ULS_RenderDirty.SetLightBlocking(building, blocks: false);
                     }
                 }
 
@@ -188,7 +210,6 @@ internal sealed class ULS_LiftRunContent
             Building_LiftController.CommitLoweredPawn(pendingCommits[i]);
         }
 
-        ULS_LoweredContents.DestroyLooseFires(groupComp.map, run.members);
         return true;
     }
 
@@ -217,18 +238,16 @@ internal sealed class ULS_LiftRunContent
             return false;
         }
 
-        using var _ = new PooledList<(Building_LiftController holder, Building structure)>(out var targets);
-        for (int i = 0; i < run.holders.Count; i++)
-        {
-            Building_LiftController holder = run.holders[i];
-            Building structure = groupComp.LiftRuns.StructureFor(holder);
-            if (structure != null)
-            {
-                targets.Add((holder, structure));
-            }
-        }
+        using var _ = new PooledList<(Building_LiftController holder, ULS_LoweredRecord record)>(out var records);
+        CollectRaiseOuts(run, records);
+        ULS_LiftRunDriver.UpdatePassageProgress(run, now, switchingToContainer: false);
+        RaiseRecords(run, records, originalCellOnly: false);
+        return true;
+    }
 
-        using var _r = new PooledList<(Building_LiftController holder, ULS_LoweredRecord record)>(out var raiseOuts);
+    private static void CollectRaiseOuts(ULS_GroupLiftRun run,
+        List<(Building_LiftController holder, ULS_LoweredRecord record)> raiseOuts)
+    {
         for (int i = 0; i < run.members.Count; i++)
         {
             if (run.members[i] is { Spawned: true } member)
@@ -236,7 +255,11 @@ internal sealed class ULS_LiftRunContent
                 member.CollectRaiseOutRecords(raiseOuts);
             }
         }
+    }
 
+    private void RaiseRecords(ULS_GroupLiftRun run,
+        List<(Building_LiftController holder, ULS_LoweredRecord record)> raiseOuts, bool originalCellOnly)
+    {
         using var _l = new PooledList<(Building_LiftController holder, ULS_LoweredRecord record)>(out var loose);
         using ULS_LiftRenderView.ThresholdMeshDirtyScope _s = groupComp.RenderView.BeginThresholdMeshDirtyScope(run);
         for (int i = 0; i < raiseOuts.Count; i++)
@@ -249,7 +272,13 @@ internal sealed class ULS_LiftRunContent
 
             if (ULS_LoweredContents.IsStructure(content))
             {
+                using var transfer = new ULS_SettleFacts.Transfer(groupComp.Dirty.ActiveTransfer, content, record);
                 holder.RaiseOutRecord(record, groupComp.map);
+                if (ULS_LoweredContents.IsEdificeThing(content) && content.Spawned)
+                {
+                    MarkStructurePlaced(run, (Building)content);
+                }
+
                 ULS_PlatformContentDraw.MoveCaptureToRun(record, run);
             }
             else
@@ -258,10 +287,23 @@ internal sealed class ULS_LiftRunContent
             }
         }
 
+        if (loose.Count != 0)
+        {
+            foreach (Building_LiftController member in run.members)
+            {
+                if (member is { Spawned: true })
+                {
+                    member.RefreshPassageFacts();
+                }
+            }
+        }
+
         loose.Sort((a, b) => ULS_LoweredContents.CompareLowerInOrder(a.record.thing, b.record.thing));
         for (int i = 0; i < loose.Count; i++)
         {
-            if (loose[i].holder.RaiseOutRecord(loose[i].record, groupComp.map))
+            using var transfer = new ULS_SettleFacts.Transfer(groupComp.Dirty.ActiveTransfer, loose[i].record.thing, loose[i].record);
+            if (ULS_ControllerContainers.ContainerOf(loose[i].record) is { } container &&
+                container.RaiseOutRecord(loose[i].record, groupComp.map, originalCellOnly))
             {
                 ULS_PlatformContentDraw.MoveCaptureToRun(loose[i].record, run);
             }
@@ -274,16 +316,6 @@ internal sealed class ULS_LiftRunContent
                 member.InvalidateGizmoCache();
             }
         }
-
-        for (int i = 0; i < targets.Count; i++)
-        {
-            (Building_LiftController holder, Building structure) = targets[i];
-            run.structureByHolder[holder] = structure;
-            MarkStructurePlaced(run, structure);
-        }
-
-        groupComp.RenderView.NotifyLiftRunChanged(run);
-        return true;
     }
 
     private void HoldRunAtThreshold(ULS_GroupLiftRun run, int now)
@@ -306,6 +338,11 @@ internal sealed class ULS_LiftRunContent
         if (structure == null || !structure.Spawned)
         {
             return;
+        }
+
+        if (structure.def.blockLight)
+        {
+            ULS_RenderDirty.SetLightBlocking(structure, blocks: false);
         }
 
         if (run.structureRecords.TryGetValue(structure, out ULS_LiftStructureRecord record))

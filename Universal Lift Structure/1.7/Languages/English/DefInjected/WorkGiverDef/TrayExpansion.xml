@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_ExpandTray.label>add platforms</ULS_ExpandTray.label>
+    <ULS_ExpandTray.verb>add a platform to</ULS_ExpandTray.verb>
+    <ULS_ExpandTray.gerund>adding a platform to</ULS_ExpandTray.gerund>
+    <ULS_RemoveTray.label>deconstruct platforms</ULS_RemoveTray.label>
+    <ULS_RemoveTray.verb>deconstruct a platform of</ULS_RemoveTray.verb>
+    <ULS_RemoveTray.gerund>deconstructing a platform of</ULS_RemoveTray.gerund>
+</LanguageData>

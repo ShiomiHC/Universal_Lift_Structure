@@ -23,8 +23,9 @@ internal static class Patch_LoweredEggRuined
         unfertilized.stackCount = egg.stackCount;
         using (container.HoldOpen())
         {
+            int stowedTray = ULS_LoweredNewThings.StowedTrayOf(egg);
             egg.Destroy();
-            ULS_LoweredNewThings.PutIn(unfertilized, container, anchor, map, out _);
+            ULS_LoweredNewThings.PutIn(unfertilized, container, anchor, map, stowedTray, out _);
         }
 
         return false;
@@ -39,6 +40,7 @@ internal static class Patch_LoweredResurrect
         internal Thing_ULS_ControllerContainer container;
         internal IntVec3 anchor;
         internal Map map;
+        internal int stowedTray;
         internal Thing_ULS_ControllerContainer.HoldOpenScope holdOpen;
     }
 
@@ -52,6 +54,7 @@ internal static class Patch_LoweredResurrect
                 container = container,
                 anchor = corpse.PositionHeld,
                 map = corpse.MapHeld,
+                stowedTray = ULS_LoweredNewThings.StowedTrayOf(corpse),
                 holdOpen = container.HoldOpen(),
             };
         }
@@ -61,7 +64,7 @@ internal static class Patch_LoweredResurrect
     {
         if (__state.container != null && __result && !pawn.Spawned && pawn.ParentHolder == null)
         {
-            ULS_LoweredNewThings.PutIn(pawn, __state.container, __state.anchor, __state.map, out _);
+            ULS_LoweredNewThings.PutIn(pawn, __state.container, __state.anchor, __state.map, __state.stowedTray, out _);
         }
     }
 
@@ -126,7 +129,7 @@ internal static class Patch_LoweredShardDrop
 
         Map map = container.MapHeld;
         Thing shard = ThingMaker.MakeThing(ThingDefOf.Shard);
-        if (!ULS_LoweredNewThings.PutIn(shard, container, pawn.Position, map, out _))
+        if (!ULS_LoweredNewThings.PutIn(shard, container, pawn.Position, map, ULS_LoweredNewThings.StowedTrayOf(pawn), out _))
         {
             return false;
         }
@@ -164,7 +167,7 @@ internal static class Patch_LoweredBioferriteDrop
 
         Thing bioferrite = ThingMaker.MakeThing(ThingDefOf.Bioferrite);
         bioferrite.stackCount = Amount;
-        if (ULS_LoweredNewThings.PutIn(bioferrite, container, corpse.PositionHeld, corpse.MapHeld, out _))
+        if (ULS_LoweredNewThings.PutIn(bioferrite, container, corpse.PositionHeld, corpse.MapHeld, ULS_LoweredNewThings.StowedTrayOf(corpse), out _))
         {
             bioferrite.SetForbidden(true);
         }
@@ -186,7 +189,7 @@ internal static class Patch_LoweredRevenantDeath
             LetterDefOf.PositiveEvent, new LookTargets(pawn.Position, map));
         Thing spine = ThingMaker.MakeThing(ThingDefOf.RevenantSpine);
         spine.TryGetComp<CompBiosignatureOwner>().biosignature = pawn.TryGetComp<CompRevenant>().biosignature;
-        ULS_LoweredNewThings.PutIn(spine, container, pawn.Position, map, out _);
+        ULS_LoweredNewThings.PutIn(spine, container, pawn.Position, map, ULS_LoweredNewThings.StowedTrayOf(pawn), out _);
         return false;
     }
 }
@@ -203,7 +206,7 @@ internal static class Patch_LoweredMinifiedTreeDeath
     private static void Prefix(MinifiedTree __instance, out ULS_LoweredPlaceRedirect.Scope __state)
     {
         __state = __instance.InnerThing != null && ULS_LoweredNewThings.TryGetContainer(__instance, out Thing_ULS_ControllerContainer container)
-            ? ULS_LoweredPlaceRedirect.Begin(container, __instance.PositionHeld, __instance.MapHeld)
+            ? ULS_LoweredPlaceRedirect.Begin(container, __instance.PositionHeld, __instance.MapHeld, __instance)
             : default;
     }
 

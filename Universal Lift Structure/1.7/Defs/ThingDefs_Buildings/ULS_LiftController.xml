@@ -60,6 +60,14 @@
         <inspectorTabs>
             <li>Universal_Lift_Structure.ITab_ULS_LoweredContents</li>
         </inspectorTabs>
+        <modExtensions>
+            <li Class="Universal_Lift_Structure.ULS_TrayExpansionExtension">
+                <material>Steel</material>
+                <countPerLayer>30</countPerLayer>
+                <baseWork>600</baseWork>
+                <workIncrement>300</workIncrement>
+            </li>
+        </modExtensions>
     </ThingDef>
 
     <ThingDef ParentName="ULS_LiftControllerBase">

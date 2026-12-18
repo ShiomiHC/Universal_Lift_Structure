@@ -8,7 +8,8 @@ public static class Patch_ControllerOnVacuum
         if (__result ||
             entDef is not ThingDef thingDef ||
             !Building_LiftController.IsControllerDef(thingDef) ||
-            thingDef.GetCompProperties<CompProperties_ULS_ControllerDeck>() is not { exposesWaterWhenLowered: false } ||
+            thingDef.GetCompProperties<CompProperties_ULS_ControllerDeck>() == null ||
+            Comp_ULS_ControllerDeck.IsWaterVariantDef(thingDef) ||
             !c.InBounds(map) ||
             !OverVacuum(map, c))
         {

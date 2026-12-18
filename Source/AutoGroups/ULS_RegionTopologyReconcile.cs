@@ -45,6 +45,27 @@ internal sealed class ULS_RegionTopologyReconcile
                 controller.NotifyPassageCoverageChanged();
             }
 
+            if (controller.AttachedLiftRun is { } run)
+            {
+                int progress = Building_LiftController.ComputePassageProgress(run, Find.TickManager.TicksGame);
+                if (controller.PassageProgress != progress)
+                {
+                    ULS_LogText.ReportOnce("ULS_Log_Warning_Internal_GroupMap_PassageProgressStale",
+                        controller.thingIDNumber ^ 0x5A7711, controller, cell, controller.PassageProgress, progress);
+                    controller.UpdatePassageProgress(progress);
+                    ULS_AutoGroupPathing.NotifyPassageChangedForController(groupComp.map, controller);
+                }
+            }
+
+            if (controller.CachedPassage is { } cached && !cached.Matches(ULS_PassageRules.Compute(
+                    groupComp.map, cell, controller, groupComp.map.GetComponent<ULS_AutoGroupMapComponent>())))
+            {
+                ULS_LogText.ReportOnce("ULS_Log_Warning_Internal_GroupMap_PassageCacheStale",
+                    controller.thingIDNumber ^ 0x5A7712, controller, cell);
+                controller.InvalidatePassage();
+                ULS_AutoGroupPathing.NotifyPassageChangedForController(groupComp.map, controller);
+            }
+
             Region region = groupComp.map.regionGrid.GetRegionAt_NoRebuild_InvalidAllowed(cell);
             if (region is { valid: true })
             {

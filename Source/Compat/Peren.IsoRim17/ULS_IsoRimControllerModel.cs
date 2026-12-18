@@ -235,7 +235,10 @@ internal static class ULS_IsoRimControllerModel
 
         if (print.panelSide >= 0)
         {
-            Model seat = print.lit ? panelSocket : print.usable && print.look != ULS_ControllerFrame.ControllerLook.Auto ? panelIdleManual : panel;
+            bool switching = controller.Map.GetComponent<ULS_ControllerGroupMapComponent>().Intents
+                .ShowTrayWarning(controller.ControllerGroupId);
+            Model seat = print.lit && !switching ? panelSocket :
+                print.usable && print.look != ULS_ControllerFrame.ControllerLook.Auto ? panelIdleManual : panel;
             Write(layer, controller, seat, center, print.panelSide, outlineBold: 0f);
         }
     }
@@ -261,7 +264,9 @@ internal static class ULS_IsoRimControllerModel
         int slot = print.colorSlot;
         bool bandLit = band && print.usable && print.groupLit;
         bool bandIdle = band && print.usable && !print.groupLit;
-        if (!bandLit && !bandIdle && !print.lit)
+        bool switching = print.usable && print.panelSide >= 0 && controller.Map
+            .GetComponent<ULS_ControllerGroupMapComponent>().Intents.ShowTrayWarning(controller.ControllerGroupId);
+        if (!bandLit && !bandIdle && !print.lit && !switching)
         {
             return;
         }
@@ -306,11 +311,17 @@ internal static class ULS_IsoRimControllerModel
             }
         }
 
-        if (print.lit)
+        if (switching && lightCount > 0)
+        {
+            PrintSnowLight(layer, print, edges, corners, center, warning: false);
+            lightCount = 0;
+        }
+
+        if (print.lit || switching)
         {
             WriteGlow(layer, panelGlow, band ? panelGlowColorsAuto[slot] : panelGlowColors, center,
-                print.panelSide, glowUnder: false);
-            if (snowLight)
+                print.panelSide, glowUnder: false, warning: switching);
+            if (bury.AnyScattering)
             {
                 AddLight(panelGlow, GlowCoreMaterial, print.panelSide, ULS_ControllerCoverGlow.LampHaloPeak,
                     ULS_ControllerCoverGlow.LampHaloRadiusMin, ULS_ControllerCoverGlow.LampHaloRadiusMax);
@@ -322,8 +333,14 @@ internal static class ULS_IsoRimControllerModel
             return;
         }
 
-        LayerSubMesh lit = layer.GetSubMesh(
-            ULS_ControllerCoverGlow.HaloMaterial(ULS_ControllerFrame.LitColor(print.look, print.colorSlot)));
+        PrintSnowLight(layer, print, edges, corners, center, switching);
+    }
+
+    private static void PrintSnowLight(SectionLayer layer, in ULS_ControllerFrame.CellPrint print,
+        ReadOnlySpan<EdgeKind> edges, ReadOnlySpan<ULS_ControllerFrame.CornerKind> corners, Vector3 center, bool warning)
+    {
+        Material halo = ULS_ControllerCoverGlow.HaloMaterial(ULS_ControllerFrame.LitColor(print.look, print.colorSlot));
+        LayerSubMesh lit = layer.GetSubMesh(warning ? SectionLayer_ULS_ControllerGlow.WarningLight(halo) : halo);
         Model[] frameSet = ULS_ControllerFrame.HasAutoFrame(print.look) ? framesAuto : frames;
         for (int side = 0; side < 4; side++)
         {
@@ -334,7 +351,7 @@ internal static class ULS_IsoRimControllerModel
             }
         }
 
-        if (print.lit)
+        if (print.panelSide >= 0)
         {
             AppendSnowLight(lit, panelSocket, center, print.panelSide);
         }
@@ -651,9 +668,10 @@ internal static class ULS_IsoRimControllerModel
     }
 
     private static void WriteGlow(SectionLayer layer, Model glow, Color32[] colors, Vector3 center, int side,
-        bool glowUnder)
+        bool glowUnder, bool warning = false)
     {
-        LayerSubMesh sub = MeshWriter.Sub(layer, glowMaterial);
+        LayerSubMesh sub = MeshWriter.Sub(layer,
+            warning ? SectionLayer_ULS_ControllerGlow.WarningLight(glowMaterial) : glowMaterial);
         Quaternion turn = Quaternion.AngleAxis(90f * side, Vector3.up);
         float squash = View3D.Squash;
         for (int k = 0; k < glow.positions.Length; k++)

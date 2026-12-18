@@ -8,6 +8,10 @@ internal class ULS_LoweredRecord : IExposable
 
     internal Rot4 rotation = Rot4.North;
 
+    internal bool repairable;
+    internal int repairMaxHp;
+    internal bool needsRepair;
+
     internal bool drafted;
 
     internal Building_Bed bed;
@@ -29,6 +33,11 @@ internal class ULS_LoweredRecord : IExposable
     internal bool onPlantGrower;
 
     internal bool entityBreakout;
+
+    internal int stowedTray = -1;
+
+    internal List<IntVec3> stowedLinkMaskOffsets;
+    internal List<byte> stowedLinkMaskValues;
 
     internal bool hasBedSettings;
     internal BedOwnerType bedForOwnerType = BedOwnerType.Colonist;
@@ -88,6 +97,9 @@ internal class ULS_LoweredRecord : IExposable
         Scribe_Values.Look(ref settledAtTick, "settledAtTick", -1);
         Scribe_Values.Look(ref onPlantGrower, "onPlantGrower");
         Scribe_Values.Look(ref entityBreakout, "entityBreakout");
+        Scribe_Values.Look(ref stowedTray, "stowedTray", -1);
+        Scribe_Collections.Look(ref stowedLinkMaskOffsets, "stowedLinkMaskOffsets", LookMode.Value);
+        Scribe_Collections.Look(ref stowedLinkMaskValues, "stowedLinkMaskValues", LookMode.Value);
         Scribe_Values.Look(ref hasBedSettings, "hasBedSettings");
         Scribe_Values.Look(ref bedForOwnerType, "bedForOwnerType", BedOwnerType.Colonist);
         Scribe_Values.Look(ref bedMedical, "bedMedical");
@@ -118,5 +130,11 @@ internal class ULS_LoweredRecord : IExposable
 
         assignedPawns ??= new List<Pawn>();
         assignedPawns.RemoveAll(pawn => pawn == null);
+
+        if (stowedTray < -1)
+        {
+            ULS_LogText.Report("ULS_Log_Warning_Save_LoweredRecord_StowedTrayInvalid", thing, stowedTray);
+            stowedTray = -1;
+        }
     }
 }

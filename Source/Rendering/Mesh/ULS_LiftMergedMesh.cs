@@ -67,7 +67,7 @@ internal static class ULS_LiftMergedMesh
     internal readonly record struct Source(Mesh mesh, int start, int count);
 
     internal static void Draw(List<Source> sources, List<Matrix4x4> matrices, Material material, Material companion,
-        float sink)
+        float sink, List<ULS_LiftClipLines> lines)
     {
         if (sources.Count == 0 || material == null || matrices.Count == 0)
         {
@@ -85,7 +85,9 @@ internal static class ULS_LiftMergedMesh
                     instanceMatrices.Add(ULS_MeshDraw.Sunk(matrices[m], sink));
                 }
 
-                ULS_MeshDraw.DrawInstanced(source.mesh, instanced, instanceMatrices);
+                ULS_ClipBuffer clip = lines.Count == 0 ? ULS_ClipBuffer.None
+                    : ULS_ClipBuffer.ForInstances(lines, source.start, source.count);
+                ULS_MeshDraw.DrawInstanced(source.mesh, instanced, instanceMatrices, clip);
             }
 
             return;
@@ -102,7 +104,7 @@ internal static class ULS_LiftMergedMesh
     private static Material InstancedMaterial(Material material, Material companion)
     {
         if (ULS_MeshDraw.printInto != null || companion != null || material.passCount > 1 ||
-            ULS_DrawCompatHooks.ProjectMatrix != null)
+            ULS_DrawCompatHooks.View3DActive?.Invoke() == true)
         {
             return null;
         }
@@ -114,11 +116,11 @@ internal static class ULS_LiftMergedMesh
     {
         if (sink == 0f)
         {
-            ULS_MeshDraw.Draw(mesh, matrix, material);
+            ULS_MeshDraw.Draw(mesh, matrix, material, ULS_ClipBuffer.None);
         }
         else
         {
-            ULS_MeshDraw.DrawSunk(mesh, matrix, material, sink);
+            ULS_MeshDraw.DrawSunk(mesh, matrix, material, sink, ULS_ClipBuffer.None);
         }
     }
 

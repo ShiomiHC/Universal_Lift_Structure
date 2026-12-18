@@ -34,6 +34,10 @@ public enum ULS_LiftRejectReason
     OverhangUncovered,
 
     ExternalCellCheck,
+
+    TrayNotReady,
+
+    TrayRemoving,
 }
 
 public enum ULS_VerdictInFlight
@@ -110,6 +114,8 @@ public static class ULS_GroupLiftVerdictText
             ULS_LiftRejectReason.WaterUnsupported => "ULS_Reason_Group_Unsupported",
             ULS_LiftRejectReason.OverhangUncovered => "ULS_Reason_Group_Overhang",
             ULS_LiftRejectReason.NonDestroyableThing => "ULS_Reason_Group_NonDestroyable",
+            ULS_LiftRejectReason.TrayRemoving => "ULS_Reason_Group_TrayRemoving",
+            ULS_LiftRejectReason.TrayNotReady => "ULS_Reason_Group_TrayNotReady",
             ULS_LiftRejectReason.ExternalCellCheck => ULS_LiftCompatHooks.RequireExternalCellCheck().ReasonKey
         };
     }
@@ -127,6 +133,8 @@ public static class ULS_GroupLiftVerdictText
             ULS_LiftRejectReason.WaterUnsupported => ULS_InspectStateLine.None,
             ULS_LiftRejectReason.NonDestroyableThing => ULS_InspectStateLine.None,
             ULS_LiftRejectReason.OverhangUncovered => ULS_InspectStateLine.None,
+            ULS_LiftRejectReason.TrayRemoving => ULS_InspectStateLine.None,
+            ULS_LiftRejectReason.TrayNotReady => ULS_InspectStateLine.None,
             ULS_LiftRejectReason.ExternalCellCheck => ULS_InspectStateLine.None
         };
     }

@@ -22,6 +22,42 @@ internal sealed class ULS_GroupLiftCommands
         return verdict;
     }
 
+    internal bool AtLoweredRest(int groupId) => !groupComp.LiftRuns.HasActiveLiftInGroup(groupId) &&
+        groupComp.GetGroupRestState(groupId, out var rest) == ULS_GroupRestState.Uniform &&
+        rest == ULS_RestPosition.Lowered;
+
+    internal ULS_GroupLiftVerdict EvaluateSwitch(int groupId, int targetTray) =>
+        EvaluateSwitch(groupId, targetTray, out _);
+
+    internal ULS_GroupLiftVerdict EvaluateSwitch(int groupId, int targetTray, out ULS_GroupTrayState state)
+    {
+        state = null;
+        ULS_GroupLiftVerdict verdict = EvaluateGroupIdentity(groupId);
+        if (verdict.ok)
+        {
+            ULS_GroupTrays.TryGetState(groupComp.map, groupId, out state);
+            if (state?.removing.ContainsKey(targetTray) == true)
+            {
+                verdict = ULS_GroupLiftVerdict.Reject(ULS_LiftRejectReason.TrayRemoving);
+            }
+            else if (state == null || !state.IsReady(targetTray))
+            {
+                verdict = ULS_GroupLiftVerdict.Reject(ULS_LiftRejectReason.TrayNotReady);
+            }
+            else if (AtLoweredRest(groupId))
+            {
+                verdict.settled = true;
+            }
+            else
+            {
+                return EvaluateCommand(groupId, ULS_LiftActionRequest.Lower);
+            }
+        }
+
+        verdict.lowering = true;
+        return verdict;
+    }
+
     internal ULS_GroupLiftVerdict EvaluateGroupLevel(int groupId)
     {
         ULS_GroupLiftVerdict verdict = EvaluateGroupIdentity(groupId, out ULS_ReadOnlyListView<IntVec3> cells);
@@ -516,7 +552,7 @@ internal sealed class ULS_GroupLiftCommands
         foreach (IntVec3 rootCell in rootCells)
         {
             if (ULS_Utility.TryGetControllerAt(groupComp.map, rootCell, out Building_LiftController supportHolder) &&
-                supportHolder.HasAnyLowered)
+                supportHolder.HasAnyLoweredAllTrays)
             {
                 supportHolder.EnsureLoweredSupported(groupComp.map);
             }

@@ -8,7 +8,7 @@ public sealed class SectionLayer_ULS_HeldSunShadows : SectionLayer_Dynamic
     public SectionLayer_ULS_HeldSunShadows(Section section)
         : base(section)
     {
-        relevantChangeTypes = MapMeshFlagDefOf.Buildings;
+        relevantChangeTypes = (ulong)MapMeshFlagDefOf.Buildings | ULS_MapMeshFlagDefOf.ULS_HeldSunShadows;
     }
 
     public override bool Visible => Map is { } map && ULS_VanillaShadowGates.SunShadowVisible(map);
@@ -41,7 +41,7 @@ public sealed class SectionLayer_ULS_HeldSunShadows : SectionLayer_Dynamic
     internal static bool PrintsCell(ULS_ControllerGroupMapComponent groupComp, Building building)
     {
         return building != null && building.def.staticSunShadowHeight > 0f && ULS_HeldSet.IsHeld(building) &&
-               ULS_HeldSet.PrintsInHeldLayer(groupComp, building);
+               !groupComp.RenderView.IsInFlightStructure(building);
     }
 
     public override void Regenerate()

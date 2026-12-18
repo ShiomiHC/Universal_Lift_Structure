@@ -21,7 +21,7 @@ internal static class ULS_LoweredCollapse
         for (int i = 0; i < range.controllers.Count && !trigger; i++)
         {
             Building_LiftController member = range.controllers[i];
-            trigger = member.InLiftProcess || member.RestPosition == ULS_RestPosition.Lowered || member.HasAnyLowered;
+            trigger = member.InLiftProcess || member.RestPosition == ULS_RestPosition.Lowered || member.HasAnyLoweredAllTrays;
         }
 
         if (!trigger)
@@ -37,7 +37,7 @@ internal static class ULS_LoweredCollapse
 
         for (int i = 0; i < entries.Count; i++)
         {
-            if (ULS_LoweredContents.IsEdificeThing(entries[i].thing) &&
+            if (entries[i].record.stowedTray < 0 && ULS_LoweredContents.IsEdificeThing(entries[i].thing) &&
                 ULS_Utility.TryGetControllerAt(map, entries[i].anchor, out Building_LiftController anchorController))
             {
                 groupComp?.LiftDriver.DetachHolderFromRun(anchorController);
@@ -57,7 +57,7 @@ internal static class ULS_LoweredCollapse
             if (!ULS_StructureTransit.RaiseOutLoose(pawn, entry.record, entry.anchor, map))
             {
                 ULS_LogText.Report("ULS_Log_Error_Loss_LoweredCollapse_PawnNoSpace", entry.anchor, pawn.LabelShort);
-                pawn.Destroy();
+                ULS_LoweredDisposal.DestroyLowered(pawn, map);
                 continue;
             }
 
@@ -87,13 +87,20 @@ internal static class ULS_LoweredCollapse
         {
             Building_LiftController member = range.controllers[i];
             ULS_GroupLiftRun run = member.AttachedLiftRun;
-            if (run == null || run.contentInContainer)
+            if (run == null)
             {
                 continue;
             }
 
             platformMembers.Add(member);
-            if (groupComp != null && groupComp.LiftDriver.DetachStructureForDestroy(member, out Building structure))
+            Building_LiftController holder = member;
+            if (run.direction == ULS_LiftDirection.Raising && member.CoveringEdifice() is { } covering &&
+                run.OnMap(covering) && ULS_Utility.TryGetControllerAt(map, covering.Position, out var anchor))
+            {
+                holder = anchor;
+            }
+
+            if (groupComp != null && groupComp.LiftDriver.DetachStructureForDestroy(holder, out Building structure))
             {
                 runEdifices.Add(structure);
                 detached.Add(structure);
@@ -112,19 +119,29 @@ internal static class ULS_LoweredCollapse
         for (int i = 0; i < contents.Count; i++)
         {
             Thing content = contents[i];
-            if (content.Destroyed || !content.Spawned)
+            if (content.Destroyed || !content.Spawned ||
+                !ULS_Utility.TryGetControllerAt(map, content.Position, out Building_LiftController holder) ||
+                holder.AttachedLiftRun is not { } run || !run.owner.CoverDrop.OnExposedPlatform(content, run))
             {
                 continue;
             }
 
-            if ((!ULS_Utility.TryGetControllerAt(map, content.Position, out Building_LiftController holder) ||
-                 !holder.LowerInThing(content, batch, IntVec3.Invalid, out _)) && content.Spawned)
+            if (!holder.LowerInThing(content, batch, IntVec3.Invalid, out _) && content.Spawned)
             {
                 ULS_LogText.Report("ULS_Log_Warning_Gameplay_LoweredCollapse_OnMapContentNotLowered", content.LabelCap, content.Position);
             }
         }
 
-        ULS_LoweredContents.DestroyLooseFires(map, platformMembers);
+        using var fireCells = new PooledList<IntVec3>(out var exposed);
+        foreach (Building_LiftController member in platformMembers)
+        {
+            if (member.AttachedLiftRun is { } run && run.CellExposed(member.Position, Find.TickManager.TicksGame))
+            {
+                exposed.Add(member.Position);
+            }
+        }
+
+        ULS_LoweredContents.DestroyLooseFiresAt(map, exposed);
 
         for (int i = 0; i < detached.Count; i++)
         {
@@ -142,7 +159,7 @@ internal static class ULS_LoweredCollapse
         List<ULS_LoweredRecord> anchored = new List<ULS_LoweredRecord>();
         for (int i = 0; i < range.controllers.Count; i++)
         {
-            ULS_ControllerContainers.RecordsAnchoredAt(map, range.controllers[i].Position, anchored);
+            ULS_ControllerContainers.RecordsAnchoredAt(map, range.controllers[i].Position, ULS_TrayScope.All, anchored);
         }
 
         for (int i = 0; i < anchored.Count; i++)
@@ -228,7 +245,7 @@ internal static class ULS_LoweredCollapse
         if (ULS_LoweredContents.KindOf(thing) == ULS_LoweredKind.OtherCollectible)
         {
             Extract(entry);
-            thing.Destroy();
+            ULS_LoweredDisposal.DestroyLowered(thing, map);
             return;
         }
 
@@ -263,7 +280,7 @@ internal static class ULS_LoweredCollapse
         {
             if (!structure && dead)
             {
-                thing.Destroy(DestroyMode.KillFinalize);
+                ULS_LoweredDisposal.DestroyLowered(thing, map, DestroyMode.KillFinalize);
                 return;
             }
 
@@ -274,7 +291,7 @@ internal static class ULS_LoweredCollapse
 
         if (!structure)
         {
-            thing.Destroy(DestroyMode.KillFinalize);
+            ULS_LoweredDisposal.DestroyLowered(thing, map, DestroyMode.KillFinalize);
             return;
         }
 

@@ -14,7 +14,8 @@ internal enum ULS_SettingsEffect
     RefreshPawnFilters = 128,
     RecomputePower = 256,
     RefreshTrayContents = 512,
-    RescheduleDetectChecks = 1024
+    RescheduleDetectChecks = 1024,
+    RefreshHeldCells = 2048
 }
 
 internal static class ULS_SettingsEffects
@@ -48,9 +49,13 @@ internal static class ULS_SettingsEffects
         public readonly bool tickLoweredContents;
         public readonly bool requireOverhangSupport;
         public readonly bool requireWaterDeckSupport;
+        public readonly bool wellBlocksShots;
+        public readonly bool liftsInterruptEnemyPathing;
         public readonly bool showLiftOverview;
         public readonly bool liftSound;
         public readonly float liftDurationScale;
+        public readonly float trayLiftSlowdownPerTray;
+        public readonly int traySwitchTicksPerTray;
         public readonly int detectCheckIntervalTicks;
         public readonly bool liftPowerWithoutDrive;
         public readonly ULS_GroupLabelStyle overlayLabelOverview;
@@ -103,9 +108,13 @@ internal static class ULS_SettingsEffects
             tickLoweredContents = settings.tickLoweredContents;
             requireOverhangSupport = settings.requireOverhangSupport;
             requireWaterDeckSupport = settings.requireWaterDeckSupport;
+            wellBlocksShots = settings.wellBlocksShots;
+            liftsInterruptEnemyPathing = settings.liftsInterruptEnemyPathing;
             showLiftOverview = settings.showLiftOverview;
             liftSound = settings.liftSound;
             liftDurationScale = settings.liftDurationScale;
+            trayLiftSlowdownPerTray = settings.trayLiftSlowdownPerTray;
+            traySwitchTicksPerTray = settings.traySwitchTicksPerTray;
             detectCheckIntervalTicks = settings.detectCheckIntervalTicks;
             liftPowerWithoutDrive = settings.liftPowerWithoutDrive;
             overlayLabelOverview = settings.overlayLabelOverview;
@@ -151,11 +160,11 @@ internal static class ULS_SettingsEffects
         ("allowLowerNonDestroyable", s => s.allowLowerNonDestroyable, ULS_SettingsEffect.InvalidateGizmoCaches),
         ("lowerStructures", s => s.lowerStructures,
             ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshTrayContents |
-            ULS_SettingsEffect.DirtyPathing),
+            ULS_SettingsEffect.RefreshHeldCells | ULS_SettingsEffect.DirtyPathing),
         ("lowerNonEdifice", s => s.lowerNonEdifice,
-            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshTrayContents),
+            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshTrayContents | ULS_SettingsEffect.DirtyPathing),
         ("lowerPawns", s => s.lowerPawns,
-            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshTrayContents),
+            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshTrayContents | ULS_SettingsEffect.DirtyPathing),
         ("lowerCorpses", s => s.lowerCorpses,
             ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshTrayContents),
         ("lowerItems", s => s.lowerItems,
@@ -165,7 +174,8 @@ internal static class ULS_SettingsEffects
         ("lowerOther", s => s.lowerOther,
             ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshTrayContents),
         ("lowerConduitLayer", s => s.lowerConduitLayer,
-            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshTrayContents),
+            ULS_SettingsEffect.InvalidateGizmoCaches | ULS_SettingsEffect.RefreshTrayContents |
+            ULS_SettingsEffect.RefreshHeldCells | ULS_SettingsEffect.DirtyPathing),
         ("liftButtonOnStructures", s => s.liftButtonOnStructures, ULS_SettingsEffect.None),
         ("liftButtonOnNonEdifice", s => s.liftButtonOnNonEdifice, ULS_SettingsEffect.None),
         ("liftButtonOnConduitLayer", s => s.liftButtonOnConduitLayer, ULS_SettingsEffect.None),
@@ -176,9 +186,13 @@ internal static class ULS_SettingsEffects
         ("tickLoweredContents", s => s.tickLoweredContents, ULS_SettingsEffect.RebuildLoweredTickRosters),
         ("requireOverhangSupport", s => s.requireOverhangSupport, ULS_SettingsEffect.InvalidateGizmoCaches),
         ("requireWaterDeckSupport", s => s.requireWaterDeckSupport, ULS_SettingsEffect.InvalidateGizmoCaches),
+        ("wellBlocksShots", s => s.wellBlocksShots, ULS_SettingsEffect.None),
+        ("liftsInterruptEnemyPathing", s => s.liftsInterruptEnemyPathing, ULS_SettingsEffect.None),
         ("showLiftOverview", s => s.showLiftOverview, ULS_SettingsEffect.None),
         ("liftSound", s => s.liftSound, ULS_SettingsEffect.None),
         ("liftDurationScale", s => s.liftDurationScale, ULS_SettingsEffect.DirtyPathing),
+        ("trayLiftSlowdownPerTray", s => s.trayLiftSlowdownPerTray, ULS_SettingsEffect.DirtyPathing),
+        ("traySwitchTicksPerTray", s => s.traySwitchTicksPerTray, ULS_SettingsEffect.None),
         ("detectCheckIntervalTicks", s => s.detectCheckIntervalTicks, ULS_SettingsEffect.RescheduleDetectChecks),
         ("liftPowerWithoutDrive", s => s.liftPowerWithoutDrive, ULS_SettingsEffect.RecomputePower),
         ("overlayLabelOverview", s => s.overlayLabelOverview, ULS_SettingsEffect.None),
@@ -226,6 +240,14 @@ internal static class ULS_SettingsEffects
             Epoch++;
         }
 
+        if ((combined & ULS_SettingsEffect.RefreshTrayContents) != 0 ||
+            before.liftPassThroughPercent != after.liftPassThroughPercent)
+        {
+            InvalidatePassageForAllControllers(
+                before.lowerPawns != after.lowerPawns || before.lowerNonEdifice != after.lowerNonEdifice ||
+                before.lowerStructures != after.lowerStructures || before.lowerConduitLayer != after.lowerConduitLayer);
+        }
+
         if ((combined & ULS_SettingsEffect.ApplyImmunity) != 0)
         {
             ULS_DefAdjuster.ApplyImmunity(after.liftControllerDamageImmune, after.enemiesIgnoreLiftConsole);
@@ -258,7 +280,7 @@ internal static class ULS_SettingsEffects
         }
         else if ((combined & ULS_SettingsEffect.RefreshTrayContents) != 0)
         {
-            RefreshTrayContentsForAllMaps();
+            RefreshTrayContentsForAllMaps((combined & ULS_SettingsEffect.RefreshHeldCells) != 0);
         }
 
         if ((combined & ULS_SettingsEffect.RebuildLoweredTickRosters) != 0)
@@ -315,17 +337,7 @@ internal static class ULS_SettingsEffects
                     continue;
                 }
 
-                CellRect expandedRect = controller.OccupiedRect().ExpandedBy(1);
-
-                foreach (IntVec3 cell in expandedRect)
-                {
-                    if (cell.InBounds(map))
-                    {
-                        map.mapDrawer.MapMeshDirty(cell, MapMeshFlagDefOf.Buildings);
-                        map.mapDrawer.MapMeshDirty(cell,
-                            (ulong)MapMeshFlagDefOf.Things | (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerLook);
-                    }
-                }
+                groupComp.Dirty.Hide(controller);
             }
         }
     }
@@ -338,11 +350,11 @@ internal static class ULS_SettingsEffects
         }
     }
 
-    private static void RefreshTrayContentsForAllMaps()
+    private static void RefreshTrayContentsForAllMaps(bool heldChanged)
     {
         foreach (Map map in LoadedMaps)
         {
-            map.GetComponent<ULS_ControllerGroupMapComponent>()?.RenderView.RefreshTrayContentPresentation();
+            map.GetComponent<ULS_ControllerGroupMapComponent>()?.RenderView.RefreshTrayContentPresentation(heldChanged);
         }
     }
 
@@ -352,6 +364,27 @@ internal static class ULS_SettingsEffects
         for (int i = 0; i < maps.Count; i++)
         {
             maps[i].GetComponent<ULS_LoweredTickMapComponent>()?.RebuildAll();
+        }
+    }
+
+    private static void InvalidatePassageForAllControllers(bool coverageChanged)
+    {
+        foreach (Map map in LoadedMaps)
+        {
+            if (map.GetComponent<ULS_ControllerGroupMapComponent>() is not { } groups)
+            {
+                continue;
+            }
+
+            foreach (Building_LiftController controller in groups.GetAllControllers())
+            {
+                if (coverageChanged)
+                {
+                    controller.RefreshPassageFacts();
+                }
+
+                controller.InvalidatePassage();
+            }
         }
     }
 

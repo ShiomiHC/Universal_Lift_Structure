@@ -31,6 +31,17 @@ internal static class ULS_LiftDuration
 
     private static readonly HashSet<string> unmeasurableWarnedDefs = new();
 
+    internal static int ApplyTrayFactor(int ticks, int trayCount)
+    {
+        if (trayCount <= 1)
+        {
+            return ticks;
+        }
+
+        float factor = 1f + UniversalLiftStructureMod.Settings.trayLiftSlowdownPerTray * (trayCount - 1);
+        return Math.Min(MaxTicks, (int)MathF.Round(ticks * factor));
+    }
+
     internal static int CalculateStructureTicks(Thing thing)
     {
         (float baseTicks, int floorTicks) = Lookup(thing);

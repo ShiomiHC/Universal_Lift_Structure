@@ -67,21 +67,6 @@ public partial class Building_LiftController
 
     private void RotateLoweredLinkMasks(int deltaRotInt)
     {
-        if (loweredLinkMaskOffsets is not { Count: > 0 })
-        {
-            return;
-        }
-
-        Rot4 deltaRot = new Rot4(deltaRotInt);
-        for (int i = 0; i < loweredLinkMaskOffsets.Count; i++)
-        {
-            loweredLinkMaskOffsets[i] = loweredLinkMaskOffsets[i].RotatedBy(deltaRot);
-            if (loweredLinkMaskValues != null && i < loweredLinkMaskValues.Count)
-            {
-                int mask = loweredLinkMaskValues[i];
-                loweredLinkMaskValues[i] = (byte)(ULS_LoweredRecordShip.RotateLinkNibble(mask & 0xF, deltaRotInt)
-                                                 | (ULS_LoweredRecordShip.RotateLinkNibble(mask >> 4, deltaRotInt) << 4));
-            }
-        }
+        ULS_LoweredRecordShip.RotateLinkMasks(loweredLinkMaskOffsets, loweredLinkMaskValues, deltaRotInt);
     }
 }

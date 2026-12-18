@@ -56,14 +56,14 @@ public partial class Building_LiftController
 
     internal bool EnsureLoweredSupported(Map map)
     {
-        if (map == null || !HasAnyLowered || BeingTransportedOnGravship)
+        if (map == null || !HasAnyLoweredAllTrays || BeingTransportedOnGravship)
         {
             return true;
         }
 
         bool edificeKept = true;
         using var _ = new PooledList<ULS_LoweredRecord>(out var records);
-        CollectLoweredBuildingRecords(records);
+        CollectLoweredBuildingRecords(ULS_TrayScope.All, records);
         for (int i = 0; i < records.Count; i++)
         {
             ULS_LoweredRecord record = records[i];

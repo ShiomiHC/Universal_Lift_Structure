@@ -6,7 +6,7 @@ public static partial class ULS_LiftClipRenderer
 
     internal const float LoweredLevel = 0.4f;
 
-    private const float DefaultSinkPerHiddenUnit = LoweredLevel / (1f - LoweredLevel);
+    internal const float DefaultSinkPerHiddenUnit = LoweredLevel / (1f - LoweredLevel);
 
     internal const float DepthPerSinkCell = 1f / (DefaultSinkPerHiddenUnit * (1f - LoweredLevel));
 
@@ -49,6 +49,11 @@ public static partial class ULS_LiftClipRenderer
         float opaqueTop = float.MinValue;
         foreach (ULS_LiftPart part in sinkPartsScratch)
         {
+            if (ULS_LiftMeshKernel.IsInvisible(part))
+            {
+                continue;
+            }
+
             ULS_LiftMeshKernel.MeasureOpaqueRect(part, out Rect rect);
             opaqueTop = Math.Max(opaqueTop, rect.yMax);
         }
@@ -237,7 +242,9 @@ public static partial class ULS_LiftClipRenderer
             return (float.PositiveInfinity, float.PositiveInfinity);
         }
 
-        float all = ULS_LiftOverhang.OpaqueUnion(parts, out _).yMin;
+        float all = ULS_LiftOverhang.TryOpaqueUnion(parts, out Rect allUnion, out _)
+            ? allUnion.yMin
+            : float.PositiveInfinity;
         if (!TryGetTurretTopEnvelopeSouth(structure, out float envelope))
         {
             return (all, all);
@@ -252,9 +259,9 @@ public static partial class ULS_LiftClipRenderer
             }
         }
 
-        float body = bodyPartsScratch2.Count == 0
-            ? float.PositiveInfinity
-            : ULS_LiftOverhang.OpaqueUnion(bodyPartsScratch2, out _).yMin;
+        float body = ULS_LiftOverhang.TryOpaqueUnion(bodyPartsScratch2, out Rect bodyUnion, out _)
+            ? bodyUnion.yMin
+            : float.PositiveInfinity;
         bodyPartsScratch2.Clear();
         return (Math.Min(body, envelope), body);
     }
@@ -311,13 +318,13 @@ public static partial class ULS_LiftClipRenderer
         {
             center.y = (shaftClip ? ULS_ControllerFrame.SoftShadowAltitude
                 : ULS_ControllerFrame.WellBandAltitude + LiftingShadowLift) + displacement.y;
-            ULS_MeshDraw.Draw(pieces.Outside, center, Quaternion.identity, MatBases.SunShadowFade);
+            ULS_MeshDraw.Draw(pieces.Outside, center, Quaternion.identity, MatBases.SunShadowFade, ULS_ClipBuffer.None);
         }
 
         if (pieces.Inside != null)
         {
             center.y = ULS_ControllerFrame.WellBandAltitude + LiftingShadowLift + displacement.y;
-            ULS_MeshDraw.Draw(pieces.Inside, center, Quaternion.identity, MatBases.SunShadowFade);
+            ULS_MeshDraw.Draw(pieces.Inside, center, Quaternion.identity, MatBases.SunShadowFade, ULS_ClipBuffer.None);
         }
     }
 
@@ -881,10 +888,33 @@ public static partial class ULS_LiftClipRenderer
 
     private static ULS_LiftPart BodyPart(Building building, Rot4 rot, float southLineRel)
     {
+        if (building.Graphic is Graphic_RandomRotated rotated)
+        {
+            return RandomRotatedBodyPart(building, rotated, rot, southLineRel);
+        }
+
         Graphic graphic = building.Graphic is Graphic_Random random ? random.SubGraphicFor(building) : building.Graphic;
         return new ULS_LiftPart(graphic.MeshAt(rot),
             Matrix4x4.TRS(graphic.DrawOffset(rot), graphic.QuatFromRot(rot), Vector3.one),
             graphic.MatAt(rot, building), 0, southLineRel, "uls_lift_clip_body");
+    }
+
+    private static ULS_LiftPart RandomRotatedBodyPart(Building building, Graphic_RandomRotated rotated, Rot4 rot,
+        float southLineRel)
+    {
+        float maxAngle = building.def.graphicData.onGroundRandomRotateAngle;
+        float angle = maxAngle > 0f ? -maxAngle + building.thingIDNumber * 542 % (maxAngle * 2f) : 0f;
+        if (building.def.drawerType == DrawerType.RealtimeOnly)
+        {
+            return new ULS_LiftPart(rotated.MeshAt(rot),
+                Matrix4x4.TRS(Vector3.zero, Quaternion.AngleAxis(angle, Vector3.up), Vector3.one),
+                rotated.MatSingleFor(building), 0, southLineRel, "uls_lift_clip_body");
+        }
+
+        Graphic sub = rotated.SubGraphic;
+        return new ULS_LiftPart(sub.MeshAt(rot),
+            Matrix4x4.TRS(sub.DrawOffset(rot), sub.QuatFromRot(rot) * Quaternion.Euler(Vector3.up * angle), Vector3.one),
+            sub.MatAt(rot, building), 0, southLineRel, "uls_lift_clip_body");
     }
 
     internal static float StandingDoorOpen01(Building loweredBuilding)
@@ -1004,9 +1034,16 @@ public static partial class ULS_LiftClipRenderer
         {
             ULS_LiftPart part = parts[i];
             float south = SouthClipLineRel(part.southLineRel, southStartOffset, partSink);
-            Mesh mesh = ULS_LiftMeshKernel.Build(part, partSink,
-                motion.shaftClip ? side.Lines(south, visible01) : ULS_LiftClipLines.Unbounded);
-            if (mesh == null || ULS_EngineMeshReader.VertexCount(mesh) == 0)
+            ULS_LiftClipLines lines = motion.shaftClip ? side.Lines(south, visible01) : ULS_LiftClipLines.Unbounded;
+            Mesh placed = ULS_LiftMeshKernel.Build(part, 0f, ULS_LiftClipLines.Unbounded);
+            if (placed == null || ULS_EngineMeshReader.VertexCount(placed) == 0)
+            {
+                continue;
+            }
+
+            Bounds box = placed.bounds;
+            box.center -= new Vector3(0f, 0f, partSink);
+            if (ULS_WellClip.Outside(box, lines))
             {
                 continue;
             }
@@ -1014,11 +1051,48 @@ public static partial class ULS_LiftClipRenderer
             Vector3 position = center + motion.offset;
             position.y = baseAltitude + altitudeStep * part.altitudeLevel + motion.offset.y;
             Matrix4x4 matrix = Matrix4x4.TRS(position, Quaternion.identity, Vector3.one);
-            DrawLiftPart(mesh, matrix, part.material);
+            bool inside = ULS_WellClip.Inside(box, lines);
+            SubmitPart(part, placed, matrix, partSink, lines, inside, companion: false);
             if (part.companion != null)
             {
-                DrawLiftPartCompanion(mesh, matrix, part.companion);
+                SubmitPart(part, placed, matrix, partSink, lines, inside, companion: true);
             }
+        }
+    }
+
+    private static void SubmitPart(in ULS_LiftPart part, Mesh mesh, Matrix4x4 matrix, float sink,
+        in ULS_LiftClipLines lines, bool inside, bool companion)
+    {
+        Material material = companion ? part.companion : part.material;
+        ULS_ClipBuffer clip = ULS_ClipBuffer.None;
+        if (!inside)
+        {
+            Material copy = ULS_InstancedShaders.ClipMaterial(material, ULS_InstancedShaders.Fetch.Single);
+            if (copy != null)
+            {
+                material = copy;
+                clip = new ULS_ClipBuffer(new ULS_LiftClipLines(lines.south + matrix.m23, lines.west + matrix.m03,
+                    lines.east + matrix.m03, lines.bandTop + matrix.m23));
+            }
+            else
+            {
+                mesh = ULS_LiftMeshKernel.Build(part, sink, lines);
+                if (mesh == null || ULS_EngineMeshReader.VertexCount(mesh) == 0)
+                {
+                    return;
+                }
+
+                sink = 0f;
+            }
+        }
+
+        if (companion)
+        {
+            DrawLiftPartCompanion(mesh, matrix, material, sink, clip);
+        }
+        else
+        {
+            DrawLiftPart(mesh, matrix, material, sink, clip);
         }
     }
 

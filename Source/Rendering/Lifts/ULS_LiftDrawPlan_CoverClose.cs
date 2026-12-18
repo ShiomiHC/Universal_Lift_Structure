@@ -104,7 +104,7 @@ internal sealed partial class ULS_LiftDrawPlan
         for (int i = 0; i < coverCloseGroupsUsed; i++)
         {
             CoverCloseGroup group = coverCloseGroups[i];
-            ULS_LiftPartBatch.Defer(group.slot, group.mesh, group.material, null, group.frame, 0f);
+            ULS_LiftPartBatch.Defer(group.slot, group.mesh, group.material, null, group.frame, 0f, null);
         }
 
         coverPass = ULS_GroupLiftDraw.PassSerial;

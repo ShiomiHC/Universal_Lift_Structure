@@ -60,7 +60,7 @@ public partial class Building_LiftController
         }
 
         using var _anchored = new PooledList<ULS_LoweredRecord>(out var anchored);
-        CollectAnchoredRecords(anchored);
+        CollectAnchoredRecords(ULS_TrayScope.Current, anchored);
         for (int i = 0; i < anchored.Count; i++)
         {
             ULS_LoweredRecord record = anchored[i];
@@ -137,7 +137,7 @@ public partial class Building_LiftController
         hash = Gen.HashCombineInt(hash, LoweredAnchor.GetHashCode());
 
         using var _anchored = new PooledList<ULS_LoweredRecord>(out var anchored);
-        CollectAnchoredRecords(anchored);
+        CollectAnchoredRecords(ULS_TrayScope.Current, anchored);
         for (int i = 0; i < anchored.Count; i++)
         {
             ULS_LoweredRecord record = anchored[i];

@@ -176,7 +176,7 @@ internal sealed class ULS_IsoRimLoweredGhost
         foreach (IntVec3 c in GenAdj.OccupiedRect(rootCell, rot, thing.def.Size))
         {
             ULS_MeshDraw.Draw(box, Matrix4x4.Translate(new Vector3(c.x, baseHeight / View3D.Squash, c.z)) * squash,
-                R3DMaterials.Ghost);
+                R3DMaterials.Ghost, ULS_ClipBuffer.None);
         }
     }
 
@@ -207,7 +207,7 @@ internal sealed class ULS_IsoRimLoweredGhost
             }
 
             ULS_MeshDraw.Draw(BoxFor(mask, height, frame: false),
-                Matrix4x4.Translate(new Vector3(boxCell.x, 0f, boxCell.z)) * squash, R3DMaterials.Ghost);
+                Matrix4x4.Translate(new Vector3(boxCell.x, 0f, boxCell.z)) * squash, R3DMaterials.Ghost, ULS_ClipBuffer.None);
         }
     }
 

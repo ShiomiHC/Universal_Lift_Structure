@@ -64,15 +64,6 @@ internal sealed class ULS_PortalExchange
     {
         for (int i = 0; i < from.Count; i++)
         {
-            if (open)
-            {
-                Building_LiftController controller = autoComp.GroupComp.PassageControllerAt(from[i]);
-                if (controller == null || (!controller.InLiftProcess && !controller.PassageHasLowered))
-                {
-                    continue;
-                }
-            }
-
             ULS_CellPassage passage = ULS_PassageRules.Evaluate(autoComp.map, from[i]);
             if (passage.Portal && passage.PhysicallyOpen == open && !ULS_PassageRules.VanillaDoorOwnsCell(autoComp.map, from[i]))
             {

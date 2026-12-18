@@ -71,8 +71,8 @@ public partial class Building_LiftController
     private IEnumerable<Gizmo> GroupManagementGizmos(IReadOnlyList<Building_LiftController> selected,
         bool anyNotPlayerOwned)
     {
-        bool busy = SelectedGroupsBusy(selected);
-        string busyReason = busy ? "ULS_Message_GroupAssign_Lifting".Translate() : null;
+        bool busy = SelectedGroupsBusy(selected, out string busyKey);
+        string busyReason = busy ? busyKey.Translate() : null;
 
         if (!anyNotPlayerOwned)
         {
@@ -111,12 +111,14 @@ public partial class Building_LiftController
 
         if (selected.Count >= 2 && !anyNotPlayerOwned)
         {
+            Building_LiftController primary = ULS_Selection.FirstSelectedController();
             Command_Action mergeToPrimary = new Command_Action
             {
                 defaultLabel = "ULS_Gizmo_Group_LinkToSelected".Translate(),
                 defaultDesc = "ULS_Gizmo_Group_LinkToSelected_Desc".Translate(),
                 icon = ULS_GizmoTextures.MergeGroups,
-                action = delegate { OnGizmoAction_MergeGroups(selected); }
+                action = delegate { primary.OnGizmoAction_MergeGroups(selected); },
+                onHover = delegate { GenDraw.DrawArrowPointingAt(primary.TrueCenter()); }
             };
             if (busy)
             {
@@ -284,18 +286,25 @@ public partial class Building_LiftController
     }
 
 
-    private static bool SelectedGroupsBusy(IReadOnlyList<Building_LiftController> selected)
+    private static bool SelectedGroupsBusy(IReadOnlyList<Building_LiftController> selected, out string key)
     {
+        key = null;
         foreach (Building_LiftController controller in selected)
         {
             if (controller?.Map?.GetComponent<ULS_ControllerGroupMapComponent>() is { } groupComp &&
                 groupComp.LiftRuns.HasActiveLiftInGroup(controller.ControllerGroupId))
             {
+                key = ULS_GroupMembershipRules.BusyKey;
                 return true;
+            }
+
+            if (controller?.GroupComp?.Intents.IsTraySwitching(controller.ControllerGroupId) == true)
+            {
+                key = ULS_GroupMembershipRules.TraySwitchingKey;
             }
         }
 
-        return false;
+        return key != null;
     }
 
     private void OnGizmoAction_SetGroupId(IReadOnlyList<Building_LiftController> selectedControllers)
@@ -345,32 +354,31 @@ public partial class Building_LiftController
         {
             primaryGroupId = groupComp.CreateNewGroupId();
             controllerGroupId = primaryGroupId;
+            InvalidatePassage();
             groupComp.RegisterOrUpdateController(this);
             map.GetComponent<ULS_AutoGroupMapComponent>()?.NotifyGroupMembershipChanged(primaryGroupId);
         }
 
-        IReadOnlyList<Building_LiftController> expandedList = selectedControllers;
-        HashSet<int> mergedGroupIds = new HashSet<int>();
-
-        foreach (var controller in expandedList)
+        List<int> sourceGroupIds = new List<int>();
+        foreach (var controller in selectedControllers)
         {
             if (controller != null && controller.Map == map && controller.Spawned)
             {
                 int groupId = controller.ControllerGroupId;
-                if (groupId >= 1 && groupId != primaryGroupId && mergedGroupIds.Add(groupId))
+                if (groupId >= 1 && groupId != primaryGroupId && !sourceGroupIds.Contains(groupId))
                 {
-                    if (!ULS_AutoGroupUtility.CanMergeGroups(map, primaryGroupId, groupId, out string rejectKey))
-                    {
-                        MessageReject(rejectKey, this);
-                        return;
-                    }
-
-                    groupComp.MergeGroups(primaryGroupId, groupId);
+                    sourceGroupIds.Add(groupId);
                 }
             }
         }
 
-        foreach (var ctrl in expandedList)
+        if (!groupComp.MergeGroups(primaryGroupId, sourceGroupIds, out string rejectKey))
+        {
+            MessageReject(rejectKey, this);
+            return;
+        }
+
+        foreach (var ctrl in selectedControllers)
         {
             ctrl?.RefreshGizmoCache();
         }

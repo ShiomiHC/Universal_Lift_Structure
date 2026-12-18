@@ -12,6 +12,7 @@ public static class Patch_UninstallDesignateLinked
         }
 
         ULS_LinkedRange range = ULS_LinkedRange.Compute(controller);
+        ULS_DeconstructNoticeBatch.AddStowedRefund(range);
         if (range.Count > 1)
         {
             ULS_DeconstructNoticeBatch.AddLinked(range.controllers, controller);
@@ -30,6 +31,7 @@ public static class Patch_ReinstallDesignateLinked
         }
 
         ULS_LinkedRange range = ULS_LinkedRange.Compute(controller);
+        ULS_DeconstructNoticeBatch.AddStowedRefund(range);
         if (range.Count > 1)
         {
             ULS_DeconstructNoticeBatch.AddLinked(range.controllers, controller);

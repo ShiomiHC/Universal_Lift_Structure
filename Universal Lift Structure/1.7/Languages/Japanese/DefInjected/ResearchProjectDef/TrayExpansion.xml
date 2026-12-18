@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_MultiTray.label>多層プラットフォーム</ULS_MultiTray.label>
+    <ULS_MultiTray.description>グループにプラットフォームを増設し,昇降コントローラーの昇降坑内に複数組の構造物やアイテムを別々に保管できるようになります.</ULS_MultiTray.description>
+    <ULS_MultiTray.generalRules.rulesStrings>
+        <li>subject-&gt;多層プラットフォーム</li>
+        <li>subject_story-&gt;会社の地下駐車場を改良した</li>
+        <li>subject_story-&gt;巨大な地下倉庫を建設した</li>
+        <li>subject_story-&gt;エレベーターの数が少なすぎる問題を解決した</li>
+        <li>subject_gerund-&gt;プラットフォーム増設</li>
+    </ULS_MultiTray.generalRules.rulesStrings>
+</LanguageData>

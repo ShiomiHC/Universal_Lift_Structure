@@ -58,6 +58,8 @@
     <ULS_Gizmo_Drive_Overdrive_Desc>Drag to set this lift drive's speed boost level. Lift speed boost is provided jointly by all lift drives within the drive zone.</ULS_Gizmo_Drive_Overdrive_Desc>
 
 
+    <ULS_Map_Repair_Lowered>{0} (lowered)</ULS_Map_Repair_Lowered>
+
     <ULS_Map_LiftOverview_Toggle_Desc>Toggle the lift overview display.\n\nShows overlay elements enabled in settings, such as group ranges, group IDs, or ghosts of lowered objects.</ULS_Map_LiftOverview_Toggle_Desc>
 
     <ULS_Map_GroupLabel_NoMode>[{0}] {1}</ULS_Map_GroupLabel_NoMode>
@@ -68,8 +70,61 @@
     <ULS_Map_GroupShortLabel_Manual>M#{0}</ULS_Map_GroupShortLabel_Manual>
 
 
+    <ULS_Inspect_TrayTab_Edit>Edit</ULS_Inspect_TrayTab_Edit>
+    <ULS_Inspect_TrayTab_EditDone>Done</ULS_Inspect_TrayTab_EditDone>
+    <ULS_Inspect_TrayTab_Edit_Desc>Reorder, rename, or deconstruct platforms.</ULS_Inspect_TrayTab_Edit_Desc>
+    <ULS_Inspect_TrayTab_Drag_Desc>Drag to reorder</ULS_Inspect_TrayTab_Drag_Desc>
+    <ULS_Inspect_TrayTab_MoveUp_Desc>Move up</ULS_Inspect_TrayTab_MoveUp_Desc>
+    <ULS_Inspect_TrayTab_MoveDown_Desc>Move down</ULS_Inspect_TrayTab_MoveDown_Desc>
+    <ULS_Inspect_TrayTab_Remove_Desc>Deconstruct this platform and reclaim part of its resources.</ULS_Inspect_TrayTab_Remove_Desc>
+    <ULS_Inspect_TrayTab_RemoveUnfinished_Desc>Cancel its unfinished construction orders.</ULS_Inspect_TrayTab_RemoveUnfinished_Desc>
+    <ULS_Inspect_TrayTab_RemoveRejected_Occupied>Only empty platforms can be deconstructed.</ULS_Inspect_TrayTab_RemoveRejected_Occupied>
+    <ULS_Inspect_TrayTab_RemoveRejected_Current>The current platform cannot be deconstructed: switch to another platform first.</ULS_Inspect_TrayTab_RemoveRejected_Current>
+    <ULS_Inspect_TrayTab_RemoveRejected_SwitchTarget>The platform being switched to cannot be deconstructed.</ULS_Inspect_TrayTab_RemoveRejected_SwitchTarget>
+    <ULS_Inspect_TrayTab_Removing> (deconstructing)</ULS_Inspect_TrayTab_Removing>
+    <ULS_Inspect_TrayTab_RemovalRemaining>Awaiting deconstruction: {0} controller(s)</ULS_Inspect_TrayTab_RemovalRemaining>
+    <ULS_Inspect_TrayTab_CancelRemoval_Desc>Cancel deconstruction of this platform.\nControllers that have already finished are not affected.</ULS_Inspect_TrayTab_CancelRemoval_Desc>
+    <ULS_Inspect_TrayTab_Raised>(raised)</ULS_Inspect_TrayTab_Raised>
+    <ULS_Inspect_TrayTab_DefaultName>Platform {0}</ULS_Inspect_TrayTab_DefaultName>
+    <ULS_Inspect_TrayTab_Count>{0} object(s)</ULS_Inspect_TrayTab_Count>
+    <ULS_Inspect_TrayTab_MoreKinds>+{0}</ULS_Inspect_TrayTab_MoreKinds>
+    <ULS_Inspect_TrayTab_Switch>Switch</ULS_Inspect_TrayTab_Switch>
+    <ULS_Inspect_TrayTab_Fill>Fill</ULS_Inspect_TrayTab_Fill>
+    <ULS_Inspect_TrayTab_BuildCount>{0} / {1}</ULS_Inspect_TrayTab_BuildCount>
+    <ULS_Inspect_TrayTab_Status_WaitingOperator>Awaiting operation</ULS_Inspect_TrayTab_Status_WaitingOperator>
+    <ULS_Inspect_TrayTab_Status_WaitingLower>Waiting for current platform to lower</ULS_Inspect_TrayTab_Status_WaitingLower>
+    <ULS_Inspect_TrayTab_Status_Switching>Switching</ULS_Inspect_TrayTab_Status_Switching>
+    <ULS_Inspect_TrayTab_Row_Desc>Click to jump to its controller</ULS_Inspect_TrayTab_Row_Desc>
+    <ULS_Inspect_TrayTab_SummaryLine>{0} x {1}</ULS_Inspect_TrayTab_SummaryLine>
+    <ULS_Inspect_TrayTab_Switch_Desc>Switch to this platform.</ULS_Inspect_TrayTab_Switch_Desc>
+    <ULS_Inspect_TrayTab_CancelSwitch_Desc>Cancel the switch.</ULS_Inspect_TrayTab_CancelSwitch_Desc>
+    <ULS_Inspect_TrayTab_Current_Desc>Current platform</ULS_Inspect_TrayTab_Current_Desc>
+    <ULS_Inspect_TrayTab_SwitchRejected>Cannot switch: {0}</ULS_Inspect_TrayTab_SwitchRejected>
+    <ULS_Inspect_TrayTab_Locked_Desc>This platform is not available yet: {0} controller(s) do not have it.</ULS_Inspect_TrayTab_Locked_Desc>
+    <ULS_Inspect_TrayTab_Expand_Desc>Add platform {0}\nBuild a new platform for the controllers in this group; available once all are complete.</ULS_Inspect_TrayTab_Expand_Desc>
+    <ULS_Inspect_TrayTab_Fill_Desc>Fill in this platform\nBuild it for the {0} controller(s) that lack it.</ULS_Inspect_TrayTab_Fill_Desc>
+    <ULS_Inspect_TrayTab_ExpandCost>Requires: {0} controller(s) x {1} = {2} {3}</ULS_Inspect_TrayTab_ExpandCost>
+    <ULS_Inspect_TrayTab_ExpandRejected_MaxTrays>Maximum number of platforms reached ({0}).</ULS_Inspect_TrayTab_ExpandRejected_MaxTrays>
+    <ULS_Inspect_TrayTab_ExpandRejected_ResearchMissing>Requires research: {0}</ULS_Inspect_TrayTab_ExpandRejected_ResearchMissing>
+    <ULS_Inspect_TrayTab_CancelOrders_Desc>Cancel construction of this platform.\nControllers that have already finished are not affected.</ULS_Inspect_TrayTab_CancelOrders_Desc>
+    <ULS_Inspect_TrayTab_NoOrder>{0} of them have no construction order.</ULS_Inspect_TrayTab_NoOrder>
+    <ULS_Inspect_TrayTab_Delivered>Contained resources:\n  {0}: {1} / {2}</ULS_Inspect_TrayTab_Delivered>
+    <ULS_Inspect_TrayTab_Blocked>Construction blocked:</ULS_Inspect_TrayTab_Blocked>
+    <ULS_Inspect_TrayTab_Blocked_NoMaterial>  missing materials ({0} controller(s))</ULS_Inspect_TrayTab_Blocked_NoMaterial>
+    <ULS_Inspect_TrayTab_Blocked_NoReach>  unreachable by builders ({0} controller(s))</ULS_Inspect_TrayTab_Blocked_NoReach>
+
+    <ULS_Inspect_Removal_Work>Deconstructing platform: {0}</ULS_Inspect_Removal_Work>
+    <ULS_Inspect_Removal_NoReach>Platform deconstruction blocked: unreachable</ULS_Inspect_Removal_NoReach>
+    <ULS_Inspect_Tray_Current>Current platform: {0}</ULS_Inspect_Tray_Current>
+    <ULS_Inspect_Tray_Available>Available platforms: {0} / {1}</ULS_Inspect_Tray_Available>
+    <ULS_Inspect_Expansion_Material>Adding platform: {2} {0} / {1}</ULS_Inspect_Expansion_Material>
+    <ULS_Inspect_Expansion_Work>Adding platform: construction {0}</ULS_Inspect_Expansion_Work>
+    <ULS_Inspect_Expansion_NoMaterial>Adding platform: missing materials</ULS_Inspect_Expansion_NoMaterial>
+    <ULS_Inspect_Expansion_NoReach>Adding platform: unreachable</ULS_Inspect_Expansion_NoReach>
+
     <ULS_Inspect_Group_Number>Group {0}</ULS_Inspect_Group_Number>
-    <ULS_Inspect_Operation_Pending>Awaiting manual operation: {0}</ULS_Inspect_Operation_Pending>
+    <ULS_Inspect_Operation_Pending>Awaiting operation: {0}</ULS_Inspect_Operation_Pending>
+    <ULS_Inspect_Operation_TraySwitch>Switch platform</ULS_Inspect_Operation_TraySwitch>
 
     <ULS_Inspect_Position_Raised>Raised</ULS_Inspect_Position_Raised>
     <ULS_Inspect_Position_Lowered>Lowered</ULS_Inspect_Position_Lowered>
@@ -104,6 +159,8 @@
 
 
     <ULS_Reason_Group_Disabled>Group disabled</ULS_Reason_Group_Disabled>
+    <ULS_Reason_Group_TrayRemoving>platform is being deconstructed</ULS_Reason_Group_TrayRemoving>
+    <ULS_Reason_Group_TrayNotReady>not enough available platforms in controllers</ULS_Reason_Group_TrayNotReady>
     <ULS_Reason_Group_PowerInsufficient>insufficient power</ULS_Reason_Group_PowerInsufficient>
     <ULS_Reason_Group_MultiCellNeedControllerEveryCell>multi-cell structure requires lift controllers in every cell</ULS_Reason_Group_MultiCellNeedControllerEveryCell>
     <ULS_Reason_Group_MultiCellCrossGroup>structure spans multiple groups</ULS_Reason_Group_MultiCellCrossGroup>
@@ -114,6 +171,8 @@
     <ULS_Reason_Console_GroupsCannotLift>{0} groups cannot lift</ULS_Reason_Console_GroupsCannotLift>
 
 
+    <ULS_Message_Tray_StowedDeconstruct>This will deconstruct the following buildings on inactive platforms: {0}.</ULS_Message_Tray_StowedDeconstruct>
+
     <ULS_Message_Lift_RaiseRejected>Raise rejected: {0}</ULS_Message_Lift_RaiseRejected>
     <ULS_Message_Lift_LowerRejected>Lower rejected: {0}</ULS_Message_Lift_LowerRejected>
     <ULS_Message_Lift_RaiseIncomplete>{0} may prevent this group from fully raising.</ULS_Message_Lift_RaiseIncomplete>
@@ -122,6 +181,7 @@
     <ULS_Message_Console_GroupsRaiseIncomplete>{0} groups may not fully raise.</ULS_Message_Console_GroupsRaiseIncomplete>
 
     <ULS_Message_GroupAssign_Lifting>This group is currently lifting.</ULS_Message_GroupAssign_Lifting>
+    <ULS_Message_GroupAssign_TraySwitching>This group is currently switching platforms.</ULS_Message_GroupAssign_TraySwitching>
     <ULS_Message_GroupAssign_LiftStateMismatch>Controllers in different lift states cannot be merged into the same group.</ULS_Message_GroupAssign_LiftStateMismatch>
     <ULS_Message_GroupAssign_WaterMismatch>Water and standard lift controllers cannot be merged into the same group.</ULS_Message_GroupAssign_WaterMismatch>
     <ULS_Message_GroupAssign_SplitsLowered>Controllers holding a multi-cell lowered object cannot be split.</ULS_Message_GroupAssign_SplitsLowered>
@@ -201,6 +261,14 @@
     <ULS_Settings_Controller_PassThroughHeight_Desc>Impassable structures become passable once lowered by this percentage of their height (100% requires fully lowered).\nThis also determines when objects on the platform are lowered or raised.</ULS_Settings_Controller_PassThroughHeight_Desc>
     <ULS_Settings_Controller_AutoGroupCheckInterval>Auto-group approach detection interval: {0} ticks</ULS_Settings_Controller_AutoGroupCheckInterval>
     <ULS_Settings_Controller_AutoGroupCheckInterval_Desc>Shorter intervals respond faster at higher performance cost.</ULS_Settings_Controller_AutoGroupCheckInterval_Desc>
+    <ULS_Settings_Controller_TrayLiftDuration>Platform lift duration: +{0} per platform</ULS_Settings_Controller_TrayLiftDuration>
+    <ULS_Settings_Controller_TrayLiftDuration_Desc>When a group has more than one platform, each additional platform increases lift duration by this percentage.</ULS_Settings_Controller_TrayLiftDuration_Desc>
+    <ULS_Settings_Controller_TraySwitchDuration>Platform switch duration: {0} s per platform</ULS_Settings_Controller_TraySwitchDuration>
+    <ULS_Settings_Controller_TraySwitchDuration_Desc>Time taken per existing platform when switching platforms.</ULS_Settings_Controller_TraySwitchDuration_Desc>
+    <ULS_Settings_Controller_WellBlocksShots>Shaft walls block line of fire</ULS_Settings_Controller_WellBlocksShots>
+    <ULS_Settings_Controller_WellBlocksShots_Desc>Pawns, turrets, and other objects on a platform cannot shoot out or be shot from outside once they are far enough below ground level.</ULS_Settings_Controller_WellBlocksShots_Desc>
+    <ULS_Settings_Controller_LiftsInterruptEnemyPathing>Lifts interrupt enemy pathing</ULS_Settings_Controller_LiftsInterruptEnemyPathing>
+    <ULS_Settings_Controller_LiftsInterruptEnemyPathing_Desc>When enabled, raised impassable structures interrupt enemy pathing.\nWhen disabled, enemies already committed to passing through will still try to force their way through with violence for a short time after a structure rises.</ULS_Settings_Controller_LiftsInterruptEnemyPathing_Desc>
 
     <ULS_Settings_Controller_Section_ConfirmDialog>Confirmations</ULS_Settings_Controller_Section_ConfirmDialog>
     <ULS_Settings_Controller_ConfirmLowerRoofCollapse>Confirm when lowering collapses roofs</ULS_Settings_Controller_ConfirmLowerRoofCollapse>
@@ -362,6 +430,13 @@
     <ULS_Dev_Group_ForcePower>Force power</ULS_Dev_Group_ForcePower>
     <ULS_Dev_Group_Raise>Raise group</ULS_Dev_Group_Raise>
     <ULS_Dev_Group_Lower>Lower group</ULS_Dev_Group_Lower>
+
+    <ULS_Dev_Group_TrayMenu>Dev tool...</ULS_Dev_Group_TrayMenu>
+    <ULS_Dev_Group_AddTray>Platform+</ULS_Dev_Group_AddTray>
+    <ULS_Dev_Group_FillTrays>Fill now</ULS_Dev_Group_FillTrays>
+    <ULS_Dev_Group_FinishTrayRemoval>Finish deconstruction now</ULS_Dev_Group_FinishTrayRemoval>
+    <ULS_Dev_Group_StartTraySwitch>Switch now</ULS_Dev_Group_StartTraySwitch>
+    <ULS_Dev_Group_TrayRejected>Platform action rejected: {0}</ULS_Dev_Group_TrayRejected>
 
 
     <ULS_Legacy_PawnFilter_Name_Friendly>Friendly (Legacy)</ULS_Legacy_PawnFilter_Name_Friendly>

@@ -58,6 +58,8 @@
     <ULS_Gizmo_Drive_Overdrive_Desc>ドラッグしてこの駆動装置の出力ブーストを設定します.コントローラーの昇降加速は,動力エリア内の全駆動装置で合算して供給されます.</ULS_Gizmo_Drive_Overdrive_Desc>
 
 
+    <ULS_Map_Repair_Lowered>{0}(下降済み)</ULS_Map_Repair_Lowered>
+
     <ULS_Map_LiftOverview_Toggle_Desc>昇降オーバービューの可視 切り替え\n\n設定で有効にしているオーバーレイ情報(グループ範囲やグループID,下降対象のゴーストなど)を表示します.</ULS_Map_LiftOverview_Toggle_Desc>
 
     <ULS_Map_GroupLabel_NoMode>[{0}]{1}</ULS_Map_GroupLabel_NoMode>
@@ -68,8 +70,61 @@
     <ULS_Map_GroupShortLabel_Manual>M#{0}</ULS_Map_GroupShortLabel_Manual>
 
 
+    <ULS_Inspect_TrayTab_Edit>編集</ULS_Inspect_TrayTab_Edit>
+    <ULS_Inspect_TrayTab_EditDone>完了</ULS_Inspect_TrayTab_EditDone>
+    <ULS_Inspect_TrayTab_Edit_Desc>プラットフォームの並べ替え,名前の変更,解体を行います.</ULS_Inspect_TrayTab_Edit_Desc>
+    <ULS_Inspect_TrayTab_Drag_Desc>ドラッグで順序の変更</ULS_Inspect_TrayTab_Drag_Desc>
+    <ULS_Inspect_TrayTab_MoveUp_Desc>上へ</ULS_Inspect_TrayTab_MoveUp_Desc>
+    <ULS_Inspect_TrayTab_MoveDown_Desc>下へ</ULS_Inspect_TrayTab_MoveDown_Desc>
+    <ULS_Inspect_TrayTab_Remove_Desc>このプラットフォームを解体し,その材料の一部を再利用します.</ULS_Inspect_TrayTab_Remove_Desc>
+    <ULS_Inspect_TrayTab_RemoveUnfinished_Desc>未完了の増設計画をキャンセルします.</ULS_Inspect_TrayTab_RemoveUnfinished_Desc>
+    <ULS_Inspect_TrayTab_RemoveRejected_Occupied>空のプラットフォームのみ解体できます.</ULS_Inspect_TrayTab_RemoveRejected_Occupied>
+    <ULS_Inspect_TrayTab_RemoveRejected_Current>現在のプラットフォームは解体できません:先に別のプラットフォームへ切り替えてください.</ULS_Inspect_TrayTab_RemoveRejected_Current>
+    <ULS_Inspect_TrayTab_RemoveRejected_SwitchTarget>切替中のプラットフォームは解体できません.</ULS_Inspect_TrayTab_RemoveRejected_SwitchTarget>
+    <ULS_Inspect_TrayTab_Removing>(解体中)</ULS_Inspect_TrayTab_Removing>
+    <ULS_Inspect_TrayTab_RemovalRemaining>解体待ち:{0}台</ULS_Inspect_TrayTab_RemovalRemaining>
+    <ULS_Inspect_TrayTab_CancelRemoval_Desc>解体計画をキャンセルします.\n解体が完了したコントローラーには影響しません.</ULS_Inspect_TrayTab_CancelRemoval_Desc>
+    <ULS_Inspect_TrayTab_Raised>(上昇済み)</ULS_Inspect_TrayTab_Raised>
+    <ULS_Inspect_TrayTab_DefaultName>第{0}層</ULS_Inspect_TrayTab_DefaultName>
+    <ULS_Inspect_TrayTab_Count>{0}件</ULS_Inspect_TrayTab_Count>
+    <ULS_Inspect_TrayTab_MoreKinds>+{0}</ULS_Inspect_TrayTab_MoreKinds>
+    <ULS_Inspect_TrayTab_Switch>切替</ULS_Inspect_TrayTab_Switch>
+    <ULS_Inspect_TrayTab_Fill>補完</ULS_Inspect_TrayTab_Fill>
+    <ULS_Inspect_TrayTab_BuildCount>{0} / {1}台</ULS_Inspect_TrayTab_BuildCount>
+    <ULS_Inspect_TrayTab_Status_WaitingOperator>操作待ち</ULS_Inspect_TrayTab_Status_WaitingOperator>
+    <ULS_Inspect_TrayTab_Status_WaitingLower>現在のプラットフォームの下降待ち</ULS_Inspect_TrayTab_Status_WaitingLower>
+    <ULS_Inspect_TrayTab_Status_Switching>切替中</ULS_Inspect_TrayTab_Status_Switching>
+    <ULS_Inspect_TrayTab_Row_Desc>クリックして該当コントローラーにジャンプする</ULS_Inspect_TrayTab_Row_Desc>
+    <ULS_Inspect_TrayTab_SummaryLine>{0} x {1}</ULS_Inspect_TrayTab_SummaryLine>
+    <ULS_Inspect_TrayTab_Switch_Desc>このプラットフォームに切り替えます.</ULS_Inspect_TrayTab_Switch_Desc>
+    <ULS_Inspect_TrayTab_CancelSwitch_Desc>切替をキャンセルします.</ULS_Inspect_TrayTab_CancelSwitch_Desc>
+    <ULS_Inspect_TrayTab_Current_Desc>現在のプラットフォーム</ULS_Inspect_TrayTab_Current_Desc>
+    <ULS_Inspect_TrayTab_SwitchRejected>切替不可:{0}</ULS_Inspect_TrayTab_SwitchRejected>
+    <ULS_Inspect_TrayTab_Locked_Desc>このプラットフォームはまだ使用できません:{0}台のコントローラーにこのプラットフォームがありません.</ULS_Inspect_TrayTab_Locked_Desc>
+    <ULS_Inspect_TrayTab_Expand_Desc>第{0}層を増設\nこのグループのコントローラーに新しいプラットフォームを増設します.すべて完了すると使用できます.</ULS_Inspect_TrayTab_Expand_Desc>
+    <ULS_Inspect_TrayTab_Fill_Desc>このプラットフォームを補完\nこのプラットフォームがない{0}台のコントローラーに増設します.</ULS_Inspect_TrayTab_Fill_Desc>
+    <ULS_Inspect_TrayTab_ExpandCost>必要な材料:{0}台 x {1} = {3} {2}</ULS_Inspect_TrayTab_ExpandCost>
+    <ULS_Inspect_TrayTab_ExpandRejected_MaxTrays>プラットフォーム数の上限に達しました({0}).</ULS_Inspect_TrayTab_ExpandRejected_MaxTrays>
+    <ULS_Inspect_TrayTab_ExpandRejected_ResearchMissing>必要な研究:{0}</ULS_Inspect_TrayTab_ExpandRejected_ResearchMissing>
+    <ULS_Inspect_TrayTab_CancelOrders_Desc>増設計画をキャンセルします.\n増設が完了したコントローラーには影響しません.</ULS_Inspect_TrayTab_CancelOrders_Desc>
+    <ULS_Inspect_TrayTab_NoOrder>うち{0}台には増設計画がありません.</ULS_Inspect_TrayTab_NoOrder>
+    <ULS_Inspect_TrayTab_Delivered>作成に必要なリソース:\n　{0}:{1} / {2}</ULS_Inspect_TrayTab_Delivered>
+    <ULS_Inspect_TrayTab_Blocked>増設不可:</ULS_Inspect_TrayTab_Blocked>
+    <ULS_Inspect_TrayTab_Blocked_NoMaterial>　材料不足({0}台)</ULS_Inspect_TrayTab_Blocked_NoMaterial>
+    <ULS_Inspect_TrayTab_Blocked_NoReach>　建築担当者が到達不能({0}台)</ULS_Inspect_TrayTab_Blocked_NoReach>
+
+    <ULS_Inspect_Removal_Work>プラットフォーム解体:{0}</ULS_Inspect_Removal_Work>
+    <ULS_Inspect_Removal_NoReach>プラットフォーム解体不可:到達不能</ULS_Inspect_Removal_NoReach>
+    <ULS_Inspect_Tray_Current>現在のプラットフォーム:{0}</ULS_Inspect_Tray_Current>
+    <ULS_Inspect_Tray_Available>利用可能なプラットフォーム:{0} / {1}</ULS_Inspect_Tray_Available>
+    <ULS_Inspect_Expansion_Material>プラットフォーム増設:{2} {0} / {1}</ULS_Inspect_Expansion_Material>
+    <ULS_Inspect_Expansion_Work>プラットフォーム増設:施工{0}</ULS_Inspect_Expansion_Work>
+    <ULS_Inspect_Expansion_NoMaterial>プラットフォーム増設:材料不足</ULS_Inspect_Expansion_NoMaterial>
+    <ULS_Inspect_Expansion_NoReach>プラットフォーム増設:到達不能</ULS_Inspect_Expansion_NoReach>
+
     <ULS_Inspect_Group_Number>グループ{0}</ULS_Inspect_Group_Number>
-    <ULS_Inspect_Operation_Pending>手動操作待ち:{0}</ULS_Inspect_Operation_Pending>
+    <ULS_Inspect_Operation_Pending>操作待ち:{0}</ULS_Inspect_Operation_Pending>
+    <ULS_Inspect_Operation_TraySwitch>プラットフォーム切替</ULS_Inspect_Operation_TraySwitch>
 
     <ULS_Inspect_Position_Raised>上昇済み</ULS_Inspect_Position_Raised>
     <ULS_Inspect_Position_Lowered>下降済み</ULS_Inspect_Position_Lowered>
@@ -104,6 +159,8 @@
 
 
     <ULS_Reason_Group_Disabled>グループ無効</ULS_Reason_Group_Disabled>
+    <ULS_Reason_Group_TrayRemoving>プラットフォームが解体中</ULS_Reason_Group_TrayRemoving>
+    <ULS_Reason_Group_TrayNotReady>コントローラーの利用可能なプラットフォームが不足</ULS_Reason_Group_TrayNotReady>
     <ULS_Reason_Group_PowerInsufficient>動力不足</ULS_Reason_Group_PowerInsufficient>
     <ULS_Reason_Group_MultiCellNeedControllerEveryCell>複数マス構造の占有マスすべてに昇降コントローラーが必要</ULS_Reason_Group_MultiCellNeedControllerEveryCell>
     <ULS_Reason_Group_MultiCellCrossGroup>構造物が複数グループにまたがっている</ULS_Reason_Group_MultiCellCrossGroup>
@@ -114,6 +171,8 @@
     <ULS_Reason_Console_GroupsCannotLift>{0}グループが昇降不可</ULS_Reason_Console_GroupsCannotLift>
 
 
+    <ULS_Message_Tray_StowedDeconstruct>この操作により,待機中のプラットフォーム上の次の建物が解体されます:{0}.</ULS_Message_Tray_StowedDeconstruct>
+
     <ULS_Message_Lift_RaiseRejected>上昇できません:{0}</ULS_Message_Lift_RaiseRejected>
     <ULS_Message_Lift_LowerRejected>下降できません:{0}</ULS_Message_Lift_LowerRejected>
     <ULS_Message_Lift_RaiseIncomplete>このグループは{0}により完全に上昇できない可能性があります.</ULS_Message_Lift_RaiseIncomplete>
@@ -122,6 +181,7 @@
     <ULS_Message_Console_GroupsRaiseIncomplete>{0}グループが完全に上昇できない可能性があります.</ULS_Message_Console_GroupsRaiseIncomplete>
 
     <ULS_Message_GroupAssign_Lifting>このグループは現在昇降中です.</ULS_Message_GroupAssign_Lifting>
+    <ULS_Message_GroupAssign_TraySwitching>このグループは現在プラットフォームを切替中です.</ULS_Message_GroupAssign_TraySwitching>
     <ULS_Message_GroupAssign_LiftStateMismatch>昇降状態が異なるコントローラーは同じグループに統合できません.</ULS_Message_GroupAssign_LiftStateMismatch>
     <ULS_Message_GroupAssign_WaterMismatch>水上版コントローラーと通常版は同じグループに統合できません.</ULS_Message_GroupAssign_WaterMismatch>
     <ULS_Message_GroupAssign_SplitsLowered>複数マスの下降対象を保持しているコントローラーは分離できません.</ULS_Message_GroupAssign_SplitsLowered>
@@ -198,9 +258,17 @@
     <ULS_Settings_Controller_Section_LiftParameters>昇降パラメーター</ULS_Settings_Controller_Section_LiftParameters>
     <ULS_Settings_Controller_LiftDurationScale>昇降所要時間倍率:{0}</ULS_Settings_Controller_LiftDurationScale>
     <ULS_Settings_Controller_PassThroughHeight>通行可能になる高さ:{0}%</ULS_Settings_Controller_PassThroughHeight>
-    <ULS_Settings_Controller_PassThroughHeight_Desc>通行不可の構造物が昇降中にこの高さの割合に達すると通行可能になります(100%で完全下降が必要).\nこの設定はプラットフォーム上の物体の昇降判定にも使われます.</ULS_Settings_Controller_PassThroughHeight_Desc>
+    <ULS_Settings_Controller_PassThroughHeight_Desc>通行不能の構造物が昇降中にこの高さの割合に達すると通行可能になります(100%で完全下降が必要).\nこの設定はプラットフォーム上の物体の昇降判定にも使われます.</ULS_Settings_Controller_PassThroughHeight_Desc>
     <ULS_Settings_Controller_AutoGroupCheckInterval>自動グループ接近モードの検知間隔:{0} tick</ULS_Settings_Controller_AutoGroupCheckInterval>
     <ULS_Settings_Controller_AutoGroupCheckInterval_Desc>間隔が短いほど反応が速くなりますが,負荷も高くなります.</ULS_Settings_Controller_AutoGroupCheckInterval_Desc>
+    <ULS_Settings_Controller_TrayLiftDuration>プラットフォーム昇降所要時間:1つごとに+{0}</ULS_Settings_Controller_TrayLiftDuration>
+    <ULS_Settings_Controller_TrayLiftDuration_Desc>グループに複数のプラットフォームがある場合,追加のプラットフォーム1つごとに昇降所要時間がこの割合だけ増えます.</ULS_Settings_Controller_TrayLiftDuration_Desc>
+    <ULS_Settings_Controller_TraySwitchDuration>プラットフォーム切替所要時間:1つごとに{0}秒</ULS_Settings_Controller_TraySwitchDuration>
+    <ULS_Settings_Controller_TraySwitchDuration_Desc>プラットフォームの切替時に,既存のプラットフォーム1つごとにかかる時間です.</ULS_Settings_Controller_TraySwitchDuration_Desc>
+    <ULS_Settings_Controller_WellBlocksShots>昇降口の壁が射線を遮る</ULS_Settings_Controller_WellBlocksShots>
+    <ULS_Settings_Controller_WellBlocksShots_Desc>プラットフォーム上の生物やタレットなどが地面より一定以上低い位置にあるとき,外へ射撃できず,外から射撃されることもありません.</ULS_Settings_Controller_WellBlocksShots_Desc>
+    <ULS_Settings_Controller_LiftsInterruptEnemyPathing>昇降で敵の経路探索を中断する</ULS_Settings_Controller_LiftsInterruptEnemyPathing>
+    <ULS_Settings_Controller_LiftsInterruptEnemyPathing_Desc>有効にすると,上昇した通行不能の構造物が敵の経路探索を中断させます.\n無効にすると,ここを通ると決めていた敵は,構造物が上昇した後もしばらくの間,暴力で通り抜けようとします.</ULS_Settings_Controller_LiftsInterruptEnemyPathing_Desc>
 
     <ULS_Settings_Controller_Section_ConfirmDialog>確認ダイアログ</ULS_Settings_Controller_Section_ConfirmDialog>
     <ULS_Settings_Controller_ConfirmLowerRoofCollapse>下降で屋根が崩落する場合に確認</ULS_Settings_Controller_ConfirmLowerRoofCollapse>
@@ -362,6 +430,13 @@
     <ULS_Dev_Group_ForcePower>強制動力供給</ULS_Dev_Group_ForcePower>
     <ULS_Dev_Group_Raise>グループ上昇</ULS_Dev_Group_Raise>
     <ULS_Dev_Group_Lower>グループ下降</ULS_Dev_Group_Lower>
+
+    <ULS_Dev_Group_TrayMenu>開発ツール...</ULS_Dev_Group_TrayMenu>
+    <ULS_Dev_Group_AddTray>増設</ULS_Dev_Group_AddTray>
+    <ULS_Dev_Group_FillTrays>即時補完</ULS_Dev_Group_FillTrays>
+    <ULS_Dev_Group_FinishTrayRemoval>即時解体</ULS_Dev_Group_FinishTrayRemoval>
+    <ULS_Dev_Group_StartTraySwitch>即時切替</ULS_Dev_Group_StartTraySwitch>
+    <ULS_Dev_Group_TrayRejected>プラットフォーム操作が拒否されました:{0}</ULS_Dev_Group_TrayRejected>
 
 
     <ULS_Legacy_PawnFilter_Name_Friendly>友好(旧版)</ULS_Legacy_PawnFilter_Name_Friendly>

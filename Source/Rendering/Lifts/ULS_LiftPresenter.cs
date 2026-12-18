@@ -261,6 +261,14 @@ internal class ULS_LiftPresenter
         context.run.drawPlan.DrawContactShadows(context, viewRect);
     }
 
+    internal virtual void DrawCracks(ULS_GroupDrawContext context, ULS_ShaftBounds bounds, CellRect viewRect)
+    {
+        if (ULS_LiftPresentation.AnimationActive && ULS_DrawCompatHooks.View3DActive?.Invoke() != true)
+        {
+            context.run.cracks.Draw(context, bounds, viewRect);
+        }
+    }
+
     internal virtual void DrawLoweredPawns(ULS_GroupDrawContext context, CellRect viewRect)
     {
         ULS_GroupLiftDraw.DrawLoweredPawns(context, viewRect);

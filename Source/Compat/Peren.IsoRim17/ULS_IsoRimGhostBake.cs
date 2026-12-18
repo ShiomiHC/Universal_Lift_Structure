@@ -242,7 +242,7 @@ internal sealed class ULS_IsoRimGhostBake
         }
 
         top = entry.top;
-        ULS_MeshDraw.Draw(entry.mesh, Matrix4x4.identity, R3DMaterials.Ghost);
+        ULS_MeshDraw.Draw(entry.mesh, Matrix4x4.identity, R3DMaterials.Ghost, ULS_ClipBuffer.None);
         return true;
     }
 

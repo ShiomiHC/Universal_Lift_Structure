@@ -207,10 +207,10 @@ internal static class ULS_IsoRimWallColumn
             return;
         }
 
+        ULS_RenderDirty dirty = map.GetComponent<ULS_ControllerGroupMapComponent>().Dirty;
         foreach (IntVec3 below in Columns(map))
         {
-            map.mapDrawer.MapMeshDirty(below, ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftWalls, regenAdjacentCells: false,
-                regenAdjacentSections: false);
+            dirty.Wall(below);
         }
     }
 
@@ -267,10 +267,7 @@ internal static class ULS_IsoRimWallColumn
             return;
         }
 
-        SectionLayer_IsoRimWalls.Mark(map, below);
-        map.mapDrawer.MapMeshDirty(below, MapMeshFlagDefOf.Things, regenAdjacentCells: false, regenAdjacentSections: false);
-        map.mapDrawer.MapMeshDirty(below, ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftWalls, regenAdjacentCells: true,
-            regenAdjacentSections: false);
+        map.GetComponent<ULS_ControllerGroupMapComponent>().Dirty.WallColumn(below);
     }
 
     internal static void DirtyLinks(Map map, IntVec3 cell)
@@ -284,8 +281,7 @@ internal static class ULS_IsoRimWallColumn
         IntVec3 below = stacked(map, cell, false);
         if (below.IsValid && below.InBounds(map))
         {
-            map.mapDrawer.MapMeshDirty(below, ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftWalls, regenAdjacentCells: false,
-                regenAdjacentSections: false);
+            map.GetComponent<ULS_ControllerGroupMapComponent>().Dirty.Wall(below);
         }
     }
 
@@ -301,8 +297,7 @@ internal static class ULS_IsoRimWallColumn
         IntVec3 below = stacked(map, controller.Position, false);
         if (below.IsValid && below.InBounds(map))
         {
-            map.mapDrawer.MapMeshDirty(below, ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftWalls, regenAdjacentCells: false,
-                regenAdjacentSections: false);
+            map.GetComponent<ULS_ControllerGroupMapComponent>().Dirty.Wall(below, adjacent: true);
         }
     }
 

@@ -7,7 +7,8 @@ internal static class ULS_LiftShadowBatch
     internal enum Layer : byte
     {
         SunShadow,
-        NeighborShadow
+        NeighborShadow,
+        Cracks
     }
 
     private readonly record struct BatchKey(Layer layer, int count, ulong hash);
@@ -48,6 +49,9 @@ internal static class ULS_LiftShadowBatch
     [ULS_ScratchBuffer]
     private static readonly List<Vector3> mergedUv2s = new List<Vector3>();
 
+    [ULS_ScratchBuffer]
+    private static readonly List<ULS_LiftClipLines> pieceLines = new();
+
     internal static bool IsOpen => open;
 
     internal static bool IsEmpty => meshes.IsEmpty;
@@ -78,6 +82,7 @@ internal static class ULS_LiftShadowBatch
     {
         FlushSunShadow();
         FlushNeighborShadow();
+        FlushCracks();
         ResetBuckets();
     }
 
@@ -92,6 +97,12 @@ internal static class ULS_LiftShadowBatch
     internal static void FlushNeighborShadow()
     {
         FlushLayer(Layer.NeighborShadow);
+    }
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static void FlushCracks()
+    {
+        FlushLayer(Layer.Cracks);
     }
 
     internal static void Add(Layer layer, ULS_ShadowFragment fragment, Matrix4x4 matrix, Material material,
@@ -110,16 +121,16 @@ internal static class ULS_LiftShadowBatch
 
         bool coverDepth = ULS_CoverDepth.Active;
         float coverBottom = coverDepth ? ULS_CoverDepth.Bottom : 0f;
-        int anchorRow = ULS_MeshDraw.AnchorRow;
-        bool aboveView = ULS_MeshDraw.AnchorAboveView;
-        bool projected = ULS_DrawCompatHooks.ProjectMatrix != null;
+        bool projected = ULS_DrawCompatHooks.View3DActive?.Invoke() == true;
+        int anchorRow = projected ? ULS_MeshDraw.AnchorRow : 0;
+        bool aboveView = projected && ULS_MeshDraw.AnchorAboveView;
         for (int i = 0; i < bucketCount; i++)
         {
             Bucket bucket = buckets[i];
             if (bucket.layer == layer && ReferenceEquals(bucket.material, material) &&
                 SameMatrix(bucket.matrix, matrix) && bucket.coverDepth == coverDepth &&
                 bucket.coverBottom == coverBottom &&
-                (!projected || bucket.anchorRow == anchorRow && bucket.anchorAboveView == aboveView))
+                bucket.anchorRow == anchorRow && bucket.anchorAboveView == aboveView)
             {
                 bucket.fragments.Add(fragment);
                 return;
@@ -166,7 +177,26 @@ internal static class ULS_LiftShadowBatch
 
         try
         {
-            ULS_MeshDraw.Draw(mesh, bucket.matrix, bucket.material);
+            Material material = bucket.material;
+            ULS_ClipBuffer clip = ULS_ClipBuffer.None;
+            if (bucket.layer == Layer.Cracks)
+            {
+                material = ULS_InstancedShaders.ClipMaterial(material, ULS_InstancedShaders.Fetch.Pieces);
+                if (material == null)
+                {
+                    return;
+                }
+
+                pieceLines.Clear();
+                foreach (var fragment in bucket.fragments)
+                {
+                    pieceLines.AddRange(fragment.pieceLines);
+                }
+
+                clip = ULS_ClipBuffer.ForPieces(pieceLines, 0, pieceLines.Count);
+            }
+
+            ULS_MeshDraw.Draw(mesh, bucket.matrix, material, clip);
         }
         finally
         {
@@ -190,13 +220,27 @@ internal static class ULS_LiftShadowBatch
         mergedTris.Clear();
         mergedUvs.Clear();
         mergedUv2s.Clear();
+        int firstPiece = 0;
         foreach (ULS_ShadowFragment fragment in bucket.fragments)
         {
             int start = mergedVerts.Count;
             mergedVerts.AddRange(fragment.verts);
             mergedColors.AddRange(fragment.colors);
             mergedUvs.AddRange(fragment.uvs);
-            mergedUv2s.AddRange(fragment.uv2s);
+            if (bucket.layer == Layer.Cracks)
+            {
+                foreach (Vector3 id in fragment.uv2s)
+                {
+                    mergedUv2s.Add(new Vector3(firstPiece + id.x, 0f, 0f));
+                }
+
+                firstPiece += fragment.pieceLines.Count;
+            }
+            else
+            {
+                mergedUv2s.AddRange(fragment.uv2s);
+            }
+
             foreach (int index in fragment.tris)
             {
                 mergedTris.Add(start + index);
@@ -217,16 +261,20 @@ internal static class ULS_LiftShadowBatch
     private static ulong Hash(Bucket bucket)
     {
         ulong hash = 14695981039346656037UL;
-        hash = Mix(hash, RuntimeHelpers.GetHashCode(bucket.material));
-        for (int i = 0; i < 16; i++)
+        if (bucket.layer != Layer.Cracks)
         {
-            hash = Mix(hash, BitConverter.SingleToInt32Bits(bucket.matrix[i]));
+            hash = Mix(hash, RuntimeHelpers.GetHashCode(bucket.material));
+            for (int i = 0; i < 16; i++)
+            {
+                hash = Mix(hash, BitConverter.SingleToInt32Bits(bucket.matrix[i]));
+            }
+
+            hash = Mix(hash, bucket.coverDepth ? 1 : 0);
+            hash = Mix(hash, BitConverter.SingleToInt32Bits(bucket.coverBottom));
+            hash = Mix(hash, bucket.anchorRow);
+            hash = Mix(hash, bucket.anchorAboveView ? 1 : 0);
         }
 
-        hash = Mix(hash, bucket.coverDepth ? 1 : 0);
-        hash = Mix(hash, BitConverter.SingleToInt32Bits(bucket.coverBottom));
-        hash = Mix(hash, bucket.anchorRow);
-        hash = Mix(hash, bucket.anchorAboveView ? 1 : 0);
         foreach (ULS_ShadowFragment fragment in bucket.fragments)
         {
             hash = Mix(hash, (int)fragment.Stamp);

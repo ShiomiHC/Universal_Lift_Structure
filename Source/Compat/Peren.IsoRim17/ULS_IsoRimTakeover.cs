@@ -36,6 +36,7 @@ internal static class ULS_IsoRimTakeover
     {
         models3D = IsoRimMod.Settings is { models3D: true };
         _ = Enabled;
+        ULS_IsoRimTrayShots.Invalidate();
         ULS_IsoRimLiftPresenter.Instance.ClearCaches();
         ULS_IsoRimLiftPresenter.Instance.OnViewSignatureChanged();
         if (Current.Game != null)

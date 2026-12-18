@@ -40,7 +40,7 @@ public static class Patch_FirstBlockingBuilding
             return null;
         }
 
-        ULS_CellPassage passage = ULS_PassageRules.Evaluate(map, c);
+        ULS_CellPassage passage = ULS_PassageRules.EvaluateFor(map, c, pawn);
         return passage.Grid == ULS_GridVerdict.Walkable &&
                passage.ForPawn(pawn).kind != ULS_PawnPassageKind.Blocked
             ? null

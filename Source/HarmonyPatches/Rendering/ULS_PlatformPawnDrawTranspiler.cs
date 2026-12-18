@@ -70,6 +70,7 @@ internal static class ULS_PlatformPawnDrawTranspiler
 
         CodeInstruction original = codes[callIndex];
         insert.Add(original.Clone());
+        insert.Add(CodeInstruction.Call(typeof(ULS_PlatformPawnDraw), nameof(ULS_PlatformPawnDraw.EndSubmission)));
         insert[0].labels.AddRange(original.labels);
         insert[0].blocks.AddRange(original.blocks);
         codes.RemoveAt(callIndex);

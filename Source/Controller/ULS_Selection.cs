@@ -21,6 +21,23 @@ internal static class ULS_Selection
         return controllers;
     }
 
+    internal static Building_LiftController FirstSelectedController()
+    {
+        List<object> selectedObjects = Find.Selector?.SelectedObjectsListForReading;
+        if (selectedObjects != null)
+        {
+            for (int i = 0; i < selectedObjects.Count; i++)
+            {
+                if (selectedObjects[i] is Building_LiftController controller)
+                {
+                    return controller;
+                }
+            }
+        }
+
+        return null;
+    }
+
     internal static IReadOnlyList<Comp_ULS_LiftDrive> SelectedDrives()
     {
         List<Comp_ULS_LiftDrive> drives = new();

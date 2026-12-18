@@ -13,6 +13,7 @@ internal enum ULS_CellChangeKind : ushort
     ThingsLayer = 1 << 6,
     HeldLayer = 1 << 7,
     Terrain = 1 << 8,
+    Cracks = 1 << 9,
 }
 
 internal interface IULS_CellReader

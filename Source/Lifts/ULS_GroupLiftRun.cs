@@ -124,6 +124,8 @@ internal sealed class ULS_GroupLiftRun
     internal float sinkDepthRate = -1f;
     internal readonly Dictionary<Building, float> structureSinkCache = new Dictionary<Building, float>();
 
+    internal readonly ULS_TrayShots.MeasureCacheSlot shotMeasure = new ULS_TrayShots.MeasureCacheSlot();
+
     internal bool SinkEvaluated => sinkDepthRate >= 0f;
 
     internal int sinkEvaluatedTick = -1;
@@ -137,6 +139,8 @@ internal sealed class ULS_GroupLiftRun
     internal readonly ULS_LiftSunShadowState sunShadowState = new ULS_LiftSunShadowState();
 
     internal readonly ULS_LiftDrawPlan drawPlan = new ULS_LiftDrawPlan();
+
+    internal readonly ULS_LiftCracks cracks = new();
 
     internal readonly ULS_LiftClipRenderer.NeighborSourceMemo neighborSourceMemo =
         new ULS_LiftClipRenderer.NeighborSourceMemo();
@@ -224,6 +228,8 @@ internal sealed class ULS_GroupLiftRun
 
     internal readonly Dictionary<int, ulong> deferredSectionDirty = new Dictionary<int, ulong>();
 
+    internal ULS_SettleFacts settleFacts;
+
     internal bool TryGetDrawCullExtent(Map map, out CellRect rect, out float sunShadowHeight, out bool always)
     {
         rect = CellRect.Empty;
@@ -300,7 +306,9 @@ internal sealed class ULS_GroupLiftRun
 
     private readonly CoverExposureCache coverExposure = new CoverExposureCache();
 
-    internal float exposureSyncedOffsetQ = float.NaN;
+    private readonly HashSet<IntVec3> exposedCells = new();
+    internal bool retryExposed;
+    internal bool reconcileLanding;
 
     private const float ExposeEpsilon = 1e-4f;
 
@@ -338,15 +346,13 @@ internal sealed class ULS_GroupLiftRun
         public bool built;
         public int holders;
         public int mapped;
-        public bool container;
     }
 
     private readonly HolderIndexStamp holderIndex = new HolderIndexStamp();
 
     private List<Building_LiftController> HolderCandidates(Building structure)
     {
-        if (!holderIndex.built || holderIndex.holders != holders.Count || holderIndex.mapped != structureByHolder.Count ||
-            holderIndex.container != contentInContainer)
+        if (!holderIndex.built || holderIndex.holders != holders.Count || holderIndex.mapped != structureByHolder.Count)
         {
             RebuildHolderIndex();
         }
@@ -371,7 +377,6 @@ internal sealed class ULS_GroupLiftRun
         holderIndex.built = true;
         holderIndex.holders = holders.Count;
         holderIndex.mapped = structureByHolder.Count;
-        holderIndex.container = contentInContainer;
     }
 
     private void RecycleHolderBuckets()
@@ -504,6 +509,11 @@ internal sealed class ULS_GroupLiftRun
         return null;
     }
 
+    internal bool InContainer(Thing thing) =>
+        thing?.ParentHolder is Thing_ULS_ControllerContainer container && container.Component?.map == owner.map;
+
+    internal bool OnMap(Thing thing) => thing is { Spawned: true } && thing.Map == owner.map && !InContainer(thing);
+
     internal bool TryGetStructureDrawPose(Building structure, out IntVec3 cell, out Rot4 rot)
     {
         cell = IntVec3.Invalid;
@@ -513,7 +523,7 @@ internal sealed class ULS_GroupLiftRun
             return false;
         }
 
-        if (!contentInContainer)
+        if (OnMap(structure))
         {
             cell = structure.Position;
             rot = structure.Rotation;
@@ -531,9 +541,9 @@ internal sealed class ULS_GroupLiftRun
         return cell.IsValid;
     }
 
-    private Building StructureHeldBy(Building_LiftController holder)
+    internal Building StructureHeldBy(Building_LiftController holder)
     {
-        return structureByHolder.TryGetValue(holder, out Building mapped) ? mapped : holder.LoweredEdifice;
+        return structureByHolder.TryGetValue(holder, out Building mapped) && OnMap(mapped) ? mapped : holder.LoweredEdifice;
     }
 
     internal float DistanceAtAnchor =>
@@ -603,11 +613,41 @@ internal sealed class ULS_GroupLiftRun
         if (coverExposure.offsetTick != now)
         {
             coverExposure.offsetTick = now;
-            coverExposure.offsetQ = ULS_ControllerFrame.CoverCloseQuantize(
-                ULS_CoverCloseLayout.PlateOffsetAt(coverExposure.plateTravel, CoverSlide01(now)));
+            coverExposure.offsetQ = QuantizedOffset(now);
         }
 
         return coverExposure.offsetQ;
+    }
+
+    private float QuantizedOffset(int tick) => ULS_ControllerFrame.CoverCloseQuantize(
+        ULS_CoverCloseLayout.PlateOffsetAt(coverExposure.plateTravel, CoverSlide01(tick)));
+
+    internal bool Closing => direction == ULS_LiftDirection.Lowering && !frozen && !settled;
+
+    internal bool WasExposed(IntVec3 cell) => exposedCells.Contains(cell);
+
+    internal IntVec3 FirstToClose(IntVec3 cell, CellRect footprint)
+    {
+        foreach (IntVec3 part in footprint)
+        {
+            if (WasExposed(part) && coverExposure.offsets[part] > coverExposure.offsets[cell])
+            {
+                cell = part;
+            }
+        }
+
+        return cell;
+    }
+
+    internal bool CoveredBy(IntVec3 cell, int tick)
+    {
+        if (!Closing)
+        {
+            return false;
+        }
+
+        EnsureContentSets();
+        return tick >= endTick || QuantizedOffset(tick) < coverExposure.offsets[cell] - ExposeEpsilon;
     }
 
     internal bool CellExposed(IntVec3 cell, int now)
@@ -618,7 +658,13 @@ internal sealed class ULS_GroupLiftRun
 
     internal bool FootprintExposed(Thing thing, int now)
     {
-        foreach (IntVec3 cell in thing.OccupiedRect())
+        ULS_LoweredRecord record = (thing.ParentHolder as Thing_ULS_ControllerContainer)?.RecordOf(thing);
+        return FootprintExposed(record == null ? thing.OccupiedRect() : ULS_LoweredPlacement.Footprint(record), now);
+    }
+
+    internal bool FootprintExposed(CellRect footprint, int now)
+    {
+        foreach (IntVec3 cell in footprint)
         {
             if (!CellExposed(cell, now))
             {
@@ -629,18 +675,24 @@ internal sealed class ULS_GroupLiftRun
         return true;
     }
 
-    internal void CollectExposureFlips(float fromOffset, float toOffset, List<IntVec3> into)
+    internal void SyncExposure(int now, List<IntVec3> opened, List<IntVec3> closed)
     {
-        EnsureContentSets();
+        float offset = CoverOffsetQ(now);
         foreach (KeyValuePair<IntVec3, float> pair in coverExposure.offsets)
         {
-            bool before = fromOffset >= pair.Value - ExposeEpsilon;
-            bool after = toOffset >= pair.Value - ExposeEpsilon;
-            if (before != after)
+            if (offset >= pair.Value - ExposeEpsilon)
             {
-                into.Add(pair.Key);
+                if (exposedCells.Add(pair.Key) || retryExposed && direction == ULS_LiftDirection.Raising)
+                {
+                    opened?.Add(pair.Key);
+                }
+            }
+            else if (exposedCells.Remove(pair.Key))
+            {
+                closed?.Add(pair.Key);
             }
         }
+
     }
 
     internal float StructureOpenness01(int now)

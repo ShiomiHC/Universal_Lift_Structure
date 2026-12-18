@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_MultiTray.label>multi-level platforms</ULS_MultiTray.label>
+    <ULS_MultiTray.description>Add platforms to a group to store multiple separate sets of structures and items in the shafts of its lift controllers.</ULS_MultiTray.description>
+    <ULS_MultiTray.generalRules.rulesStrings>
+        <li>subject-&gt;multi-level platforms</li>
+        <li>subject_story-&gt;improved their company's underground parking garage</li>
+        <li>subject_story-&gt;built a colossal underground warehouse</li>
+        <li>subject_story-&gt;solved the problem of having too few elevators</li>
+        <li>subject_gerund-&gt;adding platforms</li>
+    </ULS_MultiTray.generalRules.rulesStrings>
+</LanguageData>

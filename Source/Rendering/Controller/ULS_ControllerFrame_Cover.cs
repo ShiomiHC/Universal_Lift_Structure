@@ -96,7 +96,7 @@ internal static partial class ULS_ControllerFrame
         for (int i = 0; i < count; i++)
         {
             ULS_MeshDraw.Draw(ULS_TransitCoverDraw.Results[i].mesh, matrix,
-                OverWater(ULS_TransitCoverDraw.Results[i].material, overWater));
+                OverWater(ULS_TransitCoverDraw.Results[i].material, overWater), ULS_ClipBuffer.None);
         }
     }
 
@@ -107,7 +107,8 @@ internal static partial class ULS_ControllerFrame
 
     private static void EmitLitIndicators(SectionLayer layer, Map map, IntVec3 cell, ReadOnlySpan<EdgeKind> edges,
         ReadOnlySpan<CornerKind> corners, Vector3 center, in IndicatorLifts lifts,
-        in ULS_Materials.ControllerIndicators indicators, bool lit, Color haloColor, IntVec3 panelCell, int panelSide)
+        in ULS_Materials.ControllerIndicators indicators, bool lit, Color haloColor, IntVec3 panelCell, int panelSide,
+        bool switching = false)
     {
         bool lampHere = indicators.HasLamp && panelSide >= 0 && panelCell == cell;
         ULS_ControllerCoverGlow.CellBury bury = ULS_ControllerCoverGlow.Sample(map, cell);
@@ -129,8 +130,16 @@ internal static partial class ULS_ControllerFrame
         var heat = ULS_ControllerCoverHeat.Of(edges, panelCell, panelSide, usable: true);
         if (lit)
         {
-            Mesh halo = ULS_ControllerCoverGlow.HaloMesh(map, bury, edges, corners, indicators.HasBand, heat);
+            Mesh halo = ULS_ControllerCoverGlow.HaloMesh(map, bury, edges, corners, indicators.HasBand, heat,
+                includeLamp: !switching);
             Emit(layer, halo, At(center, lifts.halo), ULS_ControllerCoverGlow.HaloMaterial(haloColor));
+        }
+
+        if (switching && bury.AnyScattering)
+        {
+            Mesh halo = ULS_ControllerCoverGlow.HaloMesh(map, bury, edges, corners, false, heat);
+            Emit(layer, halo, At(center, lifts.halo),
+                SectionLayer_ULS_ControllerGlow.WarningLight(ULS_ControllerCoverGlow.HaloMaterial(haloColor)));
         }
 
         if (indicators.HasBand)

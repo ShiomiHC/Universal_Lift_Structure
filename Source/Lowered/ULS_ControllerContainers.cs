@@ -1,10 +1,79 @@
 namespace Universal_Lift_Structure;
 
+internal enum ULS_TrayScope
+{
+    Current,
+    All
+}
+
 internal static class ULS_ControllerContainers
 {
-    internal static void RecordsAnchoredAt(Map map, IntVec3 cell, List<ULS_LoweredRecord> outRecords)
+    internal static void RecordsAnchoredAt(Map map, IntVec3 cell, ULS_TrayScope scope, List<ULS_LoweredRecord> outRecords)
     {
-        if (ULS_ControllerContainerMapComponent.For(map) is not { } component || component.CoveringAt(cell) is not { } list)
+        if (ULS_ControllerContainerMapComponent.For(map) is not { } component)
+        {
+            return;
+        }
+
+        AppendAnchored(component, component.CoveringAt(cell), cell, outRecords);
+        if (scope == ULS_TrayScope.All)
+        {
+            AppendAnchored(component, component.StowedAt(cell), cell, outRecords);
+        }
+    }
+
+    internal static bool AnyRecordAnchoredAt(Map map, IntVec3 cell, ULS_TrayScope scope)
+    {
+        if (ULS_ControllerContainerMapComponent.For(map) is not { } component)
+        {
+            return false;
+        }
+
+        return AnyAnchored(component, component.CoveringAt(cell), cell) ||
+               (scope == ULS_TrayScope.All && AnyAnchored(component, component.StowedAt(cell), cell));
+    }
+
+    internal static void RecordsCovering(Map map, IntVec3 cell, ULS_TrayScope scope, List<ULS_LoweredRecord> outRecords)
+    {
+        if (ULS_ControllerContainerMapComponent.For(map) is not { } component)
+        {
+            return;
+        }
+
+        if (component.CoveringAt(cell) is { } current)
+        {
+            outRecords.AddRange(current);
+        }
+
+        if (scope == ULS_TrayScope.All && component.StowedAt(cell) is { } stowed)
+        {
+            outRecords.AddRange(stowed);
+        }
+    }
+
+    internal static bool AnyRecordCovering(Map map, IntVec3 cell, ULS_TrayScope scope) =>
+        ULS_ControllerContainerMapComponent.For(map) is { } component &&
+        (component.CoveringAt(cell) is { Count: > 0 } ||
+         (scope == ULS_TrayScope.All && component.StowedAt(cell) is { Count: > 0 }));
+
+    internal static void MultiCellRecordsCovering(Map map, IntVec3 cell, ULS_TrayScope scope, List<ULS_LoweredRecord> outRecords)
+    {
+        if (ULS_ControllerContainerMapComponent.For(map) is not { } component)
+        {
+            return;
+        }
+
+        AppendMultiCell(component.CoveringAt(cell), outRecords);
+        if (scope == ULS_TrayScope.All)
+        {
+            AppendMultiCell(component.StowedAt(cell), outRecords);
+        }
+    }
+
+    private static void AppendAnchored(ULS_ControllerContainerMapComponent component, List<ULS_LoweredRecord> list,
+        IntVec3 cell, List<ULS_LoweredRecord> outRecords)
+    {
+        if (list == null)
         {
             return;
         }
@@ -18,9 +87,9 @@ internal static class ULS_ControllerContainers
         }
     }
 
-    internal static bool AnyRecordAnchoredAt(Map map, IntVec3 cell)
+    private static bool AnyAnchored(ULS_ControllerContainerMapComponent component, List<ULS_LoweredRecord> list, IntVec3 cell)
     {
-        if (ULS_ControllerContainerMapComponent.For(map) is not { } component || component.CoveringAt(cell) is not { } list)
+        if (list == null)
         {
             return false;
         }
@@ -36,20 +105,9 @@ internal static class ULS_ControllerContainers
         return false;
     }
 
-    internal static void RecordsCovering(Map map, IntVec3 cell, List<ULS_LoweredRecord> outRecords)
+    private static void AppendMultiCell(List<ULS_LoweredRecord> list, List<ULS_LoweredRecord> outRecords)
     {
-        if (ULS_ControllerContainerMapComponent.For(map)?.CoveringAt(cell) is { } list)
-        {
-            outRecords.AddRange(list);
-        }
-    }
-
-    internal static bool AnyRecordCovering(Map map, IntVec3 cell) =>
-        ULS_ControllerContainerMapComponent.For(map)?.CoveringAt(cell) is { Count: > 0 };
-
-    internal static void MultiCellRecordsCovering(Map map, IntVec3 cell, List<ULS_LoweredRecord> outRecords)
-    {
-        if (ULS_ControllerContainerMapComponent.For(map)?.CoveringAt(cell) is not { } list)
+        if (list == null)
         {
             return;
         }

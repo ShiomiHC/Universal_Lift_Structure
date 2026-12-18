@@ -5,10 +5,12 @@
     <ULS_Dialog_OverhangByModel_Notice>IsoRimを検出しました:オプション「{0}」が有効な間,下降時のはみ出し判定は3Dモデル構造に従って行われます.\n\nMod 設定 › ユニバーサル昇降構造 › 互換から2Dテクスチャ判定に変更できます.</ULS_Dialog_OverhangByModel_Notice>
 
 
-    <ULS_Settings_Lowering_OverhangByModel>IsoRimの3Dモデルで判定</ULS_Settings_Lowering_OverhangByModel>
+    <ULS_Settings_Mechanics_ByIsoRimModel>IsoRimの3Dモデルで判定</ULS_Settings_Mechanics_ByIsoRimModel>
 
 
     <ULS_Settings_Compat_OverhangByModel>本体建築のはみ出しを3Dモデルで判定</ULS_Settings_Compat_OverhangByModel>
     <ULS_Settings_Compat_OverhangByModel_Desc>IsoRimの「{0}」設定に追従し,3Dモデルの範囲に基づいて本体建築のはみ出し判定を行います.\n3Dビュー切替の影響は受けません.</ULS_Settings_Compat_OverhangByModel_Desc>
+    <ULS_Settings_Compat_TrayShotsByModel>昇降口の壁による射線の遮りを3Dモデルで判定</ULS_Settings_Compat_TrayShotsByModel>
+    <ULS_Settings_Compat_TrayShotsByModel_Desc>IsoRimの「{0}」設定に追従し,3Dモデルの高さに基づいて昇降口の壁が射線を遮るかを判定します.\n3Dビュー切替の影響は受けません.</ULS_Settings_Compat_TrayShotsByModel_Desc>
 
 </LanguageData>

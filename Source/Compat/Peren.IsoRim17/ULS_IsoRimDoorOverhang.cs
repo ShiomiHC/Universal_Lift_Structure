@@ -305,7 +305,7 @@ internal static class ULS_IsoRimDoorOverhang
 
                 for (int i = 0; i < request.bands.Count; i++)
                 {
-                    ULS_MeshDraw.Draw(part.mesh, matrix, FlashMaterial(request, part.material, i, shift));
+                    ULS_MeshDraw.Draw(part.mesh, matrix, FlashMaterial(request, part.material, i, shift), ULS_ClipBuffer.None);
                 }
             }
         }

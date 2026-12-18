@@ -152,9 +152,17 @@ internal static class Patch_PlatformPawnDraw_NodeMesh
         return true;
     }
 
-    private static void Prefix(ref Mesh mesh, ref Matrix4x4 matrix, Material mat)
+    private static void Prefix(ref Mesh mesh, ref Matrix4x4 matrix, Material mat, bool drawNow)
     {
-        ULS_PlatformPawnDraw.RewriteViaGenDraw(ref mesh, ref matrix, mat);
+        ULS_PlatformPawnDraw.RewriteViaGenDraw(ref mesh, ref matrix, mat, drawNow);
+    }
+
+    private static void Finalizer(bool drawNow)
+    {
+        if (!drawNow)
+        {
+            ULS_PlatformPawnDraw.EndSubmission();
+        }
     }
 }
 

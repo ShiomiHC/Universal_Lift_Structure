@@ -15,7 +15,7 @@ public static class ULS_PortalCellReads
         GenGrid.Walkable(c, map) && Stay(c, map);
 
     public static bool StayWalkableBy(IntVec3 c, Map map, Pawn pawn) =>
-        GenGrid.WalkableBy(c, map, pawn) && Stay(c, map);
+        GenGrid.WalkableBy(c, map, pawn) && Stay(c, map, forPawn: true);
 
     public static bool StayWalkableByFenceBlocked(IntVec3 c, Map map) =>
         GenGrid.WalkableByFenceBlocked(c, map) && Stay(c, map);
@@ -45,9 +45,9 @@ public static class ULS_PortalCellReads
 
     private static bool Solid(IntVec3 c, Map map) => ULS_PassageRules.Evaluate(map, c).SolidInWalkable;
 
-    private static bool Stay(IntVec3 c, Map map)
+    private static bool Stay(IntVec3 c, Map map, bool forPawn = false)
     {
         ULS_CellPassage passage = ULS_PassageRules.Evaluate(map, c);
-        return !passage.SolidInWalkable && (!passage.Portal || passage.FreePassage);
+        return !(forPawn && passage.noStanding) && !passage.SolidInWalkable && (!passage.Portal || passage.FreePassage);
     }
 }

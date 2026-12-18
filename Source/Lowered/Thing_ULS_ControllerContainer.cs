@@ -46,6 +46,9 @@ public class Thing_ULS_ControllerContainer : ThingWithComps, IThingHolder, IThin
         return null;
     }
 
+    internal ULS_LoweredRecord AwaitingCorpseRecordOf(Pawn pawn) =>
+        awaitingCorpse.TryGetValue(pawn, out ULS_LoweredRecord record) ? record : null;
+
     IntVec3 IULS_LoweredRecordHost.AnchorOf(ULS_LoweredRecord record) => ULS_LoweredPlacement.Anchor(record);
 
     Rot4 IULS_LoweredRecordHost.RotationOf(ULS_LoweredRecord record) => ULS_LoweredPlacement.Rotation(record);
@@ -61,7 +64,7 @@ public class Thing_ULS_ControllerContainer : ThingWithComps, IThingHolder, IThin
 
     public bool ShouldTickContents => false;
 
-    internal bool Accept(Thing thing, ULS_LoweredRecord record, Map map)
+    internal bool Accept(Thing thing, ULS_LoweredRecord record, Map map, bool reportRejected = true)
     {
         if (!CanAccept(thing) || !JoinComponent(map))
         {
@@ -70,7 +73,11 @@ public class Thing_ULS_ControllerContainer : ThingWithComps, IThingHolder, IThin
 
         if (!innerContainer.TryAdd(thing, canMergeWithExistingStacks: false))
         {
-            ULS_LogText.Report("ULS_Log_Error_Gameplay_ControllerContainer_AddRejected", this, thing.LabelCap);
+            if (reportRejected)
+            {
+                ULS_LogText.Report("ULS_Log_Error_Gameplay_ControllerContainer_AddRejected", this, thing.LabelCap);
+            }
+
             DestroyIfEmpty();
             return false;
         }
@@ -243,7 +250,7 @@ public class Thing_ULS_ControllerContainer : ThingWithComps, IThingHolder, IThin
         DestroyIfEmpty();
     }
 
-    internal bool RaiseOutRecord(ULS_LoweredRecord record, Map map)
+    internal bool RaiseOutRecord(ULS_LoweredRecord record, Map map, bool originalCellOnly = false)
     {
         IntVec3 anchor = ULS_LoweredPlacement.Anchor(record);
         Rot4 rotation = ULS_LoweredPlacement.Rotation(record);
@@ -261,7 +268,7 @@ public class Thing_ULS_ControllerContainer : ThingWithComps, IThingHolder, IThin
             return true;
         }
 
-        if (ULS_StructureTransit.RaiseOutLoose(thing, record, anchor, map))
+        if (ULS_StructureTransit.RaiseOutLoose(thing, record, anchor, map, originalCellOnly))
         {
             return true;
         }
@@ -274,7 +281,11 @@ public class Thing_ULS_ControllerContainer : ThingWithComps, IThingHolder, IThin
             return false;
         }
 
-        ULS_LogText.Report("ULS_Log_Warning_Gameplay_ControllerContainer_RaiseOutKeptInContainer", anchor, thing.LabelCap);
+        if (!originalCellOnly)
+        {
+            ULS_LogText.Report("ULS_Log_Warning_Gameplay_ControllerContainer_RaiseOutKeptInContainer", anchor, thing.LabelCap);
+        }
+
         return false;
     }
 
@@ -282,7 +293,7 @@ public class Thing_ULS_ControllerContainer : ThingWithComps, IThingHolder, IThin
     {
         IntVec3 anchor = ULS_LoweredPlacement.Anchor(record);
         Rot4 rotation = ULS_LoweredPlacement.Rotation(record);
-        if (record.thing is { } content && ULS_LoweredContents.IsEdificeThing(content) &&
+        if (record.stowedTray < 0 && record.thing is { } content && ULS_LoweredContents.IsEdificeThing(content) &&
             ULS_Utility.TryGetControllerAt(map, anchor, out Building_LiftController anchorController))
         {
             map.GetComponent<ULS_ControllerGroupMapComponent>()?.LiftDriver.DetachHolderFromRun(anchorController);

@@ -204,52 +204,38 @@ public partial class ULS_AutoGroupMapComponent : MapComponent
         return true;
     }
 
-    public void NotifyDoorModePawnApproaching(int groupId, Building_LiftController controller, IntVec3 cell,
+    public bool NotifyDoorModePawnApproaching(int groupId, Building_LiftController controller, IntVec3 cell,
         Pawn pawn = null)
     {
-        if (controller.LiftPhase == ULS_LiftPhase.Raised && !HoldsStructureOrItem(groupId))
+        if (!ULS_PassageRules.IsOpeningCell(map, cell, pawn) || !TryRecordDoorApproach(groupId, controller, pawn))
         {
-            return;
-        }
-
-        if (!TryRecordDoorApproach(groupId, controller, pawn))
-        {
-            return;
+            return false;
         }
 
         if (controller.LiftPhase != ULS_LiftPhase.Raised)
         {
-            return;
+            return true;
         }
 
         ULS_ControllerGroupMapComponent groupComp = GroupComp;
         if (groupComp == null)
         {
-            return;
+            return true;
         }
 
         groupComp.Intents.SetWantedLiftAction(groupId, ULS_LiftActionRequest.Lower);
         groupComp.Intents.AuthorizeGroupIntent(groupId);
         groupComp.Intents.TryExecuteGroupIntent(groupId);
+        return true;
     }
 
-    private bool HoldsStructureOrItem(int groupId)
+    private bool HasOpeningCell(ULS_ReadOnlyListView<IntVec3> cells)
     {
-        if (GroupComp == null || !GroupComp.TryGetGroupControllerCells(groupId, out ULS_ReadOnlyListView<IntVec3> cells))
-        {
-            return false;
-        }
-
         foreach (IntVec3 cell in cells)
         {
-            List<Thing> things = map.thingGrid.ThingsListAtFast(cell);
-            for (int i = 0; i < things.Count; i++)
+            if (ULS_PassageRules.IsOpeningCell(map, cell, null, anyPawn: true))
             {
-                if (ULS_LoweredContents.ClassifyLoweringCategory(things[i].def) is ULS_LoweringCategory.Structure
-                    or ULS_LoweringCategory.NonEdifice or ULS_LoweringCategory.Item or ULS_LoweringCategory.Corpse)
-                {
-                    return true;
-                }
+                return true;
             }
         }
 
@@ -301,7 +287,7 @@ public partial class ULS_AutoGroupMapComponent : MapComponent
         return true;
     }
 
-    public void NotifyDetectRaisePathHit(int groupId)
+    public void NotifyDetectRaisePathHit(int groupId, bool raised)
     {
         ULS_ControllerGroupMapComponent groupComp = GroupComp;
         if (groupComp == null)
@@ -309,23 +295,37 @@ public partial class ULS_AutoGroupMapComponent : MapComponent
             return;
         }
 
-        if (groupComp.IsGroupDisabled(groupId))
+        if (groupComp.IsGroupDisabled(groupId) || groupComp.LiftRuns.IsGroupLiftFrozen(groupId))
         {
             return;
         }
 
-        if (recordByGroupId.TryGetValue(groupId, out ULS_AutoGroupRecord record))
+        if (!recordByGroupId.TryGetValue(groupId, out ULS_AutoGroupRecord record))
         {
-            record.lastThreatTick = Find.TickManager.TicksGame;
-            WakeAutoLane();
+            return;
         }
 
+        int tick = Find.TickManager.TicksGame;
+        bool present = EvaluateSensing(record, tick);
+        record.lastThreatTick = tick;
+        if (raised)
+        {
+            if (!present)
+            {
+                record.nextCheckTick = tick;
+                WakeAutoLane();
+            }
+
+            return;
+        }
+
+        WakeAutoLane();
         groupComp.Intents.SetWantedLiftAction(groupId, ULS_LiftActionRequest.Raise);
         groupComp.Intents.AuthorizeGroupIntent(groupId);
         groupComp.Intents.TryExecuteGroupIntent(groupId);
     }
 
-    public void NotifyGroupCommandIssued(int groupId, int tick, ULS_LiftActionRequest action)
+    public void NotifyGroupCommandIssued(int groupId, int tick, ULS_LiftActionRequest action, bool accepted)
     {
         if (groupId < 1 || !recordByGroupId.TryGetValue(groupId, out ULS_AutoGroupRecord record) || record.props == null)
         {
@@ -334,6 +334,11 @@ public partial class ULS_AutoGroupMapComponent : MapComponent
 
         if (record.kind.IsDetect())
         {
+            if (action == ULS_LiftActionRequest.Lower)
+            {
+                record.lastLowerFailed = !accepted;
+            }
+
             record.nextToggleAllowedTick = tick + Math.Max(1, record.props.toggleCooldownTicks);
             return;
         }
@@ -354,6 +359,14 @@ public partial class ULS_AutoGroupMapComponent : MapComponent
         if (action == ULS_LiftActionRequest.Raise)
         {
             record.lastOpenReasonTick = int.MinValue;
+        }
+    }
+
+    internal void NotifyLowerFailed(int groupId)
+    {
+        if (recordByGroupId.TryGetValue(groupId, out var record) && record.kind.IsDetect())
+        {
+            record.lastLowerFailed = true;
         }
     }
 
@@ -380,17 +393,35 @@ public partial class ULS_AutoGroupMapComponent : MapComponent
         }
 
         record.lastOpenReasonTick = int.MinValue;
+        NotifyTraySwitchEnded(groupId);
+    }
+
+    internal void NotifyTraySwitchEnded(int groupId)
+    {
+        if (!recordByGroupId.TryGetValue(groupId, out var record) || GroupComp?.IsGroupDisabled(groupId) == true)
+        {
+            return;
+        }
+
         int tick = Find.TickManager.TicksGame;
         record.doorDueTick = tick;
         record.nextCheckTick = tick;
         WakeAutoLane();
     }
 
-    public bool TryGetToggleCooldownEnd(int groupId, int tick, out int allowedTick)
+    public bool TryGetToggleCooldownEnd(int groupId, int tick, ULS_LiftActionRequest action, out int allowedTick)
     {
         allowedTick = tick;
         if (!recordByGroupId.TryGetValue(groupId, out ULS_AutoGroupRecord record) ||
             record.kind == ULS_PassageGroupKind.Manual || tick >= record.nextToggleAllowedTick)
+        {
+            return false;
+        }
+
+        bool reacting = record.kind == ULS_PassageGroupKind.DetectRaise && action == ULS_LiftActionRequest.Raise ||
+                        record.kind == ULS_PassageGroupKind.DetectLower && action == ULS_LiftActionRequest.Lower &&
+                        !record.lastLowerFailed;
+        if (reacting && EvaluateSensing(record, tick))
         {
             return false;
         }
@@ -629,8 +660,7 @@ public partial class ULS_AutoGroupMapComponent : MapComponent
         {
             foreach (IntVec3 cell in cells)
             {
-                map.mapDrawer.MapMeshDirty(cell, ULS_MapMeshFlagDefOf.ULS_ControllerGlow, regenAdjacentCells: false,
-                    regenAdjacentSections: false);
+                GroupComp.Dirty.Look(cell, ULS_LookEvent.Sensing, groupId);
             }
         }
     }
@@ -719,15 +749,23 @@ public partial class ULS_AutoGroupMapComponent : MapComponent
             DoorVerdicts.MarkDoorVerdictDirty(groupId);
         }
 
-        bool filterChanged = Config.ApplyRecordFilter(groupId, record);
+        bool filterChanged = Config.ApplyRecordFilter(groupId, record, out bool colorChanged);
 
         PassageFacts.PublishPassageFacts(groupId,
             notifyPassageChanged: isNewRecord || previousKind != record.kind ||
                                   previousPowered != record.allMembersPowered || filterChanged);
 
-        if (isNewRecord || previousKind != record.kind || filterChanged)
+        if (isNewRecord || (previousKind == ULS_PassageGroupKind.Manual) != (record.kind == ULS_PassageGroupKind.Manual))
         {
             groupComp.NotifyGroupLookChanged(groupId);
+        }
+        else if (colorChanged)
+        {
+            groupComp.NotifyGroupLookChanged(groupId, ULS_LookEvent.Color);
+        }
+        else if (kindChanged || filterChanged)
+        {
+            groupComp.InvalidateGroupVerdicts(groupId);
         }
 
         return true;
@@ -857,11 +895,13 @@ public partial class ULS_AutoGroupMapComponent : MapComponent
         if (recordByGroupId.TryGetValue(groupId, out ULS_AutoGroupRecord record))
         {
             record.lastOpenReasonTick = int.MinValue;
+            record.lastThreatTick = int.MinValue;
             PruneSuspectsByFilter(groupId, record);
             WakeAutoLane();
         }
 
         ForceProcessAutoGroup(groupId);
+        RefreshSensingGlow(groupId);
     }
 
     private void PruneSuspectsByFilter(int groupId, ULS_AutoGroupRecord record)
@@ -964,6 +1004,24 @@ public partial class ULS_AutoGroupMapComponent : MapComponent
         return ULS_AutoGroupUtility.ReadAutoGroupIntervalTicks();
     }
 
+    private static bool InScanCells(Pawn pawn, HashSet<IntVec3> cells)
+    {
+        if (pawn.def.size.x == 1 && pawn.def.size.z == 1)
+        {
+            return cells.Contains(pawn.Position);
+        }
+
+        foreach (IntVec3 cell in pawn.OccupiedRect())
+        {
+            if (cells.Contains(cell))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     private void TryProcessDetectGroup(ULS_AutoGroupRecord record, int groupId, int tick, int interval,
         ULS_PawnFilterRule rule, IntVec3 controllerCell, ULS_AutoGroupShape shape, bool raiseOnTarget)
     {
@@ -977,7 +1035,7 @@ public partial class ULS_AutoGroupMapComponent : MapComponent
             IReadOnlyList<Pawn> pawns = map.mapPawns.AllPawnsSpawned;
             foreach (var p in pawns)
             {
-                if (p is { Spawned: true } && record.scanCellsSet.Contains(p.Position))
+                if (p is { Spawned: true } && InScanCells(p, record.scanCellsSet))
                 {
                     if (rule.Matches(p))
                     {
@@ -1018,10 +1076,7 @@ public partial class ULS_AutoGroupMapComponent : MapComponent
             record.lastThreatTick = tick;
         }
 
-        bool targetActive = hasTarget ||
-                            (record.lastThreatTick != int.MinValue &&
-                             tick - record.lastThreatTick < CloseDelayTicks);
-        bool raiseWanted = targetActive == raiseOnTarget;
+        bool raiseWanted = EvaluateSensing(record, tick) == raiseOnTarget;
 
         ApplyAutoGroupIntent(groupId, controllerCell,
             raiseWanted ? ULS_LiftActionRequest.Raise : ULS_LiftActionRequest.Lower, shape: shape);
@@ -1068,7 +1123,14 @@ public partial class ULS_AutoGroupMapComponent : MapComponent
             keepOpen = true;
         }
 
-        if (keepOpen && shape.RestingClosed && !groupComp.LiftRuns.HasActiveLiftInGroup(groupId) && !HoldsStructureOrItem(groupId))
+        bool restingClosed = shape.RestingClosed && !groupComp.LiftRuns.HasActiveLiftInGroup(groupId);
+        if (!keepOpen && !restingClosed && EnrollStandingPawns(record, groupCells))
+        {
+            record.lastOpenReasonTick = tick;
+            keepOpen = true;
+        }
+
+        if (keepOpen && restingClosed && !HasOpeningCell(groupCells))
         {
             keepOpen = false;
             record.doorSuspects.Clear();
@@ -1088,38 +1150,37 @@ public partial class ULS_AutoGroupMapComponent : MapComponent
         record.doorDueTick = int.MaxValue;
     }
 
-    private static bool RosterStillOnCells(List<Pawn> suspects, ULS_ReadOnlyListView<IntVec3> cells)
+    private bool RosterStillOnCells(List<Pawn> suspects, ULS_ReadOnlyListView<IntVec3> cells)
     {
-        bool any = false;
+        if (suspects.Count == 0)
+        {
+            return false;
+        }
+
+        using var body = new PooledHashSet<IntVec3>(out var vehicleCells);
         int w = 0;
         for (int i = 0; i < suspects.Count; i++)
         {
             Pawn p = suspects[i];
-            if (p is not { Spawned: true })
+            if (p is not { Spawned: true } || p.Map != map)
             {
                 continue;
             }
 
-            CellRect occupied = p.OccupiedRect();
-            IntVec3 entering = p.pather is { Moving: true } pather ? pather.nextCell : IntVec3.Invalid;
-            bool onCell = false;
+            vehicleCells.Clear();
+            bool vehicle = ULS_VehicleCompatHooks.RosterCells?.Invoke(p, vehicleCells) == true;
+            CellRect occupied = vehicle ? default : p.OccupiedRect();
+            IntVec3 entering = !vehicle && p.pather is { Moving: true } pather ? pather.nextCell : IntVec3.Invalid;
             for (int j = 0; j < cells.Count; j++)
             {
-                if (occupied.Contains(cells[j]) || cells[j] == entering)
+                IntVec3 cell = cells[j];
+                if ((vehicle ? vehicleCells.Contains(cell) : occupied.Contains(cell) || cell == entering) &&
+                    ULS_PassageRules.IsOpeningCell(map, cell, p))
                 {
-                    onCell = true;
+                    suspects[w++] = p;
                     break;
                 }
             }
-
-            if (!onCell)
-            {
-                continue;
-            }
-
-            suspects[w] = p;
-            w++;
-            any = true;
         }
 
         if (w < suspects.Count)
@@ -1127,7 +1188,28 @@ public partial class ULS_AutoGroupMapComponent : MapComponent
             suspects.RemoveRange(w, suspects.Count - w);
         }
 
-        return any;
+        return w > 0;
+    }
+
+    private bool EnrollStandingPawns(ULS_AutoGroupRecord record, ULS_ReadOnlyListView<IntVec3> cells)
+    {
+        bool enrolled = false;
+        foreach (IntVec3 cell in cells)
+        {
+            List<Thing> things = map.thingGrid.ThingsListAtFast(cell);
+            for (int i = 0; i < things.Count; i++)
+            {
+                if (things[i] is Pawn pawn && !record.doorSuspects.Contains(pawn) &&
+                    ULS_PassageRules.TryPawnMatchesGroupFilter(this, record.representative, pawn) &&
+                    ULS_PassageRules.IsOpeningCell(map, cell, pawn))
+                {
+                    record.doorSuspects.Add(pawn);
+                    enrolled = true;
+                }
+            }
+        }
+
+        return enrolled;
     }
 
     private static void PruneSuspects(ULS_AutoGroupRecord record)

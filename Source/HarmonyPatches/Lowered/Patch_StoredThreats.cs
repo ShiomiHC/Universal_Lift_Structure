@@ -23,7 +23,7 @@ internal static class Patch_LoweredMetalhorrorEmerge
         horror.ageTracker.AgeBiologicalTicks = hediff.ageTicks;
         horror.ageTracker.AgeChronologicalTicks = hediff.ageTicks;
         infected.health.RemoveHediff(hediff);
-        if (!ULS_LoweredNewThings.PutIn(horror, container, infected.PositionHeld, infected.MapHeld, out ULS_LoweredRecord record))
+        if (!ULS_LoweredNewThings.PutIn(horror, container, infected.PositionHeld, infected.MapHeld, ULS_LoweredNewThings.StowedTrayOf(infected), out ULS_LoweredRecord record))
         {
             __result = null;
             return false;
@@ -68,7 +68,7 @@ internal static class Patch_LoweredCorpseAwakening
     private static void Prefix(UnnaturalCorpseTracker __instance, out ULS_LoweredSpawnRedirect.Scope __state)
     {
         __state = CorpseField(__instance) is { } corpse && ULS_LoweredNewThings.TryGetContainer(corpse, out Thing_ULS_ControllerContainer container)
-            ? ULS_LoweredSpawnRedirect.Begin(container, corpse.PositionHeld, corpse.MapHeld)
+            ? ULS_LoweredSpawnRedirect.Begin(container, corpse.PositionHeld, corpse.MapHeld, corpse)
             : default;
     }
 
@@ -128,8 +128,9 @@ internal static class Patch_LoweredAwokenTick
             IntVec3 anchor = corpse.Position;
             using (container.HoldOpen())
             {
+                int stowedTray = ULS_LoweredNewThings.StowedTrayOf(corpse);
                 corpse.Destroy();
-                ULS_LoweredNewThings.PutIn(ThingMaker.MakeThing(ThingDefOf.Shard), container, anchor, map, out _);
+                ULS_LoweredNewThings.PutIn(ThingMaker.MakeThing(ThingDefOf.Shard), container, anchor, map, stowedTray, out _);
             }
         }
 

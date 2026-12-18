@@ -10,9 +10,10 @@ internal interface IULS_ClipVertex<TSelf> where TSelf : struct, IULS_ClipVertex<
 internal static class ULS_HalfPlaneClip
 {
     internal static void Clip<T>(ReadOnlySpan<T> source, List<T> target, float boundary, bool alongX,
-        bool keepGreater) where T : struct, IULS_ClipVertex<T>
+        bool keepGreater, List<T> opposite = null) where T : struct, IULS_ClipVertex<T>
     {
         target.Clear();
+        opposite?.Clear();
         if (keepGreater ? float.IsNegativeInfinity(boundary) : float.IsPositiveInfinity(boundary))
         {
             foreach (T vertex in source)
@@ -41,12 +42,18 @@ internal static class ULS_HalfPlaneClip
             {
                 float span = currentCoord - previousCoord;
                 float t = Math.Abs(span) < 1e-9f ? 0f : (boundary - previousCoord) / span;
-                target.Add(T.Lerp(previous, current, Math.Clamp(t, 0f, 1f)));
+                T cut = T.Lerp(previous, current, Math.Clamp(t, 0f, 1f));
+                target.Add(cut);
+                opposite?.Add(cut);
             }
 
             if (currentInside)
             {
                 target.Add(current);
+            }
+            else
+            {
+                opposite?.Add(current);
             }
 
             previous = current;

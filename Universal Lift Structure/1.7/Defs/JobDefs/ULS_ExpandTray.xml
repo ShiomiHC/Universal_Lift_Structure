@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+    <ReservationLayerDef>
+        <defName>ULS_TrayExpansion</defName>
+    </ReservationLayerDef>
+    <WorkGiverDef>
+        <defName>ULS_ExpandTray</defName>
+        <label />
+        <verb />
+        <gerund />
+        <giverClass>Universal_Lift_Structure.WorkGiver_ULS_ExpandTray</giverClass>
+        <workType>Construction</workType>
+        <priorityInType>65</priorityInType>
+        <requiredCapacities>
+            <li>Manipulation</li>
+        </requiredCapacities>
+        <prioritizeSustains>true</prioritizeSustains>
+    </WorkGiverDef>
+    <JobDef>
+        <defName>ULS_ExpandTray</defName>
+        <driverClass>Universal_Lift_Structure.JobDriver_ULS_ExpandTray</driverClass>
+        <reportString />
+        <suspendable>false</suspendable>
+        <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+    </JobDef>
+    <WorkGiverDef>
+        <defName>ULS_RemoveTray</defName>
+        <label />
+        <verb />
+        <gerund />
+        <giverClass>Universal_Lift_Structure.WorkGiver_ULS_RemoveTray</giverClass>
+        <workType>Construction</workType>
+        <priorityInType>66</priorityInType>
+        <requiredCapacities>
+            <li>Manipulation</li>
+        </requiredCapacities>
+        <prioritizeSustains>true</prioritizeSustains>
+    </WorkGiverDef>
+    <JobDef>
+        <defName>ULS_RemoveTray</defName>
+        <driverClass>Universal_Lift_Structure.JobDriver_ULS_RemoveTray</driverClass>
+        <reportString />
+        <suspendable>false</suspendable>
+        <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+    </JobDef>
+</Defs>

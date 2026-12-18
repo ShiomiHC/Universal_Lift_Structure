@@ -2,6 +2,7 @@ namespace Universal_Lift_Structure;
 
 internal static class ULS_GroupMembershipRules
 {
+    internal const string TraySwitchingKey = "ULS_Message_GroupAssign_TraySwitching";
     private const string MixKey = "ULS_Message_GroupAssign_MixAutoAndManual";
     internal const string BusyKey = "ULS_Message_GroupAssign_Lifting";
     private const string RestMismatchKey = "ULS_Message_GroupAssign_LiftStateMismatch";
@@ -74,6 +75,15 @@ internal static class ULS_GroupMembershipRules
             return false;
         }
 
+        bool targetSwitching = groupComp.Intents.IsTraySwitching(targetGroupId) &&
+                             groupComp.TryGetGroupControllerCells(targetGroupId, out var targetCells) && targetCells.Count > 0;
+        if (targetSwitching || joiners.Any(joiner =>
+            IsJoiner(map, joiner, targetGroupId) && groupComp.Intents.IsTraySwitching(joiner.ControllerGroupId)))
+        {
+            rejectKey = TraySwitchingKey;
+            return false;
+        }
+
         if (!CompositionAccepts(map, targetGroupId, anyAuto))
         {
             rejectKey = MixKey;
@@ -110,10 +120,13 @@ internal static class ULS_GroupMembershipRules
         return true;
     }
 
-    public static bool CanJoinOnSpawn(Map map, bool auto, bool water, ULS_RestPosition? carriedRest, int targetGroupId)
+    public static bool CanJoinOnSpawn(Map map, bool auto, bool water, ULS_RestPosition? carriedRest, int targetGroupId,
+        int replacedGroupId = 0)
     {
         ULS_ControllerGroupMapComponent groupComp = map.GetComponent<ULS_ControllerGroupMapComponent>();
-        if (groupComp.LiftRuns.HasActiveLiftInGroup(targetGroupId) || !CompositionAccepts(map, targetGroupId, auto) ||
+        if (groupComp.LiftRuns.HasActiveLiftInGroup(targetGroupId) ||
+            (targetGroupId != replacedGroupId && groupComp.Intents.IsTraySwitching(targetGroupId)) ||
+            !CompositionAccepts(map, targetGroupId, auto) ||
             !VariantAccepts(groupComp, targetGroupId, water))
         {
             return false;

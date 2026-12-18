@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_ExpandTray.label>扩建托盘</ULS_ExpandTray.label>
+    <ULS_ExpandTray.verb>扩建托盘</ULS_ExpandTray.verb>
+    <ULS_ExpandTray.gerund>扩建托盘</ULS_ExpandTray.gerund>
+    <ULS_RemoveTray.label>拆除托盘</ULS_RemoveTray.label>
+    <ULS_RemoveTray.verb>拆除托盘</ULS_RemoveTray.verb>
+    <ULS_RemoveTray.gerund>拆除托盘</ULS_RemoveTray.gerund>
+</LanguageData>

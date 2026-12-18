@@ -25,7 +25,7 @@ internal static class Patch_LoweredBirth
         }
 
         Thing_ULS_ControllerContainer target = host as Thing_ULS_ControllerContainer ?? Thing_ULS_ControllerContainer.Create();
-        return controller.LowerInThing(born, target, birther.PositionHeld, out _);
+        return controller.LowerInThing(born, target, birther.PositionHeld, out _, stowedTray: ULS_LoweredNewThings.StowedTrayOf(birther));
     }
 }
 

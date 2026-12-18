@@ -201,6 +201,7 @@ public class Building_ULS_ControllerRuin : Building, IThingHolder, IThingHolderT
 
     private void DisposeAll(Map map, ULS_HostLeaveMode leaveMode)
     {
+        using var attachmentBatch = new ULS_StructureTransit.AttachmentBatch();
         bool clearCompleted = leaveMode == ULS_HostLeaveMode.Deconstruct;
         ULS_LoweredDisposition disposition = clearCompleted
             ? ULS_LoweredDisposition.RaiseOutAtRecord

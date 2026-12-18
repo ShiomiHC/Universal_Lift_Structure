@@ -25,7 +25,6 @@ public static class Patch_AutoGroupPathing
         ILGenerator generator)
     {
         MethodInfo getItem = AccessTools.PropertyGetter(typeof(List<Thing>), "Item");
-        FieldInfo mapField = AccessTools.Field(typeof(PathGrid), nameof(PathGrid.map));
         List<CodeInstruction> codes = new(instructions);
         int itemAt = codes.FindIndex(code => code.Calls(getItem));
         if (itemAt < 1 || itemAt + 1 >= codes.Count || !codes[itemAt + 1].IsStloc() || !codes[itemAt - 1].IsLdloc())
@@ -56,7 +55,6 @@ public static class Patch_AutoGroupPathing
         codes.InsertRange(itemAt + 2, new[]
         {
             new CodeInstruction(OpCodes.Ldarg_0),
-            new CodeInstruction(OpCodes.Ldfld, mapField),
             new CodeInstruction(OpCodes.Ldarg_1),
             CodeInstruction.LoadLocal(thingLocal),
             new CodeInstruction(OpCodes.Call,
@@ -105,6 +103,21 @@ public static class Patch_AutoGroupPathing
     [ULS_ScratchBuffer]
     private static RecalcScope s_Recalc;
 
+    private static bool s_KeepFacts;
+
+    internal static void RecalculateKeepingFacts(Map map, IntVec3 c)
+    {
+        s_KeepFacts = true;
+        try
+        {
+            map.pathing.RecalculatePerceivedPathCostAt(c);
+        }
+        finally
+        {
+            s_KeepFacts = false;
+        }
+    }
+
     private static bool RecalcAlreadyRefreshed(Map map, IntVec3 c)
     {
         if (s_Recalc.map != map || s_Recalc.cell != c)
@@ -126,7 +139,8 @@ public static class Patch_AutoGroupPathing
     internal static void RecalculatePerceivedPathCostAt_Prefix(Map ___map, IntVec3 c, out RecalcScope __state)
     {
         __state = s_Recalc;
-        s_Recalc = new RecalcScope { map = ___map, cell = c };
+        s_Recalc = new RecalcScope { map = ___map, cell = c, refreshed = s_KeepFacts };
+        s_KeepFacts = false;
     }
 
     [HarmonyPatch(typeof(Pathing), nameof(Pathing.RecalculatePerceivedPathCostAt))]
@@ -195,30 +209,6 @@ public static class Patch_AutoGroupPathing
             case TraverseMode.NoPassClosedDoorsOrWater:
                 __result = passage.FreePassage;
                 return;
-        }
-    }
-
-
-    [HarmonyPatch(typeof(Thing), nameof(Thing.BlocksPawn))]
-    [HarmonyPostfix]
-    public static void BlocksPawn_Postfix(Thing __instance, Pawn p, ref bool __result)
-    {
-        if (!__result || __instance == null || p == null)
-        {
-            return;
-        }
-
-        Map map = __instance.Map;
-        if (map == null)
-        {
-            return;
-        }
-
-        ULS_CellPassage passage = ULS_PassageRules.Evaluate(map, __instance.Position);
-        if (passage.phase == ULS_PassagePhase.Closed && passage.closedPortal &&
-            passage.ForPawn(p).kind != ULS_PawnPassageKind.Blocked)
-        {
-            __result = false;
         }
     }
 }

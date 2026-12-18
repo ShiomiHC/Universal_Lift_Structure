@@ -68,9 +68,11 @@ internal sealed class ULS_IsoRimPillarDraw
     {
         if (ULS_IsoRimLiftBake.BakesContent(thing))
         {
-            if (!state.riderBakes.TryGetValue(thing, out ULS_IsoRimLiftBake.Baked baked))
+            if (!state.riderBakes.TryGetValue(thing, out ULS_IsoRimLiftBake.Baked baked) ||
+                baked != null && baked.MarksChanged(thing))
             {
-                baked = ULS_IsoRimLiftBake.TryBake(run, thing);
+                baked?.Dispose();
+                baked = ULS_IsoRimLiftBake.TryBake(run, thing, marks: Patch_IsoRimDamage.Count(thing));
                 state.riderBakes[thing] = baked;
             }
 

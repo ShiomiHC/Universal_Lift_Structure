@@ -411,7 +411,7 @@ internal static partial class ULS_ControllerFrame
 
         if (layer == null)
         {
-            ULS_MeshDraw.Draw(mesh, Matrix4x4.TRS(at, Quaternion.identity, Vector3.one), material);
+            ULS_MeshDraw.Draw(mesh, Matrix4x4.TRS(at, Quaternion.identity, Vector3.one), material, ULS_ClipBuffer.None);
         }
         else
         {

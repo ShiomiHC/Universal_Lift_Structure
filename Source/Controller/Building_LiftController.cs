@@ -62,28 +62,26 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
         }
     }
 
-    private void CollectAnchoredRecords(List<ULS_LoweredRecord> outRecords)
+    private void CollectAnchoredRecords(ULS_TrayScope scope, List<ULS_LoweredRecord> outRecords)
     {
         if (Spawned && Map != null)
         {
-            ULS_ControllerContainers.RecordsAnchoredAt(Map, Position, outRecords);
+            ULS_ControllerContainers.RecordsAnchoredAt(Map, Position, scope, outRecords);
         }
     }
 
     internal Building CoveringEdifice()
     {
         ULS_GroupLiftRun run = AttachedLiftRun;
-        if (run != null && !run.contentInContainer)
+        if (run != null)
         {
-            foreach (Building structure in run.structureByHolder.Values)
+            foreach (Thing thing in run.owner.map.thingGrid.ThingsListAtFast(Position))
             {
-                if (structure is { Spawned: true } && structure.OccupiedRect().Contains(Position))
+                if (thing is Building structure && run.structureRecords.ContainsKey(structure) && run.OnMap(structure))
                 {
                     return structure;
                 }
             }
-
-            return null;
         }
 
         return CoveringLoweredEdifice;
@@ -103,7 +101,7 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
             }
 
             using var _ = new PooledList<ULS_LoweredRecord>(out var anchored);
-            CollectAnchoredRecords(anchored);
+            CollectAnchoredRecords(ULS_TrayScope.Current, anchored);
             for (int i = 0; i < anchored.Count; i++)
             {
                 if (IsGhostContent(anchored[i].thing))
@@ -116,7 +114,11 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
         }
     }
 
-    internal bool HasAnyLowered => Spawned && Map != null && ULS_ControllerContainers.AnyRecordCovering(Map, Position);
+    internal bool HasAnyLowered => Spawned && Map != null &&
+                                   ULS_ControllerContainers.AnyRecordCovering(Map, Position, ULS_TrayScope.Current);
+
+    internal bool HasAnyLoweredAllTrays => Spawned && Map != null &&
+                                           ULS_ControllerContainers.AnyRecordCovering(Map, Position, ULS_TrayScope.All);
 
     internal Rot4 LoweredRotation => LoweredEdificeRecord is { } record ? RotationOf(record) : Rot4.North;
 
@@ -139,7 +141,7 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
     internal ULS_LoweredRecord RecordFor(Thing thing)
     {
         using var _ = new PooledList<ULS_LoweredRecord>(out var anchored);
-        CollectAnchoredRecords(anchored);
+        CollectAnchoredRecords(ULS_TrayScope.All, anchored);
         for (int i = 0; i < anchored.Count; i++)
         {
             if (anchored[i].thing == thing)
@@ -158,7 +160,7 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
             float total = 0f;
 
             using var _ = new PooledList<ULS_LoweredRecord>(out var anchored);
-            CollectAnchoredRecords(anchored);
+            CollectAnchoredRecords(ULS_TrayScope.All, anchored);
             for (int i = 0; i < anchored.Count; i++)
             {
                 total += anchored[i].marketValueIgnoreHp;
@@ -240,6 +242,12 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
         }
 
         restPosition = position;
+        if (Spawned && !InLiftProcess && Current.ProgramState == ProgramState.Playing)
+        {
+            RefreshPassageFacts();
+        }
+
+        InvalidatePassage();
         if (Spawned)
         {
             GroupComp?.NotifyControllerSurfaceChanged();
@@ -287,7 +295,9 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
             if (groupComp != null && groupComp.Intents.HasPendingIntent(controllerGroupId))
             {
                 ULS_LiftActionRequest pending = groupComp.Intents.GetWantedLiftAction(controllerGroupId);
-                string direction = pending == ULS_LiftActionRequest.Raise
+                string direction = groupComp.Intents.HasPendingTraySwitch(controllerGroupId)
+                    ? "ULS_Inspect_Operation_TraySwitch".Translate()
+                    : pending == ULS_LiftActionRequest.Raise
                     ? "ULS_Gizmo_Group_Raise".Translate()
                     : "ULS_Gizmo_Group_Lower".Translate();
                 AppendInspectLine(sb, "ULS_Inspect_Operation_Pending".Translate(direction));
@@ -315,6 +325,7 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
         }
 
         AppendPositionInspectLine(sb);
+        AppendTrayInspectLines(sb);
 
         return sb.ToString();
     }
@@ -435,9 +446,10 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
     {
         bool tookOver = false;
         bool reselect = false;
+        int replacedGroupId = 0;
         if (!respawningAfterLoad)
         {
-            tookOver = TakeOverInPlace(map, out reselect);
+            tookOver = TakeOverInPlace(map, out reselect, out replacedGroupId);
         }
 
         base.SpawnSetup(map, respawningAfterLoad);
@@ -455,6 +467,7 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
             if (groupComp != null)
             {
                 bool groupIdDeferred = respawningAfterLoad && controllerGroupId < 1;
+                bool joinedGroup = false;
                 if (groupIdDeferred)
                 {
                     ULS_LogText.Report("ULS_Log_Warning_Save_LiftController_GroupIdDeferredOnLoad", map, this, Position,
@@ -465,8 +478,18 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
                     if (controllerGroupId < 1)
                     {
                         int mergeGroupId = ULS_AutoGroupUtility.FindMergeGroupId(map, Position,
-                            ULS_AutoGroupUtility.IsAutoController(this), Comp_ULS_ControllerDeck.IsWaterVariant(this), this);
+                            ULS_AutoGroupUtility.IsAutoController(this), Comp_ULS_ControllerDeck.IsWaterVariant(this), this,
+                            replacedGroupId: tookOver ? replacedGroupId : 0);
+
+                        if (mergeGroupId >= 1 && !(tookOver && mergeGroupId == replacedGroupId))
+                        {
+                            groupComp.Intents.DiscardTraySwitch(mergeGroupId);
+                            ULS_GroupTrays.AlignJoiners(map, new List<Building_LiftController> { this }, mergeGroupId);
+                        }
+
+                        joinedGroup = mergeGroupId >= 1;
                         controllerGroupId = mergeGroupId >= 1 ? mergeGroupId : groupComp.CreateNewGroupId();
+                        InvalidatePassage();
 
                         if (mergeGroupId >= 1 && !HasAnyLowered &&
                             groupComp.GetGroupRestState(mergeGroupId, out ULS_RestPosition groupRest) ==
@@ -490,6 +513,11 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
                     groupComp.RegisterOrUpdateController(this);
 
                     ULS_AutoGroupPathing.DirtyPathingForController(map, this);
+
+                    if (joinedGroup)
+                    {
+                        ULS_AutoGroupPathing.NotifyPassageChanged(map, controllerGroupId);
+                    }
                 }
 
                 if (respawningAfterLoad)
@@ -526,6 +554,11 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
                 Find.Selector.Select(this, playSound: false, forceDesignatorDeselect: false);
             }
         }
+
+        if (respawningAfterLoad)
+        {
+            InvalidatePassage();
+        }
     }
 
     public override void ExposeData()
@@ -539,6 +572,11 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
         }
 
         Scribe_Values.Look(ref controllerGroupId, "controllerGroupId");
+        if (Scribe.mode == LoadSaveMode.LoadingVars)
+        {
+            InvalidatePassage();
+        }
+
         if (Scribe.mode == LoadSaveMode.Saving && InLiftProcess)
         {
             ULS_RestPosition unfinishedLeave =
@@ -560,6 +598,9 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
 
         Scribe_Collections.Look(ref loweredLinkMaskOffsets, "loweredLinkMaskOffsets", LookMode.Value);
         Scribe_Collections.Look(ref loweredLinkMaskValues, "storedLinkMaskValues", LookMode.Value);
+        ExposeTrayExpansion();
+        Scribe_Collections.Look(ref trays, "trays", LookMode.Value);
+        Scribe_Values.Look(ref currentTray, "currentTray");
 
         if (Scribe.mode is LoadSaveMode.LoadingVars or LoadSaveMode.Saving)
         {
@@ -588,6 +629,9 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
                 loweredLinkMaskOffsets.Clear();
                 loweredLinkMaskValues.Clear();
             }
+
+            NormalizeTraysAfterLoad();
+            NormalizeTrayExpansionAfterLoad();
         }
     }
 
@@ -605,6 +649,8 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
         }
 
         bool leavingForGood = mode != DestroyMode.WillReplace;
+        IntVec3 refundCell = Position;
+        int refund = leavingForGood && HasTrayExpansion ? TakeTrayMaterials() : 0;
 
         if (leavingForGood && map != null && Spawned && ReferenceEquals(ULS_LinkedRange.Minifying, this))
         {
@@ -623,9 +669,11 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
         if (leavingForGood)
         {
             ControllerGroupId = 0;
+            ResetTraysForLeave();
         }
 
         base.DeSpawn(mode);
+        PlaceTrayRefund(map, refundCell, refund);
     }
 
 
@@ -702,7 +750,11 @@ public partial class Building_LiftController : Building, IPathFindCostProvider, 
             DisposeLegacyOffMap();
         }
 
+        IntVec3 refundCell = Position;
+        int refund = Spawned && !ULS_ControllerReplace.IsReplacing(this)
+            ? TrayRefund(mode, HasTrayExpansion ? TakeTrayMaterials() : 0) : 0;
         base.Destroy(mode);
+        PlaceTrayRefund(map, refundCell, refund, mode);
     }
 
     public ushort PathFindCostFor(Pawn pawn)

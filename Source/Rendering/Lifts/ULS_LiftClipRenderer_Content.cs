@@ -316,10 +316,10 @@ public static partial class ULS_LiftClipRenderer
             }
         }
 
-        Rect union = ULS_LiftOverhang.OpaqueUnion(parts, out _);
+        bool anyVisible = ULS_LiftOverhang.TryOpaqueUnion(parts, out Rect union, out _);
         float scale = FilthOutsideScale(visible01);
-        float reachWest = west - Math.Max(0f, west - union.xMin) * scale;
-        float reachEast = east + Math.Max(0f, union.xMax - east) * scale;
+        float reachWest = anyVisible ? west - Math.Max(0f, west - union.xMin) * scale : west;
+        float reachEast = anyVisible ? east + Math.Max(0f, union.xMax - east) * scale : east;
         float partSink = motion.SinkOf(sink);
         Matrix4x4 sinkShift = Matrix4x4.Translate(new Vector3(0f, 0f, -partSink));
 

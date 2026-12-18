@@ -3,4 +3,7 @@
     <ULS_OperateLiftController.label>升降结构</ULS_OperateLiftController.label>
     <ULS_OperateLiftController.verb>操作</ULS_OperateLiftController.verb>
     <ULS_OperateLiftController.gerund>操作</ULS_OperateLiftController.gerund>
+    <ULS_RepairLowered.label>修理降下的受损建筑</ULS_RepairLowered.label>
+    <ULS_RepairLowered.verb>修理</ULS_RepairLowered.verb>
+    <ULS_RepairLowered.gerund>修理</ULS_RepairLowered.gerund>
 </LanguageData>

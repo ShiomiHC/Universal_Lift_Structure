@@ -220,7 +220,7 @@ internal sealed class ULS_IsoRimFigureFreeze
         foreach (Direct direct in frame.directs)
         {
             ULS_MeshDraw.DrawSubmitted(direct.mesh, shift * direct.matrix, direct.material, direct.layer,
-                direct.submeshIndex, direct.properties, direct.renderQueue);
+                direct.submeshIndex, direct.properties, direct.renderQueue, ULS_ClipBuffer.None);
         }
 
         return true;

@@ -2,6 +2,12 @@ namespace Universal_Lift_Structure;
 
 internal static class ULS_LandingConflict
 {
+    internal static bool IsVehicle(Thing thing) =>
+        thing is Pawn pawn && ULS_VehicleCompatHooks.IsVehicle?.Invoke(pawn) == true;
+
+    internal static bool BlocksPawn(ThingDef lowered, bool pawnsBlock) =>
+        pawnsBlock || lowered.passability == Traversability.Impassable;
+
     internal static bool Blocks(ThingDef lowered, bool pawnsBlock, Thing t)
     {
         if (Building_LiftController.IsControllerOrBuild(t) || t.def.IsBlueprint || t is Building_ULS_ControllerRuin)
@@ -9,9 +15,9 @@ internal static class ULS_LandingConflict
             return false;
         }
 
-        if (t is Pawn)
+        if (t is Pawn pawn)
         {
-            return pawnsBlock || lowered.passability == Traversability.Impassable;
+            return IsVehicle(pawn) ? ULS_VehicleCompatHooks.Impassable(pawn, lowered) : BlocksPawn(lowered, pawnsBlock);
         }
 
         if (t.def.category == ThingCategory.Item)
@@ -42,7 +48,7 @@ internal static class ULS_LandingConflict
         List<(IntVec3 cell, Thing blocker)> outHits)
     {
         using var _ = new PooledList<ULS_LoweredRecord>(out var records);
-        holder.CollectLoweredBuildingRecords(records);
+        holder.CollectLoweredBuildingRecords(ULS_TrayScope.Current, records);
         ULS_LoweredRecord edifice = EdificeAmong(records);
         for (int i = 0; i < records.Count; i++)
         {
@@ -74,7 +80,7 @@ internal static class ULS_LandingConflict
     {
         blocker = null;
         using var _ = new PooledList<ULS_LoweredRecord>(out var records);
-        holder.CollectLoweredBuildingRecords(records);
+        holder.CollectLoweredBuildingRecords(ULS_TrayScope.Current, records);
         ULS_LoweredRecord edifice = EdificeAmong(records);
         for (int i = 0; i < records.Count; i++)
         {

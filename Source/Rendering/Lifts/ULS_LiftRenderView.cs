@@ -39,6 +39,10 @@ internal sealed class ULS_LiftRenderView
 
     private int liftTopologyVersion;
 
+    private SectionLayer_BuildingsDamage damageDraft;
+    internal SectionLayer_BuildingsDamage DamageDraft =>
+        damageDraft ??= new SectionLayer_BuildingsDamage(groupComp.map.mapDrawer.SectionAt(IntVec3.Zero));
+
     internal int LiftRunsVersion => liftRunsVersion;
 
     private int renderViewTick = int.MinValue;
@@ -83,9 +87,11 @@ internal sealed class ULS_LiftRenderView
     private readonly Dictionary<IntVec3, ULS_LiftFootprintEntry> sunShadowEntryByCell =
         new Dictionary<IntVec3, ULS_LiftFootprintEntry>();
 
-    private HashSet<Building> inFlightStructures = new HashSet<Building>();
-    private HashSet<Building> inFlightStructuresNext = new HashSet<Building>();
-    private int inFlightStructuresVersion = int.MinValue;
+    private readonly HashSet<Building> inFlightStructures = new();
+    private readonly Dictionary<Building, int> contributorCounts = new();
+    private readonly Dictionary<ULS_GroupLiftRun, HashSet<Building>> publishedStructures = new();
+    private readonly Dictionary<int, ULS_GroupLiftRun> publishedRunByGroupId = new();
+    private readonly HashSet<ULS_GroupLiftRun> pendingInFlight = new();
 
     private ULS_CellInvalidationIndex cellIndex;
 
@@ -148,7 +154,7 @@ internal sealed class ULS_LiftRenderView
         liftRunsVersion++;
         liftTopologyVersion++;
         NotifyLiftSunShadowChanged(run);
-        RepublishInFlightStructures();
+        PublishRunStructures(run);
     }
 
     private void NotifyLiftRunsChanged()
@@ -508,8 +514,7 @@ internal sealed class ULS_LiftRenderView
         sunShadowEntryByCell.Clear();
         viewMemberCellsByRun.Clear();
         viewMemberCellsUsed = 0;
-        inFlightStructures.Clear();
-        inFlightStructuresVersion = int.MinValue;
+        CollectInFlightStructures();
         renderViewTick = int.MinValue;
         renderViewTopologyVersion = int.MinValue;
         renderViewSinkRevision = int.MinValue;
@@ -527,84 +532,240 @@ internal sealed class ULS_LiftRenderView
             return false;
         }
 
-        if (inFlightStructuresVersion != liftRunsVersion)
-        {
-            RebuildInFlightStructures();
-        }
-
         return inFlightStructures.Contains(building);
     }
 
-    private void RebuildInFlightStructures()
-    {
-        inFlightStructuresVersion = liftRunsVersion;
-        CollectInFlightStructures(inFlightStructures);
-    }
+    internal void MarkInFlightPending(ULS_GroupLiftRun run) => pendingInFlight.Add(run);
 
-    private void RepublishInFlightStructures()
+    private bool IsRegistered(ULS_GroupLiftRun run) =>
+        groupComp.LiftRuns.liftRunsByGroupId.TryGetValue(run.groupId, out var current) && current == run;
+
+    private bool ContributionChanged(ULS_GroupLiftRun run)
     {
-        CollectInFlightStructures(inFlightStructuresNext);
-        if (ULS_LiftPresentation.AnimationActive && Current.ProgramState == ProgramState.Playing)
+        publishedStructures.TryGetValue(run, out var previous);
+        if (!IsRegistered(run))
         {
-            foreach (Building structure in inFlightStructures)
-            {
-                if (!inFlightStructuresNext.Contains(structure))
-                {
-                    DirtyInFlightMembershipFlip(structure);
-                }
-            }
+            return previous != null;
+        }
 
-            foreach (Building structure in inFlightStructuresNext)
+        if (publishedRunByGroupId.TryGetValue(run.groupId, out var other) && other != run)
+        {
+            return true;
+        }
+
+        if (run.settled)
+        {
+            return previous != null;
+        }
+
+        if ((previous?.Count ?? 0) != run.structureRecords.Count)
+        {
+            return true;
+        }
+
+        foreach (Building structure in run.structureRecords.Keys)
+        {
+            if (!previous.Contains(structure))
             {
-                if (!inFlightStructures.Contains(structure))
-                {
-                    DirtyInFlightMembershipFlip(structure);
-                }
+                return true;
             }
         }
 
-        (inFlightStructures, inFlightStructuresNext) = (inFlightStructuresNext, inFlightStructures);
-        inFlightStructuresVersion = liftRunsVersion;
+        return false;
     }
 
-    private void CollectInFlightStructures(HashSet<Building> into)
+    internal void FlushPendingInFlight()
     {
-        into.Clear();
-        foreach (ULS_GroupLiftRun run in groupComp.LiftRuns.InFlightLiftRuns)
-        {
-            if (run.settled)
-            {
-                continue;
-            }
-
-            foreach (Building structure in run.structureRecords.Keys)
-            {
-                if (structure != null)
-                {
-                    into.Add(structure);
-                }
-            }
-        }
-    }
-
-    private void DirtyInFlightMembershipFlip(Building structure)
-    {
-        if (!structure.Spawned || structure.Map != groupComp.map)
+        if (pendingInFlight.Count == 0)
         {
             return;
         }
 
-        CellRect footprint = structure.OccupiedRect();
-        bool held = ULS_HeldSet.IsHeld(structure);
-        if (held)
+        using var _ = new PooledList<ULS_GroupLiftRun>(out var missed);
+        foreach (var run in pendingInFlight)
         {
-            groupComp.HeldReprint.QueueHeldReprint(structure);
-            CellIndex.Report(footprint, ULS_CellChangeKind.Things);
+            if (ContributionChanged(run))
+            {
+                missed.Add(run);
+            }
+            else
+            {
+                pendingInFlight.Remove(run);
+            }
         }
 
-        DirtyStructureAppearance(footprint, thingsAdjacent: false,
-            buildingsAdjacent: CastsNeighborEdgeShadow(structure), powerGrid: PrintsPowerGrid(structure),
-            things: !held);
+        if (missed.Count > 0)
+        {
+            foreach (var run in missed)
+            {
+                NotifyLiftRunChanged(run);
+            }
+
+            ULS_LogText.Report("ULS_Log_Warning_Internal_LiftRun_MissedPublication", groupComp.map.uniqueID,
+                string.Join(", ", missed.Select(run => run.groupId).Distinct()));
+        }
+    }
+
+    internal void CheckInFlightAfterRemoval(ULS_GroupLiftRun removed)
+    {
+        IEnumerable<Building> residual;
+        if (publishedStructures.TryGetValue(removed, out var stuck))
+        {
+            residual = stuck;
+        }
+        else if (publishedStructures.Count == 0 &&
+                 (inFlightStructures.Count != 0 || contributorCounts.Count != 0 || publishedRunByGroupId.Count != 0))
+        {
+            residual = inFlightStructures.Union(contributorCounts.Keys)
+                .Union(publishedRunByGroupId.Values.SelectMany(run => run.structureRecords.Keys));
+        }
+        else
+        {
+            return;
+        }
+
+        string residualText = string.Join(", ", residual);
+        NotifyLiftRunsChanged();
+        ULS_LogText.Report("ULS_Log_Warning_Internal_LiftRun_ResidualStructures", groupComp.map.uniqueID, residualText);
+    }
+
+    private void PublishRunStructures(ULS_GroupLiftRun run)
+    {
+        bool current = IsRegistered(run);
+        if (current && publishedRunByGroupId.TryGetValue(run.groupId, out var other) && other != run)
+        {
+            UpdateContribution(other, active: false);
+        }
+
+        UpdateContribution(run, current && !run.settled);
+    }
+
+    private void UpdateContribution(ULS_GroupLiftRun run, bool active)
+    {
+        if (ContributionChanged(run))
+        {
+            using var _ = new PooledList<Building>(out var flipped);
+            if (publishedStructures.Remove(run, out var previous))
+            {
+                publishedRunByGroupId.Remove(run.groupId);
+                foreach (Building structure in previous)
+                {
+                    if (active && run.structureRecords.ContainsKey(structure))
+                    {
+                        continue;
+                    }
+
+                    if (--contributorCounts[structure] == 0)
+                    {
+                        contributorCounts.Remove(structure);
+                        inFlightStructures.Remove(structure);
+                        flipped.Add(structure);
+                    }
+                }
+            }
+
+            if (active)
+            {
+                AddContribution(run, previous, flipped);
+            }
+
+            ApplyMembershipFlips(flipped);
+        }
+
+        pendingInFlight.Remove(run);
+    }
+
+    private void AddContribution(ULS_GroupLiftRun run, HashSet<Building> previous, List<Building> flipped)
+    {
+        if (run.structureRecords.Count == 0)
+        {
+            return;
+        }
+
+        var contribution = new HashSet<Building>(run.structureRecords.Keys);
+        publishedStructures.Add(run, contribution);
+        publishedRunByGroupId.Add(run.groupId, run);
+        foreach (Building structure in contribution)
+        {
+            if (previous != null && previous.Contains(structure))
+            {
+                continue;
+            }
+
+            contributorCounts.TryGetValue(structure, out int count);
+            contributorCounts[structure] = count + 1;
+            if (count == 0)
+            {
+                inFlightStructures.Add(structure);
+                flipped?.Add(structure);
+            }
+        }
+    }
+
+    private void CollectInFlightStructures()
+    {
+        pendingInFlight.Clear();
+        publishedStructures.Clear();
+        publishedRunByGroupId.Clear();
+        contributorCounts.Clear();
+        inFlightStructures.Clear();
+        foreach (var run in groupComp.LiftRuns.InFlightLiftRuns)
+        {
+            if (!run.settled)
+            {
+                AddContribution(run, null, null);
+            }
+        }
+    }
+
+    private void RepublishInFlightStructures()
+    {
+        using var _ = new PooledHashSet<Building>(out var previous);
+        previous.UnionWith(inFlightStructures);
+        CollectInFlightStructures();
+        using var __ = new PooledList<Building>(out var flipped);
+        foreach (Building structure in previous)
+        {
+            if (!inFlightStructures.Contains(structure))
+            {
+                flipped.Add(structure);
+            }
+        }
+
+        foreach (Building structure in inFlightStructures)
+        {
+            if (!previous.Contains(structure))
+            {
+                flipped.Add(structure);
+            }
+        }
+
+        ApplyMembershipFlips(flipped);
+    }
+
+    private void ApplyMembershipFlips(List<Building> flipped)
+    {
+        using var _ = new PooledList<(Building structure, bool blocks)>(out var changes);
+        foreach (Building structure in flipped)
+        {
+            if (structure.def.blockLight && structure.Spawned && structure.Map == groupComp.map)
+            {
+                changes.Add((structure, !inFlightStructures.Contains(structure)));
+            }
+        }
+
+        if (ULS_LiftPresentation.AnimationActive && Current.ProgramState == ProgramState.Playing)
+        {
+            for (int i = 0; i < flipped.Count; i++)
+            {
+                groupComp.Dirty.DirtyInFlightMembershipFlip(flipped[i]);
+            }
+        }
+
+        if (changes.Count != 0)
+        {
+            groupComp.Dirty.SyncLightBlockers(changes);
+        }
     }
 
     internal bool IsPlatformContentInFlight(Thing thing)
@@ -651,7 +812,7 @@ internal sealed class ULS_LiftRenderView
         }
 
         ULS_GroupLiftRun found = MemberRunAt(building.Position);
-        if (found == null || found.contentInContainer || !found.StructureSet.Contains(building))
+        if (found == null || !found.OnMap(building) || !found.StructureSet.Contains(building))
         {
             return false;
         }
@@ -907,24 +1068,6 @@ internal sealed class ULS_LiftRenderView
         return cells;
     }
 
-    internal void DirtyStructureAppearance(IEnumerable<IntVec3> cells, bool thingsAdjacent = true,
-        bool buildingsAdjacent = true, bool powerGrid = true, bool things = true)
-    {
-        Map currentMap = groupComp.map;
-        if (currentMap == null || cells == null)
-        {
-            return;
-        }
-
-        ulong flags = (things ? (ulong)MapMeshFlagDefOf.Things : 0UL) |
-                      (ulong)MapMeshFlagDefOf.BuildingsDamage |
-                      (powerGrid ? (ulong)MapMeshFlagDefOf.PowerGrid : 0UL);
-        foreach (IntVec3 cell in cells)
-        {
-            DirtyPresentationCell(cell, flags, thingsAdjacent, buildingsAdjacent);
-        }
-    }
-
     internal static bool MayToggleShown(Building_LiftController member)
     {
         return UniversalLiftStructureMod.Settings.hideControllerWhenLowered || Comp_ULS_ControllerDeck.IsWaterVariant(member);
@@ -933,24 +1076,6 @@ internal sealed class ULS_LiftRenderView
     internal static bool CastsNeighborEdgeShadow(Building structure)
     {
         return structure?.def != null && structure.def.castEdgeShadows;
-    }
-
-    private void DirtyPresentationCell(IntVec3 cell, ulong ownFlags, bool ownAdjacent, bool buildingsAdjacent)
-    {
-        if (!cell.InBounds(groupComp.map))
-        {
-            return;
-        }
-
-        ulong buildings = (ulong)MapMeshFlagDefOf.Buildings;
-        if (ownAdjacent == buildingsAdjacent)
-        {
-            groupComp.map.mapDrawer.MapMeshDirty(cell, ownFlags | buildings, ownAdjacent, regenAdjacentSections: false);
-            return;
-        }
-
-        groupComp.map.mapDrawer.MapMeshDirty(cell, ownFlags, ownAdjacent, regenAdjacentSections: false);
-        groupComp.map.mapDrawer.MapMeshDirty(cell, buildings, buildingsAdjacent, regenAdjacentSections: false);
     }
 
     internal void DirtyRunPresentation(ULS_GroupLiftRun run, bool handOver = false, bool narrow = false)
@@ -963,98 +1088,10 @@ internal sealed class ULS_LiftRenderView
 
         bool ownedGround = run.ownsGround;
         CacheOwnsGround(run, ULS_LiftPresenter.For(run));
-        if (handOver)
-        {
-            if (!ULS_LiftPresentation.AnimationActive)
-            {
-                DirtyMemberCells(run, (ulong)MapMeshFlagDefOf.Things | (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerLook,
-                    waterTerrain: true);
-            }
-
-            return;
-        }
-
-        ULS_LiftPresenter.NotifyShaftFixturesChanged(run);
-        bool powerGrid = RunPrintsPowerGrid(run);
-        ulong flags = (ulong)MapMeshFlagDefOf.Things |
-                      (ulong)MapMeshFlagDefOf.BuildingsDamage |
-                      (powerGrid ? (ulong)MapMeshFlagDefOf.PowerGrid : 0UL);
-        bool groundAdjacent = ownedGround || run.ownsGround;
-
-        bool heldDrive = narrow && ULS_LiftPresentation.AnimationActive;
-        if (heldDrive)
-        {
-            flags &= ~(ulong)MapMeshFlagDefOf.Things;
-        }
-
-        bool shadowStructure = !narrow;
-        if (narrow)
-        {
-            foreach (Building structure in run.structureRecords.Keys)
-            {
-                shadowStructure |= CastsNeighborEdgeShadow(structure);
-            }
-        }
-
-        for (int i = 0; i < run.members.Count; i++)
-        {
-            if (run.members[i] is not { Spawned: true } member)
-            {
-                continue;
-            }
-
-            ulong memberFlags = (Comp_ULS_ControllerDeck.IsWaterVariant(member)
-                ? flags | (ulong)MapMeshFlagDefOf.Terrain
-                : flags) | (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerLook;
-            bool ownAdjacent = !narrow || groundAdjacent || MayToggleShown(member);
-            foreach (IntVec3 cell in member.OccupiedRect())
-            {
-                DirtyPresentationCell(cell, memberFlags, ownAdjacent, shadowStructure);
-            }
-
-            if (heldDrive)
-            {
-                CellRect rect = member.OccupiedRect();
-                bool thingsAdjacent = MayToggleShown(member);
-                groupComp.HeldReprint.QueueHeldNeighborhood(rect);
-                CellIndex.Report(thingsAdjacent ? rect.ExpandedBy(1) : rect, ULS_CellChangeKind.Things);
-                if (ULS_HeldSet.CellsHaveUnheldPrint(currentMap, rect))
-                {
-                    groupComp.HeldReprint.DirtyThingsCells(rect, thingsAdjacent);
-                }
-            }
-        }
-
-        foreach (KeyValuePair<Building, ULS_LiftStructureRecord> pair in run.structureRecords)
-        {
-            Building structure = pair.Key;
-            if (structure?.def == null || !pair.Value.expectedPosition.IsValid)
-            {
-                continue;
-            }
-
-            Rot4 rotation = run.TryGetStructureDrawPose(structure, out _, out Rot4 drawRot)
-                ? drawRot
-                : structure.Rotation;
-            CellRect footprint = GenAdj.OccupiedRect(pair.Value.expectedPosition, rotation, structure.def.Size);
-            bool driveStructure = heldDrive && (!structure.Spawned || ULS_HeldSet.IsHeld(structure));
-            if (driveStructure)
-            {
-                if (structure.Spawned)
-                {
-                    groupComp.HeldReprint.QueueHeldReprint(structure);
-                }
-
-                CellIndex.Report(footprint, ULS_CellChangeKind.Things);
-            }
-
-            DirtyStructureAppearance(footprint, thingsAdjacent: !narrow,
-                buildingsAdjacent: !narrow || CastsNeighborEdgeShadow(structure), powerGrid: powerGrid,
-                things: !driveStructure);
-        }
+        groupComp.Dirty.Run(run, handOver, narrow, ownedGround);
     }
 
-    private bool RunPrintsPowerGrid(ULS_GroupLiftRun run)
+    internal bool RunPrintsPowerGrid(ULS_GroupLiftRun run)
     {
         foreach (Building structure in run.structureRecords.Keys)
         {
@@ -1121,34 +1158,10 @@ internal sealed class ULS_LiftRenderView
         return false;
     }
 
-    private void DirtyMemberCells(ULS_GroupLiftRun run, ulong flags, bool waterTerrain)
-    {
-        Map currentMap = groupComp.map;
-        for (int i = 0; i < run.members.Count; i++)
-        {
-            if (run.members[i] is not { Spawned: true } member)
-            {
-                continue;
-            }
-
-            ulong memberFlags = waterTerrain && Comp_ULS_ControllerDeck.IsWaterVariant(member)
-                ? flags | (ulong)MapMeshFlagDefOf.Terrain
-                : flags;
-            foreach (IntVec3 cell in member.OccupiedRect())
-            {
-                if (cell.InBounds(currentMap))
-                {
-                    currentMap.mapDrawer.MapMeshDirty(cell, memberFlags, regenAdjacentCells: true,
-                        regenAdjacentSections: false);
-                }
-            }
-        }
-    }
-
     internal void RefreshLiftPresentation()
     {
         NotifyLiftRunsChanged();
-        groupComp.HeldReprint.DirtyAllHeldCells();
+        groupComp.Dirty.DirtyAllHeldCells();
         foreach (ULS_GroupLiftRun run in groupComp.LiftRuns.InFlightLiftRuns)
         {
             if (!run.settled)
@@ -1164,9 +1177,14 @@ internal sealed class ULS_LiftRenderView
         }
     }
 
-    internal void RefreshTrayContentPresentation()
+    internal void RefreshTrayContentPresentation(bool heldChanged)
     {
         NotifyLiftRunsChanged();
+        if (heldChanged && ULS_LiftPresentation.AnimationActive)
+        {
+            groupComp.Dirty.DirtyAllHeldCells();
+        }
+
         foreach (ULS_GroupLiftRun run in groupComp.LiftRuns.InFlightLiftRuns)
         {
             if (!run.settled)
@@ -1220,18 +1238,21 @@ internal sealed class ULS_LiftRenderView
             }
         }
 
+        groupComp.Dirty.ActiveTransfer = run.settleFacts ??= new ULS_SettleFacts(groupComp.map);
         return new ThresholdMeshDirtyScope(this, run);
     }
 
     private void EndThresholdMeshDirtyScope(ULS_GroupLiftRun run)
     {
+        groupComp.Dirty.ActiveTransfer = null;
+        ulong immediate = ULS_RenderDirty.ImmediateFlags;
         int index = 0;
         for (int sx = 0; sx < SectionCountX; sx++)
         {
             for (int sz = 0; sz < SectionCountZ; sz++)
             {
                 Section section = SectionAtCoords(sx, sz);
-                ulong added = section.dirtyFlags & ~thresholdDirtySnapshot[index];
+                ulong added = section.dirtyFlags & ~thresholdDirtySnapshot[index] & ~immediate;
                 if (added != 0)
                 {
                     section.dirtyFlags &= ~added;
@@ -1246,33 +1267,19 @@ internal sealed class ULS_LiftRenderView
 
     internal void FlushDeferredMeshDirty(ULS_GroupLiftRun run)
     {
-        if (run.deferredSectionDirty.Count == 0)
-        {
-            return;
-        }
-
-        int countZ = SectionCountZ;
         foreach (KeyValuePair<int, ulong> pair in run.deferredSectionDirty)
         {
-            SectionAtCoords(pair.Key / countZ, pair.Key % countZ).dirtyFlags |= pair.Value;
+            Section section = SectionAtCoords(pair.Key / SectionCountZ, pair.Key % SectionCountZ);
+            ulong raw = groupComp.Dirty.Refill(section, pair.Value, run.settleFacts);
+            section.dirtyFlags |= raw;
         }
 
-        run.deferredSectionDirty.Clear();
-    }
-
-    internal bool HasDeferredThingsDirty(Section section)
-    {
-        int index = section.botLeft.x / Section.Size * SectionCountZ + section.botLeft.z / Section.Size;
-        foreach (ULS_GroupLiftRun run in groupComp.LiftRuns.liftRunsByGroupId.Values)
+        if (run.settleFacts != null && ULS_LiftPresentation.AnimationActive)
         {
-            if (run.deferredSectionDirty.TryGetValue(index, out ulong deferred) &&
-                (deferred & (ulong)MapMeshFlagDefOf.Things) != 0UL)
-            {
-                return true;
-            }
+            groupComp.Dirty.QueueTransfers(run.settleFacts);
         }
-
-        return false;
+        run.settleFacts = null;
+        run.deferredSectionDirty.Clear();
     }
 
     private int SectionCountX => (groupComp.map.Size.x + Section.Size - 1) / Section.Size;

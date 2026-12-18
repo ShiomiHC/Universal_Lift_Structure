@@ -4,12 +4,49 @@ public partial class Building_LiftController
 {
     private ULS_GroupLiftRun attachedLiftRun;
 
-    private bool pathGridHalfOpenPassable;
+    internal sealed class PassageResult(ULS_CellPassage value)
+    {
+        internal readonly ULS_CellPassage wall = value;
+        internal ULS_CellPassage value => wall.General;
 
-    private int pathGridCostBand;
+        internal bool Matches(in ULS_CellPassage fresh) => wall.Matches(fresh) && value.Matches(fresh.General);
+    }
 
-    private bool lastPillarSegment;
+    private PassageResult passageResult;
 
+    internal PassageResult CachedPassage
+    {
+        get => System.Threading.Volatile.Read(ref passageResult);
+        set => System.Threading.Volatile.Write(ref passageResult, value);
+    }
+
+    internal void InvalidatePassage() => CachedPassage = null;
+
+    private volatile int passageProgress;
+
+    private int lastNotifiedProgress;
+
+    internal int PassageProgress => passageProgress;
+
+    internal static bool HalfOpenAt(int progress) => progress < 0;
+
+    internal static int BandKeyAt(int progress) => progress & int.MaxValue;
+
+    internal static int ComputePassageProgress(ULS_GroupLiftRun run, int now, bool? switchingToContainer = null)
+    {
+        int key = ULS_CellPassage.CostBandKey(run.InPillarSegment(now), run.StructureHeight01(now),
+            run.PillarSink01(now));
+        return (switchingToContainer ?? run.contentInContainer) ? key | int.MinValue : key;
+    }
+
+    internal void UpdatePassageProgress(int progress)
+    {
+        if (passageProgress != progress)
+        {
+            passageProgress = progress;
+            InvalidatePassage();
+        }
+    }
 
     internal ULS_GroupLiftRun AttachedLiftRun =>
         attachedLiftRun is { settled: false } ? attachedLiftRun : null;
@@ -33,6 +70,8 @@ public partial class Building_LiftController
     }
 
     internal bool InLiftProcess => AttachedLiftRun != null;
+
+    internal int TicksUntilSettled() => AttachedLiftRun?.RemainingTicks(Find.TickManager.TicksGame) ?? 0;
 
     internal ULS_LiftPhase PresentedPhase
     {
@@ -81,11 +120,6 @@ public partial class Building_LiftController
     internal bool IsInPillarSegment =>
         AttachedLiftRun is { } run && run.InPillarSegment(Find.TickManager.TicksGame);
 
-    internal float GetPillarSink01()
-    {
-        return AttachedLiftRun?.PillarSink01(Find.TickManager.TicksGame) ?? 0f;
-    }
-
     internal int TicksUntilHalfOpenPassable()
     {
         ULS_GroupLiftRun run = AttachedLiftRun;
@@ -124,6 +158,18 @@ public partial class Building_LiftController
 
     private ThingDef passageLoweredDef;
 
+    internal Building PassageStructureOnMap { get; private set; }
+
+    private Building StructureOnMap(Building covering)
+    {
+        if (AttachedLiftRun is { } run)
+        {
+            return run.OnMap(covering) ? covering : null;
+        }
+
+        return covering == null && RestPosition == ULS_RestPosition.Raised ? Map?.edificeGrid[Position] : null;
+    }
+
     private bool passageLoweredDoorOpen;
 
     private float passageStructureHeight = ULS_LiftDuration.DefaultPlatformHeight;
@@ -138,28 +184,6 @@ public partial class Building_LiftController
 
     internal bool PassageHasLowered => passageLoweredDef != null;
 
-    internal float PassageOpenness01()
-    {
-        ULS_GroupLiftRun run = AttachedLiftRun;
-        if (run == null)
-        {
-            return passageLoweredDef != null ? 1f : 0f;
-        }
-
-        return run.Openness01(Find.TickManager.TicksGame);
-    }
-
-    internal float PassageStructureOpenness01()
-    {
-        ULS_GroupLiftRun run = AttachedLiftRun;
-        if (run == null)
-        {
-            return passageLoweredDef != null ? 1f : 0f;
-        }
-
-        return run.StructureOpenness01(Find.TickManager.TicksGame);
-    }
-
     private Building CurrentPassageLowered(out bool doorOpen)
     {
         ULS_GroupLiftRun run = AttachedLiftRun;
@@ -173,8 +197,24 @@ public partial class Building_LiftController
     internal bool PassageFactsStale(out string detail)
     {
         Building lowered = CurrentPassageLowered(out bool doorOpen);
-        if (lowered?.def == passageLoweredDef && doorOpen == passageLoweredDoorOpen)
+        if (lowered?.def == passageLoweredDef && doorOpen == passageLoweredDoorOpen &&
+            StructureOnMap(lowered) == PassageStructureOnMap)
         {
+            var (candidate, noStanding) = PassageRestrictions(lowered, doorOpen);
+            if (noStanding != PassageNoStanding || candidate != passagePassThroughCandidate ||
+                candidate != GroupComp.PassThroughCandidateAt(Position, out _))
+            {
+                detail = ULS_LogText.Format("ULS_Log_Frag_LiftController_PassThroughStale");
+                return true;
+            }
+
+            float current = PassageHeight(Map?.edificeGrid[Position] ?? lowered);
+            if (current != passageStructureHeight)
+            {
+                detail = ULS_LogText.Format("ULS_Log_Frag_LiftController_HeightStale", passageStructureHeight, current);
+                return true;
+            }
+
             detail = null;
             return false;
         }
@@ -187,6 +227,10 @@ public partial class Building_LiftController
         return true;
     }
 
+    private static float PassageHeight(Thing subject) => subject == null
+        ? ULS_LiftDuration.DefaultPlatformHeight
+        : ULS_LiftDuration.PlatformHeight(subject);
+
     internal void NotifyPassageCoverageChanged()
     {
         RefreshPassageFacts();
@@ -194,20 +238,95 @@ public partial class Building_LiftController
         ULS_AutoGroupPathing.NotifyPassageChangedForController(Map, this);
     }
 
-    internal bool RefreshPassageFacts()
+    private bool passagePassThroughCandidate;
+
+    internal bool PassagePassThroughCandidate => passagePassThroughCandidate;
+
+    internal bool PassageNoStanding { get; private set; }
+
+    private (bool passThroughOnly, bool noStanding) PassageRestrictions(Building covering, bool doorOpen)
+    {
+        if (AttachedLiftRun is not { } run || !Spawned)
+        {
+            return default;
+        }
+
+        bool collects = UniversalLiftStructureMod.Settings.lowerPawns;
+        bool displaces = DisplacesPawn(run, covering, doorOpen);
+        return (collects && !displaces, collects || displaces);
+    }
+
+    private bool DisplacesPawn(ULS_GroupLiftRun run, Building covering, bool doorOpen)
+    {
+        if (covering != null && ULS_LandingConflict.BlocksPawn(covering.def, covering is Building_Door && !doorOpen))
+        {
+            return true;
+        }
+
+        if (ULS_ControllerContainerMapComponent.For(Map)?.CoveringAt(Position) is { } records)
+        {
+            foreach (ULS_LoweredRecord record in records)
+            {
+                if (record.thing is Building building && building != covering &&
+                    ULS_LandingConflict.BlocksPawn(building.def, ULS_LandingConflict.PawnsBlock(this, building)))
+                {
+                    return true;
+                }
+            }
+        }
+
+        foreach (Thing thing in Map.thingGrid.ThingsListAtFast(Position))
+        {
+            if (thing is Building building && building != covering &&
+                ULS_LandingConflict.BlocksPawn(building.def, ULS_LandingConflict.PawnsBlock(this, building)) &&
+                ULS_LoweredContents.ShouldCollect(building, run.MemberCells, run.StructureSet))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    internal bool RefreshPassageFacts(int trayCount = 0)
     {
         ThingDef previousDef = passageLoweredDef;
         bool previousDoorOpen = passageLoweredDoorOpen;
         Building lowered = CurrentPassageLowered(out passageLoweredDoorOpen);
+        Building previousStructure = PassageStructureOnMap;
+        PassageStructureOnMap = StructureOnMap(lowered);
         passageLoweredDef = lowered?.def;
+        bool previousCandidate = passagePassThroughCandidate;
+        bool previousNoStanding = PassageNoStanding;
+        (passagePassThroughCandidate, PassageNoStanding) = PassageRestrictions(lowered, passageLoweredDoorOpen);
+        if (Spawned)
+        {
+            GroupComp.SetPassThroughCandidate(this, passagePassThroughCandidate);
+        }
 
+        RefreshPassageSubject(lowered, trayCount);
+        bool coverageChanged = previousStructure != PassageStructureOnMap ||
+                               previousDef != passageLoweredDef || previousDoorOpen != passageLoweredDoorOpen ||
+                               previousCandidate != passagePassThroughCandidate || previousNoStanding != PassageNoStanding;
+        if (coverageChanged)
+        {
+            InvalidatePassage();
+        }
+
+        return coverageChanged;
+    }
+
+    private void RefreshPassageSubject(Building lowered, int trayCount)
+    {
         Map map = Map;
         Thing subject = map == null ? null : map.edificeGrid[Position] ?? lowered;
-        passageLiftTicksEstimate = EstimateLiftTicksFor(subject);
-        passageStructureHeight = subject == null
-            ? ULS_LiftDuration.DefaultPlatformHeight
-            : ULS_LiftDuration.PlatformHeight(subject);
-        return previousDef != passageLoweredDef || previousDoorOpen != passageLoweredDoorOpen;
+        passageLiftTicksEstimate = EstimateLiftTicksFor(subject, trayCount);
+        float height = PassageHeight(subject);
+        if (height != passageStructureHeight)
+        {
+            passageStructureHeight = height;
+            InvalidatePassage();
+        }
     }
 
     internal int EstimateLiftTicksForCurrentEdifice()
@@ -216,7 +335,7 @@ public partial class Building_LiftController
         return EstimateLiftTicksFor(map == null ? null : map.edificeGrid[Position] ?? CoveringLoweredEdifice);
     }
 
-    private int EstimateLiftTicksFor(Thing subject)
+    private int EstimateLiftTicksFor(Thing subject, int trayCount = 0)
     {
         if (Map == null)
         {
@@ -229,6 +348,13 @@ public partial class Building_LiftController
                 ULS_LiftDuration.PlatformTicks(ULS_LiftDuration.PlatformHeight(subject)));
         int floorTicks = CalculateLiftFloorTicks(subject);
 
+        if (trayCount == 0)
+        {
+            trayCount = GroupComp?.GroupTrayCount(controllerGroupId) ?? 0;
+        }
+
+        baseTicks = ULS_LiftDuration.ApplyTrayFactor(Math.Max(baseTicks, floorTicks), trayCount);
+        floorTicks = ULS_LiftDuration.ApplyTrayFactor(floorTicks, trayCount);
         int wallTicks = ULS_LiftDuration.TicksAtSpeed(baseTicks, floorTicks, PowerBlockSpeedFactor);
 
         int span = GroupComp?.GroupCoverSpan(ControllerGroupId) ?? 1;
@@ -250,32 +376,19 @@ public partial class Building_LiftController
         return thing == null ? ULS_LiftDuration.DefaultFloorTicks : ULS_LiftDuration.FloorTicks(thing);
     }
 
-    internal void AttachLiftView(ULS_GroupLiftRun run, Building_LiftController inheritFrom = null,
-        bool loading = false)
+    internal void AttachLiftView(ULS_GroupLiftRun run, bool loading = false)
     {
         attachedLiftRun = run;
+        InvalidatePassage();
+        UpdatePassageProgress(ComputePassageProgress(run, Find.TickManager.TicksGame));
+        lastNotifiedProgress = PassageProgress;
         if (Spawned)
         {
             GroupComp?.NotifyControllerSurfaceChanged();
-            if (!loading && Map.GetComponent<ULS_ControllerContainerMapComponent>()?.CoveredByMultiCell(Position) == true)
+            if (!loading && Map.GetComponent<ULS_ControllerContainerMapComponent>()?.CoveredByMultiCell(Position, ULS_TrayScope.All) == true)
             {
                 GroupComp?.BumpLinkedRange();
             }
-        }
-
-        if (inheritFrom != null)
-        {
-            pathGridHalfOpenPassable = inheritFrom.pathGridHalfOpenPassable;
-            pathGridCostBand = inheritFrom.pathGridCostBand;
-            lastPillarSegment = inheritFrom.lastPillarSegment;
-        }
-        else
-        {
-            int now = Find.TickManager.TicksGame;
-            pathGridHalfOpenPassable = run.Openness01(now) >= ULS_AutoGroupPathing.PassThroughThreshold01;
-            pathGridCostBand = ULS_CellPassage.CostBandKey(run.InPillarSegment(now), 1f - GetStructureOpenness01(),
-                GetPillarSink01());
-            lastPillarSegment = run.InPillarSegment(now);
         }
 
         NotifyPowerDemandChanged();
@@ -291,7 +404,7 @@ public partial class Building_LiftController
         }
 
         DirtyLoweredGhost();
-        if (lastPillarSegment)
+        if (BandKeyAt(lastNotifiedProgress) > ULS_CellPassage.CostBands)
         {
             DirtyPillarNeighborhood();
         }
@@ -302,26 +415,30 @@ public partial class Building_LiftController
         }
     }
 
-    internal void TickLiftView(float openness01, bool pathingCurrent)
+    internal void TickLiftView(bool pathingCurrent)
     {
-        int now = Find.TickManager.TicksGame;
-        ULS_GroupLiftRun run = AttachedLiftRun;
-
-        bool halfOpenNow = openness01 >= ULS_AutoGroupPathing.PassThroughThreshold01;
-        bool crossedPassThrough = halfOpenNow != pathGridHalfOpenPassable;
-        if (crossedPassThrough)
+        int current = PassageProgress;
+        if (current == lastNotifiedProgress)
         {
-            pathGridHalfOpenPassable = halfOpenNow;
-            if (!pathingCurrent)
+            return;
+        }
+
+        if (!pathingCurrent)
+        {
+            if (HalfOpenAt(current) != HalfOpenAt(lastNotifiedProgress))
             {
                 ULS_AutoGroupPathing.NotifyPassageChangedForController(Map, this);
             }
+            else
+            {
+                ULS_AutoGroupPathing.DirtyPathCostForController(Map, this);
+            }
         }
 
-        bool pillarNow = run != null && run.InPillarSegment(now);
-        if (pillarNow != lastPillarSegment)
+        if ((BandKeyAt(current) > ULS_CellPassage.CostBands) !=
+            (BandKeyAt(lastNotifiedProgress) > ULS_CellPassage.CostBands))
         {
-            lastPillarSegment = pillarNow;
+            ULS_GroupLiftRun run = AttachedLiftRun;
             DirtyLiftSegmentTransition();
             if (run != null)
             {
@@ -331,20 +448,7 @@ public partial class Building_LiftController
             DirtyPillarNeighborhood();
         }
 
-        int costBand = ULS_CellPassage.CostBandKey(pillarNow, 1f - GetStructureOpenness01(), GetPillarSink01());
-        if (crossedPassThrough)
-        {
-            pathGridCostBand = costBand;
-        }
-        else if (costBand != pathGridCostBand)
-        {
-            pathGridCostBand = costBand;
-            if (!pathingCurrent)
-            {
-                ULS_AutoGroupPathing.DirtyPathCostForController(Map, this);
-            }
-        }
-
+        lastNotifiedProgress = current;
     }
 
     private void DirtyLiftSegmentTransition()
@@ -360,25 +464,7 @@ public partial class Building_LiftController
             bool adjacent = TryGetHeldStructure(out Building heldStructure, out _) &&
                             ULS_LiftRenderView.CastsNeighborEdgeShadow(heldStructure);
             CellRect footprint = TryGetHeldFootprint(out CellRect held) ? held.Encapsulate(this.OccupiedRect()) : this.OccupiedRect();
-            foreach (IntVec3 cell in footprint)
-            {
-                if (cell.InBounds(map))
-                {
-                    map.mapDrawer.MapMeshDirty(cell, MapMeshFlagDefOf.Buildings, regenAdjacentCells: adjacent,
-                        regenAdjacentSections: false);
-                }
-            }
-
-            foreach (IntVec3 cell in this.OccupiedRect())
-            {
-                if (cell.InBounds(map))
-                {
-                    map.mapDrawer.MapMeshDirty(cell,
-                        (ulong)MapMeshFlagDefOf.Things | (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerLook |
-                        (ulong)ULS_MapMeshFlagDefOf.ULS_LoweredGhosts,
-                        regenAdjacentCells: false, regenAdjacentSections: false);
-                }
-            }
+            GroupComp?.Dirty.Segment(this, footprint, adjacent);
         }
 
         GroupComp?.RenderView.NotifyLiftRunSegmentChanged(attachedLiftRun);
@@ -392,21 +478,7 @@ public partial class Building_LiftController
             return;
         }
 
-        map.mapDrawer.MapMeshDirty(Position,
-            (ulong)MapMeshFlagDefOf.Things | (ulong)MapMeshFlagDefOf.Terrain |
-            (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerLook,
-            regenAdjacentCells: true, regenAdjacentSections: false);
-        IntVec3 anchor = Position;
-        foreach (IntVec3 cell in this.OccupiedRect())
-        {
-            if (cell != anchor && cell.InBounds(map))
-            {
-                map.mapDrawer.MapMeshDirty(cell,
-                    (ulong)MapMeshFlagDefOf.Things | (ulong)MapMeshFlagDefOf.Terrain |
-                    (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerLook,
-                    regenAdjacentCells: true, regenAdjacentSections: false);
-            }
-        }
+        GroupComp?.Dirty.Pillar(this);
     }
 
     internal float GetLiftSunShadow01()
@@ -429,22 +501,20 @@ public partial class Building_LiftController
         CellRect shadowFootprint = default;
         Building heldStructure = null;
         bool hadShadowFootprint = attachedLiftRun != null && TryGetHeldStructure(out heldStructure, out shadowFootprint);
-        bool wasPillarSegment = lastPillarSegment;
+        bool wasPillarSegment = BandKeyAt(lastNotifiedProgress) > ULS_CellPassage.CostBands;
         bool ownedGround = attachedLiftRun?.ownsGround == true;
         bool wasInFlight = AttachedLiftRun != null;
 
         attachedLiftRun = null;
+        InvalidatePassage();
         if (wasInFlight && Spawned)
         {
             GroupComp?.NotifyControllerSurfaceChanged();
-            if (Map.GetComponent<ULS_ControllerContainerMapComponent>()?.CoveredByMultiCell(Position) == true)
+            if (Map.GetComponent<ULS_ControllerContainerMapComponent>()?.CoveredByMultiCell(Position, ULS_TrayScope.All) == true)
             {
                 GroupComp?.BumpLinkedRange();
             }
         }
-
-        pathGridHalfOpenPassable = false;
-        lastPillarSegment = false;
 
         NotifyPowerDemandChanged();
         InvalidateGizmoCache();
@@ -456,25 +526,7 @@ public partial class Building_LiftController
         }
 
         CellRect selfDirty = hadShadowFootprint ? shadowFootprint : this.OccupiedRect();
-        bool mayToggleShown = ULS_LiftRenderView.MayToggleShown(this);
-        bool heldDrive = ULS_LiftPresentation.AnimationActive && GroupComp != null;
-        GroupComp?.RenderView.DirtyStructureAppearance(selfDirty,
-            thingsAdjacent: ownedGround || mayToggleShown,
-            buildingsAdjacent: ULS_LiftRenderView.CastsNeighborEdgeShadow(heldStructure),
-            powerGrid: heldStructure != null && ULS_LiftRenderView.PrintsPowerGrid(heldStructure) ||
-                       GroupComp.RenderView.CellsPrintPowerGrid(selfDirty),
-            things: !heldDrive);
-        bool lookAdjacent = ownedGround || mayToggleShown;
-        foreach (IntVec3 cell in this.OccupiedRect())
-        {
-            map.mapDrawer.MapMeshDirty(cell, (ulong)ULS_MapMeshFlagDefOf.ULS_ControllerLook,
-                regenAdjacentCells: lookAdjacent, regenAdjacentSections: false);
-        }
-
-        if (heldDrive)
-        {
-            GroupComp.HeldReprint.DriveDetachedHeld(selfDirty, heldStructure, thingsAdjacent: mayToggleShown);
-        }
+        GroupComp?.Dirty.Detach(this, ownedGround, heldStructure, selfDirty);
         DirtyLoweredGhost();
 
         if (wasPillarSegment)
@@ -563,13 +615,13 @@ public partial class Building_LiftController
 
         lowered = held;
         ULS_GroupLiftRun run = AttachedLiftRun;
-        if (run != null && !run.contentInContainer)
+        if (run != null && run.OnMap(held))
         {
             footprint = GenAdj.OccupiedRect(held.Position, held.Rotation, held.def.Size);
             return true;
         }
 
-        footprint = GenAdj.OccupiedRect(LoweredAnchor, LoweredRotation, held.def.Size);
+        footprint = ULS_LoweredPlacement.FootprintAt(held, LoweredAnchor, LoweredRotation);
         return true;
     }
 

@@ -5,10 +5,14 @@ internal static class ULS_DrawCompatHooks
     internal delegate bool MatrixProjector(ref Matrix4x4 matrix);
 
     internal static MatrixProjector ProjectMatrix;
+    internal static Func<bool> View3DActive;
+    internal static Func<bool> StaticView3DActive;
 
     internal static Func<bool> SunShadowMeshReplaced;
 
-    internal static Func<float, float> OverlayAltitude;
+    internal static Func<bool> NorthShadowStrip;
+
+    internal static Func<float, float?> OverlayAltitude;
 
     internal static Func<float> GroupOutlineCurtainHeight;
 

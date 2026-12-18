@@ -65,8 +65,7 @@ public class SectionLayer_ULS_IsoRimShaftWalls : SectionLayer
             pollGate ??= new ULS_RefreshGate(rect.minX / Section.Size * 7 + rect.minZ / Section.Size * 131, GenDate.TicksPerHour);
             if (pollGate.Due(fast: false) && SignaturesChanged())
             {
-                Map.mapDrawer.MapMeshDirty(new IntVec3(rect.minX, 0, rect.minZ), ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftWalls,
-                    regenAdjacentCells: false, regenAdjacentSections: false);
+                Map.GetComponent<ULS_ControllerGroupMapComponent>().Dirty.Wall(section.botLeft);
             }
         }
 

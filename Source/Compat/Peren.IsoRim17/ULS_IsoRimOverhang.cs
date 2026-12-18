@@ -63,7 +63,7 @@ internal static class ULS_IsoRimOverhang
             () => ULS_LogText.Report("ULS_Log_Error_Gameplay_IsoRim_OverhangModelMissing",
                 ULS_IsoRimLocate.Member("Forms.cacheStamp")));
 
-    private static readonly Func<int> StateSignature =
+    internal static readonly Func<int> StateSignature =
         ULS_VisualBinding.Delegate<Func<int>>(AccessTools.Method(typeof(View3D), "StateSignature"),
             () => ULS_LogText.Report("ULS_Log_Error_Gameplay_IsoRim_OverhangModelMissing",
                 ULS_IsoRimLocate.Member("View3D.StateSignature")));
@@ -105,9 +105,16 @@ internal static class ULS_IsoRimOverhang
         }
         finally
         {
-            View3D.Active = false;
-            FormsCacheStamp() = int.MinValue;
+            EndTemporaryView();
         }
+    }
+
+    internal static bool CanMeasureModel => FormsCacheStamp != null && StateSignature != null;
+
+    internal static void EndTemporaryView()
+    {
+        View3D.Active = false;
+        FormsCacheStamp() = int.MinValue;
     }
 
     private static Rect? FootprintInView(Building building, int signature)
@@ -161,7 +168,7 @@ internal static class ULS_IsoRimOverhang
 
         foreach ((Mesh mesh, Material material) in entry.flashes)
         {
-            ULS_MeshDraw.Draw(mesh, Matrix4x4.identity, material);
+            ULS_MeshDraw.Draw(mesh, Matrix4x4.identity, material, ULS_ClipBuffer.None);
         }
 
         return true;

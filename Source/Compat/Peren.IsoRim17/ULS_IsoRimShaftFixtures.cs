@@ -288,35 +288,16 @@ internal sealed class ULS_IsoRimShaftFixtures
         }
 
         CellRect members = CellRect.FromLimits(minX, minZ, maxX, maxZ);
-        DirtyFixtureSections(map, members.ExpandedBy(1).ClipInsideMap(map), ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftWalls);
-        DirtyFixtureSections(map, members.ExpandedBy(FixtureReach(ShaftDepth(run))).ClipInsideMap(map),
-            ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftFixtures);
-    }
-
-    private static void DirtyFixtureSections(Map map, CellRect area, MapMeshFlagDef flag)
-    {
-        const int sectionSize = 17;
-        for (int x = area.minX;; x = Math.Min(x + sectionSize, area.maxX))
-        {
-            for (int z = area.minZ;; z = Math.Min(z + sectionSize, area.maxZ))
-            {
-                map.mapDrawer.MapMeshDirty(new IntVec3(x, 0, z), flag, regenAdjacentCells: false, regenAdjacentSections: false);
-                if (z == area.maxZ)
-                {
-                    break;
-                }
-            }
-
-            if (x == area.maxX)
-            {
-                break;
-            }
-        }
+        ULS_RenderDirty dirty = map.GetComponent<ULS_ControllerGroupMapComponent>().Dirty;
+        dirty.ShaftSections(members.ExpandedBy(1).ClipInsideMap(map), walls: true);
+        dirty.ShaftSections(members.ExpandedBy(FixtureReach(ShaftDepth(run))).ClipInsideMap(map), walls: false);
     }
 
     internal void RuinCellsChanged(Map map, CellRect rect)
     {
         presenter.RuinPits.Invalidate(map);
+        ULS_RenderDirty dirty = map.GetComponent<ULS_ControllerGroupMapComponent>().Dirty;
+        dirty.Ruin(rect);
         if (!View3D.Active)
         {
             return;
@@ -337,7 +318,7 @@ internal sealed class ULS_IsoRimShaftFixtures
             for (int i = 0; i < things.Count; i++)
             {
                 Thing thing = things[i];
-                if ((thing.def.size.x > 1 || thing.def.size.z > 1) && thing is not Building_ULS_ControllerRuin)
+                if (ULS_LoweredContents.IsMultiCell(thing.def) && thing is not Building_ULS_ControllerRuin)
                 {
                     map.mapDrawer.MapMeshDirty(thing.Position, MapMeshFlagDefOf.Things);
                     IsoCellMap.Dirty(map, thing.OccupiedRect().ClipInsideMap(map));
@@ -345,7 +326,6 @@ internal sealed class ULS_IsoRimShaftFixtures
             }
         }
 
-        DirtyFixtureSections(map, rect.ExpandedBy(FixtureReach(ULS_IsoRimRuinPits.Depth)).ClipInsideMap(map),
-            ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftFixtures);
+        dirty.ShaftSections(rect.ExpandedBy(FixtureReach(ULS_IsoRimRuinPits.Depth)).ClipInsideMap(map), walls: false);
     }
 }

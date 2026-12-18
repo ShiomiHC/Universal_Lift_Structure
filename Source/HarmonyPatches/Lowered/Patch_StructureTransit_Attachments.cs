@@ -34,7 +34,8 @@ internal static class Patch_StructureTransit_Attachments
         for (int i = __result.Count - 1; i >= 0; i--)
         {
             Thing attached = __result[i];
-            if (attached.Spawned && ULS_LoweredContents.ShouldCollect(attached, lowerCells))
+            if (attached.Spawned && ULS_LoweredContents.ShouldCollect(attached, lowerCells) &&
+                ULS_StructureTransit.TryDeferDetachment(attached))
             {
                 __result.RemoveAt(i);
             }

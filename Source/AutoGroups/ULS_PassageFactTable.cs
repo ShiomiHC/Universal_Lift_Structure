@@ -39,10 +39,10 @@ internal sealed class ULS_PassageFactTable
         }
 
         bool door = facts.kind == ULS_PassageGroupKind.Door;
-        bool doorOperable = door &&
+        bool doorDriveReady = door &&
                             !facts.disabled &&
                             facts.allMembersPowered;
-        return new ULS_GroupPassageState(facts.kind, doorOperable, door && facts.lowerAccepted);
+        return new ULS_GroupPassageState(facts.kind, doorDriveReady, door && facts.lowerAccepted);
     }
 
     public bool TryGetPassageRule(int groupId, out ULS_PawnFilterRule rule)
@@ -114,5 +114,13 @@ internal sealed class ULS_PassageFactTable
         }
 
         passageFactsByGroupId[groupId] = next;
+        ULS_ControllerGroupMapComponent groups = autoComp.GroupComp;
+        if (groups != null && groups.controllerCellsByGroupId.TryGetValue(groupId, out var cells))
+        {
+            foreach (IntVec3 cell in cells)
+            {
+                groups.PassageControllerAt(cell)?.InvalidatePassage();
+            }
+        }
     }
 }

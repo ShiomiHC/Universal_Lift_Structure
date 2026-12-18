@@ -15,12 +15,14 @@ internal static class ULS_SoftShadowReach
         int reachNorth = (int)MathF.Ceiling(CastMaxSouth) + CasterMargin;
         CellRect rect = CellRect.FromLimits(cell.x - reachX, cell.z - CasterMargin, cell.x + reachX,
             cell.z + reachNorth).ClipInsideMap(map);
+        ULS_RenderDirty dirty = map.GetComponent<ULS_ControllerGroupMapComponent>()?.Dirty;
         for (int sx = rect.minX / Section.Size; sx <= rect.maxX / Section.Size; sx++)
         {
             for (int sz = rect.minZ / Section.Size; sz <= rect.maxZ / Section.Size; sz++)
             {
-                map.mapDrawer.MapMeshDirty(new IntVec3(sx * Section.Size, 0, sz * Section.Size),
-                    MapMeshFlagDefOf.Things);
+                IntVec3 origin = new(sx * Section.Size, 0, sz * Section.Size);
+                map.mapDrawer.MapMeshDirty(origin, MapMeshFlagDefOf.Things);
+                dirty?.WholeHeld(origin);
             }
         }
     }

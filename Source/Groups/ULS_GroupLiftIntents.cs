@@ -7,7 +7,7 @@ internal enum ULS_GroupPendingState
     Blocked
 }
 
-internal sealed class ULS_GroupLiftIntents
+internal sealed partial class ULS_GroupLiftIntents
 {
     private readonly ULS_ControllerGroupMapComponent owner;
 
@@ -39,8 +39,15 @@ internal sealed class ULS_GroupLiftIntents
         Scribe_Collections.Look(ref intentIssuerCellByGroupId, "intentIssuerCellByGroupId",
             LookMode.Value, LookMode.Value, ref issuerKeys, ref issuerValues);
 
+        Scribe_Collections.Look(ref wantedTrayByGroupId, "wantedTrayByGroupId", LookMode.Value, LookMode.Value);
+        Scribe_Collections.Look(ref trayAuthorizedGroupIds, "trayAuthorizedGroupIds", LookMode.Value);
+        Scribe_Collections.Look(ref traySwitchDueTickByGroupId, "traySwitchDueTickByGroupId", LookMode.Value, LookMode.Value);
+
         if (Scribe.mode is LoadSaveMode.PostLoadInit)
         {
+            wantedTrayByGroupId ??= new();
+            trayAuthorizedGroupIds ??= new();
+            traySwitchDueTickByGroupId ??= new();
             wantedLiftActionByGroupId ??= new();
             authorizedLiftActionByGroupId ??= new();
             intentIssuerCellByGroupId ??= new();
@@ -55,6 +62,11 @@ internal sealed class ULS_GroupLiftIntents
             return;
         }
 
+        ULS_ControllerGroupMapComponent.ApplyRow(op, wantedTrayByGroupId, from, to, keys);
+        ULS_ControllerGroupMapComponent.ApplyRow(op, trayAuthorizedGroupIds, from, to, keys);
+        ULS_ControllerGroupMapComponent.ApplyRow(op, traySwitchDueTickByGroupId, from, to, keys);
+        if (op != ULS_GroupKeyedOp.CollectKeys)
+            ULS_ControllerGroupMapComponent.ApplyRow(op, traySwitchDurationByGroupId, from, to, keys);
         ULS_ControllerGroupMapComponent.ApplyRow(op, wantedLiftActionByGroupId, from, to, keys);
         ULS_ControllerGroupMapComponent.ApplyRow(op, authorizedLiftActionByGroupId, from, to, keys);
         ULS_ControllerGroupMapComponent.ApplyRow(op, intentIssuerCellByGroupId, from, to, keys);
@@ -132,6 +144,11 @@ internal sealed class ULS_GroupLiftIntents
             return false;
         }
 
+        if (HasPendingTraySwitch(groupId))
+        {
+            return true;
+        }
+
         ULS_LiftActionRequest wanted = GetWantedLiftAction(groupId);
         if (wanted == ULS_LiftActionRequest.None ||
             wanted == GetAuthorizedLiftAction(groupId))
@@ -150,7 +167,9 @@ internal sealed class ULS_GroupLiftIntents
             return ULS_GroupPendingState.NotPending;
         }
 
-        verdict = owner.Commands.EvaluateCommand(groupId, GetWantedLiftAction(groupId));
+        verdict = HasPendingTraySwitch(groupId)
+            ? owner.Commands.EvaluateSwitch(groupId, wantedTrayByGroupId[groupId])
+            : owner.Commands.EvaluateCommand(groupId, GetWantedLiftAction(groupId));
         if (verdict.ok)
         {
             return ULS_GroupPendingState.Awaiting;
@@ -181,7 +200,7 @@ internal sealed class ULS_GroupLiftIntents
         using var _ = new PooledList<int>(out var groupIds);
         foreach (KeyValuePair<int, ULS_LiftActionRequest> entry in wantedLiftActionByGroupId)
         {
-            if (GetAuthorizedLiftAction(entry.Key) != entry.Value)
+            if (GetAuthorizedLiftAction(entry.Key) != entry.Value || HasPendingTraySwitch(entry.Key))
             {
                 groupIds.Add(entry.Key);
             }
@@ -189,7 +208,7 @@ internal sealed class ULS_GroupLiftIntents
 
         foreach (int groupId in groupIds)
         {
-            AuthorizeGroupIntent(groupId);
+            AuthorizeTraySwitch(groupId);
         }
     }
 
@@ -200,6 +219,7 @@ internal sealed class ULS_GroupLiftIntents
             return;
         }
 
+        ClearTrayRows(groupId);
         SetAuthorizedLiftAction(groupId, ULS_LiftActionRequest.None);
         wantedLiftActionByGroupId?.Remove(groupId);
         intentIssuerCellByGroupId?.Remove(groupId);
@@ -291,7 +311,12 @@ internal sealed class ULS_GroupLiftIntents
             authorizedLiftActionByGroupId[groupId] = action;
         }
 
-        if (action != ULS_LiftActionRequest.None)
+        RefreshAuthorization(groupId);
+    }
+
+    private void RefreshAuthorization(int groupId)
+    {
+        if (GetAuthorizedLiftAction(groupId) != ULS_LiftActionRequest.None || trayAuthorizedGroupIds.Contains(groupId))
         {
             SetExecuteAuthorized(GetOrCreateIntentRuntime(groupId), true);
         }
@@ -401,6 +426,11 @@ internal sealed class ULS_GroupLiftIntents
 
     public bool IsGroupAligned(int groupId)
     {
+        if (wantedTrayByGroupId.ContainsKey(groupId))
+        {
+            return false;
+        }
+
         ULS_LiftActionRequest authorized = GetAuthorizedLiftAction(groupId);
         if (authorized == ULS_LiftActionRequest.None)
         {
@@ -495,7 +525,7 @@ internal sealed class ULS_GroupLiftIntents
     }
 
     private bool ExecuteGroupIntentInternal(int groupId, bool showMessage,
-        out ULS_GroupLiftVerdict rejectVerdict)
+        out ULS_GroupLiftVerdict rejectVerdict, bool ticking = false)
     {
         rejectVerdict = null;
         GroupIntentRuntime runtime = GetOrCreateIntentRuntime(groupId);
@@ -504,6 +534,15 @@ internal sealed class ULS_GroupLiftIntents
         WakeIntentLane();
         runtime.executePending = false;
         runtime.nextRetryTick = int.MaxValue;
+
+        if (trayAuthorizedGroupIds.Contains(groupId))
+        {
+            bool? result = ExecuteTraySwitch(groupId, runtime, now, ticking, showMessage, out rejectVerdict);
+            if (result.HasValue)
+            {
+                return result.Value;
+            }
+        }
 
         ULS_LiftActionRequest authorized = GetAuthorizedLiftAction(groupId);
         if (authorized == ULS_LiftActionRequest.None)
@@ -517,7 +556,14 @@ internal sealed class ULS_GroupLiftIntents
             return false;
         }
 
-        ULS_GroupLiftVerdict inFlightVerdict = owner.Commands.EvaluateCommand(groupId, authorized);
+        return ExecuteDirection(groupId, runtime, now, authorized, showMessage, out rejectVerdict);
+    }
+
+    private bool ExecuteDirection(int groupId, GroupIntentRuntime runtime, int now, ULS_LiftActionRequest authorized,
+        bool showMessage, out ULS_GroupLiftVerdict rejectVerdict, ULS_GroupLiftVerdict evaluated = null)
+    {
+        rejectVerdict = null;
+        ULS_GroupLiftVerdict inFlightVerdict = evaluated ?? owner.Commands.EvaluateCommand(groupId, authorized);
         if (inFlightVerdict.inFlight == ULS_VerdictInFlight.Same ||
             inFlightVerdict is { inFlight: ULS_VerdictInFlight.Reverse, ok: false })
         {
@@ -539,7 +585,7 @@ internal sealed class ULS_GroupLiftIntents
 
         ULS_AutoGroupMapComponent autoGroupComp = owner.AutoComp;
         bool isAutoGroup = autoGroupComp != null && autoGroupComp.TryGetGroupKind(groupId, out _);
-        if (isAutoGroup && autoGroupComp.TryGetToggleCooldownEnd(groupId, now, out int cooldownEnd))
+        if (isAutoGroup && autoGroupComp.TryGetToggleCooldownEnd(groupId, now, authorized, out int cooldownEnd))
         {
             runtime.nextRetryTick = cooldownEnd;
             return false;
@@ -551,10 +597,10 @@ internal sealed class ULS_GroupLiftIntents
 
         if (isAutoGroup && (accepted || authorized == ULS_LiftActionRequest.Lower))
         {
-            autoGroupComp.NotifyGroupCommandIssued(groupId, now, authorized);
+            autoGroupComp.NotifyGroupCommandIssued(groupId, now, authorized, accepted);
         }
 
-        if (isAutoGroup && authorized == ULS_LiftActionRequest.Lower && rejectVerdict != null)
+        if (isAutoGroup && authorized == ULS_LiftActionRequest.Lower && !accepted)
         {
             autoGroupComp.DoorVerdicts.NotifyDoorLowerRejected(groupId);
         }
@@ -582,9 +628,19 @@ internal sealed class ULS_GroupLiftIntents
 
     internal void RevokeLowerAuthorization(int groupId)
     {
-        if (groupId >= 1 && GetAuthorizedLiftAction(groupId) == ULS_LiftActionRequest.Lower)
+        owner.AutoComp?.NotifyLowerFailed(groupId);
+        if (groupId >= 1 && (GetAuthorizedLiftAction(groupId) == ULS_LiftActionRequest.Lower ||
+                             trayAuthorizedGroupIds.Contains(groupId)))
         {
             SetAuthorizedLiftAction(groupId, ULS_LiftActionRequest.None);
+            if (UniversalLiftStructureMod.Settings.liftControlMode == ULS_LiftControlMode.Remote && wantedTrayByGroupId.ContainsKey(groupId))
+            {
+                DiscardTraySwitch(groupId);
+                return;
+            }
+
+            trayAuthorizedGroupIds.Remove(groupId);
+            ClearTraySwitchTimer(groupId);
         }
     }
 
@@ -612,14 +668,15 @@ internal sealed class ULS_GroupLiftIntents
             return false;
         }
 
-        if (IsAlignedForConsume(groupId, wanted))
+        if (!wantedTrayByGroupId.ContainsKey(groupId) && IsAlignedForConsume(groupId, wanted))
         {
             DiscardGroupIntent(groupId);
             return true;
         }
 
         ULS_LiftActionRequest authorized = GetAuthorizedLiftAction(groupId);
-        if (authorized != ULS_LiftActionRequest.None && authorized != wanted &&
+        if (authorized != ULS_LiftActionRequest.None &&
+            (authorized != wanted || HasPendingTraySwitch(groupId)) &&
             ComputeGroupAligned(groupId, authorized))
         {
             SetAuthorizedLiftAction(groupId, ULS_LiftActionRequest.None);
@@ -677,17 +734,12 @@ internal sealed class ULS_GroupLiftIntents
 
         foreach (int groupId in dueGroupIds)
         {
-            ExecuteGroupIntentInternal(groupId, showMessage: false, out _);
+            ExecuteGroupIntentInternal(groupId, showMessage: false, out _, ticking: true);
         }
     }
 
     internal void RestoreAuthorizedGroupIntents()
     {
-        if (authorizedLiftActionByGroupId == null || authorizedLiftActionByGroupId.Count == 0)
-        {
-            return;
-        }
-
         using var _ = new PooledList<int>(out var deadGroupIds);
         foreach (int groupId in authorizedLiftActionByGroupId.Keys)
         {
@@ -704,6 +756,7 @@ internal sealed class ULS_GroupLiftIntents
 
         using var _1 = new PooledList<int>(out var groupIds);
         groupIds.AddRange(authorizedLiftActionByGroupId.Keys);
+        groupIds.AddRange(trayAuthorizedGroupIds);
         foreach (int groupId in groupIds)
         {
             SetExecuteAuthorized(GetOrCreateIntentRuntime(groupId), true);

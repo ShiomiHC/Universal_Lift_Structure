@@ -41,7 +41,7 @@ internal sealed class ULS_IsoRimPlatformDraw
         }
 
         Matrix4x4 matrix = Matrix4x4.Translate(context.motion.offset);
-        using (new ULS_IsoRimLiftScope(0f))
+        using (new ULS_IsoRimLiftScope(state.trayRise))
         {
             bool recorded = false;
             foreach ((Mesh mesh, Material material) in state.platformModel)
@@ -52,7 +52,7 @@ internal sealed class ULS_IsoRimPlatformDraw
                     continue;
                 }
 
-                ULS_MeshDraw.Draw(mesh, matrix, material);
+                ULS_MeshDraw.Draw(mesh, matrix, material, ULS_ClipBuffer.None);
             }
 
             if (recorded)
@@ -62,7 +62,7 @@ internal sealed class ULS_IsoRimPlatformDraw
 
             foreach ((Mesh mesh, Material mark) in state.platformMarks)
             {
-                ULS_MeshDraw.Draw(mesh, matrix, mark);
+                ULS_MeshDraw.Draw(mesh, matrix, mark, ULS_ClipBuffer.None);
             }
         }
     }
@@ -199,7 +199,7 @@ internal sealed class ULS_IsoRimPlatformDraw
             return;
         }
 
-        Material material = WallFootMaterial(level);
+        Material material = ShadeMaterial(level);
         Matrix4x4 matrix = Matrix4x4.Translate(context.motion.offset + new Vector3(0f,
             ULS_ControllerFrame.ShaftBandAltitude + ULS_LiftClipRenderer.LiftPlatformLift, 0f));
         if (state.wallShade != null)
@@ -232,10 +232,15 @@ internal sealed class ULS_IsoRimPlatformDraw
 
     private static int WallFootLevel(float platformWellDepth)
     {
-        return (int)MathF.Round(Math.Clamp(platformWellDepth / WallFootFullDepth, 0f, 1f) * WallFootLevels);
+        return ShadeLevel(platformWellDepth / WallFootFullDepth);
     }
 
-    private static Material WallFootMaterial(int level)
+    internal static int ShadeLevel(float strength01)
+    {
+        return (int)MathF.Round(Math.Clamp(strength01, 0f, 1f) * WallFootLevels);
+    }
+
+    internal static Material ShadeMaterial(int level)
     {
         Material source = R3DMaterials.GroundShadow;
         if (level >= WallFootLevels)

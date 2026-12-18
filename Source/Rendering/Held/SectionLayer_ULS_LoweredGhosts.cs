@@ -128,9 +128,7 @@ public class SectionLayer_ULS_LoweredGhosts : SectionLayer
             return;
         }
 
-        map.GetComponent<ULS_ControllerGroupMapComponent>()?.BumpLoweredContent();
-        map.mapDrawer.MapMeshDirty(cell, (ulong)ULS_MapMeshFlagDefOf.ULS_LoweredGhosts, regenAdjacentCells: false,
-            regenAdjacentSections: false);
+        map.GetComponent<ULS_ControllerGroupMapComponent>()?.Dirty.Ghost(cell);
     }
 
     private bool SignaturesChanged()

@@ -11,7 +11,9 @@ internal enum ULS_LoweredDisposition
 {
     RefundInPlace,
 
-    RaiseOutAtRecord
+    RaiseOutAtRecord,
+
+    MinifyOrRefund
 }
 
 internal static class ULS_LoweredDisposal
@@ -24,8 +26,14 @@ internal static class ULS_LoweredDisposal
             return ULS_StructureTransit.RaiseOutLoose(thing, record, anchor, map);
         }
 
+        if (disposition == ULS_LoweredDisposition.MinifyOrRefund && thing.def.Minifiable)
+        {
+            ULS_StructureTransit.RaiseOutMinified(thing, record, anchor, map);
+            return true;
+        }
+
         if (disposition == ULS_LoweredDisposition.RaiseOutAtRecord &&
-            !LandingBlocked(map, thing.def, anchor, rotation, ignoreLooseItems))
+            !LandingBlocked(map, thing, anchor, rotation, ignoreLooseItems))
         {
             ULS_StructureTransit.RaiseOut(thing, record, anchor, map, rotation, WipeMode.VanishOrMoveAside);
             return true;
@@ -35,11 +43,11 @@ internal static class ULS_LoweredDisposal
         return true;
     }
 
-    internal static bool LandingBlocked(Map map, ThingDef lowered, IntVec3 anchor, Rot4 rotation,
+    internal static bool LandingBlocked(Map map, Thing lowered, IntVec3 anchor, Rot4 rotation,
         bool ignoreLooseItems = false)
     {
-        return ULS_LandingConflict.AnyHitIn(map, GenAdj.OccupiedRect(anchor, rotation, lowered.size), lowered, false,
-            ignoreLooseItems);
+        return ULS_LandingConflict.AnyHitIn(map, ULS_LoweredPlacement.FootprintAt(lowered, anchor, rotation), lowered.def,
+            false, ignoreLooseItems);
     }
 
     internal static void DestroyUnspawnedRefunded(Thing building, Map map, IntVec3 cell, Rot4 rotation)
@@ -59,7 +67,7 @@ internal static class ULS_LoweredDisposal
         building.Rotation = rotation;
         EjectHeldThings(building, map, cell);
         GenLeaving.DoLeavingsFor(building, map, DestroyMode.Deconstruct);
-        ULS_Utility.DestroyForced(building, DestroyMode.Vanish);
+        DestroyLowered(building, map, DestroyMode.Vanish, forced: true);
     }
 
     internal static void DestroyUnspawnedKilled(Thing building, Map map, IntVec3 cell, Rot4 rotation,
@@ -69,7 +77,75 @@ internal static class ULS_LoweredDisposal
         building.Rotation = rotation;
         EjectHeldThings(building, map, cell);
         GenLeaving.DoLeavingsFor(building, map, DestroyMode.KillFinalize, leavingsOut);
-        ULS_Utility.DestroyForced(building, DestroyMode.KillFinalize);
+        DestroyLowered(building, map, DestroyMode.KillFinalize, forced: true);
+    }
+
+    internal static void DestroyLowered(Thing thing, Map map, DestroyMode mode = DestroyMode.Vanish, bool forced = false)
+    {
+        Thing previousThing = s_DestroyingThing;
+        Map previousMap = s_DestroyingMap;
+        s_DestroyingThing = thing;
+        s_DestroyingMap = map;
+        try
+        {
+            if (forced)
+            {
+                ULS_Utility.DestroyForced(thing, mode);
+            }
+            else
+            {
+                thing.Destroy(mode);
+            }
+        }
+        catch (Exception e)
+        {
+            ULS_LogText.Report(thing.Destroyed
+                    ? "ULS_Log_Error_Gameplay_LoweredDisposal_DestroyCallbackThrew"
+                    : "ULS_Log_Error_Loss_LoweredDisposal_DestroyThrew",
+                thing.LabelCap, e);
+        }
+        finally
+        {
+            s_DestroyingThing = previousThing;
+            s_DestroyingMap = previousMap;
+        }
+    }
+
+    [ULS_ScratchBuffer]
+    private static Thing s_DestroyingThing;
+    [ULS_ScratchBuffer]
+    private static Map s_DestroyingMap;
+
+    private static Action<Building, DestroyMode> s_BuildingDestroy;
+
+    internal static bool TryDestroyUnspawnedQuestHive(Hive hive, DestroyMode mode)
+    {
+        if (hive != s_DestroyingThing || hive.Spawned || hive.questTags.NullOrEmpty())
+        {
+            return false;
+        }
+
+        bool anyOtherAwake = false;
+        List<Thing> hives = s_DestroyingMap.listerThings.ThingsOfDef(hive.def);
+        for (int i = 0; i < hives.Count; i++)
+        {
+            if (hives[i] is Hive other && other != hive && other.CompDormant.Awake && !other.questTags.NullOrEmpty() &&
+                QuestUtility.AnyMatchingTags(other.questTags, hive.questTags))
+            {
+                anyOtherAwake = true;
+                break;
+            }
+        }
+
+        if (!anyOtherAwake)
+        {
+            QuestUtility.SendQuestTargetSignals(hive.questTags, "AllHivesDestroyed");
+        }
+
+        s_BuildingDestroy ??= AccessTools.MethodDelegate<Action<Building, DestroyMode>>(
+            AccessTools.Method(typeof(Building), nameof(Building.Destroy)), virtualCall: false);
+        s_BuildingDestroy(hive, mode);
+        return true;
     }
 
     internal static void EjectHeldThings(Thing building, Map map, IntVec3 cell)
