@@ -258,7 +258,7 @@
     <ULS_Settings_Controller_Section_LiftParameters>Lift parameters</ULS_Settings_Controller_Section_LiftParameters>
     <ULS_Settings_Controller_LiftDurationScale>Lift duration multiplier: {0}</ULS_Settings_Controller_LiftDurationScale>
     <ULS_Settings_Controller_PassThroughHeight>Pass-through height: {0}%</ULS_Settings_Controller_PassThroughHeight>
-    <ULS_Settings_Controller_PassThroughHeight_Desc>Impassable structures become passable once lowered by this percentage of their height (100% requires fully lowered).\nThis also determines when objects on the platform are lowered or raised.</ULS_Settings_Controller_PassThroughHeight_Desc>
+    <ULS_Settings_Controller_PassThroughHeight_Desc>Impassable structures become passable once their height drops to this percentage (0% requires fully lowered).\nThis also determines when objects on the platform are lowered or raised.</ULS_Settings_Controller_PassThroughHeight_Desc>
     <ULS_Settings_Controller_AutoGroupCheckInterval>Auto-group approach detection interval: {0} ticks</ULS_Settings_Controller_AutoGroupCheckInterval>
     <ULS_Settings_Controller_AutoGroupCheckInterval_Desc>Shorter intervals respond faster at higher performance cost.</ULS_Settings_Controller_AutoGroupCheckInterval_Desc>
     <ULS_Settings_Controller_TrayLiftDuration>Platform lift duration: +{0} per platform</ULS_Settings_Controller_TrayLiftDuration>
@@ -318,10 +318,16 @@
     <ULS_Settings_Presentation_HideControllerWhenLowered>Hide controller when lowered</ULS_Settings_Presentation_HideControllerWhenLowered>
     <ULS_Settings_Presentation_HideControllerWhenLowered_Desc>Hide the controller graphic while lowered.</ULS_Settings_Presentation_HideControllerWhenLowered_Desc>
     <ULS_Settings_Presentation_Section_LiftEffects>Lift effects</ULS_Settings_Presentation_Section_LiftEffects>
+    <ULS_Settings_Presentation_LiftAnimation>Lift animation</ULS_Settings_Presentation_LiftAnimation>
+    <ULS_Settings_Presentation_LiftAnimation_Full>Full</ULS_Settings_Presentation_LiftAnimation_Full>
+    <ULS_Settings_Presentation_LiftAnimation_Full_Desc>Structures, items, and creatures move with the platform.</ULS_Settings_Presentation_LiftAnimation_Full_Desc>
+    <ULS_Settings_Presentation_LiftAnimation_Simplified>Simplified</ULS_Settings_Presentation_LiftAnimation_Simplified>
+    <ULS_Settings_Presentation_LiftAnimation_Simplified_Desc>Arrows show the lift direction. Structures, items, and creatures disappear or appear partway through.</ULS_Settings_Presentation_LiftAnimation_Simplified_Desc>
+    <ULS_Settings_Presentation_LiftAnimation_Off>Off</ULS_Settings_Presentation_LiftAnimation_Off>
+    <ULS_Settings_Presentation_LiftAnimation_Off_Desc>No animation is shown. Structures, items, and creatures disappear or appear partway through.</ULS_Settings_Presentation_LiftAnimation_Off_Desc>
+    <ULS_Settings_Presentation_LiftAnimation_Desc>Lift animation failed to load.</ULS_Settings_Presentation_LiftAnimation_Desc>
     <ULS_Settings_Presentation_LiftDust>Lift dust</ULS_Settings_Presentation_LiftDust>
     <ULS_Settings_Presentation_LiftSound>Lift sound</ULS_Settings_Presentation_LiftSound>
-    <ULS_Settings_Presentation_LiftAnimation>Lift animation</ULS_Settings_Presentation_LiftAnimation>
-    <ULS_Settings_Presentation_LiftAnimation_Desc>Cannot enable lift animation: failed to apply rendering patch.</ULS_Settings_Presentation_LiftAnimation_Desc>
 
 
     <ULS_Settings_Overlay_Column_Overview>Overview</ULS_Settings_Overlay_Column_Overview>
@@ -370,7 +376,7 @@
 
 
     <ULS_Settings_Debug_PowerWithoutDrive>Controllers need no power</ULS_Settings_Debug_PowerWithoutDrive>
-    <ULS_Settings_Debug_PowerWithoutDrive_Desc>When enabled, controllers and lift consoles are exempt from drive or power requirements. When disabled, the corresponding drive or power requirements must be met.</ULS_Settings_Debug_PowerWithoutDrive_Desc>
+    <ULS_Settings_Debug_PowerWithoutDrive_Desc>When enabled, controllers and lift consoles are exempt from drive or power requirements.</ULS_Settings_Debug_PowerWithoutDrive_Desc>
 
 
     <ULS_PawnFilter_Panel_Intro>Create and manage filter policies for auto groups. The policy library is shared across all saves.</ULS_PawnFilter_Panel_Intro>

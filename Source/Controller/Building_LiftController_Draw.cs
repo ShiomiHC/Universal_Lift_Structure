@@ -46,7 +46,7 @@ public partial class Building_LiftController
 
     internal void DrawLoweredGhostWith(ULS_LiftPresenter presenter)
     {
-        if (ULS_LiftPresentation.AnimationActive && TryGetLiftVisible01(out _))
+        if (ULS_LiftPresentation.AnimationActive(Map) && TryGetLiftVisible01(out _))
         {
             return;
         }
@@ -106,7 +106,7 @@ public partial class Building_LiftController
 
     internal int LoweredGhostSignature()
     {
-        int hash = ULS_LiftPresentation.AnimationActive && TryGetLiftVisible01(out _) ? 1 : 2;
+        int hash = ULS_LiftPresentation.AnimationActive(Map) && TryGetLiftVisible01(out _) ? 1 : 2;
         if (LoweredEdificeRecord is { } edificeRecord)
         {
             hash = Gen.HashCombineInt(hash, RuntimeHelpers.GetHashCode(edificeRecord));

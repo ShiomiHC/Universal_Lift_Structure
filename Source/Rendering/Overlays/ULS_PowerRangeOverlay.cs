@@ -13,7 +13,7 @@ internal static class ULS_PowerRangeOverlay
         }
 
         TmpDrawn.Clear();
-        CellRect view = Find.CameraDriver.CurrentViewRect.ExpandedBy(1);
+        CellRect view = ULS_MapDrawing.View;
         if (selected)
         {
             List<object> selectedObjects = Find.Selector.SelectedObjects;

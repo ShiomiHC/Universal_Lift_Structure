@@ -65,7 +65,7 @@ internal static class ULS_PlatformIndicatorSink
             return false;
         }
 
-        ULS_GroupLiftRun run = ULS_LiftPresentation.AnimationActive
+        ULS_GroupLiftRun run = ULS_LiftPresentation.AnimationActive(groupComp.map)
             ? groupComp.LiftRuns.TryGetLiftRun(controller.ControllerGroupId)
             : null;
         return run != null && ULS_PlatformContentDraw.TryGetMapSideDisplacement(thing.Map, run, out _, out offset);

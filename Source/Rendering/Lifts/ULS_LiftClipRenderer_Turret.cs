@@ -2,7 +2,7 @@ namespace Universal_Lift_Structure;
 
 public static partial class ULS_LiftClipRenderer
 {
-    private const string TurretTopMeshName = "uls_lift_turret_top";
+    internal const string TurretTopMeshName = "uls_lift_turret_top";
 
     internal static void CollectTurretTopParts(Building loweredBuilding, List<ULS_LiftPart> parts, float southLineRel)
     {

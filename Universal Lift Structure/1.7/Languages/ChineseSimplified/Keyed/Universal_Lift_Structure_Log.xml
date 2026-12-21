@@ -128,6 +128,7 @@
     <ULS_Log_Frag_LiftController_GateStateForGuard>方向 {0}，总时长 {1}，剩余 {2}，敞开度 {3}，升降中 {4}，冻结 {5}，降下主体建筑 {6}，动力可用 {7}</ULS_Log_Frag_LiftController_GateStateForGuard>
     <ULS_Log_Frag_LiftController_NoSchedule>无调度</ULS_Log_Frag_LiftController_NoSchedule>
     <ULS_Log_Frag_LiftController_PassageFactsStale>降下结构：快照为 {0}{1}，现算为 {2}{3}</ULS_Log_Frag_LiftController_PassageFactsStale>
+    <ULS_Log_Frag_LiftController_StructureOnMapStale>地图上的升降中结构：快照为 {0}，现算为 {1}</ULS_Log_Frag_LiftController_StructureOnMapStale>
     <ULS_Log_Frag_LiftController_HeightStale>结构高度：快照为 {0}，现算为 {1}</ULS_Log_Frag_LiftController_HeightStale>
     <ULS_Log_Frag_LiftController_PassThroughStale>仅可穿过或禁止站立的格标记已过期</ULS_Log_Frag_LiftController_PassThroughStale>
     <ULS_Log_Frag_LiftController_DoorOpen>（门开）</ULS_Log_Frag_LiftController_DoorOpen>
@@ -196,6 +197,8 @@
     <ULS_Log_Frag_LoweredDisposal_LabelSeparator>，</ULS_Log_Frag_LoweredDisposal_LabelSeparator>
     <ULS_Log_Error_Gameplay_LoweredDisposal_DestroyCallbackThrew>{0} 的销毁回调抛出异常，{0} 已销毁，其后的销毁回调已跳过：{1}</ULS_Log_Error_Gameplay_LoweredDisposal_DestroyCallbackThrew>
     <ULS_Log_Error_Loss_LoweredDisposal_DestroyThrew>{0} 的销毁抛出异常，{0} 的销毁中断：{1}</ULS_Log_Error_Loss_LoweredDisposal_DestroyThrew>
+    <ULS_Log_Throw_Gameplay_LoweredDisposal_MissingSite>{0}，降下物销毁回调所在地图补丁装配中止，该补丁类及其后的补丁类均未装配。</ULS_Log_Throw_Gameplay_LoweredDisposal_MissingSite>
+    <ULS_Log_Frag_LoweredDisposal_PreviousMapSite>组件销毁回调的所在地图读取点</ULS_Log_Frag_LoweredDisposal_PreviousMapSite>
 
     <ULS_Log_Throw_Gameplay_RuinDefs_RuinSizeInvalid>多格废墟 def 的尺寸 {0} 无效（长宽须至少 1 格），废墟生成中止。</ULS_Log_Throw_Gameplay_RuinDefs_RuinSizeInvalid>
     <ULS_Log_Throw_Gameplay_RuinDefs_RuinNameTaken>废墟 def 名 {0} 已被其他 def 占用，废墟生成中止。</ULS_Log_Throw_Gameplay_RuinDefs_RuinNameTaken>
@@ -224,6 +227,7 @@
     <ULS_Log_Warning_Visual_DeckTerrainRender_LayerMapMissing>{0}，控制器格透出地表的处理停用。</ULS_Log_Warning_Visual_DeckTerrainRender_LayerMapMissing>
 
     <ULS_Log_Warning_Visual_GroupDraw_EntryMissing>{0}，升降动画停用。</ULS_Log_Warning_Visual_GroupDraw_EntryMissing>
+    <ULS_Log_Error_Visual_GroupDraw_MapQueryFailed>地图 {0} 的简化动画判定失败，本次升降动画停用：{1}</ULS_Log_Error_Visual_GroupDraw_MapQueryFailed>
 
     <ULS_Log_Warning_Visual_GravshipLanding_EngineNotOnMap>逆重飞船降落后引擎不在任何地图上，随船的升降进程与组配置改在落地图首拍补建。</ULS_Log_Warning_Visual_GravshipLanding_EngineNotOnMap>
 
@@ -284,8 +288,8 @@
     <ULS_Log_Warning_Visual_LiftCracks_DifferentAtMissing>{0}，升降中的裂纹的同类邻接判定补充停用。</ULS_Log_Warning_Visual_LiftCracks_DifferentAtMissing>
     <ULS_Log_Warning_Visual_LiftCracks_SameAndDamagedAtMissing>{0}，升降中的裂纹的受损邻接判定补充停用。</ULS_Log_Warning_Visual_LiftCracks_SameAndDamagedAtMissing>
     <ULS_Log_Warning_Visual_LiftCracks_BuildingHitPointsChangedMissing>{0}，耐久变化时的升降中的裂纹刷新停用。</ULS_Log_Warning_Visual_LiftCracks_BuildingHitPointsChangedMissing>
-    <ULS_Log_Warning_Visual_OwnDraw_Threw>建筑 {0} 的绘制代码在升降途中或降下虚影取用部件时抛出异常，该建筑只绘制本体贴图：{1}</ULS_Log_Warning_Visual_OwnDraw_Threw>
-    <ULS_Log_Warning_Visual_OwnDraw_AtlasMissing>{0}，升降途中与降下虚影里由建筑自身打印的部件按静态图集贴图绘制。</ULS_Log_Warning_Visual_OwnDraw_AtlasMissing>
+    <ULS_Log_Warning_Visual_OwnDraw_Threw>建筑 {0} 的绘制代码在升降途中或降下虚影取用部件时抛出异常，该建筑附加部件的绘制停用：{1}</ULS_Log_Warning_Visual_OwnDraw_Threw>
+    <ULS_Log_Warning_Visual_OwnDraw_AtlasMissing>{0}，升降途中与降下虚影里建筑附加部件取用源贴图的处理停用。</ULS_Log_Warning_Visual_OwnDraw_AtlasMissing>
     <ULS_Log_Warning_Visual_OwnDraw_OverlayMissing>{0}，取用建筑绘制部件时的状态图标拦截停用。</ULS_Log_Warning_Visual_OwnDraw_OverlayMissing>
 
     <ULS_Log_Warning_Visual_PlatformIndicators_LabelDrawPosMissing>{0}，托盘上件数量、品质、名字与血条标签的下沉处理停用。</ULS_Log_Warning_Visual_PlatformIndicators_LabelDrawPosMissing>
@@ -317,7 +321,7 @@
     <ULS_Log_Warning_Visual_PlatformPawnPose_RenderFlagsMissing>{0}，降入容器的单位的隐身与无头外观绘制停用。</ULS_Log_Warning_Visual_PlatformPawnPose_RenderFlagsMissing>
     <ULS_Log_Warning_Visual_PlatformPawnPose_BodyPosMissing>{0}，单位降入容器时的姿势记录停用。</ULS_Log_Warning_Visual_PlatformPawnPose_BodyPosMissing>
     <ULS_Log_Warning_Visual_PlatformPawnPose_ShadowMissing>{0}，降入容器的单位的接触影绘制停用。</ULS_Log_Warning_Visual_PlatformPawnPose_ShadowMissing>
-    <ULS_Log_Warning_Visual_PlatformPawnPose_DrawRequestsMissing>{0}，降下虚影不画单位与尸体。</ULS_Log_Warning_Visual_PlatformPawnPose_DrawRequestsMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnPose_DrawRequestsMissing>{0}，降下虚影中单位与尸体的绘制停用。</ULS_Log_Warning_Visual_PlatformPawnPose_DrawRequestsMissing>
     <ULS_Log_Warning_Visual_PlatformShield_KeepDisplayMissing>{0}，降入容器的单位受击或被瞄准后持续显示护盾泡的处理停用。</ULS_Log_Warning_Visual_PlatformShield_KeepDisplayMissing>
     <ULS_Log_Warning_Visual_PlatformPawnDraw_CooldownCircleMissing>{0}，托盘上单位冷却圈的下沉与井口裁剪处理停用。</ULS_Log_Warning_Visual_PlatformPawnDraw_CooldownCircleMissing>
     <ULS_Log_Warning_Visual_PlatformPawnDraw_HeadHaloMissing>{0}，升降途中隐藏托盘上单位头顶恐慌光环的处理停用。</ULS_Log_Warning_Visual_PlatformPawnDraw_HeadHaloMissing>
@@ -359,7 +363,7 @@
     <ULS_Log_Warning_Visual_InstancedShaders_TwinNoInstanceSlot>着色器 {0} 的实例化副本没有实例矩阵槽位，该副本停用。</ULS_Log_Warning_Visual_InstancedShaders_TwinNoInstanceSlot>
 
     <ULS_Log_Frag_InstancedShaders_NoSingleMain>源码中 void main() 的数量不是 1</ULS_Log_Frag_InstancedShaders_NoSingleMain>
-    <ULS_Log_Warning_Visual_InstancedShaders_ClipFailed>着色器 {0} 的井口裁剪副本不可用（{1}），该着色器改用网格裁剪。</ULS_Log_Warning_Visual_InstancedShaders_ClipFailed>
+    <ULS_Log_Warning_Visual_InstancedShaders_ClipFailed>着色器 {0} 的井口裁剪副本生成失败（{1}），该副本停用。</ULS_Log_Warning_Visual_InstancedShaders_ClipFailed>
 
     <ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>网格顶点通道 {0} 的格式 {1} 不在可读范围内，该网格的顶点读取中断。</ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>
 

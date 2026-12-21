@@ -272,7 +272,7 @@ public partial class ULS_ControllerGroupMapComponent : MapComponent
             SectionLayer_ULS_ControllerGlow.UpdateWarningLights();
         }
 
-        DrawIntentIcons();
+        if (Find.CurrentMap == map) DrawIntentIcons();
     }
 
     internal void EnsureIndex()

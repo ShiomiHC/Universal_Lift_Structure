@@ -6,13 +6,8 @@ internal readonly record struct ULS_CoverCloseRib(IntVec3 cell, float offsetEast
 
 internal readonly record struct ULS_CoverCloseCell(IntVec3 cell, float northBound, float reach, float eastBound);
 
-internal static class ULS_CoverCloseLayout
+internal static partial class ULS_CoverCloseLayout
 {
-    internal const float RibWidth = 0.15f;
-    internal const float RibHeight = 0.06f;
-
-    internal const float TravelDrop = 0.025f;
-
     [ULS_ScratchBuffer]
     private static readonly List<ULS_CoverCloseCell> staticScratch = new List<ULS_CoverCloseCell>();
 

@@ -809,6 +809,32 @@ internal static class ULS_PlatformContentDraw
         return ULS_PlatformPawnDraw.PushContent(thing, entry);
     }
 
+    internal static ULS_PlatformPawnDraw.Entry HostedEntry(Building structure, IntVec3 rootCell, Rot4 rot,
+        in ULS_ContentDrawPose pose, ULS_GroupDrawContext context, ULS_ShaftBounds bounds)
+    {
+        ULS_PlatformPawnDraw.Entry entry = ContentEntry(structure, rootCell, rot, pose, context, bounds);
+        if (entry.viewCarried)
+        {
+            return entry;
+        }
+
+        float shift = ULS_LiftClipRenderer.LiftingBodyAltitudeShift(structure, rootCell, rot, context.map);
+        return entry.Blended(entry.sink, entry.Displacement + new Vector3(0f, shift, 0f));
+    }
+
+    internal static ULS_PlatformPawnDraw.ScopeToken PushHostedScope(Building structure, ULS_GroupLiftRun run)
+    {
+        ULS_GroupDrawContext context = ULS_GroupDrawContext.For(structure.Map, run);
+        if (context.run == null)
+        {
+            return default;
+        }
+
+        ULS_ShaftBounds bounds = ULS_ShaftBounds.ForMemberCells(structure.Map, context.memberCells, context.rowRuns);
+        return ULS_PlatformPawnDraw.PushContent(structure, HostedEntry(structure, structure.Position,
+            structure.Rotation, CapturePose(structure), context, bounds));
+    }
+
     internal static bool DrawsMapSideFlames(Building structure)
     {
         return structure is { Spawned: true } && structure.GetComp<CompFireOverlayBase>() != null;
@@ -825,6 +851,19 @@ internal static class ULS_PlatformContentDraw
                     comp.PostDraw();
                 }
             }
+        }
+    }
+
+    internal static bool DrawsHeldHosted(Building structure)
+    {
+        return structure is { Spawned: false } && ULS_DrawCompatHooks.HeldHostedDraws?.Invoke(structure) == true;
+    }
+
+    internal static void DrawHeldHosted(Building structure, in ULS_PlatformPawnDraw.Entry entry)
+    {
+        using (ULS_PlatformPawnDraw.PushContent(structure, entry))
+        {
+            ULS_DrawCompatHooks.DrawHeldHosted(structure);
         }
     }
 

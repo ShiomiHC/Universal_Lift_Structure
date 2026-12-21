@@ -15,6 +15,18 @@ public static partial class ULS_LiftClipRenderer
     [ULS_ScratchBuffer]
     private static readonly List<(Mesh mesh, Matrix4x4 matrix, Material material)> ownFlames = new();
 
+    [ULS_ScratchBuffer]
+    private static Building linkMaskBuilding;
+
+    [ULS_ScratchBuffer]
+    private static Building_LiftController linkMaskOwner;
+
+    [ULS_ScratchBuffer]
+    private static Map linkMaskMap;
+
+    private static IntVec3 linkMaskRoot;
+    private static IntVec3 linkMaskOrigin;
+
     private static readonly HashSet<ThingDef> ownDrawFailed = new();
 
     internal static bool IsOwnDrawFailedEmpty => ownDrawFailed.Count == 0;
@@ -65,6 +77,57 @@ public static partial class ULS_LiftClipRenderer
         CaptureOwnDraw(thing, rot, compsOnly: true);
         AppendOwnDrawn(below: true, southLineRel, altitude, parts);
         AppendOwnDrawn(below: false, southLineRel, altitude, parts);
+    }
+
+    private static bool TryCollectLinkedOwnPrint(Building building, Rot4 rot, IntVec3 rootCell, Map map,
+        float southLineRel, List<ULS_LiftPart> parts, Building_LiftController cachedLinkMaskOwner)
+    {
+        if (building.def.drawerType is not (DrawerType.MapMeshOnly or DrawerType.MapMeshAndRealTime) ||
+            building.def.dontPrint)
+        {
+            return false;
+        }
+
+        linkMaskBuilding = building;
+        linkMaskOwner = cachedLinkMaskOwner;
+        linkMaskMap = map;
+        linkMaskRoot = rootCell;
+        linkMaskOrigin = building.Position;
+        bool captured;
+        try
+        {
+            captured = TryCaptureOwnDraw(building, rot, ULS_OwnDrawers.Of(building) | ULS_OwnDraw.Print,
+                compsOnly: false);
+        }
+        finally
+        {
+            linkMaskBuilding = null;
+            linkMaskOwner = null;
+            linkMaskMap = null;
+        }
+
+        if (!captured || ownDrawn.Count == 0)
+        {
+            ownDrawn.Clear();
+            return false;
+        }
+
+        AppendOwnDrawn(below: true, southLineRel, 0f, parts);
+        AppendOwnDrawn(below: false, southLineRel, 0f, parts);
+        return true;
+    }
+
+    internal static bool TryGetTransitLinkMask(Thing thing, IntVec3 cell, out int mask)
+    {
+        if (linkMaskBuilding == null || !ReferenceEquals(thing, linkMaskBuilding))
+        {
+            mask = 0;
+            return false;
+        }
+
+        mask = ResolveLinkMask(linkMaskOwner, linkMaskBuilding, cell - linkMaskOrigin + linkMaskRoot, linkMaskMap,
+            linkMaskRoot);
+        return true;
     }
 
     private static bool TryCaptureOwnDraw(ThingWithComps thing, Rot4 rot, ULS_OwnDraw own, bool compsOnly)

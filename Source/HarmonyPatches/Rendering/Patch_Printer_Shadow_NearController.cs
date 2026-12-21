@@ -30,7 +30,7 @@ internal static class Patch_Printer_Shadow_NearController
             return;
         }
 
-        float y = ULS_ControllerFrame.SoftShadowAltitude;
+        float y = ULS_ControllerFrame.SoftShadowAltitude + ULS_MapDrawing.RestLiftFor(map);
         for (int i = __state; i < subMesh.verts.Count; i++)
         {
             Vector3 vertex = subMesh.verts[i];

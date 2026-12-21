@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_Log_Error_Gameplay_Aquariums_TransferFailed>Aquariums! 的鱼 {0} 无法转入鱼缸 {1}，保留原持有关系。</ULS_Log_Error_Gameplay_Aquariums_TransferFailed>
+    <ULS_Log_Error_Save_Aquariums_MissingFish>Aquariums! 的鱼缸 {0} 中找不到鱼 {1}，已丢弃该鱼的游动记录。</ULS_Log_Error_Save_Aquariums_MissingFish>
+    <ULS_Log_Warning_Visual_Aquariums_DrawMissing>{0}，升降中游鱼的绘制位置调整停用。</ULS_Log_Warning_Visual_Aquariums_DrawMissing>
+    <ULS_Log_Warning_Visual_Aquariums_StitchedLinkMissing>{0}，升降中鱼缸拼接方向的调整停用。</ULS_Log_Warning_Visual_Aquariums_StitchedLinkMissing>
+</LanguageData>

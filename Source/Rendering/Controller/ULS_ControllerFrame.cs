@@ -35,26 +35,13 @@ internal static partial class ULS_ControllerFrame
 
     internal static bool HasAutoFrame(ControllerLook look) => look != ControllerLook.Manual;
 
-    internal const float FrameWidth = 39f / 256f;
-
-    private const float ManualFrameOuter = 36f / 256f;
-
     internal static float FrameOuter(bool auto)
     {
         return auto ? FrameWidth : ManualFrameOuter;
     }
 
-    private const int EndKinds = 5;
-
-    private const int RowStripPixels = 44;
-    private const int RowPadPixels = 4;
     private const int RowPixels = RowStripPixels + 2 * RowPadPixels;
     private const int SheetPixels = RowPixels * EndKinds * EndKinds;
-
-    private const float PanelX0 = 56f / 256f;
-    private const float PanelX1 = 200f / 256f;
-    private const float PanelY0 = 5f / 256f;
-    private const float PanelY1 = 31f / 256f;
 
     private const float SeamLift = 0.003f;
     private const float ApronLift = 0.008f;
@@ -635,7 +622,7 @@ internal static partial class ULS_ControllerFrame
             materials = materials.OverWater();
         }
 
-        Vector3 center = new Vector3(cell.x + 0.5f, ULS_LiftPresenter.RestPrintBase, cell.z + 0.5f);
+        Vector3 center = new Vector3(cell.x + 0.5f, ULS_LiftPresenter.RestPrintBaseFor(map), cell.z + 0.5f);
         bool shaftOpen = print.shaftOpen;
         bool covered = print.covered;
         bool panelHere = print.panelSide >= 0;
@@ -925,7 +912,7 @@ internal static partial class ULS_ControllerFrame
         }
 
         EmitLitIndicators(layer, map, cell, edges, corners,
-            new Vector3(cell.x + 0.5f, ULS_LiftPresenter.RestPrintBase, cell.z + 0.5f),
+            new Vector3(cell.x + 0.5f, ULS_LiftPresenter.RestPrintBaseFor(map), cell.z + 0.5f),
             StaticIndicatorLifts, indicators, lit, LitColor(look, colorSlot), panelCell, panelSide, switching);
     }
 }

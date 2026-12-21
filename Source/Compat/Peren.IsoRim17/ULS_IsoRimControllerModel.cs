@@ -17,10 +17,7 @@ internal static class ULS_IsoRimControllerModel
 
     private static readonly string[] FrameInnerMaterials = { "uls_frame_inner", "uls_frame_auto_inner" };
 
-    private static readonly Color BandOff = new Color(70f / 255f, 72f / 255f, 74f / 255f);
-
     private const string LampMaterial = "uls_panel_lamp";
-    private static readonly Color LampIdleManual = new Color(160f / 255f, 160f / 255f, 155f / 255f);
 
     private const string GlowShader = "IsoRimBlend";
     private const int GlowQueue = 3101;
@@ -740,7 +737,7 @@ internal static class ULS_IsoRimControllerModel
 
     private static Color32[] BandIdleColors(Model core, Color target)
     {
-        Color32 c = R3DMaterials.Shaded(Color.Lerp(BandOff, target, 0.5f), 1f);
+        Color32 c = R3DMaterials.Shaded(ULS_Materials.BandIdle(target), 1f);
         c.a = byte.MaxValue;
         Color32[] colors = new Color32[core.positions.Length];
         Array.Fill(colors, c);
@@ -934,7 +931,7 @@ internal static class ULS_IsoRimControllerModel
         }
 
         wellPanelVertex = FirstTriangleOf(well, "well", WellPanelMaterial);
-        panelIdleManual = Recolored(panel, "panel", LampMaterial, LampIdleManual);
+        panelIdleManual = Recolored(panel, "panel", LampMaterial, ULS_ControllerPalette.ManualLampIdle);
         panelGlowColors = GlowColors(panelGlow, null);
         for (int strip = 0; strip < frames.Length; strip++)
         {

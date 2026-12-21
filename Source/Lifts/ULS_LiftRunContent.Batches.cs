@@ -13,82 +13,6 @@ internal sealed partial class ULS_LiftRunContent
         return kind != ULS_StructureClass.Passable;
     }
 
-    private static bool Contains(CellRect outer, CellRect inner) =>
-        outer.Contains(inner.Min) && outer.Contains(inner.Max);
-
-    private static Thing MapRoot(Thing thing, HashSet<Thing> candidates)
-    {
-        if (GenConstruct.GetWallAttachedTo(thing) is { } wall)
-        {
-            return wall;
-        }
-
-        if (thing is Pawn { RaceProps.IsMechanoid: true } pawn)
-        {
-            foreach (Thing candidate in candidates)
-            {
-                if (candidate is Building_MechCharger charger && charger.CurrentlyChargingMech == pawn)
-                {
-                    return charger;
-                }
-            }
-        }
-
-        if (!ULS_LoweredContents.IsStructure(thing) && thing.Position.GetEdifice(thing.Map) is { } edifice &&
-            candidates.Contains(edifice) && !FollowsThreshold(edifice) && Contains(edifice.OccupiedRect(), thing.OccupiedRect()))
-        {
-            return edifice;
-        }
-
-        return thing;
-    }
-
-    private Thing ContainerRoot(ULS_LoweredRecord record, HashSet<Thing> candidates)
-    {
-        Thing thing = record.thing;
-        bool attachment = GenConstruct.BuiltDefOf(thing.def) is ThingDef { building.isAttachment: true };
-        if (!attachment)
-        {
-            if (record.mechCharger is { } charger && candidates.Contains(charger))
-            {
-                return charger;
-            }
-
-            if (ULS_LoweredContents.IsStructure(thing))
-            {
-                return thing;
-            }
-        }
-
-        IntVec3 cell = ULS_LoweredPlacement.Anchor(record);
-        if (attachment)
-        {
-            cell += GenAdj.CardinalDirections[ULS_LoweredPlacement.Rotation(record).AsInt];
-        }
-
-        List<ULS_LoweredRecord> covering = ULS_ControllerContainerMapComponent.For(groupComp.map)?.CoveringAt(cell);
-        if (covering != null)
-        {
-            foreach (ULS_LoweredRecord other in covering)
-            {
-                Thing parent = other.thing;
-                if (!candidates.Contains(parent))
-                {
-                    continue;
-                }
-
-                if (attachment ? GenConstruct.BuiltDefOf(parent.def) is ThingDef { building.supportsWallAttachments: true }
-                    : ULS_LoweredContents.IsEdificeThing(parent) && !FollowsThreshold(parent) &&
-                      Contains(ULS_LoweredPlacement.Footprint(other), ULS_LoweredPlacement.Footprint(record)))
-                {
-                    return parent;
-                }
-            }
-        }
-
-        return thing;
-    }
-
     private void CollectThresholdContents(ULS_GroupLiftRun run, List<Thing> contents)
     {
         using var _1 = new PooledHashSet<Thing>(out var selected);
@@ -96,7 +20,7 @@ internal sealed partial class ULS_LiftRunContent
         {
             foreach (Thing thing in groupComp.map.thingGrid.ThingsListAtFast(cell))
             {
-                if (thing.Position != cell || !FollowsThreshold(thing) || GenConstruct.GetWallAttachedTo(thing) != null ||
+                if (thing.Position != cell || !FollowsThreshold(thing) || ULS_TransitHost.OnMap(thing) != null ||
                     !ULS_LoweredContents.ShouldCollect(thing, run.MemberCells, run.StructureSet))
                 {
                     continue;
@@ -121,7 +45,7 @@ internal sealed partial class ULS_LiftRunContent
         using var _2 = new PooledHashSet<Building>(out var edifices);
         foreach (Building structure in run.StructureSet)
         {
-            if (run.OnMap(structure) && selected.Contains(GenConstruct.GetWallAttachedTo(structure) ?? structure))
+            if (run.OnMap(structure) && selected.Contains(ULS_TransitHost.OnMap(structure) ?? structure))
             {
                 edifices.Add(structure);
             }
@@ -131,7 +55,7 @@ internal sealed partial class ULS_LiftRunContent
         for (int i = contents.Count - 1; i >= 0; i--)
         {
             Thing thing = contents[i];
-            Thing root = GenConstruct.GetWallAttachedTo(thing) ?? thing;
+            Thing root = ULS_TransitHost.OnMap(thing) ?? thing;
             if (!selected.Contains(root) && !(thing is Plant && thing.Position.GetEdifice(groupComp.map) is Building_PlantGrower))
             {
                 contents.RemoveAt(i);
@@ -151,7 +75,7 @@ internal sealed partial class ULS_LiftRunContent
         candidates.UnionWith(contents);
         foreach (Thing thing in contents)
         {
-            Thing root = MapRoot(thing, candidates);
+            Thing root = ULS_TransitHost.OnMap(thing, candidates) ?? thing;
             if (!candidates.Contains(root) || FollowsThreshold(root) || groupComp.CoverDrop.IsLandingConflict(thing))
             {
                 continue;
@@ -250,12 +174,12 @@ internal sealed partial class ULS_LiftRunContent
 
         foreach (var (holder, record) in records)
         {
-            Thing root = ContainerRoot(record, candidates);
+            Thing root = ULS_TransitHost.InContainer(groupComp.map, record, candidates) ?? record.thing;
             roots.Add(root);
             CellRect footprint = ULS_LoweredPlacement.Footprint(record);
             if (FollowsThreshold(root) || groupComp.CoverDrop.IsLandingConflict(record.thing, footprint) ||
                 !run.FootprintExposed(footprint, now) ||
-                root == record.thing && GenConstruct.BuiltDefOf(root.def) is ThingDef { building.isAttachment: true })
+                root == record.thing && ULS_TransitHost.Dependent(root))
             {
                 blocked.Add(root);
                 continue;

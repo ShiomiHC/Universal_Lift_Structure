@@ -246,7 +246,7 @@ internal static class ULS_ControllerCover
         bool plate = (!ULS_ControllerPaint.Of(controller).InFlight || controller.IsInPillarSegment) &&
                      !PlateHiddenByEdifice(map, cell);
         ULS_LiftPresenter.ControllerModelTopsFor(controller, out ControllerModelTops tops);
-        float restBase = ULS_LiftPresenter.RestPrintBase;
+        float restBase = ULS_LiftPresenter.RestPrintBaseFor(map);
         foreach (ULS_CoverKind kind in Kinds)
         {
             if (!kind.Visible)

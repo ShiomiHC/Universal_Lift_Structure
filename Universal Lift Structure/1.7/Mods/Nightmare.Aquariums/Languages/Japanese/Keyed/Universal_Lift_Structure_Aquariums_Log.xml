@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_Log_Error_Gameplay_Aquariums_TransferFailed>Aquariums! の魚 {0} を水槽 {1} へ移せなかったため,元の保持関係を維持します.</ULS_Log_Error_Gameplay_Aquariums_TransferFailed>
+    <ULS_Log_Error_Save_Aquariums_MissingFish>Aquariums! の水槽 {0} 内に魚 {1} が見つからないため,この魚の遊泳記録を破棄しました.</ULS_Log_Error_Save_Aquariums_MissingFish>
+    <ULS_Log_Warning_Visual_Aquariums_DrawMissing>{0},昇降中に泳ぐ魚の描画位置の調整は無効になります.</ULS_Log_Warning_Visual_Aquariums_DrawMissing>
+    <ULS_Log_Warning_Visual_Aquariums_StitchedLinkMissing>{0},昇降中の水槽の連結方向の調整は無効になります.</ULS_Log_Warning_Visual_Aquariums_StitchedLinkMissing>
+</LanguageData>

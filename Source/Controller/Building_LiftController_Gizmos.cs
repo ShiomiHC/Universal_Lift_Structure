@@ -118,7 +118,11 @@ public partial class Building_LiftController
                 defaultDesc = "ULS_Gizmo_Group_LinkToSelected_Desc".Translate(),
                 icon = ULS_GizmoTextures.MergeGroups,
                 action = delegate { primary.OnGizmoAction_MergeGroups(selected); },
-                onHover = delegate { GenDraw.DrawArrowPointingAt(primary.TrueCenter()); }
+                onHover = delegate
+                {
+                    using var projection = ULS_MapDrawing.Enter?.Invoke(primary.Map, false);
+                    GenDraw.DrawArrowPointingAt(ULS_MapDrawing.Point(primary.TrueCenter()));
+                }
             };
             if (busy)
             {

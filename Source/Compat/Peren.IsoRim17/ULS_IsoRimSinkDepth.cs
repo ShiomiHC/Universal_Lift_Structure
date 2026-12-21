@@ -6,11 +6,9 @@ using Verse;
 
 namespace Universal_Lift_Structure.Compat.WithIsoRimWaylith;
 
-internal static class ULS_IsoRimSinkDepth
+internal static partial class ULS_IsoRimSinkDepth
 {
     internal const float Clearance = ULS_CoverCloseLayout.TravelDrop + ULS_CoverCloseLayout.RibHeight + CoverGap;
-
-    private const float CoverGap = 0.015f;
 
     private const float StoreyCapInset = 0.02f;
 

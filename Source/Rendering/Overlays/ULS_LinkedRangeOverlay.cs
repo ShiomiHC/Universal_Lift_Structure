@@ -58,7 +58,7 @@ internal static class ULS_LinkedRangeOverlay
         }
 
         if (BuildEntry(controller, TmpEntry, TmpDrawn) &&
-            Find.CameraDriver.CurrentViewRect.ExpandedBy(1).Overlaps(TmpEntry.bounds))
+            ULS_MapDrawing.View.Overlaps(TmpEntry.bounds))
         {
             DrawEntry(TmpEntry);
         }
@@ -85,7 +85,7 @@ internal static class ULS_LinkedRangeOverlay
             return;
         }
 
-        CellRect view = Find.CameraDriver.CurrentViewRect.ExpandedBy(1);
+        CellRect view = ULS_MapDrawing.View;
         for (int i = 0; i < cache.count; i++)
         {
             ULS_LinkedRangeCache.Entry entry = cache.entries[i];

@@ -9,13 +9,13 @@ internal readonly ref struct ULS_IsoRimLiftScope
 
     internal ULS_IsoRimLiftScope(float height)
     {
-        was = ULS_IsoRimCompat.DrawLift;
-        ULS_IsoRimCompat.DrawLift = height;
+        was = ULS_IsoRimDraw.DrawLift;
+        ULS_IsoRimDraw.DrawLift = height;
     }
 
     public void Dispose()
     {
-        ULS_IsoRimCompat.DrawLift = was;
+        ULS_IsoRimDraw.DrawLift = was;
     }
 }
 

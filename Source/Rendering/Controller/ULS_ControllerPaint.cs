@@ -19,7 +19,7 @@ internal readonly struct ULS_ControllerPaint
 
     internal static ULS_ControllerPaint Of(Building_LiftController controller)
     {
-        if (!ULS_LiftPresentation.AnimationActive || !controller.InLiftProcess)
+        if (!ULS_LiftPresentation.AnimationActive(controller.Map) || !controller.InLiftProcess)
         {
             return new ULS_ControllerPaint(!ULS_ControllerHideHelper.ShouldHideController(controller), false, false);
         }

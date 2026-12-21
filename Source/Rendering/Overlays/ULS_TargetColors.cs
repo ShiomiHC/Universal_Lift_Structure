@@ -3,9 +3,6 @@ namespace Universal_Lift_Structure;
 [StaticConstructorOnStartup]
 internal static class ULS_TargetColors
 {
-    private const float SaturationScale = 0.6f;
-    private const float ValueScale = 0.9f;
-
     internal static readonly Color Friendly = Tone(ColoredText.FactionColor_Ally);
     internal static readonly Color Neutral = Tone(ColoredText.FactionColor_Neutral);
     internal static readonly Color Hostile = Tone(ColoredText.FactionColor_Hostile);
@@ -36,6 +33,6 @@ internal static class ULS_TargetColors
     internal static Color Tone(Color color)
     {
         Color.RGBToHSV(color, out float h, out float s, out float v);
-        return Color.HSVToRGB(h, s * SaturationScale, v * ValueScale);
+        return Color.HSVToRGB(h, s * ULS_ControllerPalette.TargetSaturationScale, v * ULS_ControllerPalette.TargetValueScale);
     }
 }

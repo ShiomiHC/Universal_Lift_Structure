@@ -262,7 +262,7 @@ internal sealed partial class ULS_RenderDirty
         {
             n = n with { bits = bits | ULS_MapMeshFlagDefOf.ULS_HeldThings };
         }
-        bool exclude = ULS_LiftPresentation.AnimationActive && view != View.Unmanaged;
+        bool exclude = ULS_LiftPresentation.AnimationActive(Map) && view != View.Unmanaged;
         Section home = Map.mapDrawer.SectionAt(cell);
         if ((bits & (ulong)MapMeshFlagDefOf.Things) != 0 && TreeAt != null && TreeAt(n, home) &&
             treeIndex >= 0 && LayersOf(home)[treeIndex] is { } tree)
@@ -356,6 +356,7 @@ internal sealed partial class ULS_RenderDirty
     private static void Wake(Notice n, Section section, SectionLayer layer)
     {
         layer.Dirty = true;
+        ULS_MapDrawing.Wake?.Invoke(n.map, section, layer);
         section.dirtyFlags |= ULS_MapMeshFlagDefOf.ULS_LayerWake;
     }
 }

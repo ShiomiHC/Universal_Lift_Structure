@@ -7,7 +7,7 @@
         <li>1.7</li>
     </supportedVersions>
     <packageId>shiomi.UniversalLiftStructure</packageId>
-    <modVersion>1.7.4</modVersion>
+    <modVersion>1.7.4.1</modVersion>
 
     <modDependencies>
         <li>
@@ -21,7 +21,10 @@
         <li>Ludeon.RimWorld</li>
         <li>brrainz.harmony</li>
         <li>SmashPhil.VehicleFramework</li>
+        <li>OELS.VehicleMapFramework</li>
         <li>Peren.IsoRim17</li>
         <li>Peren.IsoRimProjectZ</li>
+        <li>Nightmare.Core</li>
+        <li>Nightmare.Aquariums</li>
     </loadAfter>
 </ModMetaData>

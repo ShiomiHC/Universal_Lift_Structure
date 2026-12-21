@@ -11,12 +11,15 @@ public partial class ULS_ControllerGroupMapComponent
             return false;
         }
 
-        foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned)
+        foreach (Map pawnMap in Find.Maps)
         {
-            if (TryGetClaims(pawn, out int controllerGroupId, out List<int> consoleGroupIds) &&
-                (controllerGroupId == groupId || consoleGroupIds != null && consoleGroupIds.Contains(groupId)))
+            foreach (Pawn pawn in new ULS_SpawnedPawns(pawnMap))
             {
-                return true;
+                if (TryGetClaims(pawn, out int controllerGroupId, out List<int> consoleGroupIds) &&
+                    (controllerGroupId == groupId || consoleGroupIds != null && consoleGroupIds.Contains(groupId)))
+                {
+                    return true;
+                }
             }
         }
 
@@ -31,30 +34,33 @@ public partial class ULS_ControllerGroupMapComponent
             return;
         }
 
-        foreach (Pawn pawn in map.mapPawns.AllPawnsSpawned)
+        foreach (Map pawnMap in Find.Maps)
         {
-            if (!TryGetClaims(pawn, out int controllerGroupId, out List<int> consoleGroupIds))
+            foreach (Pawn pawn in new ULS_SpawnedPawns(pawnMap))
             {
-                continue;
-            }
+                if (!TryGetClaims(pawn, out int controllerGroupId, out List<int> consoleGroupIds))
+                {
+                    continue;
+                }
 
-            if (consoleGroupIds != null)
-            {
-                into.UnionWith(consoleGroupIds);
-            }
-            else
-            {
-                into.Add(controllerGroupId);
+                if (consoleGroupIds != null)
+                {
+                    into.UnionWith(consoleGroupIds);
+                }
+                else
+                {
+                    into.Add(controllerGroupId);
+                }
             }
         }
     }
 
-    private static bool TryGetClaims(Pawn pawn, out int controllerGroupId, out List<int> consoleGroupIds)
+    private bool TryGetClaims(Pawn pawn, out int controllerGroupId, out List<int> consoleGroupIds)
     {
         controllerGroupId = 0;
         consoleGroupIds = null;
         Job job = pawn.CurJob;
-        if (job?.def != ULS_JobDefOf.ULS_OperateLiftController)
+        if (job?.def != ULS_JobDefOf.ULS_OperateLiftController || job.targetA.Thing?.Map != map)
         {
             return false;
         }
@@ -72,6 +78,20 @@ public partial class ULS_ControllerGroupMapComponent
         }
 
         return false;
+    }
+
+    private void DiscardConsoleClaims(int groupId)
+    {
+        foreach (Map pawnMap in Find.Maps)
+        {
+            foreach (Pawn pawn in new ULS_SpawnedPawns(pawnMap))
+            {
+                if (TryGetClaims(pawn, out _, out List<int> consoleGroupIds) && consoleGroupIds != null)
+                {
+                    consoleGroupIds.Remove(groupId);
+                }
+            }
+        }
     }
 
     public bool HasUnclaimedPendingGroup()

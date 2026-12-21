@@ -185,7 +185,7 @@ internal sealed class ULS_IsoRimTrayPieces
 
     internal bool TryDrawPlatformContent(ULS_GroupDrawContext context, Thing thing, IntVec3 rootCell, Rot4 rot)
     {
-        ULS_IsoRimCompat.DrawLift = ULS_IsoRimLiftBake.BakesBlock(thing)
+        ULS_IsoRimDraw.DrawLift = ULS_IsoRimLiftBake.BakesBlock(thing)
             ? 0f
             : CarriedLift(context.map, GenAdj.OccupiedRect(rootCell, rot, thing.def.Size));
         if (!presenter.states.TryGetValue(context.run, out ULS_IsoRimRunState state))
@@ -229,7 +229,7 @@ internal sealed class ULS_IsoRimTrayPieces
             float baseFix = state.liveBases.TryGetValue(thing, out float recorded)
                 ? recorded - Forms.BaseUnder(thing, storageOnly: true)
                 : 0f;
-            Vector3 lift = new Vector3(0f, (ULS_IsoRimCompat.DrawLift + baseFix) / View3D.Squash, 0f);
+            Vector3 lift = new Vector3(0f, (ULS_IsoRimDraw.DrawLift + baseFix) / View3D.Squash, 0f);
             using (new ULS_IsoRimFloorScope(Matrix4x4.Translate(context.motion.offset + lift)))
             {
                 return LiveItems.Draw(thing);

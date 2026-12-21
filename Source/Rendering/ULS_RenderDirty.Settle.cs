@@ -81,7 +81,7 @@ internal sealed partial class ULS_RenderDirty
     internal ulong Refill(Section section, ulong bits, ULS_SettleFacts facts)
     {
         View view = CurrentView?.Invoke() ?? View.Flat;
-        if (facts == null || !ULS_LiftPresentation.AnimationActive || !CanFilterHeld || view == View.Unmanaged)
+        if (facts == null || !ULS_LiftPresentation.AnimationActive(Map) || !CanFilterHeld || view == View.Unmanaged)
         {
             return (bits & MapMeshFlagDefOf.Things) == 0 ? bits : bits | ULS_MapMeshFlagDefOf.ULS_HeldThings;
         }

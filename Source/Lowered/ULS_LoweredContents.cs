@@ -45,8 +45,47 @@ internal static class ULS_LoweredContents
             return false;
         }
 
-        Thing wall = GenConstruct.GetWallAttachedTo(thing);
-        return wall == null || ShouldCollect(wall, lowerCells, edifices);
+        Thing host = ULS_TransitHost.OnMap(thing);
+        return host == null || ShouldCollect(host, lowerCells, edifices);
+    }
+
+    internal static bool IsWallAttachment(Thing thing) =>
+        GenConstruct.BuiltDefOf(thing.def) is ThingDef { building.isAttachment: true };
+
+    internal static Thing WallAttachedTo(Thing thing)
+    {
+        if (!IsWallAttachment(thing))
+        {
+            return null;
+        }
+
+#pragma warning disable RS0030
+        return GenConstruct.GetWallAttachedTo(thing);
+#pragma warning restore RS0030
+    }
+
+    internal static void WallCells(CellRect footprint, Rot4 rotation, List<IntVec3> cells)
+    {
+        bool alongX = !rotation.IsHorizontal;
+        int min = alongX ? footprint.minX : footprint.minZ;
+        int length = alongX ? footprint.Width : footprint.Height;
+        int mid = alongX ? footprint.CenterCell.x : footprint.CenterCell.z;
+        int outer = rotation.AsInt switch
+        {
+            0 => footprint.maxZ + 1,
+            1 => footprint.maxX + 1,
+            2 => footprint.minZ - 1,
+            _ => footprint.minX - 1
+        };
+
+        for (int step = 0; step < 2 * length; step++)
+        {
+            int along = mid + ((step & 1) == 1 ? -(step + 1) / 2 : step / 2);
+            if (along >= min && along < min + length)
+            {
+                cells.Add(alongX ? new IntVec3(along, 0, outer) : new IntVec3(outer, 0, along));
+            }
+        }
     }
 
     internal static string DescribeOrphanState(Thing thing)

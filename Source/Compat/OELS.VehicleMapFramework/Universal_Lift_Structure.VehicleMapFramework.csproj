@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\..\ULS.Build.props" />
+    <Import Project="..\..\..\ULS.BannedApis.props" />
+    <PropertyGroup>
+        <RootNamespace>Universal_Lift_Structure.Compat.WithVehicleMapFramework</RootNamespace>
+        <AssemblyName>Universal_Lift_Structure.VehicleMapFramework</AssemblyName>
+        <OutputPath>..\..\..\Universal Lift Structure\1.7\Mods\OELS.VehicleMapFramework\Assemblies\</OutputPath>
+        <VehicleFrameworkAssemblies>$(WorkshopDir)\3014915404\1.7\Assemblies</VehicleFrameworkAssemblies>
+    </PropertyGroup>
+    <ItemGroup>
+        <Reference Include="VehicleMapFramework">
+            <HintPath>$(WorkshopDir)\3426502333\1.7\Assemblies\VehicleMapFramework.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <ProjectReference Include="..\..\..\Universal Lift Structure.csproj">
+            <Private>False</Private>
+        </ProjectReference>
+        <Reference Include="Vehicles">
+            <HintPath>$(VehicleFrameworkAssemblies)\Vehicles.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="SmashTools">
+            <HintPath>$(VehicleFrameworkAssemblies)\SmashTools.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="CoreLib" Condition="Exists('$(VehicleFrameworkAssemblies)\CoreLib.dll')">
+            <HintPath>$(VehicleFrameworkAssemblies)\CoreLib.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+        <Reference Include="SmashTools.PathFinder" Condition="Exists('$(VehicleFrameworkAssemblies)\SmashTools.PathFinder.dll')">
+            <HintPath>$(VehicleFrameworkAssemblies)\SmashTools.PathFinder.dll</HintPath>
+            <Private>False</Private>
+        </Reference>
+    </ItemGroup>
+    <ItemGroup>
+        <Compile Include="**\*.cs" Exclude="obj\**\*.cs;bin\**\*.cs" />
+    </ItemGroup>
+</Project>

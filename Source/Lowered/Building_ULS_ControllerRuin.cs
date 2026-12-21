@@ -208,29 +208,33 @@ public class Building_ULS_ControllerRuin : Building, IThingHolder, IThingHolderT
             : ULS_LoweredDisposition.RefundInPlace;
         List<ULS_LoweredRecord> snapshot = new List<ULS_LoweredRecord>(records);
         records.Clear();
-        for (int i = 0; i < snapshot.Count; i++)
+        for (int pass = 0; pass < 2; pass++)
         {
-            ULS_LoweredRecord record = snapshot[i];
-            Thing thing = record.thing;
-            if (thing == null || thing.Destroyed || thing.holdingOwner != innerContainer)
+            for (int i = 0; i < snapshot.Count; i++)
             {
-                continue;
-            }
+                ULS_LoweredRecord record = snapshot[i];
+                Thing thing = record.thing;
+                if (thing == null || thing.Destroyed || thing.holdingOwner != innerContainer ||
+                    ULS_TransitHost.Dependent(thing) != (pass == 1))
+                {
+                    continue;
+                }
 
-            innerContainer.Remove(thing);
-            IULS_LoweredRecordHost host = this;
-            IntVec3 anchor = host.AnchorOf(record);
-            Rot4 rotation = host.RotationOf(record);
-            if (clearCompleted && RecordBlock(record, out _) != ULS_RuinClearBlock.None)
-            {
-                ULS_LoweredDisposal.DestroyUnspawnedRefunded(thing, map, anchor, rotation);
-                continue;
-            }
+                innerContainer.Remove(thing);
+                IULS_LoweredRecordHost host = this;
+                IntVec3 anchor = host.AnchorOf(record);
+                Rot4 rotation = host.RotationOf(record);
+                if (clearCompleted && RecordBlock(record, out _) != ULS_RuinClearBlock.None)
+                {
+                    ULS_LoweredDisposal.DestroyUnspawnedRefunded(thing, map, anchor, rotation);
+                    continue;
+                }
 
-            if (!ULS_LoweredDisposal.DisposeThing(thing, record, map, anchor, rotation, disposition,
-                    ignoreLooseItems: true))
-            {
-                ULS_LogText.Report("ULS_Log_Error_Loss_ControllerRuin_NoSpace", this, thing.LabelCap);
+                if (!ULS_LoweredDisposal.DisposeThing(thing, record, map, anchor, rotation, disposition,
+                        ignoreLooseItems: true))
+                {
+                    ULS_LogText.Report("ULS_Log_Error_Loss_ControllerRuin_NoSpace", this, thing.LabelCap);
+                }
             }
         }
     }

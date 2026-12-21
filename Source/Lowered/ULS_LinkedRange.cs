@@ -253,11 +253,20 @@ internal sealed class ULS_LinkedRange
 
     private void UninstallStructures(Map map, IntVec3 near, Predicate<ULS_LoweredRecord> only)
     {
+        for (int pass = 0; pass < 2; pass++)
+        {
+            UninstallStructures(map, near, only, dependents: pass == 1);
+        }
+    }
+
+    private void UninstallStructures(Map map, IntVec3 near, Predicate<ULS_LoweredRecord> only, bool dependents)
+    {
         for (int i = 0; i < records.Count; i++)
         {
             ULS_LoweredRecord record = records[i];
             if (ULS_ControllerContainers.ContainerOf(record) is not { } container || !container.Holds(record) ||
-                record.thing is not { } thing || !ULS_LoweredContents.IsStructure(thing) || !only(record))
+                record.thing is not { } thing || !ULS_LoweredContents.IsStructure(thing) || !only(record) ||
+                ULS_TransitHost.Dependent(thing) != dependents)
             {
                 continue;
             }
@@ -298,17 +307,20 @@ internal sealed class ULS_LinkedRange
     private void DisposeRecords(Map map, ULS_LoweredDisposition disposition, bool structures,
         Predicate<ULS_LoweredRecord> only = null)
     {
-        for (int i = 0; i < records.Count; i++)
+        for (int pass = 0; pass < (structures ? 2 : 1); pass++)
         {
-            ULS_LoweredRecord record = records[i];
-            if (ULS_ControllerContainers.ContainerOf(record) is not { } container || !container.Holds(record) ||
-                record.thing == null || ULS_LoweredContents.IsStructure(record.thing) != structures ||
-                (only != null && !only(record)))
+            for (int i = 0; i < records.Count; i++)
             {
-                continue;
-            }
+                ULS_LoweredRecord record = records[i];
+                if (ULS_ControllerContainers.ContainerOf(record) is not { } container || !container.Holds(record) ||
+                    record.thing == null || ULS_LoweredContents.IsStructure(record.thing) != structures ||
+                    (only != null && !only(record)) || structures && ULS_TransitHost.Dependent(record.thing) != (pass == 1))
+                {
+                    continue;
+                }
 
-            container.DisposeRecord(record, map, disposition);
+                container.DisposeRecord(record, map, disposition);
+            }
         }
     }
 

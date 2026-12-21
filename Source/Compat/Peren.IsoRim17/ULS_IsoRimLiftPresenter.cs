@@ -99,12 +99,12 @@ internal sealed class ULS_IsoRimLiftPresenter : ULS_LiftPresenter
 
     internal override bool Accepts(ULS_GroupLiftRun run)
     {
-        return ULS_LiftPresentation.AnimationActive && OwnsGround(run);
+        return ULS_LiftPresentation.AnimationActive(run?.owner?.map) && OwnsGround(run);
     }
 
     internal override bool AcceptsView(Map map)
     {
-        return map == Find.CurrentMap && ULS_LiftPresentation.AnimationActive && ULS_IsoRimTakeover.FrameModelView;
+        return map == Find.CurrentMap && ULS_LiftPresentation.AnimationActive(map) && ULS_IsoRimTakeover.FrameModelView;
     }
 
     internal override bool OwnsGround(ULS_GroupLiftRun run)
@@ -182,7 +182,7 @@ internal sealed class ULS_IsoRimLiftPresenter : ULS_LiftPresenter
     internal override void DrawPlatformContents(ULS_GroupDrawContext context, ULS_ShaftBounds bounds, CellRect viewRect)
     {
         PlatformDraw.DrawWallFootBatch(context, viewRect);
-        using (new ULS_IsoRimLiftScope(ULS_IsoRimCompat.DrawLift))
+        using (new ULS_IsoRimLiftScope(ULS_IsoRimDraw.DrawLift))
         {
             if (!ULS_MeshDraw.AnchorAboveView)
             {

@@ -12,8 +12,8 @@ internal static class Patch_SectionLayer_EdgeShadows_HoleHeldCells
 
     private static void Postfix(SectionLayer_EdgeShadows __instance)
     {
-        if (!ULS_LiftPresentation.AnimationActive || SectionRef == null || SectionRef(__instance) is not { map: { } map } section ||
-            !ULS_MapComps.TryGet(map, out ULS_ControllerGroupMapComponent groupComp, out _) ||
+        if (SectionRef == null || SectionRef(__instance) is not { map: { } map } section ||
+            !ULS_LiftPresentation.AnimationActive(map) || !ULS_MapComps.TryGet(map, out ULS_ControllerGroupMapComponent groupComp, out _) ||
             !groupComp.HeldReprint.FillHeldEdgeShadowMask(section, MaskScratch))
         {
             return;

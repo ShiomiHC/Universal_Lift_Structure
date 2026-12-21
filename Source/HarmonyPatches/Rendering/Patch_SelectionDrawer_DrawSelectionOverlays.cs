@@ -5,22 +5,30 @@ public static class Patch_SelectionDrawer_DrawSelectionOverlays
 {
     public static void Postfix()
     {
-        if (Current.ProgramState is not ProgramState.Playing)
-        {
-            return;
-        }
-
-        if (Find.ScreenshotModeHandler.Active)
-        {
-            return;
-        }
-
         Map map = Find.CurrentMap;
-        if (map is null || map.Disposed)
+        if (!Shown(map))
         {
             return;
         }
 
+        using (ULS_MapDrawing.Enter?.Invoke(map, true)) DrawMap(map);
+    }
+
+    internal static void DrawProjected(Map map)
+    {
+        if (map == Find.CurrentMap || !Shown(map))
+        {
+            return;
+        }
+
+        using (ULS_MapDrawing.Enter(map, false)) DrawMap(map);
+    }
+
+    private static bool Shown(Map map) => Current.ProgramState is ProgramState.Playing &&
+        !Find.ScreenshotModeHandler.Active && map is { Disposed: false };
+
+    private static void DrawMap(Map map)
+    {
         ULS_ControllerGroupMapComponent groupComp = map.GetComponent<ULS_ControllerGroupMapComponent>();
         ULS_AutoGroupMapComponent autoGroupComp = map.GetComponent<ULS_AutoGroupMapComponent>();
         UniversalLiftStructureSettings settings = UniversalLiftStructureMod.Settings;
@@ -46,14 +54,15 @@ public static class Patch_SelectionDrawer_DrawSelectionOverlays
         TmpGroupIds.Clear();
         TmpSelectedGroupIds.Clear();
 
-        if ((all & ULS_OverlayWhen.Placing) != 0 && settings.overlayCarryPreview)
+        bool mouse = map == ULS_MapDrawing.MouseMap;
+        if (mouse && (all & ULS_OverlayWhen.Placing) != 0 && settings.overlayCarryPreview)
         {
             DrawPlacementCarryPreview(map, groupComp);
         }
 
         ULS_LinkedRangeOverlay.Draw(map, (settings.overlayLinkedRange & all & ULS_OverlayWhen.Overview) != 0,
             (settings.overlayLinkedRange & ULS_OverlayWhen.Selected) != 0,
-            (settings.overlayLinkedRange & ULS_OverlayWhen.Placing) != 0 && ULS_OverlayLayers.IsLinkedRangeHover());
+            mouse && (settings.overlayLinkedRange & ULS_OverlayWhen.Placing) != 0 && ULS_OverlayLayers.IsLinkedRangeHover());
 
         ULS_PowerRangeOverlay.Draw(map, (settings.overlayPowerRange & all & ULS_OverlayWhen.Overview) != 0,
             (settings.overlayPowerRange & ULS_OverlayWhen.Selected) != 0);
@@ -150,7 +159,7 @@ public static class Patch_SelectionDrawer_DrawSelectionOverlays
             cache.landingGate.Expire();
         }
 
-        CellRect view = Find.CameraDriver.CurrentViewRect.ExpandedBy(1);
+        CellRect view = ULS_MapDrawing.View;
         if (!view.Overlaps(GroupCellBounds(groupCells)) &&
             (cache.anomalyExtent.IsEmpty || !view.Overlaps(cache.anomalyExtent)))
         {
@@ -290,7 +299,7 @@ public static class Patch_SelectionDrawer_DrawSelectionOverlays
     {
         if (!autoComp.TryGetDetectScanCells(groupId, out List<IntVec3> scanCells,
                 out ULS_OverlayDraw.ScanBandCache scanBand, out CellRect scanBounds) ||
-            !Find.CameraDriver.CurrentViewRect.ExpandedBy(1).Overlaps(scanBounds) ||
+            !ULS_MapDrawing.View.Overlaps(scanBounds) ||
             !autoComp.TryGetGroupFilterView(groupId, out ULS_GroupFilterView view))
         {
             return;

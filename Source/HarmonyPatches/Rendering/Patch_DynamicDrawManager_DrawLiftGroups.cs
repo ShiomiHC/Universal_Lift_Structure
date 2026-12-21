@@ -37,12 +37,6 @@ internal static class Patch_DynamicDrawManager_DrawLiftGroups
             return;
         }
 
-        CellRect viewRect = ULS_GroupLiftDraw.CurrentViewRect(map);
-        if (ULS_LiftPresentation.AnimationActive)
-        {
-            ULS_GroupLiftDraw.DrawRuns(map, groupComp.LiftRuns.InFlightLiftRuns, viewRect);
-        }
-
-        ULS_LiftPresenter.ForView(map).DrawSettled(map, groupComp, viewRect);
+        ULS_GroupLiftDraw.DrawMapFrame(map, ULS_GroupLiftDraw.CurrentViewRect(map));
     }
 }

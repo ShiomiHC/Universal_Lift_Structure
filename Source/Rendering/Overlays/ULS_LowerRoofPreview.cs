@@ -13,12 +13,13 @@ internal static class ULS_LowerRoofPreview
 
     internal static void DrawHovered(List<Building_LiftController> representatives)
     {
-        Map map = Find.CurrentMap;
+        Map map = representatives.Count == 0 ? null : representatives[0].Map;
         if (map == null)
         {
             return;
         }
 
+        using var projection = ULS_MapDrawing.Enter?.Invoke(map, false);
         TmpGroups.Clear();
         for (int i = 0; i < representatives.Count; i++)
         {

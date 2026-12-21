@@ -103,7 +103,7 @@ internal static class ULS_PowerLinkPreview
         Vector3 from = GenThing.TrueCenter(center, rot, def.size, def.Altitude);
         foreach (Thing target in TmpTargets)
         {
-            GenDraw.DrawLineBetween(from, target.TrueCenter());
+            GenDraw.DrawLineBetween(ULS_MapDrawing.Point(from), ULS_MapDrawing.Point(target.TrueCenter()));
         }
 
         TmpTargets.Clear();

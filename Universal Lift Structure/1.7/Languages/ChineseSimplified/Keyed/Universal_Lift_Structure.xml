@@ -171,7 +171,7 @@
     <ULS_Reason_Console_GroupsCannotLift>有{0}个组无法升降</ULS_Reason_Console_GroupsCannotLift>
 
 
-    <ULS_Message_Tray_StowedDeconstruct>此操作将拆除后台托盘上的以下建筑：{0}。</ULS_Message_Tray_StowedDeconstruct>
+    <ULS_Message_Tray_StowedDeconstruct>此操作将拆除其他托盘上的以下建筑：{0}</ULS_Message_Tray_StowedDeconstruct>
 
     <ULS_Message_Lift_RaiseRejected>升起被拒：{0}</ULS_Message_Lift_RaiseRejected>
     <ULS_Message_Lift_LowerRejected>降下被拒：{0}</ULS_Message_Lift_LowerRejected>
@@ -188,7 +188,7 @@
     <ULS_Message_GroupAssign_TooFar>编入的控制器与同组其他控制器相距过远</ULS_Message_GroupAssign_TooFar>
     <ULS_Message_GroupAssign_MixAutoAndManual>自动组与手动组不能合并为同一组</ULS_Message_GroupAssign_MixAutoAndManual>
 
-    <ULS_Message_PawnFilter_IsDefault>该过滤方案为默认方案。</ULS_Message_PawnFilter_IsDefault>
+    <ULS_Message_PawnFilter_IsDefault>该过滤方案为默认方案</ULS_Message_PawnFilter_IsDefault>
 
     <ULS_Message_Roof_LiftStructureNoSupport>可被升降的结构无法用于支撑</ULS_Message_Roof_LiftStructureNoSupport>
     <ULS_Message_Roof_LoweredCollapse>一处屋顶因结构降下失去支撑而坍塌</ULS_Message_Roof_LoweredCollapse>
@@ -218,7 +218,7 @@
 
 
     <ULS_Dialog_PawnFilter_Delete_Confirm>确定要删除方案「{0}」吗？</ULS_Dialog_PawnFilter_Delete_Confirm>
-    <ULS_Dialog_PawnFilter_DeleteInUse>该方案已被{0}个自动组使用，删除后这些自动组改为跟随默认过滤方案。</ULS_Dialog_PawnFilter_DeleteInUse>
+    <ULS_Dialog_PawnFilter_DeleteInUse>该方案已被{0}个自动组使用，删除后这些组将跟随默认方案。</ULS_Dialog_PawnFilter_DeleteInUse>
     <ULS_Dialog_PawnFilter_DeleteInUseAtLeast>该方案已被至少{0}个自动组使用，删除后这些组将跟随默认方案。</ULS_Dialog_PawnFilter_DeleteInUseAtLeast>
 
 
@@ -246,7 +246,7 @@
     <ULS_Settings_Tab_Debug_Subtitle>诊断与行为开关</ULS_Settings_Tab_Debug_Subtitle>
     <ULS_Settings_Tab_ResetToDefault>重置为默认值</ULS_Settings_Tab_ResetToDefault>
     <ULS_Settings_Tab_ResetToDefault_Confirm>确定重置</ULS_Settings_Tab_ResetToDefault_Confirm>
-    <ULS_Settings_Tab_ResetToDefault_Desc>页面内容全部重置为默认值</ULS_Settings_Tab_ResetToDefault_Desc>
+    <ULS_Settings_Tab_ResetToDefault_Desc>页面内容全部重置为默认值。</ULS_Settings_Tab_ResetToDefault_Desc>
 
 
     <ULS_Settings_Controller_ControlMode>升降控制模式</ULS_Settings_Controller_ControlMode>
@@ -257,8 +257,8 @@
 
     <ULS_Settings_Controller_Section_LiftParameters>升降参数</ULS_Settings_Controller_Section_LiftParameters>
     <ULS_Settings_Controller_LiftDurationScale>升降耗时倍率：{0}</ULS_Settings_Controller_LiftDurationScale>
-    <ULS_Settings_Controller_PassThroughHeight>可通行所需高度：{0}%</ULS_Settings_Controller_PassThroughHeight>
-    <ULS_Settings_Controller_PassThroughHeight_Desc>不可通行结构在升降中高度达到该百分比即可通行（100%要求完全降下）。\n此选项同时决定托盘上东西的升降判定。</ULS_Settings_Controller_PassThroughHeight_Desc>
+    <ULS_Settings_Controller_PassThroughHeight>可通行高度：{0}%</ULS_Settings_Controller_PassThroughHeight>
+    <ULS_Settings_Controller_PassThroughHeight_Desc>不可通行结构的高度降到该百分比即可通行（0%要求完全降下）。\n此选项同时决定托盘上东西的升降判定。</ULS_Settings_Controller_PassThroughHeight_Desc>
     <ULS_Settings_Controller_AutoGroupCheckInterval>自动组接近模式的检测间隔：{0} tick</ULS_Settings_Controller_AutoGroupCheckInterval>
     <ULS_Settings_Controller_AutoGroupCheckInterval_Desc>更短间隔在提升响应速度时占用更高的性能。</ULS_Settings_Controller_AutoGroupCheckInterval_Desc>
     <ULS_Settings_Controller_TrayLiftDuration>托盘升降耗时：+{0}/每托盘</ULS_Settings_Controller_TrayLiftDuration>
@@ -287,7 +287,7 @@
     <ULS_Settings_Lowering_Column_LiftButton_Desc>选中控制器上该类别的东西时，显示所在组的升降按钮。</ULS_Settings_Lowering_Column_LiftButton_Desc>
     <ULS_Settings_Lowering_Column_LiftButtonDisabled_Desc>当前未启用降下。</ULS_Settings_Lowering_Column_LiftButtonDisabled_Desc>
     <ULS_Settings_Lowering_Category_MainBuilding>主体建筑</ULS_Settings_Lowering_Category_MainBuilding>
-    <ULS_Settings_Lowering_Category_MainBuilding_Desc>主体建筑，例如墙、门、床。启用时水栽培植物盆、花盆上种植的植物会一并降下</ULS_Settings_Lowering_Category_MainBuilding_Desc>
+    <ULS_Settings_Lowering_Category_MainBuilding_Desc>主体建筑，例如墙、门、床。启用时水栽培植物盆、花盆上种植的植物会一并降下。</ULS_Settings_Lowering_Category_MainBuilding_Desc>
     <ULS_Settings_Lowering_Category_AuxiliaryBuilding>附属建筑</ULS_Settings_Lowering_Category_AuxiliaryBuilding>
     <ULS_Settings_Lowering_Category_AuxiliaryBuilding_Desc>附属建筑，例如壁灯、壁挂火把、地毯、雕板。</ULS_Settings_Lowering_Category_AuxiliaryBuilding_Desc>
     <ULS_Settings_Lowering_Category_CableAndPipe>电缆与管道</ULS_Settings_Lowering_Category_CableAndPipe>
@@ -319,16 +319,22 @@
     <ULS_Settings_Presentation_HideControllerWhenLowered>降下后隐藏控制器</ULS_Settings_Presentation_HideControllerWhenLowered>
     <ULS_Settings_Presentation_HideControllerWhenLowered_Desc>降下后不显示控制器本体。</ULS_Settings_Presentation_HideControllerWhenLowered_Desc>
     <ULS_Settings_Presentation_Section_LiftEffects>升降动效</ULS_Settings_Presentation_Section_LiftEffects>
+    <ULS_Settings_Presentation_LiftAnimation>升降动画</ULS_Settings_Presentation_LiftAnimation>
+    <ULS_Settings_Presentation_LiftAnimation_Full>完整</ULS_Settings_Presentation_LiftAnimation_Full>
+    <ULS_Settings_Presentation_LiftAnimation_Full_Desc>结构、物品与生物跟随托盘升降。</ULS_Settings_Presentation_LiftAnimation_Full_Desc>
+    <ULS_Settings_Presentation_LiftAnimation_Simplified>简化</ULS_Settings_Presentation_LiftAnimation_Simplified>
+    <ULS_Settings_Presentation_LiftAnimation_Simplified_Desc>用箭头表示升降方向，结构、物品与生物在途中直接消失或出现。</ULS_Settings_Presentation_LiftAnimation_Simplified_Desc>
+    <ULS_Settings_Presentation_LiftAnimation_Off>关闭</ULS_Settings_Presentation_LiftAnimation_Off>
+    <ULS_Settings_Presentation_LiftAnimation_Off_Desc>不显示动画，结构、物品与生物在途中直接消失或出现。</ULS_Settings_Presentation_LiftAnimation_Off_Desc>
+    <ULS_Settings_Presentation_LiftAnimation_Desc>升降动画加载失败。</ULS_Settings_Presentation_LiftAnimation_Desc>
     <ULS_Settings_Presentation_LiftDust>升降尘雾</ULS_Settings_Presentation_LiftDust>
     <ULS_Settings_Presentation_LiftSound>升降声音</ULS_Settings_Presentation_LiftSound>
-    <ULS_Settings_Presentation_LiftAnimation>升降动画</ULS_Settings_Presentation_LiftAnimation>
-    <ULS_Settings_Presentation_LiftAnimation_Desc>无法启用升降动画：绘制补丁挂载失败。</ULS_Settings_Presentation_LiftAnimation_Desc>
 
 
     <ULS_Settings_Overlay_Column_Overview>总览启用</ULS_Settings_Overlay_Column_Overview>
-    <ULS_Settings_Overlay_Column_Overview_Desc>由地图右下角的升降总览按钮开启\n显示全部组的信息</ULS_Settings_Overlay_Column_Overview_Desc>
+    <ULS_Settings_Overlay_Column_Overview_Desc>由地图右下角的升降总览按钮开启。\n显示全部组的信息。</ULS_Settings_Overlay_Column_Overview_Desc>
     <ULS_Settings_Overlay_Column_Selected>选中时</ULS_Settings_Overlay_Column_Selected>
-    <ULS_Settings_Overlay_Column_Selected_Desc>由选中控制器或控制器上的建筑显示\n显示所选组的信息；选中驱动设备时，显示所在片区的信息。</ULS_Settings_Overlay_Column_Selected_Desc>
+    <ULS_Settings_Overlay_Column_Selected_Desc>由选中控制器或控制器上的建筑显示。\n显示所选组的信息。选中驱动设备时，显示所在片区的信息。</ULS_Settings_Overlay_Column_Selected_Desc>
     <ULS_Settings_Overlay_Column_Placing>放置或拆除时</ULS_Settings_Overlay_Column_Placing>
     <ULS_Settings_Overlay_Column_Placing_Desc>建造、安装或指定区域时。</ULS_Settings_Overlay_Column_Placing_Desc>
 
@@ -371,7 +377,7 @@
 
 
     <ULS_Settings_Debug_PowerWithoutDrive>控制器无需动力</ULS_Settings_Debug_PowerWithoutDrive>
-    <ULS_Settings_Debug_PowerWithoutDrive_Desc>开启后免除控制器与控制台的动力或电力需求。关闭则需要满足对应的动力或电力需求。</ULS_Settings_Debug_PowerWithoutDrive_Desc>
+    <ULS_Settings_Debug_PowerWithoutDrive_Desc>开启后免除控制器与控制台的动力或电力需求。</ULS_Settings_Debug_PowerWithoutDrive_Desc>
 
 
     <ULS_PawnFilter_Panel_Intro>创建和管理自动组的过滤方案。过滤方案库在所有存档间共用。</ULS_PawnFilter_Panel_Intro>

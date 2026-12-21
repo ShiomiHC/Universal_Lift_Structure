@@ -305,7 +305,7 @@ internal static partial class ULS_PlatformPawnDraw
         pendingSouths.Clear();
         filledMap = null;
         if (map == null || map.Disposed || !DebugViewSettings.drawThingsDynamic ||
-            !ULS_LiftPresentation.AnimationActive)
+            !ULS_LiftPresentation.AnimationActive(map))
         {
             for (int i = 0; i < edgeRunsScratch.Count; i++)
             {
@@ -422,7 +422,7 @@ internal static partial class ULS_PlatformPawnDraw
     {
         if (!reuseValid || table.Count != 0 || shownByThing.Count != 0 || map == null || map.Disposed ||
             map.uniqueID != reuseMapId || !DebugViewSettings.drawThingsDynamic ||
-            !ULS_LiftPresentation.AnimationActive || Find.TickManager.TicksGame != reuseTick ||
+            !ULS_LiftPresentation.AnimationActive(map) || Find.TickManager.TicksGame != reuseTick ||
             map.listerThings.AllThings.Count != reuseThingCount ||
             ULS_GroupDrawContext.FillSerialSource != reuseFillSerial)
         {
@@ -453,10 +453,8 @@ internal static partial class ULS_PlatformPawnDraw
 
     private static void VisitAllSpawned(Map map, int now)
     {
-        IReadOnlyList<Pawn> spawned = map.mapPawns.AllPawnsSpawned;
-        for (int i = 0; i < spawned.Count; i++)
+        foreach (Pawn pawn in new ULS_SpawnedPawns(map))
         {
-            Pawn pawn = spawned[i];
             if (pawn.CarriedBy == null)
             {
                 Visit(pawn, pawn, now);
@@ -635,12 +633,11 @@ internal static partial class ULS_PlatformPawnDraw
     private static void CollectMultiCellPawns(Map map)
     {
         multiCellPawns.Clear();
-        IReadOnlyList<Pawn> spawned = map.mapPawns.AllPawnsSpawned;
-        for (int i = 0; i < spawned.Count; i++)
+        foreach (Pawn pawn in new ULS_SpawnedPawns(map))
         {
-            if (ULS_LoweredContents.IsMultiCell(spawned[i].def) && spawned[i].CarriedBy == null)
+            if (ULS_LoweredContents.IsMultiCell(pawn.def) && pawn.CarriedBy == null)
             {
-                multiCellPawns.Add(spawned[i]);
+                multiCellPawns.Add(pawn);
             }
         }
     }

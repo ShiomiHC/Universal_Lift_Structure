@@ -5,6 +5,7 @@ public partial class ULS_ControllerGroupMapComponent
     private sealed class GroupLabelAnchors
     {
         public int membershipRevision;
+        public Rot4 facing;
         public readonly List<IntVec3> cells = new();
     }
 
@@ -49,7 +50,7 @@ public partial class ULS_ControllerGroupMapComponent
         }
 
         ULS_AutoGroupMapComponent autoComp = AutoComp;
-        CellRect view = Find.CameraDriver.CurrentViewRect;
+        CellRect view = map == ULS_MapDrawing.projectedMap ? CellRect.WholeMap(map) : Find.CameraDriver.CurrentViewRect;
         foreach (int groupId in TmpLabelGroupIds)
         {
             ULS_GroupLabelStyle style =
@@ -131,18 +132,20 @@ public partial class ULS_ControllerGroupMapComponent
     private List<IntVec3> GetLabelAnchors(int groupId)
     {
         int revision = GetMembershipRevision(groupId);
+        Rot4 facing = ULS_MapDrawing.Print;
         if (!labelAnchorsByGroupId.TryGetValue(groupId, out GroupLabelAnchors anchors))
         {
             anchors = new GroupLabelAnchors { membershipRevision = -1 };
             labelAnchorsByGroupId[groupId] = anchors;
         }
 
-        if (anchors.membershipRevision == revision)
+        if (anchors.membershipRevision == revision && anchors.facing == facing)
         {
             return anchors.cells;
         }
 
         anchors.membershipRevision = revision;
+        anchors.facing = facing;
         anchors.cells.Clear();
         using var pooled = new PooledList<IntVec3>(out var groupCells);
         CopyGroupControllerCells(groupId, groupCells);
@@ -176,7 +179,7 @@ public partial class ULS_ControllerGroupMapComponent
                 }
             }
 
-            anchors.cells.Add(BottomOfCentralColumn(TmpComponentCells));
+            anchors.cells.Add(BottomOfCentralColumn(TmpComponentCells, facing));
         }
 
         TmpComponentCells.Clear();
@@ -185,25 +188,26 @@ public partial class ULS_ControllerGroupMapComponent
 
     private static Vector2 LabelPosBelow(IntVec3 cell)
     {
-        Vector3 world = cell.ToVector3ShiftedWithAltitude(AltitudeLayer.MetaOverlays);
+        Vector3 world = ULS_MapDrawing.Point(cell.ToVector3ShiftedWithAltitude(AltitudeLayer.MetaOverlays));
         world.z -= 0.5f;
         Vector2 screen = Find.Camera.WorldToScreenPoint(world) / Prefs.UIScale;
         screen.y = UI.screenHeight - screen.y;
         return screen;
     }
 
-    private static IntVec3 BottomOfCentralColumn(List<IntVec3> cells)
+    private static IntVec3 BottomOfCentralColumn(List<IntVec3> cells, Rot4 facing)
     {
         float sumX = 0f;
         foreach (IntVec3 cell in cells)
         {
-            sumX += cell.x;
+            sumX += cell.RotatedBy(facing).x;
         }
 
         float centerX = sumX / cells.Count;
-        IntVec3 best = cells[0];
-        foreach (IntVec3 cell in cells)
+        IntVec3 best = cells[0].RotatedBy(facing);
+        foreach (IntVec3 mapCell in cells)
         {
+            IntVec3 cell = mapCell.RotatedBy(facing);
             float dx = Math.Abs(cell.x - centerX);
             float bestDx = Math.Abs(best.x - centerX);
             if (dx < bestDx || (dx == bestDx && (cell.x < best.x || (cell.x == best.x && cell.z < best.z))))
@@ -212,6 +216,6 @@ public partial class ULS_ControllerGroupMapComponent
             }
         }
 
-        return best;
+        return best.RotatedBy(new Rot4((4 - facing.AsInt) % 4));
     }
 }

@@ -73,7 +73,7 @@ internal static class ULS_PlacementCarryPreview
 
     internal static void NotifyPlaced(Designator_Place designator, IntVec3 center)
     {
-        Map map = Find.CurrentMap;
+        Map map = ULS_MapDrawing.MouseMap;
         if (map == null || PlacingRot == null || designator.PlacingDef is not ThingDef placingDef || !Warns(placingDef) ||
             !PlacedAt(map, center, placingDef))
         {

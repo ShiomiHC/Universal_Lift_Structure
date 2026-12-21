@@ -23,7 +23,7 @@ internal sealed class ULS_IsoRimLoweredFigures
     internal static Matrix4x4 DeckFloor()
     {
         return AboveViewFloor() *
-               Matrix4x4.Translate(new Vector3(0f, ULS_IsoRimCompat.DrawLift / View3D.Squash, 0f));
+               Matrix4x4.Translate(new Vector3(0f, ULS_IsoRimDraw.DrawLift / View3D.Squash, 0f));
     }
 
     internal void DrawLoweredPawn(in ULS_PlatformPawnDraw.LoweredDraw lowered)

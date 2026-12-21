@@ -527,7 +527,7 @@ internal sealed class ULS_LiftRenderView
 
     internal bool IsInFlightStructure(Building building)
     {
-        if (building == null || !ULS_LiftPresentation.AnimationActive)
+        if (building == null || !ULS_LiftPresentation.AnimationActive(groupComp.map))
         {
             return false;
         }
@@ -754,7 +754,7 @@ internal sealed class ULS_LiftRenderView
             }
         }
 
-        if (ULS_LiftPresentation.AnimationActive && Current.ProgramState == ProgramState.Playing)
+        if (ULS_LiftPresentation.AnimationActive(groupComp.map) && Current.ProgramState == ProgramState.Playing)
         {
             for (int i = 0; i < flipped.Count; i++)
             {
@@ -776,7 +776,7 @@ internal sealed class ULS_LiftRenderView
     internal bool TryGetPlatformContentRun(Thing thing, out ULS_GroupLiftRun run)
     {
         run = null;
-        if (thing is not { Spawned: true } || !ULS_LiftPresentation.AnimationActive)
+        if (thing is not { Spawned: true } || !ULS_LiftPresentation.AnimationActive(groupComp.map))
         {
             return false;
         }
@@ -806,7 +806,7 @@ internal sealed class ULS_LiftRenderView
     internal bool TryGetPlatformStructureRun(Building building, out ULS_GroupLiftRun run)
     {
         run = null;
-        if (building is not { Spawned: true } || !ULS_LiftPresentation.AnimationActive)
+        if (building is not { Spawned: true } || !ULS_LiftPresentation.AnimationActive(groupComp.map))
         {
             return false;
         }
@@ -824,8 +824,8 @@ internal sealed class ULS_LiftRenderView
     internal bool TryGetPillarRiderRun(Thing thing, out ULS_GroupLiftRun run)
     {
         run = null;
-        if (thing is not { Spawned: true } || thing is Pawn || !ULS_LiftPresentation.AnimationActive ||
-            !UnityData.IsInMainThread)
+        if (thing is not { Spawned: true } || thing is Pawn || !UnityData.IsInMainThread ||
+            !ULS_LiftPresentation.AnimationActive(groupComp.map))
         {
             return false;
         }
@@ -863,7 +863,7 @@ internal sealed class ULS_LiftRenderView
 
     internal IReadOnlyList<ULS_LiftFootprintEntry> GetInFlightFootprintViewFor(ULS_GroupLiftRun run)
     {
-        if (!ULS_LiftPresentation.AnimationActive)
+        if (!ULS_LiftPresentation.AnimationActive(groupComp.map))
         {
             return Array.Empty<ULS_LiftFootprintEntry>();
         }
@@ -877,7 +877,7 @@ internal sealed class ULS_LiftRenderView
     internal bool TryGetInFlightShaftFor(ULS_GroupLiftRun run, out ULS_LiftShaftEntry entry)
     {
         entry = default;
-        if (!ULS_LiftPresentation.AnimationActive || run == null)
+        if (!ULS_LiftPresentation.AnimationActive(groupComp.map) || run == null)
         {
             return false;
         }
@@ -888,7 +888,7 @@ internal sealed class ULS_LiftRenderView
 
     internal IReadOnlyDictionary<IntVec3, ULS_LiftFootprintEntry> GetSunShadowFootprintIndex()
     {
-        if (!ULS_LiftPresentation.AnimationActive)
+        if (!ULS_LiftPresentation.AnimationActive(groupComp.map))
         {
             return null;
         }
@@ -899,7 +899,7 @@ internal sealed class ULS_LiftRenderView
 
     internal bool IsEdgeShadowHole(IntVec3 cell)
     {
-        if (!ULS_LiftPresentation.AnimationActive)
+        if (!ULS_LiftPresentation.AnimationActive(groupComp.map))
         {
             return false;
         }
@@ -1166,7 +1166,7 @@ internal sealed class ULS_LiftRenderView
         {
             if (!run.settled)
             {
-                if (!ULS_LiftPresentation.AnimationActive)
+                if (!ULS_LiftPresentation.AnimationActive(groupComp.map))
                 {
                     FlushDeferredMeshDirty(run);
                 }
@@ -1180,7 +1180,7 @@ internal sealed class ULS_LiftRenderView
     internal void RefreshTrayContentPresentation(bool heldChanged)
     {
         NotifyLiftRunsChanged();
-        if (heldChanged && ULS_LiftPresentation.AnimationActive)
+        if (heldChanged && ULS_LiftPresentation.AnimationActive(groupComp.map))
         {
             groupComp.Dirty.DirtyAllHeldCells();
         }
@@ -1218,7 +1218,7 @@ internal sealed class ULS_LiftRenderView
 
     internal ThresholdMeshDirtyScope BeginThresholdMeshDirtyScope(ULS_GroupLiftRun run)
     {
-        if (!ULS_LiftPresentation.AnimationActive)
+        if (!ULS_LiftPresentation.AnimationActive(groupComp.map))
         {
             return default;
         }
@@ -1274,7 +1274,7 @@ internal sealed class ULS_LiftRenderView
             section.dirtyFlags |= raw;
         }
 
-        if (run.settleFacts != null && ULS_LiftPresentation.AnimationActive)
+        if (run.settleFacts != null && ULS_LiftPresentation.AnimationActive(groupComp.map))
         {
             groupComp.Dirty.QueueTransfers(run.settleFacts);
         }

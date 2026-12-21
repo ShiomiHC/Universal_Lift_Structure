@@ -146,7 +146,7 @@ public static class Patch_RoofDesignation
             return;
         }
 
-        Map map = __instance.Map;
+        Map map = ULS_MapDrawing.MouseMap;
         if (map == null)
         {
             return;

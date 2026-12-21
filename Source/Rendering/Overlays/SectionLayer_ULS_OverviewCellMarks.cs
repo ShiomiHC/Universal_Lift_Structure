@@ -48,6 +48,15 @@ public class SectionLayer_ULS_OverviewCellMarks : SectionLayer
         FinalizeMesh(MeshParts.All);
     }
 
+    internal void UpdateVisibility()
+    {
+        bool allGhosts = ULS_OverlayLayers.AllGroupGhosts(ULS_OverlayLayers.ActiveAllGroups());
+        foreach (LayerSubMesh subMesh in subMeshes)
+        {
+            subMesh.disabled = allGhosts && subMesh.material.renderQueue == ULS_OverlayDraw.InsetFrameGhostCellQueue;
+        }
+    }
+
     public override void DrawLayer()
     {
         if (!Visible)
@@ -60,12 +69,7 @@ public class SectionLayer_ULS_OverviewCellMarks : SectionLayer
             section.RegenerateSingleLayer(this);
         }
 
-        bool allGhosts = ULS_OverlayLayers.AllGroupGhosts(ULS_OverlayLayers.ActiveAllGroups());
-        foreach (LayerSubMesh subMesh in subMeshes)
-        {
-            subMesh.disabled = allGhosts && subMesh.material.renderQueue == ULS_OverlayDraw.InsetFrameGhostCellQueue;
-        }
-
+        UpdateVisibility();
         base.DrawLayer();
     }
 }

@@ -128,6 +128,7 @@ public class PlaceWorker_ULS_LiftController : PlaceWorker
     public override void DrawGhost(ThingDef def, IntVec3 center, Rot4 rot, Color ghostCol, Thing thing = null)
     {
         Map map = Find.CurrentMap;
+        using var projection = ULS_MapDrawing.Enter?.Invoke(map, false);
         if (!center.InBounds(map))
         {
             return;

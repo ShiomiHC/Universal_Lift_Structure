@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\..\..\ULS.Build.props" />
+    <Import Project="..\..\..\ULS.BannedApis.props" />
+    <PropertyGroup>
+        <RootNamespace>Universal_Lift_Structure.Compat.WithAquariums</RootNamespace>
+        <AssemblyName>Universal_Lift_Structure.Aquariums</AssemblyName>
+        <OutputPath>..\..\..\Universal Lift Structure\1.7\Mods\Nightmare.Aquariums\Assemblies\</OutputPath>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\..\..\Universal Lift Structure.csproj" Private="False" />
+        <Reference Include="Aquariums" Private="False">
+            <HintPath>$(WorkshopDir)\3478462020\1.7\Assemblies\Aquariums.dll</HintPath>
+        </Reference>
+        <Reference Include="NightmareCore" Private="False">
+            <HintPath>$(WorkshopDir)\3047049650\1.7\Assemblies\NightmareCore.dll</HintPath>
+        </Reference>
+        <Compile Include="**\*.cs" Exclude="obj\**\*.cs;bin\**\*.cs" />
+    </ItemGroup>
+</Project>

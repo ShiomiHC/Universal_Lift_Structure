@@ -116,6 +116,9 @@ internal static class ULS_LoweredDisposal
     [ULS_ScratchBuffer]
     private static Map s_DestroyingMap;
 
+    internal static Map MapHeldForDestroy(Thing thing) =>
+        ReferenceEquals(thing, s_DestroyingThing) ? s_DestroyingMap : thing.MapHeld;
+
     private static Action<Building, DestroyMode> s_BuildingDestroy;
 
     internal static bool TryDestroyUnspawnedQuestHive(Hive hive, DestroyMode mode)

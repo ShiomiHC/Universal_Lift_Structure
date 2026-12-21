@@ -19,9 +19,6 @@ internal readonly record struct ULS_LiftClipLines(float south, float west, float
 
 internal static class ULS_LiftMeshKernel
 {
-    private const float MatrixQuantization = 256f;
-    private const float LineQuantization = 4096f;
-
     internal static bool IsEmpty => kernelMeshCache.IsEmpty && !uvFitMemo.Any() && !facingMemo.Any();
 
     internal static void Clear()
@@ -44,12 +41,12 @@ internal static class ULS_LiftMeshKernel
             source.GetInstanceID(),
             source.EngineMesh.Version,
             part.meshName,
-            QuantizeMatrix(part.localToCenter),
-            QuantizeLine(sink),
-            QuantizeLine(clip.south),
-            QuantizeLine(clip.west),
-            QuantizeLine(clip.east),
-            QuantizeLine(clip.bandTop));
+            new ExactMatrix(part.localToCenter),
+            sink,
+            clip.south,
+            clip.west,
+            clip.east,
+            clip.bandTop);
         if (kernelMeshCache.TryGet(key, out Mesh cached))
         {
             return cached;
@@ -123,11 +120,11 @@ internal static class ULS_LiftMeshKernel
             source.GetInstanceID(),
             source.EngineMesh.Version,
             meshName,
-            QuantizeMatrix(part.localToCenter),
-            QuantizeLine(keep.yMax),
-            QuantizeLine(keep.yMin),
-            QuantizeLine(keep.xMin),
-            QuantizeLine(keep.xMax),
+            new ExactMatrix(part.localToCenter),
+            keep.yMax,
+            keep.yMin,
+            keep.xMin,
+            keep.xMax,
             float.NaN);
         if (kernelMeshCache.TryGet(key, out Mesh cached))
         {
@@ -434,29 +431,6 @@ internal static class ULS_LiftMeshKernel
         return true;
     }
 
-    private static QuantizedMatrix QuantizeMatrix(Matrix4x4 matrix)
-    {
-        return new QuantizedMatrix(
-            QuantizeMatrixElement(matrix.m00), QuantizeMatrixElement(matrix.m01),
-            QuantizeMatrixElement(matrix.m02), QuantizeMatrixElement(matrix.m03),
-            QuantizeMatrixElement(matrix.m10), QuantizeMatrixElement(matrix.m11),
-            QuantizeMatrixElement(matrix.m12), QuantizeMatrixElement(matrix.m13),
-            QuantizeMatrixElement(matrix.m20), QuantizeMatrixElement(matrix.m21),
-            QuantizeMatrixElement(matrix.m22), QuantizeMatrixElement(matrix.m23),
-            QuantizeMatrixElement(matrix.m30), QuantizeMatrixElement(matrix.m31),
-            QuantizeMatrixElement(matrix.m32), QuantizeMatrixElement(matrix.m33));
-    }
-
-    private static int QuantizeMatrixElement(float value)
-    {
-        return (int)MathF.Round(value * MatrixQuantization);
-    }
-
-    private static float QuantizeLine(float value)
-    {
-        return float.IsInfinity(value) ? value : MathF.Round(value * LineQuantization) / LineQuantization;
-    }
-
     private sealed class UvFitMemo
     {
         internal long version;
@@ -627,30 +601,27 @@ internal static class ULS_LiftMeshKernel
         int meshId,
         long meshVersion,
         string meshName,
-        QuantizedMatrix localToCenter,
+        ExactMatrix localToCenter,
         float sinkOrKeepTop,
         float south,
         float west,
         float east,
         float bandTop);
 
-    private readonly record struct QuantizedMatrix(
-        int m00,
-        int m01,
-        int m02,
-        int m03,
-        int m10,
-        int m11,
-        int m12,
-        int m13,
-        int m20,
-        int m21,
-        int m22,
-        int m23,
-        int m30,
-        int m31,
-        int m32,
-        int m33);
+    private readonly record struct ExactMatrix(
+        float m00, float m01, float m02, float m03,
+        float m10, float m11, float m12, float m13,
+        float m20, float m21, float m22, float m23,
+        float m30, float m31, float m32, float m33)
+    {
+        internal ExactMatrix(in Matrix4x4 m) : this(
+            m.m00, m.m01, m.m02, m.m03,
+            m.m10, m.m11, m.m12, m.m13,
+            m.m20, m.m21, m.m22, m.m23,
+            m.m30, m.m31, m.m32, m.m33)
+        {
+        }
+    }
 
     private readonly struct UvAffine
     {

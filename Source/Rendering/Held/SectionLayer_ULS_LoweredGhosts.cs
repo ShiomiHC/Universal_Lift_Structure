@@ -91,6 +91,16 @@ public class SectionLayer_ULS_LoweredGhosts : SectionLayer
             (int)MathF.Ceiling(maxX) - 1, (int)MathF.Ceiling(maxZ) - 1);
     }
 
+    internal void Poll()
+    {
+        CellRect rect = section.CellRect;
+        pollGate ??= new ULS_RefreshGate(rect.minX / Section.Size * 7 + rect.minZ / Section.Size * 131);
+        if (PrintStateKey != printedStateKey || pollGate.Due(fast: false) && SignaturesChanged())
+        {
+            DirtyAt(Map, new IntVec3(rect.minX, 0, rect.minZ));
+        }
+    }
+
     public override void DrawLayer()
     {
         if (!Visible)
@@ -103,13 +113,7 @@ public class SectionLayer_ULS_LoweredGhosts : SectionLayer
             section.RegenerateSingleLayer(this);
         }
 
-        CellRect rect = section.CellRect;
-        pollGate ??= new ULS_RefreshGate(rect.minX / Section.Size * 7 + rect.minZ / Section.Size * 131);
-        if (PrintStateKey != printedStateKey || pollGate.Due(fast: false) && SignaturesChanged())
-        {
-            DirtyAt(Map, new IntVec3(rect.minX, 0, rect.minZ));
-        }
-
+        Poll();
         submitting = true;
         try
         {

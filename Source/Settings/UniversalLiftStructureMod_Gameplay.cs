@@ -68,16 +68,16 @@ public partial class UniversalLiftStructureMod
 
     private static void DrawPassThroughSlider(Listing_Standard listing)
     {
-        int passMin = UniversalLiftStructureSettings.AutoGroupPassThroughPercentMin;
-        int passMax = UniversalLiftStructureSettings.AutoGroupPassThroughPercentMax;
-        int passBefore = Settings.liftPassThroughPercent;
-        string passLabel = "ULS_Settings_Controller_PassThroughHeight".Translate(passBefore);
+        int heightMin = 100 - UniversalLiftStructureSettings.AutoGroupPassThroughPercentMax;
+        int heightMax = 100 - UniversalLiftStructureSettings.AutoGroupPassThroughPercentMin;
+        int heightBefore = 100 - Settings.liftPassThroughPercent;
+        string passLabel = "ULS_Settings_Controller_PassThroughHeight".Translate(heightBefore);
         Rect passRow = IndentedRow(listing);
-        int passAfter = (int)MathF.Round(Widgets.HorizontalSlider(passRow, passBefore,
-            passMin, passMax, false, passLabel, passMin.ToString(), passMax.ToString(), 1f));
-        if (passAfter != passBefore)
+        int heightAfter = (int)MathF.Round(Widgets.HorizontalSlider(passRow, heightBefore,
+            heightMin, heightMax, false, passLabel, heightMin.ToString(), heightMax.ToString(), 1f));
+        if (heightAfter != heightBefore)
         {
-            Settings.liftPassThroughPercent = passAfter;
+            Settings.liftPassThroughPercent = 100 - heightAfter;
         }
 
         TooltipHandler.TipRegion(passRow, "ULS_Settings_Controller_PassThroughHeight_Desc".Translate());

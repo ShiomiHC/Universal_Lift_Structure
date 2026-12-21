@@ -24,6 +24,7 @@ public class PlaceWorker_ULS_LiftDrive : PlaceWorker
         }
 
         Map map = Find.CurrentMap;
+        using var projection = ULS_MapDrawing.Enter?.Invoke(map, false);
         if (!center.InBounds(map))
         {
             return;

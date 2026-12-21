@@ -8,15 +8,10 @@ internal enum ULS_LiftDirection
     Lowering
 }
 
-internal sealed class ULS_GroupLiftRun
+internal sealed partial class ULS_GroupLiftRun
 {
     private const float PillarSegmentRatio = 0.1f;
     private const int PillarSegmentMinTicks = 20;
-
-    private const float CoverSegmentRatio = 0.25f;
-    internal const int CoverLiftTicks = 12;
-    private const int CoverTicksPerCell = 15;
-    private const int CoverSlideCapTicks = 120;
 
     private const float MaxSegmentShare = 0.99f;
 

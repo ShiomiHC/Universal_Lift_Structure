@@ -165,42 +165,145 @@ internal static class Patch_GetWallAttachedTo_Lowered
 {
     private static bool Prefix(Thing thing, ref Thing __result)
     {
+        if (!TryLoweredWall(thing, out Thing wall))
+        {
+            return true;
+        }
+
+        __result = wall;
+        return false;
+    }
+
+    internal static bool TryLoweredWall(Thing thing, out Thing wall)
+    {
+        wall = null;
         if (thing == null || thing.Spawned || thing.ParentHolder is not Thing_ULS_ControllerContainer container
             || container.Component is not ULS_ControllerContainerMapComponent comp)
         {
-            return true;
+            return false;
         }
 
         ULS_LoweredRecord record = container.RecordOf(thing);
-        if (record == null || GenConstruct.BuiltDefOf(thing.def) is not ThingDef { building.isAttachment: true })
+        if (record == null || !ULS_LoweredContents.IsWallAttachment(thing))
         {
-            return true;
+            return false;
         }
 
-        IntVec3 wallCell = ULS_LoweredPlacement.Anchor(record) + ULS_LoweredPlacement.Rotation(record).FacingCell;
-        List<ULS_LoweredRecord> candidates = record.stowedTray < 0 ? comp.CoveringAt(wallCell) : comp.StowedAt(wallCell);
-        __result = null;
-        if (candidates != null)
+        using var _ = new PooledList<IntVec3>(out var wallCells);
+        ULS_LoweredContents.WallCells(ULS_LoweredPlacement.Footprint(record), ULS_LoweredPlacement.Rotation(record), wallCells);
+        foreach (IntVec3 wallCell in wallCells)
         {
+            List<ULS_LoweredRecord> candidates = record.stowedTray < 0 ? comp.CoveringAt(wallCell) : comp.StowedAt(wallCell);
+            if (candidates == null)
+            {
+                continue;
+            }
+
             for (int i = 0; i < candidates.Count; i++)
             {
-                Thing wall = candidates[i].thing;
+                Thing candidate = candidates[i].thing;
                 if ((record.stowedTray < 0 || candidates[i].stowedTray == record.stowedTray)
-                    && GenConstruct.BuiltDefOf(wall.def) is ThingDef { building.supportsWallAttachments: true })
+                    && GenConstruct.BuiltDefOf(candidate.def) is ThingDef { building.supportsWallAttachments: true })
                 {
-                    __result = wall;
-                    return false;
+                    wall = candidate;
+                    return true;
                 }
             }
         }
 
         Map map = thing.MapHeld;
-        if (wallCell.InBounds(map) && wallCell.GetEdifice(map) is { } edifice
-            && GenConstruct.BuiltDefOf(edifice.def) is ThingDef { building.supportsWallAttachments: true })
+        foreach (IntVec3 wallCell in wallCells)
         {
-            __result = edifice;
+            if (wallCell.InBounds(map) && wallCell.GetEdifice(map) is { } edifice
+                && GenConstruct.BuiltDefOf(edifice.def) is ThingDef { building.supportsWallAttachments: true })
+            {
+                wall = edifice;
+                return true;
+            }
+        }
+
+        return true;
+    }
+}
+
+[HarmonyPatch]
+internal static class Patch_JobDriverRepair_LoweredWallFacing
+{
+    private static readonly MethodInfo GetWallAttachedTo =
+        AccessTools.Method(typeof(GenConstruct), nameof(GenConstruct.GetWallAttachedTo), [typeof(Thing)]);
+
+    private static MethodBase TargetMethod()
+    {
+        const BindingFlags Declared = BindingFlags.DeclaredOnly | BindingFlags.Instance | BindingFlags.Static
+                                      | BindingFlags.Public | BindingFlags.NonPublic;
+        MethodInfo target = null;
+        int found = 0;
+        foreach (Type nested in typeof(JobDriver_Repair).GetNestedTypes(BindingFlags.NonPublic))
+        {
+            foreach (MethodInfo method in nested.GetMethods(Declared))
+            {
+                if (!method.IsGenericMethodDefinition && method.GetMethodBody() != null && Calls(method))
+                {
+                    target = method;
+                    found++;
+                }
+            }
+        }
+
+        if (found != 1)
+        {
+            throw new InvalidOperationException(ULS_LogText.ThrowText("ULS_Log_Throw_Gameplay_RepairLowered_MissingSite",
+                ULS_LogLocate.VanillaSite("JobDriver_Repair.MakeNewToils",
+                    ULS_LogText.Fragment("ULS_Log_Frag_LoweredPatch_CallSite", "GenConstruct.GetWallAttachedTo"))));
+        }
+
+        return target;
+    }
+
+    private static bool Calls(MethodInfo method)
+    {
+        foreach (KeyValuePair<OpCode, object> instruction in PatchProcessor.ReadMethodBody(method))
+        {
+            if (Equals(instruction.Value, GetWallAttachedTo))
+            {
+                return true;
+            }
         }
 
         return false;
+    }
+
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+        MethodInfo replacement = AccessTools.Method(typeof(Patch_JobDriverRepair_LoweredWallFacing), nameof(FacingTarget));
+        int hits = 0;
+        foreach (CodeInstruction ci in instructions)
+        {
+            if (ci.Calls(GetWallAttachedTo))
+            {
+                ci.opcode = OpCodes.Call;
+                ci.operand = replacement;
+                hits++;
+            }
+
+            yield return ci;
+        }
+
+        if (hits != 1)
+        {
+            throw new InvalidOperationException(ULS_LogText.ThrowText("ULS_Log_Throw_Gameplay_RepairLowered_MissingSite",
+                ULS_LogLocate.VanillaSite("JobDriver_Repair.MakeNewToils",
+                    ULS_LogText.Fragment("ULS_Log_Frag_LoweredPatch_CallSite", "GenConstruct.GetWallAttachedTo"))));
+        }
+    }
+
+    private static Thing FacingTarget(Thing attachment)
+    {
+        if (Patch_GetWallAttachedTo_Lowered.TryLoweredWall(attachment, out Thing wall))
+        {
+            return wall ?? attachment;
+        }
+
+        return ULS_LoweredContents.WallAttachedTo(attachment);
     }
 }

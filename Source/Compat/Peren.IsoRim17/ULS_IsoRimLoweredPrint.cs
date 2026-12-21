@@ -31,7 +31,7 @@ internal static class ULS_IsoRimLoweredPrint
     internal static bool Shows(Building_LiftController upper)
     {
         return upper.RestPosition == ULS_RestPosition.Lowered &&
-               (upper.AttachedLiftRun == null || !ULS_LiftPresentation.AnimationActive);
+               (upper.AttachedLiftRun == null || !ULS_LiftPresentation.AnimationActive(upper.Map));
     }
 
     private static float PlatformBase(Map map, IntVec3 above, Building_LiftController upper, float storey)

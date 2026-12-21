@@ -44,7 +44,7 @@ internal sealed partial class ULS_RenderDirty
             owner.RenderView.CellIndex.Report(CellRect.SingleCell(cell), ULS_CellChangeKind.ControllerGlow);
         }
 
-        if (drive && controller != null && ULS_LiftPresentation.AnimationActive && ULS_HeldSet.IsHeld(controller))
+        if (drive && controller != null && ULS_LiftPresentation.AnimationActive(Map) && ULS_HeldSet.IsHeld(controller))
         {
             owner.HeldReprint.QueueHeldReprint(controller);
         }

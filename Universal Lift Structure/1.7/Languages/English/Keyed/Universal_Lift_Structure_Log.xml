@@ -128,6 +128,7 @@
     <ULS_Log_Frag_LiftController_GateStateForGuard>direction {0}, total duration {1}, remaining {2}, openness {3}, lifting {4}, frozen {5}, lowered edifice {6}, power available {7}</ULS_Log_Frag_LiftController_GateStateForGuard>
     <ULS_Log_Frag_LiftController_NoSchedule>no schedule</ULS_Log_Frag_LiftController_NoSchedule>
     <ULS_Log_Frag_LiftController_PassageFactsStale>lowered structure: snapshot={0}{1}, live={2}{3}</ULS_Log_Frag_LiftController_PassageFactsStale>
+    <ULS_Log_Frag_LiftController_StructureOnMapStale>lifting structure on the map: snapshot={0}, live={1}</ULS_Log_Frag_LiftController_StructureOnMapStale>
     <ULS_Log_Frag_LiftController_HeightStale>structure height: snapshot={0}, live={1}</ULS_Log_Frag_LiftController_HeightStale>
     <ULS_Log_Frag_LiftController_PassThroughStale>pass-through-only or no-standing cell flags are outdated</ULS_Log_Frag_LiftController_PassThroughStale>
     <ULS_Log_Frag_LiftController_DoorOpen> (door open)</ULS_Log_Frag_LiftController_DoorOpen>
@@ -196,6 +197,8 @@
     <ULS_Log_Frag_LoweredDisposal_LabelSeparator>, </ULS_Log_Frag_LoweredDisposal_LabelSeparator>
     <ULS_Log_Error_Gameplay_LoweredDisposal_DestroyCallbackThrew>A destroy callback of {0} threw an exception; {0} has been destroyed and the remaining destroy callbacks were skipped: {1}</ULS_Log_Error_Gameplay_LoweredDisposal_DestroyCallbackThrew>
     <ULS_Log_Error_Loss_LoweredDisposal_DestroyThrew>Destroying {0} threw an exception; the destruction of {0} was interrupted: {1}</ULS_Log_Error_Loss_LoweredDisposal_DestroyThrew>
+    <ULS_Log_Throw_Gameplay_LoweredDisposal_MissingSite>{0}; assembly of the lowered object destroy-callback map patch was aborted, and this patch class and all subsequent patch classes were skipped.</ULS_Log_Throw_Gameplay_LoweredDisposal_MissingSite>
+    <ULS_Log_Frag_LoweredDisposal_PreviousMapSite>the read site for the map passed to component destroy callbacks</ULS_Log_Frag_LoweredDisposal_PreviousMapSite>
 
     <ULS_Log_Throw_Gameplay_RuinDefs_RuinSizeInvalid>Invalid multi-cell ruin def size {0} (width and height must be at least 1 cell); ruin generation was aborted.</ULS_Log_Throw_Gameplay_RuinDefs_RuinSizeInvalid>
     <ULS_Log_Throw_Gameplay_RuinDefs_RuinNameTaken>Ruin def name {0} is already used by another def; ruin generation was aborted.</ULS_Log_Throw_Gameplay_RuinDefs_RuinNameTaken>
@@ -223,6 +226,7 @@
     <ULS_Log_Warning_Visual_DeckTerrainRender_LayerMapMissing>{0}; handling that exposes the ground through controller cells is disabled.</ULS_Log_Warning_Visual_DeckTerrainRender_LayerMapMissing>
 
     <ULS_Log_Warning_Visual_GroupDraw_EntryMissing>{0}; lift animations are disabled.</ULS_Log_Warning_Visual_GroupDraw_EntryMissing>
+    <ULS_Log_Error_Visual_GroupDraw_MapQueryFailed>Failed to determine whether map {0} uses simplified animation; lift animation is disabled for this lift: {1}</ULS_Log_Error_Visual_GroupDraw_MapQueryFailed>
 
     <ULS_Log_Warning_Visual_GravshipLanding_EngineNotOnMap>Gravship engine was not on any map after landing; accompanying active lift runs and group configs were deferred to the landing map's first tick.</ULS_Log_Warning_Visual_GravshipLanding_EngineNotOnMap>
 
@@ -283,8 +287,8 @@
     <ULS_Log_Warning_Visual_LiftCracks_DifferentAtMissing>{0}; the added same-type adjacency check for cracks during lifts is disabled.</ULS_Log_Warning_Visual_LiftCracks_DifferentAtMissing>
     <ULS_Log_Warning_Visual_LiftCracks_SameAndDamagedAtMissing>{0}; the added damaged-neighbor adjacency check for cracks during lifts is disabled.</ULS_Log_Warning_Visual_LiftCracks_SameAndDamagedAtMissing>
     <ULS_Log_Warning_Visual_LiftCracks_BuildingHitPointsChangedMissing>{0}; refreshing cracks during lifts when hit points change is disabled.</ULS_Log_Warning_Visual_LiftCracks_BuildingHitPointsChangedMissing>
-    <ULS_Log_Warning_Visual_OwnDraw_Threw>The drawing code of building {0} threw an exception while its parts were being collected for a lift or a lowered ghost; only its main texture is drawn: {1}</ULS_Log_Warning_Visual_OwnDraw_Threw>
-    <ULS_Log_Warning_Visual_OwnDraw_AtlasMissing>{0}; during lifts and in lowered ghosts, parts printed by buildings themselves are drawn from the static texture atlas.</ULS_Log_Warning_Visual_OwnDraw_AtlasMissing>
+    <ULS_Log_Warning_Visual_OwnDraw_Threw>The drawing code of building {0} threw an exception while its parts were being collected for a lift or a lowered ghost; drawing its additional parts is disabled: {1}</ULS_Log_Warning_Visual_OwnDraw_Threw>
+    <ULS_Log_Warning_Visual_OwnDraw_AtlasMissing>{0}; using source textures for additional building parts during lifts and in lowered ghosts is disabled.</ULS_Log_Warning_Visual_OwnDraw_AtlasMissing>
     <ULS_Log_Warning_Visual_OwnDraw_OverlayMissing>{0}; blocking status icons while collecting building parts is disabled.</ULS_Log_Warning_Visual_OwnDraw_OverlayMissing>
 
     <ULS_Log_Warning_Visual_PlatformIndicators_LabelDrawPosMissing>{0}; sinking handling for stack counts, quality, names, and health bars on the platform is disabled.</ULS_Log_Warning_Visual_PlatformIndicators_LabelDrawPosMissing>
@@ -316,7 +320,7 @@
     <ULS_Log_Warning_Visual_PlatformPawnPose_RenderFlagsMissing>{0}; drawing the invisible and headless appearance of pawns lowered into controller containers is disabled.</ULS_Log_Warning_Visual_PlatformPawnPose_RenderFlagsMissing>
     <ULS_Log_Warning_Visual_PlatformPawnPose_BodyPosMissing>{0}; recording pawn poses as they are lowered into controller containers is disabled.</ULS_Log_Warning_Visual_PlatformPawnPose_BodyPosMissing>
     <ULS_Log_Warning_Visual_PlatformPawnPose_ShadowMissing>{0}; drawing contact shadows of pawns lowered into controller containers is disabled.</ULS_Log_Warning_Visual_PlatformPawnPose_ShadowMissing>
-    <ULS_Log_Warning_Visual_PlatformPawnPose_DrawRequestsMissing>{0}; lowered ghosts of pawns and corpses are not drawn.</ULS_Log_Warning_Visual_PlatformPawnPose_DrawRequestsMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnPose_DrawRequestsMissing>{0}; drawing pawns and corpses in lowered ghosts is disabled.</ULS_Log_Warning_Visual_PlatformPawnPose_DrawRequestsMissing>
     <ULS_Log_Warning_Visual_PlatformShield_KeepDisplayMissing>{0}; keeping shield bubbles visible after pawns lowered into controller containers are hit or targeted is disabled.</ULS_Log_Warning_Visual_PlatformShield_KeepDisplayMissing>
     <ULS_Log_Warning_Visual_PlatformPawnDraw_CooldownCircleMissing>{0}; sinking and shaft clipping for cooldown circles of platform pawns are disabled.</ULS_Log_Warning_Visual_PlatformPawnDraw_CooldownCircleMissing>
     <ULS_Log_Warning_Visual_PlatformPawnDraw_HeadHaloMissing>{0}; hiding overhead panic halos for platform pawns during lifting is disabled.</ULS_Log_Warning_Visual_PlatformPawnDraw_HeadHaloMissing>
@@ -357,7 +361,7 @@
     <ULS_Log_Warning_Visual_InstancedShaders_TwinIoFailed>Reading or writing the source files for the instanced copy of shader {0} failed ({1}); this copy is disabled.</ULS_Log_Warning_Visual_InstancedShaders_TwinIoFailed>
     <ULS_Log_Warning_Visual_InstancedShaders_TwinNoInstanceSlot>The instanced copy of shader {0} has no instance matrix slot; this copy is disabled.</ULS_Log_Warning_Visual_InstancedShaders_TwinNoInstanceSlot>
     <ULS_Log_Frag_InstancedShaders_NoSingleMain>the number of void main() in the source is not 1</ULS_Log_Frag_InstancedShaders_NoSingleMain>
-    <ULS_Log_Warning_Visual_InstancedShaders_ClipFailed>The shaft clipping copy of shader {0} is unavailable ({1}); this shader uses mesh clipping instead.</ULS_Log_Warning_Visual_InstancedShaders_ClipFailed>
+    <ULS_Log_Warning_Visual_InstancedShaders_ClipFailed>The shaft clipping copy of shader {0} could not be generated ({1}); this copy is disabled.</ULS_Log_Warning_Visual_InstancedShaders_ClipFailed>
 
     <ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>Vertex channel {0} uses format {1}, which is outside the readable set; reading mesh vertices was aborted.</ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>
 

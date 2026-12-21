@@ -16,8 +16,6 @@ internal static class ULS_Materials
 
     private static readonly int SideQueue = ShaderDatabase.Transparent.renderQueue + 1;
 
-    internal static readonly Color ManualLampColor = new Color(240f / 255f, 240f / 255f, 232f / 255f);
-
     static ULS_Materials()
     {
         LiftShaftBase = MaterialPool.MatFrom(LinkedDir + "ULS_LiftShaft_Atlas", ShaderDatabase.Cutout, renderQueue: RestQueue);
@@ -38,15 +36,16 @@ internal static class ULS_Materials
             MaterialPool.MatFrom(LinkedDir + "ULS_LiftController_Panel_Manual", ShaderDatabase.Cutout, renderQueue: OverhangQueue);
         ControllerPanelOff = MaterialPool.MatFrom(LinkedDir + "ULS_LiftController_Panel_Off", ShaderDatabase.Cutout, renderQueue: OverhangQueue);
 
-        ControllerIndicatorsManualLit = new ControllerIndicators(null, null, LampHalo(ManualLampColor),
-            LampFace(ManualLampColor), LampHighlight(ManualLampColor));
+        Color manualLamp = ULS_ControllerPalette.ManualLamp;
+        ControllerIndicatorsManualLit = new ControllerIndicators(null, null, LampHalo(manualLamp),
+            LampFace(manualLamp), LampHighlight(manualLamp));
         WaterDeckApron = MaterialPool.MatFrom(LinkedDir + "ULS_WaterDeck_Apron", ShaderDatabase.Cutout, renderQueue: OverhangQueue);
         WaterDeckSide = Array.ConvertAll(WaterDeckSideSuffixes,
             name => MaterialPool.MatFrom(LinkedDir + "ULS_WaterDeck_Side_" + name, ShaderDatabase.Transparent, renderQueue: SideQueue));
         WaterDeckSideSeam = Array.ConvertAll(WaterDeckSideSuffixes,
             name => MaterialPool.MatFrom(LinkedDir + "ULS_WaterDeck_Side_Seam_" + name, ShaderDatabase.Transparent, renderQueue: SideQueue));
         WaterDeckSeamCap = MaterialPool.MatFrom(new MaterialRequest(BaseContent.WhiteTex, ShaderDatabase.Cutout,
-            new Color32(12, 12, 12, 255)) { renderQueue = OverhangQueue });
+            ULS_ControllerPalette.Outline) { renderQueue = OverhangQueue });
         RuinBase = MaterialPool.MatFrom(RuinDir + "ULS_ControllerRuin_Base", ShaderDatabase.Cutout);
         RuinDebris = MaterialPool.MatFrom(RuinDir + "ULS_ControllerRuin_Debris", ShaderDatabase.Cutout);
         RuinSeam = MaterialPool.MatFrom(RuinDir + "ULS_ControllerRuin_Seam", ShaderDatabase.Cutout);
@@ -83,13 +82,9 @@ internal static class ULS_Materials
 
     internal static Material ControllerPanelOff { get; }
 
-    private static readonly Color BandOff = new Color(70f / 255f, 72f / 255f, 74f / 255f);
-    private const float BandCoreLift = 40f / 255f;
-    private const float LampHighlightLift = 90f / 255f;
-
-    private static Color BandIdle(Color target)
+    internal static Color BandIdle(Color target)
     {
-        return Color.Lerp(BandOff, target, 0.5f);
+        return Color.Lerp(ULS_ControllerPalette.BandOff, target, 0.5f);
     }
 
     private static Color Lifted(Color color, float lift)
@@ -106,7 +101,7 @@ internal static class ULS_Materials
 
     private static Material LampFace(Color color) => Overlay("ULS_LiftController_Lamp_Face", color);
 
-    private static Material LampHighlight(Color color) => Overlay("ULS_LiftController_Lamp_Highlight", Lifted(color, LampHighlightLift));
+    private static Material LampHighlight(Color color) => Overlay("ULS_LiftController_Lamp_Highlight", Lifted(color, ULS_ControllerPalette.LampHighlightLift));
 
     internal readonly struct ControllerIndicators
     {
@@ -172,7 +167,7 @@ internal static class ULS_Materials
             autoIdle[i] = new ControllerIndicators(null, Overlay("ULS_LiftController_Band_Core", BandIdle(color)),
                 null, null, null);
             autoLit[i] = new ControllerIndicators(Overlay("ULS_LiftController_Band_Halo", color),
-                Overlay("ULS_LiftController_Band_Core", Lifted(color, BandCoreLift)), lampHalo, lampFace, lampHighlight);
+                Overlay("ULS_LiftController_Band_Core", Lifted(color, ULS_ControllerPalette.BandCoreLift)), lampHalo, lampFace, lampHighlight);
             autoLitSoft[i] = new ControllerIndicators(Overlay("ULS_LiftController_Band_Halo3D", color),
                 Overlay("ULS_LiftController_Band_Core", color), lampHalo, lampFace, lampHighlight);
         }

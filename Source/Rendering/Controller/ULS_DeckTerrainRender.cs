@@ -10,7 +10,7 @@ internal static class ULS_DeckTerrainRender
 
     private static bool PresentsDeckAbsentOnDeck(Map map, IntVec3 c)
     {
-        return !ULS_LiftPresentation.AnimationActive &&
+        return !ULS_LiftPresentation.AnimationActive(map) &&
                ULS_Utility.TryGetControllerAt(map, c, out Building_LiftController controller) &&
                controller.InLiftProcess && controller.PresentedPhase == ULS_LiftPhase.Lowered &&
                Comp_ULS_ControllerDeck.IsWaterVariant(controller);

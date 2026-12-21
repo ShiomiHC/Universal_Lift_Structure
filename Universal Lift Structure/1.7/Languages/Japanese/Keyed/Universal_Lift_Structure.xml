@@ -258,7 +258,7 @@
     <ULS_Settings_Controller_Section_LiftParameters>昇降パラメーター</ULS_Settings_Controller_Section_LiftParameters>
     <ULS_Settings_Controller_LiftDurationScale>昇降所要時間倍率:{0}</ULS_Settings_Controller_LiftDurationScale>
     <ULS_Settings_Controller_PassThroughHeight>通行可能になる高さ:{0}%</ULS_Settings_Controller_PassThroughHeight>
-    <ULS_Settings_Controller_PassThroughHeight_Desc>通行不能の構造物が昇降中にこの高さの割合に達すると通行可能になります(100%で完全下降が必要).\nこの設定はプラットフォーム上の物体の昇降判定にも使われます.</ULS_Settings_Controller_PassThroughHeight_Desc>
+    <ULS_Settings_Controller_PassThroughHeight_Desc>通行不能の構造物は高さがこの割合まで下がると通行可能になります(0%で完全下降が必要).\nこの設定はプラットフォーム上の物体の昇降判定にも使われます.</ULS_Settings_Controller_PassThroughHeight_Desc>
     <ULS_Settings_Controller_AutoGroupCheckInterval>自動グループ接近モードの検知間隔:{0} tick</ULS_Settings_Controller_AutoGroupCheckInterval>
     <ULS_Settings_Controller_AutoGroupCheckInterval_Desc>間隔が短いほど反応が速くなりますが,負荷も高くなります.</ULS_Settings_Controller_AutoGroupCheckInterval_Desc>
     <ULS_Settings_Controller_TrayLiftDuration>プラットフォーム昇降所要時間:1つごとに+{0}</ULS_Settings_Controller_TrayLiftDuration>
@@ -318,10 +318,16 @@
     <ULS_Settings_Presentation_HideControllerWhenLowered>下降後にコントローラーを非表示</ULS_Settings_Presentation_HideControllerWhenLowered>
     <ULS_Settings_Presentation_HideControllerWhenLowered_Desc>下降後にコントローラー本体の表示を隠します.</ULS_Settings_Presentation_HideControllerWhenLowered_Desc>
     <ULS_Settings_Presentation_Section_LiftEffects>昇降エフェクト</ULS_Settings_Presentation_Section_LiftEffects>
+    <ULS_Settings_Presentation_LiftAnimation>昇降アニメーション</ULS_Settings_Presentation_LiftAnimation>
+    <ULS_Settings_Presentation_LiftAnimation_Full>フル</ULS_Settings_Presentation_LiftAnimation_Full>
+    <ULS_Settings_Presentation_LiftAnimation_Full_Desc>構造物,アイテム,生物がプラットフォームと一緒に昇降します.</ULS_Settings_Presentation_LiftAnimation_Full_Desc>
+    <ULS_Settings_Presentation_LiftAnimation_Simplified>簡易</ULS_Settings_Presentation_LiftAnimation_Simplified>
+    <ULS_Settings_Presentation_LiftAnimation_Simplified_Desc>矢印で昇降方向を示します.構造物,アイテム,生物は途中で直接消えるか現れます.</ULS_Settings_Presentation_LiftAnimation_Simplified_Desc>
+    <ULS_Settings_Presentation_LiftAnimation_Off>オフ</ULS_Settings_Presentation_LiftAnimation_Off>
+    <ULS_Settings_Presentation_LiftAnimation_Off_Desc>アニメーションを表示しません.構造物,アイテム,生物は途中で直接消えるか現れます.</ULS_Settings_Presentation_LiftAnimation_Off_Desc>
+    <ULS_Settings_Presentation_LiftAnimation_Desc>昇降アニメーションの読み込みに失敗しました.</ULS_Settings_Presentation_LiftAnimation_Desc>
     <ULS_Settings_Presentation_LiftDust>昇降時の砂埃</ULS_Settings_Presentation_LiftDust>
     <ULS_Settings_Presentation_LiftSound>昇降サウンド</ULS_Settings_Presentation_LiftSound>
-    <ULS_Settings_Presentation_LiftAnimation>昇降アニメーション</ULS_Settings_Presentation_LiftAnimation>
-    <ULS_Settings_Presentation_LiftAnimation_Desc>昇降アニメーションを有効にできません:描画パッチの適用に失敗しました.</ULS_Settings_Presentation_LiftAnimation_Desc>
 
 
     <ULS_Settings_Overlay_Column_Overview>オーバービュー</ULS_Settings_Overlay_Column_Overview>
@@ -370,7 +376,7 @@
 
 
     <ULS_Settings_Debug_PowerWithoutDrive>コントローラーの動力を不要にする</ULS_Settings_Debug_PowerWithoutDrive>
-    <ULS_Settings_Debug_PowerWithoutDrive_Desc>有効にすると,コントローラーと昇降コンソールの動力または電力の要件が免除されます.無効にすると,対応する動力または電力の要件を満たす必要があります.</ULS_Settings_Debug_PowerWithoutDrive_Desc>
+    <ULS_Settings_Debug_PowerWithoutDrive_Desc>有効にすると,コントローラーと昇降コンソールの動力または電力の要件が免除されます.</ULS_Settings_Debug_PowerWithoutDrive_Desc>
 
 
     <ULS_PawnFilter_Panel_Intro>自動グループ用のフィルター方針を作成・管理します.方針ライブラリはすべてのセーブデータ間で共有されます.</ULS_PawnFilter_Panel_Intro>

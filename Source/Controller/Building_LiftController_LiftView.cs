@@ -78,7 +78,7 @@ public partial class Building_LiftController
         get
         {
             ULS_GroupLiftRun run = AttachedLiftRun;
-            if (run == null || ULS_LiftPresentation.AnimationActive)
+            if (run == null || ULS_LiftPresentation.AnimationActive(Map))
             {
                 return LiftPhase;
             }
@@ -197,8 +197,17 @@ public partial class Building_LiftController
     internal bool PassageFactsStale(out string detail)
     {
         Building lowered = CurrentPassageLowered(out bool doorOpen);
-        if (lowered?.def == passageLoweredDef && doorOpen == passageLoweredDoorOpen &&
-            StructureOnMap(lowered) == PassageStructureOnMap)
+        bool sameLowered = lowered?.def == passageLoweredDef && doorOpen == passageLoweredDoorOpen;
+        Building structureOnMap = StructureOnMap(lowered);
+        if (sameLowered && structureOnMap != PassageStructureOnMap)
+        {
+            detail = ULS_LogText.Format("ULS_Log_Frag_LiftController_StructureOnMapStale",
+                (object)PassageStructureOnMap?.ToString() ?? ULS_LogText.Fragment("ULS_Log_Frag_Common_Empty"),
+                (object)structureOnMap?.ToString() ?? ULS_LogText.Fragment("ULS_Log_Frag_Common_Empty"));
+            return true;
+        }
+
+        if (sameLowered)
         {
             var (candidate, noStanding) = PassageRestrictions(lowered, doorOpen);
             if (noStanding != PassageNoStanding || candidate != passagePassThroughCandidate ||
@@ -459,7 +468,7 @@ public partial class Building_LiftController
             return;
         }
 
-        if (ULS_LiftPresentation.AnimationActive)
+        if (ULS_LiftPresentation.AnimationActive(Map))
         {
             bool adjacent = TryGetHeldStructure(out Building heldStructure, out _) &&
                             ULS_LiftRenderView.CastsNeighborEdgeShadow(heldStructure);
@@ -473,7 +482,7 @@ public partial class Building_LiftController
     private void DirtyPillarNeighborhood()
     {
         Map map = Map;
-        if (map == null || !ULS_LiftPresentation.AnimationActive || !Comp_ULS_ControllerDeck.IsWaterVariant(this))
+        if (map == null || !ULS_LiftPresentation.AnimationActive(Map) || !Comp_ULS_ControllerDeck.IsWaterVariant(this))
         {
             return;
         }

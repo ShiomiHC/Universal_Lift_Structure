@@ -29,7 +29,7 @@ public static partial class ULS_LiftClipRenderer
                 ULS_LogLocate.VanillaMember("Graphic_Cluster." + name)));
 
     internal static void CollectThingParts(Thing thing, IntVec3 rootCell, Rot4 rot, in ULS_ContentDrawPose pose,
-        ULS_ShaftBounds bounds, float southRel, List<ULS_LiftPart> parts)
+        ULS_ShaftBounds bounds, float southRel, List<ULS_LiftPart> parts, int printTurns = 0)
     {
         parts.Clear();
         if (thing?.def == null)
@@ -58,9 +58,11 @@ public static partial class ULS_LiftClipRenderer
             return;
         }
 
+        Rot4 imageRot = thing is Building && thing.def.rotatable && printTurns != 0
+            ? new Rot4((rot.AsInt + printTurns) % 4) : rot;
         if (thing is not ThingWithComps withComps)
         {
-            CollectPlainParts(thing, rot, pose, southRel, parts);
+            CollectPlainParts(thing, imageRot, pose, southRel, parts, printTurns);
             return;
         }
 
@@ -68,14 +70,14 @@ public static partial class ULS_LiftClipRenderer
         AppendOwnDrawn(below: true, southRel, thing.def.Altitude, parts);
         if (body)
         {
-            CollectPlainParts(thing, rot, pose, southRel, parts);
+            CollectPlainParts(thing, imageRot, pose, southRel, parts, printTurns);
         }
 
         AppendOwnDrawn(below: false, southRel, thing.def.Altitude, parts);
     }
 
     private static void CollectPlainParts(Thing thing, Rot4 rot, in ULS_ContentDrawPose pose, float southRel,
-        List<ULS_LiftPart> parts)
+        List<ULS_LiftPart> parts, int printTurns)
     {
         Graphic graphic = thing.Graphic;
         if (graphic == null)
@@ -98,7 +100,7 @@ public static partial class ULS_LiftClipRenderer
         if (graphic is Graphic_Linked linked && thing.def.Size == IntVec2.One)
         {
             Material material = MaterialAtlasPool.SubMaterialFromAtlas(linked.SubGraphic.MatSingleFor(thing),
-                (LinkDirections)(pose.linkMask & 0xF));
+                (LinkDirections)(((pose.linkMask << printTurns) | ((pose.linkMask & 15) >> (4 - printTurns))) & 15));
             parts.Add(new ULS_LiftPart(MeshPool.plane10, Matrix4x4.TRS(pose.centerOffset, Quaternion.identity,
                 Vector3.one), material, 0, southRel, "uls_lift_clip_content"));
             return;

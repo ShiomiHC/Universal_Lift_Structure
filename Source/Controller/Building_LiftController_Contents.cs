@@ -76,11 +76,15 @@ public partial class Building_LiftController
         MaterializeLowered();
         using var _ = new PooledList<ULS_LoweredRecord>(out var anchored);
         ULS_ControllerContainers.RecordsAnchoredAt(map, Position, ULS_TrayScope.Current, anchored);
-        for (int i = 0; i < anchored.Count; i++)
+        for (int pass = 0; pass < (buildings ? 2 : 1); pass++)
         {
-            if (anchored[i].thing is { } content && ULS_LoweredContents.IsStructure(content) == buildings)
+            for (int i = 0; i < anchored.Count; i++)
             {
-                RaiseOutRecord(anchored[i], map);
+                if (anchored[i].thing is { } content && ULS_LoweredContents.IsStructure(content) == buildings &&
+                    (!buildings || ULS_TransitHost.Dependent(content) == (pass == 1)))
+                {
+                    RaiseOutRecord(anchored[i], map);
+                }
             }
         }
 

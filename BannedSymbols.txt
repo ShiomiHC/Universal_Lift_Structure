@@ -110,3 +110,5 @@ M:UnityEngine.Mesh.SetVertices(UnityEngine.Vector3[]);UnityStubs 兼容层的网
 M:UnityEngine.Mesh.UploadMeshData(System.Boolean);UnityStubs 兼容层的网格几何读写，改经 ULS_EngineMeshReader / ULS_EngineMeshWriter（Waylith CPU 端存储）
 M:UnityEngine.Texture2D.GetPixels32;UnityStubs 兼容层的贴图取像素，改经 TexturePixelData.GetRgba32OrNull（第 0 行是顶边），它解不了的格式按 watch.json 的 texture-pixels 局部豁免
 M:UnityEngine.Texture2D.GetPixels32(System.Int32);UnityStubs 兼容层的贴图取像素，改经 TexturePixelData.GetRgba32OrNull（第 0 行是顶边），它解不了的格式按 watch.json 的 texture-pixels 局部豁免
+M:RimWorld.GenConstruct.GetWallAttachedTo(Verse.Thing);他 mod 在原版方法上的后缀可对非墙上附件抛出，改经 ULS_LoweredContents.WallAttachedTo（先判墙上附件再调原版）
+P:Verse.MapPawns.AllPawnsSpawned;他 mod 在原版名册上的后缀可并入别图的 pawn，改经 ULS_SpawnedPawns（按 Thing.Map 滤掉别图 pawn）

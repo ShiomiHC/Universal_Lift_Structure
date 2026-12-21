@@ -6,6 +6,7 @@ public partial class UniversalLiftStructureSettings : ModSettings
     public bool hideControllerWhenLowered;
 
     public bool liftAnimation = true;
+    public bool hideLiftIndicator;
     public bool liftDust = true;
     public bool liftSound = true;
 
@@ -124,6 +125,7 @@ public partial class UniversalLiftStructureSettings : ModSettings
         Scribe_Values.Look(ref showLiftOverview, "showLiftOverview");
         Scribe_Values.Look(ref hideControllerWhenLowered, "hideControllerWhenStored");
         Scribe_Values.Look(ref liftAnimation, "liftAnimation", true);
+        Scribe_Values.Look(ref hideLiftIndicator, "hideLiftIndicator", !liftAnimation);
         Scribe_Values.Look(ref liftDust, "liftDust", true);
         Scribe_Values.Look(ref liftSound, "liftSound", liftSoundDefault);
         string modeName = Scribe.mode == LoadSaveMode.Saving ? liftControlMode.ToString() : null;
@@ -287,6 +289,7 @@ public partial class UniversalLiftStructureSettings : ModSettings
 
         hideControllerWhenLowered = false;
         liftAnimation = true;
+        hideLiftIndicator = false;
         liftDust = true;
         liftSound = true;
 

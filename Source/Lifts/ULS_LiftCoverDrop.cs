@@ -113,7 +113,7 @@ internal sealed class ULS_LiftCoverDrop
         }
 
         run.reconcileLanding = false;
-        if (ULS_LiftPresentation.AnimationActive)
+        if (ULS_LiftPresentation.AnimationActive(groupComp.map))
         {
             DirtyFlippedCandidates(run, opened);
             DirtyFlippedCandidates(run, closed);

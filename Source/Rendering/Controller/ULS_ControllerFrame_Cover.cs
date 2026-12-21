@@ -102,7 +102,7 @@ internal static partial class ULS_ControllerFrame
 
     internal static Color LitColor(ControllerLook look, int colorSlot)
     {
-        return look == ControllerLook.Auto ? ULS_TargetColors.ColorOfSlot(colorSlot) : ULS_Materials.ManualLampColor;
+        return look == ControllerLook.Auto ? ULS_TargetColors.ColorOfSlot(colorSlot) : ULS_ControllerPalette.ManualLamp;
     }
 
     private static void EmitLitIndicators(SectionLayer layer, Map map, IntVec3 cell, ReadOnlySpan<EdgeKind> edges,

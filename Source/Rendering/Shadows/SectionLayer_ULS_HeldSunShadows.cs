@@ -62,7 +62,7 @@ public sealed class SectionLayer_ULS_HeldSunShadows : SectionLayer_Dynamic
 
         LayerSubMesh subMesh = GetSubMesh(MatBases.SunShadow);
         subMesh.Clear(MeshParts.All);
-        if (groupComp != null && ULS_LiftPresentation.AnimationActive)
+        if (groupComp != null && ULS_LiftPresentation.AnimationActive(Map))
         {
             PrintHeldCells(subMesh, groupComp);
         }

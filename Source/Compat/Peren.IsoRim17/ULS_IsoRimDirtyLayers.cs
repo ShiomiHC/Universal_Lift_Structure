@@ -61,7 +61,7 @@ internal static class ULS_IsoRimDirtyLayers
     private static bool Wall(Notice n, Section section) => Roof(n, section) || Corners?.Count != 0;
     private static bool Tree(Notice n, Section section)
     {
-        if (n.water && n.change == Change.Hide && ULS_LiftPresentation.AnimationActive && ULS_IsoRimTakeover.StaticModelView)
+        if (n.water && n.change == Change.Hide && ULS_LiftPresentation.AnimationActive(section.map) && ULS_IsoRimTakeover.StaticModelView)
         {
             return false;
         }

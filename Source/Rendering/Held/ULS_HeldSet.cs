@@ -4,7 +4,7 @@ internal static class ULS_HeldSet
 {
     internal static bool IsHeld(Thing thing)
     {
-        if (thing is not Building { Spawned: true } building || !ULS_LiftPresentation.AnimationActive)
+        if (thing is not Building { Spawned: true } building || !ULS_LiftPresentation.AnimationActive(building.Map))
         {
             return false;
         }

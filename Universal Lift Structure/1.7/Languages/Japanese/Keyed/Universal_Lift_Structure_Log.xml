@@ -128,6 +128,7 @@
     <ULS_Log_Frag_LiftController_GateStateForGuard>方向 {0},合計時間 {1},残り {2},開放度 {3},昇降中 {4},凍結 {5},本体建築下降 {6},動力利用可能 {7}</ULS_Log_Frag_LiftController_GateStateForGuard>
     <ULS_Log_Frag_LiftController_NoSchedule>スケジュールなし</ULS_Log_Frag_LiftController_NoSchedule>
     <ULS_Log_Frag_LiftController_PassageFactsStale>下降構造物:スナップショット={0}{1},現在値={2}{3}</ULS_Log_Frag_LiftController_PassageFactsStale>
+    <ULS_Log_Frag_LiftController_StructureOnMapStale>マップ上の昇降中構造物:スナップショット={0},現在値={1}</ULS_Log_Frag_LiftController_StructureOnMapStale>
     <ULS_Log_Frag_LiftController_HeightStale>構造物の高さ:スナップショット={0},現在値={1}</ULS_Log_Frag_LiftController_HeightStale>
     <ULS_Log_Frag_LiftController_PassThroughStale>通り抜け専用または立ち止まり禁止のマスのフラグが古くなっている</ULS_Log_Frag_LiftController_PassThroughStale>
     <ULS_Log_Frag_LiftController_DoorOpen>(ドア開)</ULS_Log_Frag_LiftController_DoorOpen>
@@ -196,6 +197,8 @@
     <ULS_Log_Frag_LoweredDisposal_LabelSeparator>, </ULS_Log_Frag_LoweredDisposal_LabelSeparator>
     <ULS_Log_Error_Gameplay_LoweredDisposal_DestroyCallbackThrew>{0} の破棄時コールバックで例外が発生しました.{0} は破棄済みで,残りの破棄時コールバックはスキップされました: {1}</ULS_Log_Error_Gameplay_LoweredDisposal_DestroyCallbackThrew>
     <ULS_Log_Error_Loss_LoweredDisposal_DestroyThrew>{0} の破棄中に例外が発生し,{0} の破棄は中断されました: {1}</ULS_Log_Error_Loss_LoweredDisposal_DestroyThrew>
+    <ULS_Log_Throw_Gameplay_LoweredDisposal_MissingSite>{0},下降物の破棄時コールバックのマップ補正パッチの適用は中止され,このパッチクラスおよび後続のパッチクラスはいずれも適用されていません.</ULS_Log_Throw_Gameplay_LoweredDisposal_MissingSite>
+    <ULS_Log_Frag_LoweredDisposal_PreviousMapSite>コンポーネントの破棄時コールバックに渡すマップの読み取り箇所</ULS_Log_Frag_LoweredDisposal_PreviousMapSite>
 
     <ULS_Log_Throw_Gameplay_RuinDefs_RuinSizeInvalid>複数マス廃墟 def のサイズ {0} が無効のため(幅と高さは 1 マス以上が必要),廃墟の生成を中止しました.</ULS_Log_Throw_Gameplay_RuinDefs_RuinSizeInvalid>
     <ULS_Log_Throw_Gameplay_RuinDefs_RuinNameTaken>廃墟 def 名 {0} はすでに別の def に使用されているため,廃墟の生成を中止しました.</ULS_Log_Throw_Gameplay_RuinDefs_RuinNameTaken>
@@ -223,6 +226,7 @@
     <ULS_Log_Warning_Visual_DeckTerrainRender_LayerMapMissing>{0},コントローラーマスから地表を透かす処理は無効になります.</ULS_Log_Warning_Visual_DeckTerrainRender_LayerMapMissing>
 
     <ULS_Log_Warning_Visual_GroupDraw_EntryMissing>{0},昇降アニメーションは無効になります.</ULS_Log_Warning_Visual_GroupDraw_EntryMissing>
+    <ULS_Log_Error_Visual_GroupDraw_MapQueryFailed>マップ {0} の簡易アニメーション判定に失敗したため,今回の昇降アニメーションは無効になります: {1}</ULS_Log_Error_Visual_GroupDraw_MapQueryFailed>
 
     <ULS_Log_Warning_Visual_GravshipLanding_EngineNotOnMap>グラヴシップの着陸後,エンジンがどのマップにも存在しなかったため,随伴する進行中昇降プロセスとグループ設定は着陸マップの初回 tick で補完します.</ULS_Log_Warning_Visual_GravshipLanding_EngineNotOnMap>
 
@@ -279,12 +283,12 @@
     <ULS_Log_Warning_Visual_PlatformContentDraw_MaxAngleMissing>{0},プラットフォーム上アイテムのランダム回転角度の記録は無効になります.</ULS_Log_Warning_Visual_PlatformContentDraw_MaxAngleMissing>
     <ULS_Log_Warning_Visual_LiftContent_CrateFrontMissing>{0},プラットフォーム上の梱包物の外箱の描画は無効になります.</ULS_Log_Warning_Visual_LiftContent_CrateFrontMissing>
     <ULS_Log_Warning_Visual_LiftContent_ClusterMissing>{0},プラットフォーム上の散布グラフィック(汚物など)の描画は無効になります.</ULS_Log_Warning_Visual_LiftContent_ClusterMissing>
-    <ULS_Log_Warning_Visual_ContainedPose_FieldsMissing>{0},昇降中と降下ゴーストにおける,降下した建造物の本体テクスチャ以外の部品(カバー,本の背など)の描画は無効になります.</ULS_Log_Warning_Visual_ContainedPose_FieldsMissing>
+    <ULS_Log_Warning_Visual_ContainedPose_FieldsMissing>{0},昇降中と下降ゴーストにおける,降下した建造物の本体テクスチャ以外の部品(カバー,本の背など)の描画は無効になります.</ULS_Log_Warning_Visual_ContainedPose_FieldsMissing>
     <ULS_Log_Warning_Visual_LiftCracks_DifferentAtMissing>{0},昇降中の亀裂に対する同種隣接判定の補完は無効になります.</ULS_Log_Warning_Visual_LiftCracks_DifferentAtMissing>
     <ULS_Log_Warning_Visual_LiftCracks_SameAndDamagedAtMissing>{0},昇降中の亀裂に対する損傷隣接判定の補完は無効になります.</ULS_Log_Warning_Visual_LiftCracks_SameAndDamagedAtMissing>
     <ULS_Log_Warning_Visual_LiftCracks_BuildingHitPointsChangedMissing>{0},耐久値の変化時に昇降中の亀裂を更新する処理は無効になります.</ULS_Log_Warning_Visual_LiftCracks_BuildingHitPointsChangedMissing>
-    <ULS_Log_Warning_Visual_OwnDraw_Threw>昇降または降下ゴースト用の部品取得中に建造物 {0} の描画コードが例外を投げたため,この建造物は本体テクスチャのみ描画されます: {1}</ULS_Log_Warning_Visual_OwnDraw_Threw>
-    <ULS_Log_Warning_Visual_OwnDraw_AtlasMissing>{0},昇降中と降下ゴーストでは,建造物自身が印刷する部品が静的アトラスのテクスチャで描画されます.</ULS_Log_Warning_Visual_OwnDraw_AtlasMissing>
+    <ULS_Log_Warning_Visual_OwnDraw_Threw>昇降または下降ゴースト用の部品取得中に建造物 {0} の描画コードが例外を投げたため,この建造物の追加部品の描画は無効になります: {1}</ULS_Log_Warning_Visual_OwnDraw_Threw>
+    <ULS_Log_Warning_Visual_OwnDraw_AtlasMissing>{0},昇降中と下降ゴーストで建造物の追加部品に元のテクスチャを使う処理は無効になります.</ULS_Log_Warning_Visual_OwnDraw_AtlasMissing>
     <ULS_Log_Warning_Visual_OwnDraw_OverlayMissing>{0},建造物の部品取得中の状態アイコンの抑止は無効になります.</ULS_Log_Warning_Visual_OwnDraw_OverlayMissing>
 
     <ULS_Log_Warning_Visual_PlatformIndicators_LabelDrawPosMissing>{0},プラットフォーム上アイテムの数量,品質,名前,体力バーラベルの沈下処理は無効になります.</ULS_Log_Warning_Visual_PlatformIndicators_LabelDrawPosMissing>
@@ -316,7 +320,7 @@
     <ULS_Log_Warning_Visual_PlatformPawnPose_RenderFlagsMissing>{0},コントローラーコンテナへ下降したポーンの透明化および頭部なしの外見の描画は無効になります.</ULS_Log_Warning_Visual_PlatformPawnPose_RenderFlagsMissing>
     <ULS_Log_Warning_Visual_PlatformPawnPose_BodyPosMissing>{0},ポーンがコントローラーコンテナへ下降する際の姿勢の記録は無効になります.</ULS_Log_Warning_Visual_PlatformPawnPose_BodyPosMissing>
     <ULS_Log_Warning_Visual_PlatformPawnPose_ShadowMissing>{0},コントローラーコンテナへ下降したポーンの接地影の描画は無効になります.</ULS_Log_Warning_Visual_PlatformPawnPose_ShadowMissing>
-    <ULS_Log_Warning_Visual_PlatformPawnPose_DrawRequestsMissing>{0},下降ゴーストにポーンと死体は描画されません.</ULS_Log_Warning_Visual_PlatformPawnPose_DrawRequestsMissing>
+    <ULS_Log_Warning_Visual_PlatformPawnPose_DrawRequestsMissing>{0},下降ゴーストにおけるポーンと死体の描画は無効になります.</ULS_Log_Warning_Visual_PlatformPawnPose_DrawRequestsMissing>
     <ULS_Log_Warning_Visual_PlatformShield_KeepDisplayMissing>{0},コントローラーコンテナへ下降したポーンが被弾または照準された後にシールドの表示を維持する処理は無効になります.</ULS_Log_Warning_Visual_PlatformShield_KeepDisplayMissing>
     <ULS_Log_Warning_Visual_PlatformPawnDraw_CooldownCircleMissing>{0},プラットフォーム上ポーンのクールダウン円に対する沈下と昇降口クリッピング処理は無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_CooldownCircleMissing>
     <ULS_Log_Warning_Visual_PlatformPawnDraw_HeadHaloMissing>{0},昇降中にプラットフォーム上ポーン頭上のパニックハローを隠す処理は無効になります.</ULS_Log_Warning_Visual_PlatformPawnDraw_HeadHaloMissing>
@@ -357,7 +361,7 @@
     <ULS_Log_Warning_Visual_InstancedShaders_TwinIoFailed>シェーダー {0} のインスタンス描画用コピーのソースファイルの読み書きに失敗したため({1}),このコピーは無効になります.</ULS_Log_Warning_Visual_InstancedShaders_TwinIoFailed>
     <ULS_Log_Warning_Visual_InstancedShaders_TwinNoInstanceSlot>シェーダー {0} のインスタンス描画用コピーにインスタンス行列スロットがないため,このコピーは無効になります.</ULS_Log_Warning_Visual_InstancedShaders_TwinNoInstanceSlot>
     <ULS_Log_Frag_InstancedShaders_NoSingleMain>ソース内の void main() の数が 1 ではない</ULS_Log_Frag_InstancedShaders_NoSingleMain>
-    <ULS_Log_Warning_Visual_InstancedShaders_ClipFailed>シェーダー {0} の昇降口クリッピング用コピーを使用できないため({1}),このシェーダーはメッシュクリッピングに切り替えました.</ULS_Log_Warning_Visual_InstancedShaders_ClipFailed>
+    <ULS_Log_Warning_Visual_InstancedShaders_ClipFailed>シェーダー {0} の昇降口クリッピング用コピーを生成できないため({1}),このコピーは無効になります.</ULS_Log_Warning_Visual_InstancedShaders_ClipFailed>
 
     <ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>メッシュ頂点チャンネル {0} のフォーマット {1} が読み取り可能範囲外のため,このメッシュの頂点読み取りを中断しました.</ULS_Log_Throw_Visual_EngineMeshReader_UnsupportedVertexFormat>
 

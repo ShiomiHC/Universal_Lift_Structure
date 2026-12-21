@@ -126,6 +126,7 @@ public partial class ULS_ControllerGroupMapComponent
         }
 
         ApplyGroupKeyedRows(ULS_GroupKeyedOp.Discard, groupId, groupId);
+        DiscardConsoleClaims(groupId);
         AutoComp?.DiscardGroupRecord(groupId);
         PowerSupply.DiscardDevPowered(groupId);
     }

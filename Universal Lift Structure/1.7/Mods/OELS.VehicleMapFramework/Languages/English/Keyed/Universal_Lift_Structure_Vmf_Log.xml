@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_Log_Error_Internal_Vmf_Removal>{0}; the fix for vehicles being destroyed twice when a map is unloaded is disabled.</ULS_Log_Error_Internal_Vmf_Removal>
+    <ULS_Log_Warning_Visual_Vmf_GhostRotationMissing>{0}; drawing lowered ghosts according to vehicle rotation on VMF vehicles is disabled.</ULS_Log_Warning_Visual_Vmf_GhostRotationMissing>
+    <ULS_Log_Warning_Visual_Vmf_LayerRotationMissing>{0}; refreshing controller graphics and drawing lowered ghosts according to vehicle rotation on VMF vehicles is disabled.</ULS_Log_Warning_Visual_Vmf_LayerRotationMissing>
+    <ULS_Log_Warning_Visual_Vmf_LayersMissing>{0}; drawing snow and sand cover, lights, water controller bases, lowered ghosts, and controller markers on VMF vehicles is disabled.</ULS_Log_Warning_Visual_Vmf_LayersMissing>
+    <ULS_Log_Warning_Visual_Vmf_LiftMissing>{0}; drawing lifts in progress on VMF vehicles is disabled.</ULS_Log_Warning_Visual_Vmf_LiftMissing>
+    <ULS_Log_Warning_Visual_Vmf_GroupLabelsMissing>{0}; drawing group ID labels on VMF vehicles is disabled.</ULS_Log_Warning_Visual_Vmf_GroupLabelsMissing>
+    <ULS_Log_Warning_Visual_Vmf_IntentIconsMissing>{0}; drawing pending operation icons on VMF vehicles is disabled.</ULS_Log_Warning_Visual_Vmf_IntentIconsMissing>
+    <ULS_Log_Warning_Visual_Vmf_OverlaysMissing>{0}; drawing overlays and group ID labels on VMF vehicles is disabled.</ULS_Log_Warning_Visual_Vmf_OverlaysMissing>
+</LanguageData>

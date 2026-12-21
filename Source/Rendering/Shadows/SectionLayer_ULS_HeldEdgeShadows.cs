@@ -14,7 +14,7 @@ public sealed class SectionLayer_ULS_HeldEdgeShadows : SectionLayer_EdgeShadows
     {
         LayerSubMesh sm = GetSubMesh(MatBases.EdgeShadow);
         sm.Clear(MeshParts.All);
-        if (ULS_LiftPresentation.AnimationActive &&
+        if (ULS_LiftPresentation.AnimationActive(Map) &&
             ULS_MapComps.TryGet(Map, out ULS_ControllerGroupMapComponent groupComp, out _))
         {
             if (!groupComp.HeldReprint.FillHeldEdgeShadowMask(section, MaskScratch))

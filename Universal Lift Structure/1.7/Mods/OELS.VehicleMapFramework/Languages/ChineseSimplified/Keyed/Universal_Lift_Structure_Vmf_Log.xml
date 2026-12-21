@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <ULS_Log_Error_Internal_Vmf_Removal>{0}，卸载地图时载具重复销毁的修复停用。</ULS_Log_Error_Internal_Vmf_Removal>
+  <ULS_Log_Warning_Visual_Vmf_GhostRotationMissing>{0}，VMF载具上随载具朝向绘制降下虚影的处理停用。</ULS_Log_Warning_Visual_Vmf_GhostRotationMissing>
+  <ULS_Log_Warning_Visual_Vmf_LayerRotationMissing>{0}，VMF载具上随载具朝向刷新控制器画面、绘制降下虚影的处理停用。</ULS_Log_Warning_Visual_Vmf_LayerRotationMissing>
+  <ULS_Log_Warning_Visual_Vmf_LayersMissing>{0}，VMF载具上控制器的积雪积沙与亮灯、水面版底面、降下虚影和控制器标记的绘制停用。</ULS_Log_Warning_Visual_Vmf_LayersMissing>
+  <ULS_Log_Warning_Visual_Vmf_LiftMissing>{0}，VMF载具上升降过程的绘制停用。</ULS_Log_Warning_Visual_Vmf_LiftMissing>
+  <ULS_Log_Warning_Visual_Vmf_GroupLabelsMissing>{0}，VMF载具上组号标签的绘制停用。</ULS_Log_Warning_Visual_Vmf_GroupLabelsMissing>
+  <ULS_Log_Warning_Visual_Vmf_IntentIconsMissing>{0}，VMF载具上待操作图标的绘制停用。</ULS_Log_Warning_Visual_Vmf_IntentIconsMissing>
+  <ULS_Log_Warning_Visual_Vmf_OverlaysMissing>{0}，VMF载具上覆盖层与组号标签的绘制停用。</ULS_Log_Warning_Visual_Vmf_OverlaysMissing>
+</LanguageData>

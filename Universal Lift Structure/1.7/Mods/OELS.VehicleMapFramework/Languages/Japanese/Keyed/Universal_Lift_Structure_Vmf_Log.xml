@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_Log_Error_Internal_Vmf_Removal>{0},マップのアンロード時に車両が二重に破棄される問題の修正は無効になります.</ULS_Log_Error_Internal_Vmf_Removal>
+    <ULS_Log_Warning_Visual_Vmf_GhostRotationMissing>{0},VMF車両上で車両の向きに合わせて下降ゴーストを描画する処理は無効になります.</ULS_Log_Warning_Visual_Vmf_GhostRotationMissing>
+    <ULS_Log_Warning_Visual_Vmf_LayerRotationMissing>{0},VMF車両上で車両の向きに合わせてコントローラーの表示を更新し,下降ゴーストを描画する処理は無効になります.</ULS_Log_Warning_Visual_Vmf_LayerRotationMissing>
+    <ULS_Log_Warning_Visual_Vmf_LayersMissing>{0},VMF車両上のコントローラーの積雪と積砂,ライト,水上版の底面,下降ゴースト,コントローラーマーカーの描画は無効になります.</ULS_Log_Warning_Visual_Vmf_LayersMissing>
+    <ULS_Log_Warning_Visual_Vmf_LiftMissing>{0},VMF車両上の昇降過程の描画は無効になります.</ULS_Log_Warning_Visual_Vmf_LiftMissing>
+    <ULS_Log_Warning_Visual_Vmf_GroupLabelsMissing>{0},VMF車両上のグループIDラベルの描画は無効になります.</ULS_Log_Warning_Visual_Vmf_GroupLabelsMissing>
+    <ULS_Log_Warning_Visual_Vmf_IntentIconsMissing>{0},VMF車両上の操作待ちアイコンの描画は無効になります.</ULS_Log_Warning_Visual_Vmf_IntentIconsMissing>
+    <ULS_Log_Warning_Visual_Vmf_OverlaysMissing>{0},VMF車両上のオーバーレイとグループIDラベルの描画は無効になります.</ULS_Log_Warning_Visual_Vmf_OverlaysMissing>
+</LanguageData>

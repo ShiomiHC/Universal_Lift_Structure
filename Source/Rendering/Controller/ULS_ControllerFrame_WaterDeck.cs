@@ -2,12 +2,6 @@ namespace Universal_Lift_Structure;
 
 internal static partial class ULS_ControllerFrame
 {
-    private const int SideEndKinds = 4;
-    private const float SideRowDepth = 352f / 256f;
-
-    private const float SideFaceLength = 96f / 256f;
-    private const float SideSpaceCut = 154f / 256f;
-
     private const int SideSinkSteps = 32;
 
     private static readonly float SideAltitude = AltitudeLayer.TerrainScatter.AltitudeFor() + 0.01f;
@@ -26,15 +20,10 @@ internal static partial class ULS_ControllerFrame
     private static readonly Mesh[,,] SideMeshes = new Mesh[2, SideEndKinds * SideEndKinds, SideParts];
 
     private static readonly Mesh[,,] SeamSideMeshes = new Mesh[2, SideParts, 2];
-    private const float SeamSideRise = 12f / 256f;
+
     private static readonly Mesh[,] SeamCapMeshes = new Mesh[2, 2];
 
     private static Mesh BridgePropsMesh;
-
-    private const float SeamCapDepth = 6f / 256f;
-    private const float SeamCapVdRatio = 14f / 32f;
-
-    private const float SeamCapSlant = 14f / 9f;
 
     private enum SeamPart : byte
     {
@@ -293,7 +282,7 @@ internal static partial class ULS_ControllerFrame
 
         Vector3 center = cell.ToVector3Shifted();
         EmitDeckUnderside(layer, map, in under, edges, corners, ULS_AutoGroupUtility.IsAutoControllerDef(controller.def), center,
-            ULS_LiftPresenter.RestPrintBase + ApronLift, 0, default, Comp_ULS_ControllerDeck.IsWaterVariant(controller));
+            ULS_LiftPresenter.RestPrintBaseFor(map) + ApronLift, 0, default, Comp_ULS_ControllerDeck.IsWaterVariant(controller));
     }
 
     internal static void PrintHiddenDeckUnderside(SectionLayer layer, Building_LiftController controller, IntVec3 cell)

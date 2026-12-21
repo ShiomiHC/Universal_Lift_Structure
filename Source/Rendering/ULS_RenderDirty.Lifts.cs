@@ -11,13 +11,13 @@ internal sealed partial class ULS_RenderDirty
     private readonly record struct LiftRule(ulong frame, ulong content, bool adjacent, bool drive);
 
     private static ulong ContentFlags => (ulong)F.ULS_OverviewCellMarks | F.ULS_LoweredGhosts;
-    private static LiftRule StartRule => new(FrameFlags, ContentFlags, false, ULS_LiftPresentation.AnimationActive);
-    private static LiftRule FinishRule => StartRule;
+    private static LiftRule StartRule(Map map) => new(FrameFlags, ContentFlags, false, ULS_LiftPresentation.AnimationActive(map));
+    private static LiftRule FinishRule(Map map) => StartRule(map);
     private static LiftRule ReprintRule => new(FrameFlags, ContentFlags, true, false);
-    private static LiftRule ThresholdRule => ULS_LiftPresentation.AnimationActive ? default : new(LookFlags, 0, true, false);
+    private static LiftRule ThresholdRule(Map map) => ULS_LiftPresentation.AnimationActive(map) ? default : new(LookFlags, 0, true, false);
     private static LiftRule PillarRule => new(FrameFlags, 0, true, true);
     private static LiftRule SegmentRule => new(0, F.ULS_LoweredGhosts, false, false);
-    private static LiftRule HideRule => new(LookFlags | Walls | Fixtures, 0, true, ULS_LiftPresentation.AnimationActive);
+    private static LiftRule HideRule(Map map) => new(LookFlags | Walls | Fixtures, 0, true, ULS_LiftPresentation.AnimationActive(map));
     private static LiftRule LegacyRule => new(FrameFlags, ContentFlags | Walls | Fixtures, true, false);
     private static LiftRule AnimationRule => new(AllFlags & ~Pits, 0, false, false);
 
@@ -65,7 +65,7 @@ internal sealed partial class ULS_RenderDirty
 
     internal void Hide(Building_LiftController controller)
     {
-        LiftRule rule = HideRule;
+        LiftRule rule = HideRule(Map);
         CellRect rect = controller.OccupiedRect();
         foreach (IntVec3 cell in rect.ExpandedBy(rule.adjacent ? 1 : 0).ClipInsideMap(Map))
         {
@@ -102,7 +102,7 @@ internal sealed partial class ULS_RenderDirty
 
     internal void Detach(Building_LiftController member, bool ownedGround, Building structure, CellRect footprint)
     {
-        LiftRule rule = FinishRule;
+        LiftRule rule = FinishRule(Map);
         bool adjacent = FrameAdjacent(rule, member, ownedGround);
         DirtyStructureAppearance(footprint, structure, Change.StartStop, thingsAdjacent: adjacent,
             buildingsAdjacent: CastsNeighborEdgeShadow(structure),
@@ -277,7 +277,7 @@ internal sealed partial class ULS_RenderDirty
     {
         Map currentMap = Map;
         Change change = narrow ? Change.StartStop : Change.Reprint;
-        LiftRule rule = handOver ? ThresholdRule : narrow ? StartRule : ReprintRule;
+        LiftRule rule = handOver ? ThresholdRule(Map) : narrow ? StartRule(Map) : ReprintRule;
         if (handOver)
         {
             if (rule.frame != 0)

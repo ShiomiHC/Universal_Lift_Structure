@@ -63,7 +63,7 @@ public static class ULS_GhostRenderer
         Rot4 rot, Matrix4x4 lift)
     {
         ULS_LiftClipRenderer.CollectParts(lowered, rot, cell, ULS_ShaftBounds.Standalone(controller.Map),
-            ghostPartsScratch, ULS_LiftClipRenderer.StandingDoorOpen01(lowered), controller);
+            ghostPartsScratch, ULS_LiftClipRenderer.StandingDoorOpen01(lowered), controller, ULS_MapDrawing.Print.AsInt);
         DrawPartGhosts(ghostPartsScratch,
             GenThing.TrueCenter(cell, rot, lowered.def.Size, AltitudeLayer.Blueprint.AltitudeFor()), lift,
             LoweredGhostColor, LinkedBlueprint(lowered));
@@ -83,6 +83,8 @@ public static class ULS_GhostRenderer
     private static void DrawPartGhosts(List<ULS_LiftPart> parts, Vector3 center, Matrix4x4 lift, Color color,
         (Texture atlas, Material blueprint) linked)
     {
+        Rot4 print = ULS_MapDrawing.Print;
+        if (print != Rot4.North) lift *= CounterRotation(center, print);
         for (int i = 0; i < parts.Count; i++)
         {
             ULS_LiftPart part = parts[i];
@@ -98,6 +100,12 @@ public static class ULS_GhostRenderer
                 GhostPartAltitudeStep * (part.altitudeLevel + 2) + GhostPartOrderStep * i, 0f);
             Matrix4x4 local = part.localToCenter;
             local.m13 = 0f;
+            if (print != Rot4.North && part.meshName == ULS_LiftClipRenderer.TurretTopMeshName)
+            {
+                Vector3 pivot = local.GetColumn(3);
+                local = Matrix4x4.TRS(pivot, print.AsQuat, Vector3.one) * Matrix4x4.Translate(-pivot) * local;
+            }
+
             ULS_MeshDraw.Draw(part.mesh, lift * Matrix4x4.Translate(position) * local, material, ULS_ClipBuffer.None);
         }
     }
@@ -114,16 +122,19 @@ public static class ULS_GhostRenderer
         return (body.SubGraphic.MatSingleFor(lowered).mainTexture, blueprint.SubGraphic.MatSingle);
     }
 
-    private static void DrawGhostGraphic(Graphic graphic, Vector3 loc, Rot4 rot)
+    private static void DrawGhostGraphic(Graphic graphic, Vector3 loc, Rot4 rot, bool rotatable)
     {
         while (graphic is Graphic_Appearances appearances)
         {
             graphic = appearances.SubGraphicFor((Thing)null);
         }
 
+        Rot4 print = ULS_MapDrawing.Print;
+        Matrix4x4 counter = print == Rot4.North ? Matrix4x4.identity : CounterRotation(loc, print);
+        if (rotatable) rot = new Rot4((rot.AsInt + print.AsInt) % 4);
         if (graphic is Graphic_RandomRotated randomRotated)
         {
-            ULS_MeshDraw.Draw(randomRotated.MeshAt(rot), Matrix4x4.TRS(loc, Quaternion.identity, Vector3.one),
+            ULS_MeshDraw.Draw(randomRotated.MeshAt(rot), counter * Matrix4x4.TRS(loc, Quaternion.identity, Vector3.one),
                 randomRotated.MatSingleFor(null), ULS_ClipBuffer.None);
             return;
         }
@@ -135,7 +146,7 @@ public static class ULS_GhostRenderer
         }
 
         loc += graphic.DrawOffset(rot);
-        ULS_MeshDraw.Draw(graphic.MeshAt(rot), Matrix4x4.TRS(loc, quat, Vector3.one), graphic.MatAt(rot, null), ULS_ClipBuffer.None);
+        ULS_MeshDraw.Draw(graphic.MeshAt(rot), counter * Matrix4x4.TRS(loc, quat, Vector3.one), graphic.MatAt(rot, null), ULS_ClipBuffer.None);
     }
 
     internal static void DrawLoweredFrameGhost(Frame frame, IntVec3 cell, Rot4 rot)
@@ -146,7 +157,7 @@ public static class ULS_GhostRenderer
             FrameBuildGhostColor, frame.EntityToBuildStuff());
         DrawGhostGraphic(graphic,
             GenThing.TrueCenter(cell, rot, buildDef.Size,
-                AltitudeLayer.Blueprint.AltitudeFor() + FramePieceAltitudeStep * 3f), rot);
+                AltitudeLayer.Blueprint.AltitudeFor() + FramePieceAltitudeStep * 3f), rot, buildDef.rotatable);
     }
 
     internal static void DrawLoweredFrameLookGhost(Frame frame, IntVec3 cell, Rot4 rot)
@@ -175,7 +186,7 @@ public static class ULS_GhostRenderer
         Matrix4x4 lift)
     {
         ULS_LiftClipRenderer.CollectThingParts(thing, rootCell, rot, pose, ULS_ShaftBounds.Standalone(null), 0f,
-            ghostPartsScratch);
+            ghostPartsScratch, ULS_MapDrawing.Print.AsInt);
         Vector3 center = ULS_PlatformContentDraw.FootprintCenter(rootCell, rot, thing.def.Size);
         center.y = ContentGhostAltitude(thing);
         DrawPartGhosts(ghostPartsScratch, center, lift, thing is Filth ? LoweredFilthGhostColor : LoweredGhostColor,
@@ -183,10 +194,15 @@ public static class ULS_GhostRenderer
         ghostPartsScratch.Clear();
     }
 
+    private static Matrix4x4 CounterRotation(Vector3 center, Rot4 print) =>
+        Matrix4x4.TRS(center, new Rot4((4 - print.AsInt) % 4).AsQuat, Vector3.one) * Matrix4x4.Translate(-center);
+
     internal static void DrawLoweredPawnGhost(Thing thing, ULS_LoweredRecord record, IntVec3 cell)
     {
         pawnPartsScratch.Clear();
         ULS_LoweredThingWorker.For(thing).CollectGhostParts(thing, record, cell, pawnPartsScratch);
+        Rot4 print = ULS_MapDrawing.Print;
+        Matrix4x4 counter = print == Rot4.North ? Matrix4x4.identity : CounterRotation(ULS_LoweredPlacement.Footprint(record).CenterVector3, print);
         float altitude = AltitudeLayer.Blueprint.AltitudeFor() + PawnGhostLift;
         for (int i = 0; i < pawnPartsScratch.Count; i++)
         {
@@ -197,7 +213,7 @@ public static class ULS_GhostRenderer
             }
 
             matrix.m13 = altitude + PawnGhostPartAltitudeStep * i;
-            ULS_MeshDraw.Draw(mesh, matrix, PartGhostMaterial(source, texture, LoweredGhostColor), ULS_ClipBuffer.None);
+            ULS_MeshDraw.Draw(mesh, counter * matrix, PartGhostMaterial(source, texture, LoweredGhostColor), ULS_ClipBuffer.None);
         }
 
         pawnPartsScratch.Clear();

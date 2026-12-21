@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+    <ULS_Log_Error_Gameplay_Aquariums_TransferFailed>Fish {0} from Aquariums! could not be moved into tank {1}; its previous holder is kept.</ULS_Log_Error_Gameplay_Aquariums_TransferFailed>
+    <ULS_Log_Error_Save_Aquariums_MissingFish>Fish {1} could not be found in Aquariums! tank {0}; its swimming record was discarded.</ULS_Log_Error_Save_Aquariums_MissingFish>
+    <ULS_Log_Warning_Visual_Aquariums_DrawMissing>{0}; adjusting the draw position of swimming fish during lifts is disabled.</ULS_Log_Warning_Visual_Aquariums_DrawMissing>
+    <ULS_Log_Warning_Visual_Aquariums_StitchedLinkMissing>{0}; adjusting how fish tanks connect visually during lifts is disabled.</ULS_Log_Warning_Visual_Aquariums_StitchedLinkMissing>
+</LanguageData>

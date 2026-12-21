@@ -13,6 +13,21 @@ internal static class ULS_GroupLiftDraw
 
     internal const int RunViewMargin = 2;
 
+    internal static void DrawMapFrame(Map map, CellRect viewRect)
+    {
+        ULS_ControllerGroupMapComponent groupComp = map.GetComponent<ULS_ControllerGroupMapComponent>();
+        if (ULS_LiftPresentation.AnimationActive(map))
+        {
+            DrawRuns(map, groupComp.LiftRuns.InFlightLiftRuns, viewRect);
+        }
+        else if (ULS_LiftPresentation.IndicatorActive(map) && !WorldComponent_GravshipController.CutsceneInProgress)
+        {
+            ULS_OverlayDraw.DrawLiftIndicators(map, groupComp.LiftRuns.InFlightLiftRuns, viewRect);
+        }
+
+        ULS_LiftPresenter.ForView(map).DrawSettled(map, groupComp, viewRect);
+    }
+
     internal static void DrawRuns(Map map, IEnumerable<ULS_GroupLiftRun> runs, CellRect viewRect)
     {
         ULS_ControllerGroupMapComponent groupComp = map.GetComponent<ULS_ControllerGroupMapComponent>();
@@ -373,7 +388,7 @@ internal static class ULS_GroupLiftDraw
 
     internal static CellRect CurrentViewRect(Map map)
     {
-        if (map != Find.CurrentMap)
+        if (map != Find.CurrentMap || map == ULS_MapDrawing.projectedMap)
         {
             return CellRect.WholeMap(map);
         }

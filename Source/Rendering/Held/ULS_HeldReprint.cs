@@ -16,7 +16,7 @@ internal sealed class ULS_HeldReprint
 
     internal void DirtyHeldShadowFootprint(IntVec3 controllerPosition)
     {
-        if (!ULS_LiftPresentation.AnimationActive || !controllerPosition.InBounds(groupComp.map) ||
+        if (!ULS_LiftPresentation.AnimationActive(groupComp.map) || !controllerPosition.InBounds(groupComp.map) ||
             groupComp.map.edificeGrid[controllerPosition] is not { } edifice || edifice.Position != controllerPosition)
         {
             return;
@@ -33,7 +33,7 @@ internal sealed class ULS_HeldReprint
 
     internal bool FillHeldEdgeShadowMask(Section section, bool[] mask)
     {
-        if (!ULS_LiftPresentation.AnimationActive || groupComp.allControllers.Count == 0)
+        if (!ULS_LiftPresentation.AnimationActive(groupComp.map) || groupComp.allControllers.Count == 0)
         {
             return false;
         }

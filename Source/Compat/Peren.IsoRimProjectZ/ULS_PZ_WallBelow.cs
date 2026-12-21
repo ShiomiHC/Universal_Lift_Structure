@@ -61,6 +61,8 @@ internal static class ULS_PZ_WallBelow
         return SupportedController(map, below) != null;
     }
 
+    internal static IntVec3 StackedCell(Map map, IntVec3 c, bool up) => Api.StackedCell(c, map, up);
+
     internal static Building_LiftController SupportedController(Map map, IntVec3 below)
     {
         if (map == null || !Api.HasFloors(map))

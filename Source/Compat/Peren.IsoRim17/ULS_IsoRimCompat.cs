@@ -10,10 +10,6 @@ internal static class ULS_IsoRimCompat
 {
     internal const string HarmonyId = "shiomi.UniversalLiftStructure.IsoRim";
 
-    private const float OverlayGroundLift = 0.004f;
-
-    private const float GroupOutlineCurtainTrueHeight = 0.3f;
-
     static ULS_IsoRimCompat()
     {
         RimWorld.MapMeshFlagDef[] flags = [ULS_IsoRimMapMeshFlagDefOf.ULS_LiftShaftWalls,
@@ -28,19 +24,15 @@ internal static class ULS_IsoRimCompat
         }
 
         (ULS_RenderDirty.Walls, ULS_RenderDirty.Fixtures, ULS_RenderDirty.Pits) = (flags[0], flags[1], flags[2]);
-        ULS_DrawCompatHooks.ProjectMatrix = Project;
-        ULS_DrawCompatHooks.View3DActive = View3DActive;
-        ULS_DrawCompatHooks.StaticView3DActive = () => View3D.Active;
-        ULS_DrawCompatHooks.SunShadowMeshReplaced = () => SunShadowsSS.ReplacesGround && IsoRimMod.Settings.walls3D;
-        ULS_DrawCompatHooks.NorthShadowStrip = () => View3D.Active && !ULS_DrawCompatHooks.SunShadowMeshReplaced();
-        ULS_DrawCompatHooks.OverlayAltitude = altOffset => View3D.Active ? OverlayGroundLift / View3D.Squash + altOffset : null;
-        ULS_DrawCompatHooks.GroupOutlineCurtainHeight = () => View3D.Active ? GroupOutlineCurtainTrueHeight / View3D.Squash : 0f;
+        ULS_IsoRimDraw.Install();
         ULS_DrawCompatHooks.LoweredPoseCaptured = ULS_IsoRimLiftPresenter.Instance.figureFreeze.Seal;
         ULS_DrawCompatHooks.CaptureBegin = ULS_IsoRimLiftPresenter.Instance.PrintCapture.BeginCapture;
         ULS_DrawCompatHooks.CaptureEnd = ULS_IsoRimLiftPresenter.Instance.PrintCapture.EndCapture;
         ULS_DrawCompatHooks.OwnDrawBegin = ULS_IsoRimFlatCapture.Begin;
         ULS_DrawCompatHooks.OwnDrawEnd = ULS_IsoRimFlatCapture.End;
-        ULS_DrawCompatHooks.UnredirectedDrawOffset = FloorTranslation;
+        ULS_DrawCompatHooks.UnredirectedDrawOffset = ULS_IsoRimDraw.FloorTranslation;
+        ULS_DrawCompatHooks.HostedDrawBegin = ULS_IsoRimHostedDraw.Begin;
+        ULS_DrawCompatHooks.HostedDrawEnd = ULS_IsoRimHostedDraw.End;
         ULS_LiftPresenter.Register(ULS_IsoRimLiftPresenter.Instance);
         IsoRim.Api.FlyLayer(typeof(SectionLayer_ULS_IsoRimRuinPits));
         IsoRim.Api.FlyLayer(typeof(SectionLayer_ULS_IsoRimShaftWalls));
@@ -51,10 +43,44 @@ internal static class ULS_IsoRimCompat
         ULS_DrawCompatHooks.DrawOverhangFlash3D = ULS_IsoRimOverhang.DrawFlash;
         new HarmonyLib.Harmony(HarmonyId).PatchAll(typeof(ULS_IsoRimCompat).Assembly);
     }
+}
+
+internal static class ULS_IsoRimDraw
+{
+    private const float OverlayGroundLift = 0.004f;
+
+    private const float GroupOutlineCurtainTrueHeight = 0.3f;
+
+    private const float LiftIndicatorTrueHeight = 0.3f;
+
+    internal static void Install()
+    {
+        ULS_DrawCompatHooks.ProjectMatrix = Project;
+        ULS_DrawCompatHooks.View3DActive = View3DActive;
+        ULS_DrawCompatHooks.StaticView3DActive = () => View3D.Active;
+        ULS_DrawCompatHooks.SunShadowMeshReplaced = () => SunShadowsSS.ReplacesGround && IsoRimMod.Settings.walls3D;
+        ULS_DrawCompatHooks.NorthShadowStrip = () => View3D.Active && !ULS_DrawCompatHooks.SunShadowMeshReplaced();
+        ULS_DrawCompatHooks.OverlayAltitude = altOffset => View3D.Active ? OverlayGroundLift / View3D.Squash + altOffset : null;
+        ULS_DrawCompatHooks.GroupOutlineCurtainHeight = () => View3D.Active ? GroupOutlineCurtainTrueHeight / View3D.Squash : 0f;
+        ULS_DrawCompatHooks.PlaceLiftIndicator = PlaceLiftIndicator;
+    }
+
+    private static void PlaceLiftIndicator(IntVec3 cell, ref Matrix4x4 matrix)
+    {
+        if (!View3D.Ready)
+        {
+            return;
+        }
+
+        Vector3 pivot = cell.ToVector3Shifted();
+        pivot.y = matrix.m13;
+        matrix = Matrix4x4.Translate(new Vector3(0f, LiftIndicatorTrueHeight / View3D.Squash, 0f)) *
+                 View3D.UprightMatrix(pivot) * matrix;
+    }
 
     internal static float DrawLift;
 
-    private static Vector3 FloorTranslation()
+    internal static Vector3 FloorTranslation()
     {
         return DrawHook.floor
             ? new Vector3(DrawHook.floorMatrix.m03, DrawHook.floorMatrix.m13, DrawHook.floorMatrix.m23)

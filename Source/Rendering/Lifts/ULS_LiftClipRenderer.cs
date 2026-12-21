@@ -822,6 +822,12 @@ public static partial class ULS_LiftClipRenderer
         return AltitudeLayer.Building.AltitudeFor() - (z + 1) * LiftingRowAltitudeStep(map);
     }
 
+    internal static float LiftingBodyAltitudeShift(Building structure, IntVec3 rootCell, Rot4 rot, Map map)
+    {
+        return LiftingBodyAltitude(map, GenAdj.OccupiedRect(rootCell, rot, structure.def.Size).minZ) -
+               structure.def.Altitude;
+    }
+
     private static float LiftingRowAltitudeStep(Map map)
     {
         return Altitudes.AltInc * 0.5f / Math.Max(1, map.Size.z);
@@ -829,7 +835,7 @@ public static partial class ULS_LiftClipRenderer
 
     internal static void CollectParts(Building loweredBuilding, Rot4 rot, IntVec3 rootCell,
         ULS_ShaftBounds bounds, List<ULS_LiftPart> parts, float doorOpen01,
-        Building_LiftController cachedLinkMaskOwner = null)
+        Building_LiftController cachedLinkMaskOwner = null, int printTurns = 0)
     {
         parts.Clear();
         if (loweredBuilding?.def == null)
@@ -852,9 +858,10 @@ public static partial class ULS_LiftClipRenderer
             return;
         }
 
+        Rot4 imageRot = loweredBuilding.def.rotatable && printTurns != 0 ? new Rot4((rot.AsInt + printTurns) % 4) : rot;
         if (loweredBuilding is Building_Door door)
         {
-            CollectDoorParts(door, rot, doorOpen01, parts);
+            CollectDoorParts(door, imageRot, doorOpen01, parts);
             float south = ULS_LiftOverhang.SouthBoundary(rect, bounds) - centerZ;
             for (int i = 0; i < parts.Count; i++)
             {
@@ -868,8 +875,15 @@ public static partial class ULS_LiftClipRenderer
         float southLine = ULS_LiftOverhang.SouthBoundary(rect, bounds) - centerZ;
         if (graphic is Graphic_Linked linkedGraphic)
         {
+            if (ULS_DrawCompatHooks.LinkedPrintsItself?.Invoke(linkedGraphic) == true &&
+                TryCollectLinkedOwnPrint(loweredBuilding, rot, rootCell, bounds.Map, southLine, parts,
+                    cachedLinkMaskOwner))
+            {
+                return;
+            }
+
             CollectLinkedParts(linkedGraphic, loweredBuilding, rot, rootCell, bounds, parts,
-                cachedLinkMaskOwner);
+                cachedLinkMaskOwner, printTurns);
             AppendCompDrawParts(loweredBuilding, rot, southLine, 0f, parts);
             return;
         }
@@ -878,7 +892,7 @@ public static partial class ULS_LiftClipRenderer
         AppendOwnDrawn(below: true, southLine, 0f, parts);
         if (body)
         {
-            parts.Add(BodyPart(loweredBuilding, rot, southLine));
+            parts.Add(BodyPart(loweredBuilding, imageRot, southLine));
         }
 
         AppendOwnDrawn(below: false, southLine, 0f, parts);
@@ -924,7 +938,7 @@ public static partial class ULS_LiftClipRenderer
 
     private static void CollectLinkedParts(Graphic_Linked linkedGraphic, Building loweredBuilding, Rot4 rot,
         IntVec3 rootCell, ULS_ShaftBounds bounds, List<ULS_LiftPart> parts,
-        Building_LiftController cachedLinkMaskOwner)
+        Building_LiftController cachedLinkMaskOwner, int printTurns)
     {
         CellRect rect = GenAdj.OccupiedRect(rootCell, rot, loweredBuilding.def.Size);
         Vector3 rectCenter = ULS_LiftOverhang.RectCenter(rect);
@@ -934,8 +948,14 @@ public static partial class ULS_LiftClipRenderer
         foreach (IntVec3 cell in rect)
         {
             int fullMask = ResolveLinkMask(cachedLinkMaskOwner, loweredBuilding, cell, bounds.Map, rootCell);
+            if (printTurns != 0)
+            {
+                int keep = (0x11 << printTurns) - 0x11;
+                fullMask = ((fullMask << printTurns) & ~keep & 255) | ((fullMask >> (4 - printTurns)) & keep);
+            }
             Vector3 offset = new Vector3(cell.x + 0.5f - centerX, -(cell.z - rect.minZ) * rowStep,
                 cell.z + 0.5f - centerZ);
+            if (printTurns != 0) offset = new Rot4(printTurns).AsQuat * offset;
             float south = bounds.SouthZ(cell.x, cell.z) - centerZ;
             int start = parts.Count;
             AppendLinkedCellParts(linkedGraphic, loweredBuilding, loweredBuilding.def, rot, bounds.Map, cell,

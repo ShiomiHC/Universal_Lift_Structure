@@ -55,7 +55,7 @@ internal static class ULS_StructureTransit
 
     private static void RegisterRaisedAttachment(Thing structure)
     {
-        if (GenConstruct.BuiltDefOf(structure.def) is not ThingDef { building.isAttachment: true })
+        if (!ULS_TransitHost.Dependent(structure))
         {
             return;
         }
@@ -79,17 +79,9 @@ internal static class ULS_StructureTransit
 
         Map map = attached.Map;
         IntVec3 cell = attached.Position;
-        IntVec3 wallCell = cell + GenAdj.CardinalDirections[attached.Rotation.AsInt];
-        if (wallCell.InBounds(map))
+        if (ULS_LoweredContents.IsWallAttachment(attached) ? HasWall(attached, map) : ULS_TransitHost.OnMap(attached) != null)
         {
-            foreach (Thing wall in wallCell.GetThingList(map))
-            {
-                if ((attached is Frame || wall is not (Blueprint or Frame)) &&
-                    GenConstruct.BuiltDefOf(wall.def) is ThingDef { building.supportsWallAttachments: true })
-                {
-                    return;
-                }
-            }
+            return;
         }
 
         if (attached.def.Minifiable)
@@ -107,6 +99,30 @@ internal static class ULS_StructureTransit
         {
             attached.Destroy(DestroyMode.Deconstruct);
         }
+    }
+
+    private static bool HasWall(Thing attached, Map map)
+    {
+        using var _ = new PooledList<IntVec3>(out var wallCells);
+        ULS_LoweredContents.WallCells(attached.OccupiedRect(), attached.Rotation, wallCells);
+        foreach (IntVec3 wallCell in wallCells)
+        {
+            if (!wallCell.InBounds(map))
+            {
+                continue;
+            }
+
+            foreach (Thing wall in wallCell.GetThingList(map))
+            {
+                if ((attached is Frame || wall is not (Blueprint or Frame)) &&
+                    GenConstruct.BuiltDefOf(wall.def) is ThingDef { building.supportsWallAttachments: true })
+                {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     private static readonly AccessTools.FieldRef<Thing, bool> GravshipTransportField =

@@ -99,7 +99,7 @@ public sealed class SectionLayer_ULS_HeldThings : SectionLayer_ThingsGeneral
         wholeRegenRequested = false;
         ClearSubMeshes(MeshParts.All);
         bounds = section.CellRect;
-        if (groupComp != null && ULS_LiftPresentation.AnimationActive)
+        if (groupComp != null && ULS_LiftPresentation.AnimationActive(Map))
         {
             foreach (IntVec3 cell in section.CellRect)
             {

@@ -14,6 +14,14 @@ internal static class ULS_OverlayDraw
     internal const float AltOverhangBand = 0.00365f;
     internal const float AltPlacementGlow = 0.0038f;
     internal const float AltPlacementGlowInner = 0.0040f;
+    internal const float AltLiftIndicator = AltPlacementGlowInner + 0.001f;
+
+    private const float IndicatorSize = 0.6f;
+    private const float IndicatorTravel = 0.35f;
+    private const float IndicatorPeriod = 1f;
+    private const float IndicatorAlpha = 0.85f;
+    private const float StoppedAlpha = 0.35f;
+    private static readonly Texture2D IndicatorTex = ContentFinder<Texture2D>.Get("UI/Overlays/ULS/LiftIndicator");
 
     internal const float SelectedOutlineAlpha = 0.9f;
     internal const float CellMarkAlpha = 0.6f;
@@ -48,6 +56,52 @@ internal static class ULS_OverlayDraw
     [ULS_ScratchBuffer]
     private static readonly List<ULS_LiftPart> TmpFlashParts = new();
 
+    internal static void DrawLiftIndicators(Map map, IEnumerable<ULS_GroupLiftRun> runs, CellRect viewRect)
+    {
+        using var lease = new PooledList<Building_LiftController>(out var members);
+        float phase = Find.TickManager.Paused ? 0.5f : RealTime.LastRealTime / IndicatorPeriod % 1f;
+        float offset = (phase - 0.5f) * IndicatorTravel;
+        float alpha = IndicatorAlpha * MathF.Sin(MathF.PI * phase);
+        float y = OverlayY(AltLiftIndicator);
+        Vector3 size = new Vector3(IndicatorSize, 1f, IndicatorSize);
+        ULS_LiftRenderView renderView = map.GetComponent<ULS_ControllerGroupMapComponent>().RenderView;
+        TmpMatrices.Clear();
+        TmpShadowMatrices.Clear();
+        foreach (ULS_GroupLiftRun run in runs)
+        {
+            if (run.settled ||
+                renderView.TryGetDrawCullRect(run, out CellRect bounds, out _, out _) && !bounds.Overlaps(viewRect))
+            {
+                continue;
+            }
+
+            bool stopped = run.frozen || run.held;
+            bool lowering = run.direction == ULS_LiftDirection.Lowering;
+            Quaternion rotation = lowering ? Rot4.South.AsQuat : Quaternion.identity;
+            List<Matrix4x4> batch = stopped ? TmpShadowMatrices : TmpMatrices;
+            run.CollectDrawMembers(members);
+            foreach (Building_LiftController member in members)
+            {
+                if (member.Map != map ||
+                    !viewRect.Contains(member.Position) || member.Position.Fogged(map))
+                {
+                    continue;
+                }
+
+                Vector3 center = member.Position.ToVector3Shifted();
+                center.y = y;
+                center = ULS_MapDrawing.Point(center);
+                center.z += stopped ? 0f : lowering ? -offset : offset;
+                Matrix4x4 matrix = Matrix4x4.TRS(center, rotation, size);
+                ULS_DrawCompatHooks.PlaceLiftIndicator?.Invoke(member.Position, ref matrix);
+                batch.Add(matrix);
+            }
+        }
+
+        Flush(TmpMatrices, IndicatorTex, new Color(1f, 1f, 1f, alpha), ShaderDatabase.MetaOverlay);
+        Flush(TmpShadowMatrices, IndicatorTex, new Color(1f, 1f, 1f, StoppedAlpha), ShaderDatabase.MetaOverlay);
+    }
+
     internal static float OverlayY(float altOffset)
     {
         return ULS_DrawCompatHooks.OverlayAltitude?.Invoke(altOffset) ?? AltitudeLayer.MetaOverlays.AltitudeFor() + altOffset;
@@ -59,7 +113,7 @@ internal static class ULS_OverlayDraw
         TmpCellSet.Clear();
         AddToCellSet(cells);
 
-        CellRect view = Find.CameraDriver.CurrentViewRect.ExpandedBy(1);
+        CellRect view = ULS_MapDrawing.View;
         float y = OverlayY(altOffset);
         CollectOutlineEdges(view, y, outside, outset, TmpMatrices);
         Flush(TmpMatrices, EdgeTex, color, shader);
@@ -169,8 +223,8 @@ internal static class ULS_OverlayDraw
 
         TmpCellSet.Clear();
         AddToCellSet(cells);
-        CellRect view = Find.CameraDriver.CurrentViewRect.ExpandedBy(1);
-        Map map = Find.CurrentMap;
+        CellRect view = ULS_MapDrawing.View;
+        Map map = ULS_MapDrawing.projectedMap ?? Find.CurrentMap;
         float groundY = OverlayY(AltGroupOutline);
         const float frameWidth = ULS_ControllerFrame.FrameWidth;
         foreach (IntVec3 cell in TmpCellSet)
@@ -311,12 +365,12 @@ internal static class ULS_OverlayDraw
 
     internal static void DrawOverhangFlashes(Map map, List<ULS_OverhangBand> bands)
     {
-        if (bands.Count == 0)
+        if (bands.Count == 0 || ULS_MapDrawing.Print != Rot4.North)
         {
             return;
         }
 
-        CellRect view = Find.CameraDriver.CurrentViewRect.ExpandedBy(1);
+        CellRect view = ULS_MapDrawing.View;
         foreach (ULS_OverhangBand band in bands)
         {
             Building owner = band.owner;
@@ -445,6 +499,13 @@ internal static class ULS_OverlayDraw
         Material mat = MaterialPool.MatFrom(tex, shader ?? ShaderDatabase.Transparent, color, renderQueue: 2900);
         mat.enableInstancing = true;
 
+        if (ULS_MapDrawing.ProjectPoint != null && tex == IndicatorTex)
+        {
+            foreach (Matrix4x4 matrix in matrices)
+                ULS_MeshDraw.DrawSubmitted(MeshPool.plane10, matrix, mat, 0, 0, null, 0, ULS_ClipBuffer.None);
+            return;
+        }
+
         if (matrices.Count <= InstanceBatchLimit)
         {
             ULS_MeshDraw.DrawInstanced(MeshPool.plane10, mat, matrices, ULS_ClipBuffer.None);
@@ -491,7 +552,7 @@ internal static class ULS_OverlayDraw
 
     internal static void DrawScanBand(List<IntVec3> cells, Color color)
     {
-        CellRect view = Find.CameraDriver.CurrentViewRect.ExpandedBy(1);
+        CellRect view = ULS_MapDrawing.View;
         float y = OverlayY(AltScan);
         TmpCellSet.Clear();
         AddToCellSet(cells);

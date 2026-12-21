@@ -242,6 +242,11 @@ internal class ULS_LiftPresenter
             ULS_PlatformContentDraw.DrawStructureFlames(item.structure, ULS_PlatformContentDraw.ContentEntry(item.structure,
                 item.drawCell, item.drawRot, ULS_PlatformContentDraw.CapturePose(item.structure), context, bounds));
         }
+        else if (ULS_PlatformContentDraw.DrawsHeldHosted(item.structure))
+        {
+            ULS_PlatformContentDraw.DrawHeldHosted(item.structure, ULS_PlatformContentDraw.HostedEntry(item.structure,
+                item.drawCell, item.drawRot, ULS_PlatformContentDraw.PoseOf(null, item.structure), context, bounds));
+        }
     }
 
     internal virtual void DrawContactShadow(ULS_GroupDrawContext context, ULS_GroupDrawStructure item,
@@ -263,7 +268,7 @@ internal class ULS_LiftPresenter
 
     internal virtual void DrawCracks(ULS_GroupDrawContext context, ULS_ShaftBounds bounds, CellRect viewRect)
     {
-        if (ULS_LiftPresentation.AnimationActive && ULS_DrawCompatHooks.View3DActive?.Invoke() != true)
+        if (ULS_LiftPresentation.AnimationActive(context.map) && ULS_DrawCompatHooks.View3DActive?.Invoke() != true)
         {
             context.run.cracks.Draw(context, bounds, viewRect);
         }
@@ -362,6 +367,8 @@ internal class ULS_LiftPresenter
     internal virtual bool RestPrintAtZero => false;
 
     internal static float RestPrintBase => AnyRestPrintAtZero ? 0f : AltitudeLayer.Floor.AltitudeFor();
+
+    internal static float RestPrintBaseFor(Map map) => RestPrintBase + ULS_MapDrawing.RestLiftFor(map);
 
     internal static bool AnyRestPrintAtZero
     {

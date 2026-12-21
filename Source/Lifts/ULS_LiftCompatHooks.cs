@@ -4,6 +4,8 @@ internal sealed record ULS_ExternalCellCheck(Func<Map, IntVec3, bool> Blocked, s
 
 internal static class ULS_LiftCompatHooks
 {
+    internal static Func<Building, Building, bool> AttachedToEdifice { get; set; }
+
     internal static ULS_ExternalCellCheck ExternalCellCheck { get; private set; }
 
     internal static void RegisterExternalCellCheck(ULS_ExternalCellCheck check)

@@ -169,6 +169,7 @@ internal sealed partial class ULS_LiftRunContent
             }
             if (!accepted)
             {
+                OrderHostsFirst(lowered, reverse: true);
                 for (int j = lowered.Count - 1; j >= 0; j--)
                 {
                     ULS_PlatformContentDraw.MoveCaptureToRun(lowered[j].record, run);
@@ -257,9 +258,30 @@ internal sealed partial class ULS_LiftRunContent
         }
     }
 
+    private static void OrderHostsFirst(List<(Building_LiftController holder, ULS_LoweredRecord record)> batch, bool reverse)
+    {
+        using var _ = new PooledList<(Building_LiftController holder, ULS_LoweredRecord record)>(out var dependents);
+        int count = 0;
+        for (int i = 0; i < batch.Count; i++)
+        {
+            if (ULS_TransitHost.Dependent(batch[i].record.thing))
+            {
+                dependents.Add(batch[i]);
+            }
+            else
+            {
+                batch[count++] = batch[i];
+            }
+        }
+
+        batch.RemoveRange(count, dependents.Count);
+        batch.InsertRange(reverse ? 0 : count, dependents);
+    }
+
     private void RaiseRecords(ULS_GroupLiftRun run,
         List<(Building_LiftController holder, ULS_LoweredRecord record)> raiseOuts, bool originalCellOnly)
     {
+        OrderHostsFirst(raiseOuts, reverse: false);
         using var _l = new PooledList<(Building_LiftController holder, ULS_LoweredRecord record)>(out var loose);
         using ULS_LiftRenderView.ThresholdMeshDirtyScope _s = groupComp.RenderView.BeginThresholdMeshDirtyScope(run);
         for (int i = 0; i < raiseOuts.Count; i++)

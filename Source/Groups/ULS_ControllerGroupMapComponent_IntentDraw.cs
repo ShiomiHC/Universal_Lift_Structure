@@ -15,9 +15,9 @@ public partial class ULS_ControllerGroupMapComponent
 
     private static Designation intentIconDesignation;
 
-    private void DrawIntentIcons()
+    internal void DrawIntentIcons()
     {
-        if (Find.CurrentMap != map || WorldRendererUtility.WorldRendered ||
+        if (WorldRendererUtility.WorldRendered ||
             UniversalLiftStructureMod.Settings is not { liftControlMode: not ULS_LiftControlMode.Remote })
         {
             return;

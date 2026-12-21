@@ -9,7 +9,9 @@
     <li>/</li>
     <li>1.7</li>
     <li IfModActive="SmashPhil.VehicleFramework">1.7/Mods/SmashPhil.VehicleFramework</li>
+    <li IfModActive="OELS.VehicleMapFramework">1.7/Mods/OELS.VehicleMapFramework</li>
     <li IfModActive="Peren.IsoRim17">1.7/Mods/Peren.IsoRim17</li>
     <li IfModActive="Peren.IsoRimProjectZ">1.7/Mods/Peren.IsoRimProjectZ</li>
+    <li IfModActive="Nightmare.Aquariums">1.7/Mods/Nightmare.Aquariums</li>
   </v1.7>
 </loadFolders>

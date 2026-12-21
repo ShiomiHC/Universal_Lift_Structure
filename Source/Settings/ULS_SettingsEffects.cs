@@ -27,6 +27,7 @@ internal static class ULS_SettingsEffects
         public readonly bool enemiesIgnoreLiftConsole;
         public readonly bool hideControllerWhenLowered;
         public readonly bool liftAnimation;
+        public readonly bool hideLiftIndicator;
         public readonly bool liftDust;
         public readonly int liftPassThroughPercent;
         public readonly bool confirmLowerRoofCollapse;
@@ -86,6 +87,7 @@ internal static class ULS_SettingsEffects
             enemiesIgnoreLiftConsole = settings.enemiesIgnoreLiftConsole;
             hideControllerWhenLowered = settings.hideControllerWhenLowered;
             liftAnimation = settings.liftAnimation;
+            hideLiftIndicator = settings.hideLiftIndicator;
             liftDust = settings.liftDust;
             liftPassThroughPercent = settings.liftPassThroughPercent;
             confirmLowerRoofCollapse = settings.confirmLowerRoofCollapse;
@@ -154,6 +156,7 @@ internal static class ULS_SettingsEffects
         ("hideControllerWhenLowered", s => s.hideControllerWhenLowered,
             ULS_SettingsEffect.RefreshControllerGraphics),
         ("liftAnimation", s => s.liftAnimation, ULS_SettingsEffect.RefreshLiftPresentation),
+        ("hideLiftIndicator", s => s.hideLiftIndicator, ULS_SettingsEffect.None),
         ("liftDust", s => s.liftDust, ULS_SettingsEffect.None),
         ("liftPassThroughPercent", s => s.liftPassThroughPercent, ULS_SettingsEffect.DirtyPathing),
         ("confirmLowerRoofCollapse", s => s.confirmLowerRoofCollapse, ULS_SettingsEffect.None),
@@ -274,13 +277,22 @@ internal static class ULS_SettingsEffects
             RefreshAllControllerGraphics();
         }
 
-        if ((combined & ULS_SettingsEffect.RefreshLiftPresentation) != 0)
+        bool animationChanged = before.liftAnimation != after.liftAnimation && ULS_LiftPresentation.groupDrawPatched;
+        bool trayChanged = (combined & ULS_SettingsEffect.RefreshTrayContents) != 0;
+        if (animationChanged || trayChanged)
         {
-            RefreshLiftPresentationForAllMaps();
-        }
-        else if ((combined & ULS_SettingsEffect.RefreshTrayContents) != 0)
-        {
-            RefreshTrayContentsForAllMaps((combined & ULS_SettingsEffect.RefreshHeldCells) != 0);
+            foreach (Map map in LoadedMaps)
+            {
+                if (animationChanged && ULS_LiftPresentation.AllowsAnimation(map))
+                {
+                    RefreshLiftPresentation(map);
+                }
+                else if (trayChanged)
+                {
+                    map.GetComponent<ULS_ControllerGroupMapComponent>()?.RenderView.RefreshTrayContentPresentation(
+                        (combined & ULS_SettingsEffect.RefreshHeldCells) != 0);
+                }
+            }
         }
 
         if ((combined & ULS_SettingsEffect.RebuildLoweredTickRosters) != 0)
@@ -346,16 +358,13 @@ internal static class ULS_SettingsEffects
     {
         foreach (Map map in LoadedMaps)
         {
-            map.GetComponent<ULS_ControllerGroupMapComponent>()?.RenderView.RefreshLiftPresentation();
+            RefreshLiftPresentation(map);
         }
     }
 
-    private static void RefreshTrayContentsForAllMaps(bool heldChanged)
+    internal static void RefreshLiftPresentation(Map map)
     {
-        foreach (Map map in LoadedMaps)
-        {
-            map.GetComponent<ULS_ControllerGroupMapComponent>()?.RenderView.RefreshTrayContentPresentation(heldChanged);
-        }
+        map.GetComponent<ULS_ControllerGroupMapComponent>()?.RenderView.RefreshLiftPresentation();
     }
 
     private static void RebuildLoweredTickRosters()

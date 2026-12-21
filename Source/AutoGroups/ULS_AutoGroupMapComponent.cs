@@ -1032,8 +1032,7 @@ public partial class ULS_AutoGroupMapComponent : MapComponent
 
         if (pawnCount <= cellCount && record.scanCellsSet != null)
         {
-            IReadOnlyList<Pawn> pawns = map.mapPawns.AllPawnsSpawned;
-            foreach (var p in pawns)
+            foreach (Pawn p in new ULS_SpawnedPawns(map))
             {
                 if (p is { Spawned: true } && InScanCells(p, record.scanCellsSet))
                 {
